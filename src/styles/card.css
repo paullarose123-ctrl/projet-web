@@ -123,26 +123,30 @@
   --hill-near: #2a132e;
 }
 
-/* Icônes (espèces disparues) : marbre blanc et or, comme une pièce de musée. Le cadre reste blanc ivoire,
-   veiné de gris et d'or ; liserés, ruban et médaillon dorés ; bordure et plaque champagne ; textes bronze foncé.
-   Un voile nacré glisse lentement sur le marbre. */
+/* Icônes (espèces disparues) : blanc et or, lisses, comme une pièce de musée. Cadre blanc, bordure blanche
+   éclairée d'or pâle ; liserés, ruban et médaillon dorés ; textes bronze foncé. La photo est en noir et blanc. */
 .card.is-icon {
   --foil:
     radial-gradient(40% 18% at 78% 6%, rgba(255, 255, 255, 0.95), transparent 70%),
-    linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, transparent 60%),
-    linear-gradient(172deg, #fbf3df 0%, #ecd9ab 30%, #d9b874 55%, #f0dfb4 78%, #c99f55 100%);
-  --panel: #fbf7ee;
+    linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.5) 48%, transparent 60%),
+    linear-gradient(172deg, #ffffff 0%, #f6ecd2 32%, #e6cf98 56%, #f7eedb 78%, #dcbd7a 100%);
+  --panel: #ffffff;
   --trim: #c39a4b;
   --metal: linear-gradient(180deg, #3d2c16 0%, #22180b 55%, #5f4320 100%);
   --metal-edge: rgba(255, 252, 242, 0.95);
   --plate-ink: #3b2a14;
   --tier-bg: linear-gradient(90deg, #b8862c, #f3d98f 50%, #c4943a);
   --tier-ink: #2a1c09;
-  --hill-far: #eadcbc;
-  --hill-near: #f6eedc;
+  --hill-far: #efe6d2;
+  --hill-near: #ffffff;
 }
 
-/* textes bronze sur ivoire : un liseré clair au lieu de l'ombre sombre */
+/* photo des Icônes en noir et blanc, sur toutes les variantes */
+.card.is-icon .card__photo {
+  filter: grayscale(1) contrast(1.06);
+}
+
+/* textes bronze sur blanc : un liseré clair au lieu de l'ombre sombre */
 .card.is-icon:not(.is-prime, .is-reverse, .is-habitat) .metal-text {
   filter: drop-shadow(0 0.05em 0 rgba(255, 252, 242, 0.95));
 }
@@ -150,37 +154,6 @@
 /* filet doré tout autour de la carte */
 .card.is-icon:not(.is-prime, .is-reverse, .is-habitat) .card__body {
   box-shadow: inset 0 0 0 0.07em rgba(150, 110, 40, 0.55);
-}
-
-/* veines du marbre et voile nacré, sur le cadre seulement : la fenêtre de la photo est découpée du masque
-   (même rectangle que .card__window : 9,4 % / 3,3 % / 5,8 % / 17,1 %) */
-.card.is-icon:not(.is-prime, .is-reverse, .is-habitat) .card__inner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-4 22C12 30 9 46 24 52S40 70 38 88 52 112 70 118 86 134 104 132' stroke='%23a89a82' stroke-width='.45' opacity='.55'/%3E%3Cpath d='M-4 96C10 92 16 104 30 106S48 122 46 144' stroke='%23b99a5c' stroke-width='.35' opacity='.6'/%3E%3Cpath d='M60 -4C66 10 80 12 84 26S98 44 104 46' stroke='%23a89a82' stroke-width='.3' opacity='.5'/%3E%3Cpath d='M70 140C74 128 88 126 92 114S100 100 104 98' stroke='%23c4a466' stroke-width='.4' opacity='.55'/%3E%3Cpath d='M-4 60C4 62 6 70 2 78' stroke='%23b0a28a' stroke-width='.25' opacity='.5'/%3E%3C/g%3E%3C/svg%3E")
-      0 0 / 100% 100% no-repeat,
-    linear-gradient(125deg, rgba(255, 214, 236, 0.18), rgba(214, 246, 236, 0.16) 35%, rgba(222, 220, 255, 0.18) 65%, rgba(255, 238, 200, 0.2))
-      0 0 / 200% 200%;
-  mix-blend-mode: multiply;
-  -webkit-mask:
-    linear-gradient(#000 0 0),
-    linear-gradient(#000 0 0) 61.84% 16.18% / 84.8% 79.6% no-repeat;
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0),
-    linear-gradient(#000 0 0) 61.84% 16.18% / 84.8% 79.6% no-repeat;
-  mask-composite: exclude;
-  animation: icon-pearl 12s ease-in-out infinite alternate;
-}
-
-@keyframes icon-pearl {
-  to {
-    background-position: 0 0, 100% 100%;
-  }
 }
 
 /* reflet doré qui passe de temps en temps sur la carte */
@@ -201,9 +174,8 @@
   }
 }
 
-/* Icônes de la Série 1 : un cadre de musée. La bordure champagne s'élargit (cadre réduit à 95 %), un liseré d'or aux
-   coins creusés, ponctué de losanges, en fait le tour, et elle est semée de paillettes de feuille d'or qui
-   scintillent (jamais sur la photo). Les Icônes du Mexique gardent leur frise. */
+/* Icônes de la Série 1 : un cadre de musée. La bordure s'élargit (cadre réduit à 95 %) et un liseré d'or aux coins
+   creusés, ponctué de losanges, en fait le tour. Les Icônes du Mexique gardent leur frise. */
 .card.is-icon:not(.is-prime, .is-reverse, .is-habitat, .serie-2, .serie-3) .card__inner {
   transform: scale(0.95);
 }
@@ -220,39 +192,13 @@
   filter: drop-shadow(0 0.04em 0.05em rgba(90, 60, 15, 0.45));
 }
 
-.card.is-icon:not(.is-prime, .is-reverse, .is-habitat, .serie-2, .serie-3) .card__body::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  border-radius: inherit;
-  background:
-    radial-gradient(circle at 30% 30%, rgba(214, 160, 60, 0.95) 0 0.05em, transparent 0.09em) 0 0 / 0.61em 0.53em,
-    radial-gradient(circle at 70% 60%, rgba(243, 217, 143, 1) 0 0.04em, transparent 0.08em) 0 0 / 0.43em 0.71em,
-    radial-gradient(circle at 50% 50%, rgba(184, 134, 44, 0.9) 0 0.06em, transparent 0.1em) 0 0 / 0.97em 0.83em;
-  opacity: 0.8;
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) 58.8% 23.1% / 80.56% 75.62% no-repeat;
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) exclude, linear-gradient(#000 0 0) 58.8% 23.1% / 80.56% 75.62% no-repeat;
-  animation: icon-flakes 3.5s ease-in-out infinite alternate;
-}
-
-@keyframes icon-flakes {
-  to {
-    opacity: 0.45;
-  }
-}
-
 /* le reflet doré passe plus franchement */
 .card.is-icon:not(.is-prime, .is-reverse, .is-habitat, .serie-2, .serie-3) .card__holo {
   opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card.is-icon .card__inner::after,
-  .card.is-icon .card__holo,
-  .card.is-icon .card__body::after {
+  .card.is-icon .card__holo {
     animation: none;
   }
 }
@@ -1598,7 +1544,7 @@
 }
 
 .card.serie-2.is-icon:not(.is-prime, .is-reverse) {
-  --greca: rgba(122, 86, 34, 0.7);
+  --greca: rgba(190, 145, 52, 0.65);
 }
 
 /* le cadre est un peu réduit : la bordure s'élargit pour porter la frise */
