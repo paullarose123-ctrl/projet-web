@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { pingPresence } from '../account/presence';
 import { freshSession } from './account';
+import { giveAdminGifts } from './adminGifts';
 
 // Compteurs de joueurs : en ligne maintenant, et passés aujourd'hui (visibles des seuls administrateurs). Tant que le jeu est affiché, il envoie un
 // signal toutes les minutes ; quand l'onglet passe en arrière-plan ou se ferme, un dernier signal le retire des
@@ -43,7 +44,10 @@ export function startPresence(): () => void {
       token = undefined;
     }
     // compteurs réservés aux administrateurs : null pour tous les autres, et le compteur reste caché
-    usePresence.setState({ ...EMPTY, ...((await pingPresence(true, token)) ?? {}) });
+    const counts = await pingPresence(true, token);
+    usePresence.setState({ ...EMPTY, ...(counts ?? {}) });
+    // un administrateur (le seul à qui le serveur donne les compteurs) reçoit ses cadeaux, une fois chacun
+    if (token && counts && counts.online != null) giveAdminGifts();
   };
 
   const onVisibility = () => {
