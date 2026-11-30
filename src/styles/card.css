@@ -318,7 +318,8 @@
    temps en temps. Le halo est une ombre lumineuse dessinée une fois ; seules son opacité et sa taille varient, et le
    reflet ne fait que glisser : rien n'est redessiné. */
 .card.is-prime::before,
-.card.is-reverse::before {
+.card.is-reverse::before,
+.card.is-anime::before {
   content: '';
   position: absolute;
   inset: 0.3em;
@@ -345,6 +346,14 @@
     -0.6em 0.5em 2.2em 0.6em rgba(110, 222, 165, 0.5);
 }
 
+.card.is-anime::before {
+  box-shadow:
+    0 0 0.7em 0.25em rgba(255, 220, 220, 0.55),
+    0 -0.5em 2.2em 0.6em rgba(230, 30, 60, 0.55),
+    0.6em 0.3em 2.2em 0.6em rgba(255, 120, 110, 0.5),
+    -0.6em 0.4em 2.2em 0.6em rgba(180, 0, 35, 0.5);
+}
+
 @keyframes card-aura {
   from {
     opacity: 0.55;
@@ -358,7 +367,8 @@
 
 /* les étincelles, aux coins de la carte, qui s'allument et s'éteignent */
 .card.is-prime::after,
-.card.is-reverse::after {
+.card.is-reverse::after,
+.card.is-anime::after {
   content: '';
   position: absolute;
   inset: -1.1em;
@@ -376,6 +386,11 @@
 .card.is-reverse::after {
   filter: drop-shadow(0 0 0.3em rgba(214, 190, 255, 0.95));
   animation-delay: -0.9s;
+}
+
+.card.is-anime::after {
+  filter: drop-shadow(0 0 0.3em rgba(255, 120, 130, 0.95));
+  animation-delay: -0.4s;
 }
 
 @keyframes card-sparkle {
@@ -411,6 +426,11 @@
   animation: card-glint 6.5s ease-in-out infinite;
 }
 
+.card.is-anime .card__glint::before {
+  background: linear-gradient(100deg, transparent 22%, rgba(255, 150, 160, 0.14) 36%, rgba(255, 245, 245, 0.42) 50%, rgba(255, 150, 160, 0.14) 64%, transparent 78%);
+  animation-delay: -1.6s;
+}
+
 .card.is-reverse .card__glint::before {
   background: linear-gradient(100deg, transparent 20%, rgba(255, 170, 215, 0.16) 34%, rgba(255, 255, 255, 0.4) 50%, rgba(160, 205, 255, 0.18) 64%, transparent 80%);
   animation-delay: -3.2s;
@@ -431,12 +451,52 @@
   .card.is-reverse::before,
   .card.is-prime::after,
   .card.is-reverse::after,
+  .card.is-anime::before,
+  .card.is-anime::after,
+  .card.is-anime .card__bg,
   .card__glint::before {
     animation: none;
   }
   .card__glint {
     display: none;
   }
+}
+
+/* Animée : une vraie vidéo de l'animal, dans un contour rubis. La bordure est un rubis poli dont les reflets coulent
+   lentement le long de la carte (le dégradé glisse, rien n'est redessiné), le cadre est grenat, le losange et les
+   liserés rose pâle, et le mot « Animée » brille sur sa pastille. */
+.card.is-anime {
+  --foil: linear-gradient(125deg, #6e0013, #d4142f 20%, #ff8a8a 35%, #b8001f 50%, #ff4d5e 65%, #ffe3e3 75%, #a3001a 90%, #6e0013);
+  --panel: #2a0710;
+  --trim: #ffc2c7;
+  --metal: linear-gradient(180deg, #ffffff 0%, #fff0f0 50%, #ffd1d6 100%);
+  --metal-edge: #1a0308;
+  --plate-ink: #2a0710;
+  --tier-bg: linear-gradient(90deg, #d4142f, #ff9aa5);
+  --tier-ink: #2a0710;
+  --hill-far: #5e1020;
+  --hill-near: #420a16;
+  --greca: rgba(255, 194, 199, 0.55);
+  --givre: rgba(255, 194, 199, 0.5);
+}
+
+.card.is-anime .card__bg {
+  background-size: 300% 300%;
+  animation: anime-flow 7s linear infinite;
+}
+
+@keyframes anime-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 300% 50%;
+  }
+}
+
+.card.is-anime .card__trim--window {
+  stroke: var(--trim);
+  stroke-width: 0.8;
 }
 
 /* Reverse : aquarelle pastel. Lavis rose, pêche, beurre, menthe, ciel et lilas fondus sur un papier crème,

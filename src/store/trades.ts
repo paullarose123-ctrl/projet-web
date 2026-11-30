@@ -22,10 +22,10 @@ export function sameRarity(a: string, b: string): boolean {
 
 /** L'exemplaire que je donnerais pour une espèce demandée : non verrouillé, de préférence le plus simple. */
 export function copyToGive(collection: OwnedCard[], athleteId: string, reserved: Set<string> = new Set()): OwnedCard | undefined {
-  const rank = { base: 0, reverse: 1, prime: 2 } as const;
-  // jamais une carte verrouillée ni une carte installée dans la réserve
+  const rank = { base: 0, reverse: 1, prime: 2, anime: 3 } as const;
+  // jamais une carte verrouillée, une carte installée dans la réserve, ni une Animée (le serveur ne l'échange pas encore)
   return collection
-    .filter((c) => c.athleteId === athleteId && !c.locked && !reserved.has(c.uid))
+    .filter((c) => c.athleteId === athleteId && !c.locked && !reserved.has(c.uid) && c.variant !== 'anime')
     .sort((a, b) => rank[a.variant] - rank[b.variant])[0];
 }
 

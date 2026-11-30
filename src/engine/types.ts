@@ -70,10 +70,11 @@ export type ArchetypeId =
   | 'ferme-compagnon' | 'ferme-trait' | 'ferme-basse-cour';
 
 /**
- * Version d'une carte : classique, Prime (un individu célèbre de l'espèce, plus rare)
- * ou Reverse (même carte que la classique, en finition holographique : plus rare, plus chère).
+ * Version d'une carte : classique, Prime (un individu célèbre de l'espèce, plus rare),
+ * Reverse (même carte que la classique, en finition holographique : plus rare, plus chère)
+ * ou Animée (une vraie vidéo de l'animal à la place de sa photo, contour rubis : quelques espèces de la Série 1).
  */
-export type Variant = 'base' | 'prime' | 'reverse';
+export type Variant = 'base' | 'prime' | 'reverse' | 'anime';
 
 export interface Athlete {
   id: string;

@@ -100,7 +100,8 @@ export async function fetchLiveDuels(session: Session): Promise<LiveDuel[]> {
 const rpc = async (session: Session, name: string, body: Record<string, unknown>) =>
   call<Row | null>(`/rest/v1/rpc/${name}`, { method: 'POST', token: session.accessToken, body });
 
-const team = (cards: CardFace[]) => cards.map((c) => ({ athleteId: c.athleteId, variant: c.variant }));
+// une Animée joue en duel en ligne sous sa version classique (le serveur ne connaît pas encore cette version)
+const team = (cards: CardFace[]) => cards.map((c) => ({ athleteId: c.athleteId, variant: c.variant === 'anime' ? 'base' : c.variant }));
 
 export async function viewLive(session: Session, id: string): Promise<LiveDuel> {
   return toLive((await rpc(session, 'live_duel_view', { p_id: id }))!);

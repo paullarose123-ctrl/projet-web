@@ -51,6 +51,7 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
             <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
             {prime && <span className="chip-rarity chip-rarity--prime">Prime{athlete.prime ? ` ${athlete.prime.year}` : ''}</span>}
             {reverse && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
+            {card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
             {habitat && <span className="chip-rarity chip-rarity--habitat">Habitat</span>}
           </div>
           <h3 className="card-stats__name">{displayName(athlete)}</h3>

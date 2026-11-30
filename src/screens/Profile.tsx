@@ -194,7 +194,7 @@ function Picker({ slot, onClose }: { slot: number; onClose: () => void }) {
       if (!seen.has(key)) seen.set(key, card);
     }
     const q = normalize(query.trim());
-    const finish = (c: OwnedCard) => (c.variant === 'prime' ? 2 : c.variant === 'reverse' ? 1 : 0);
+    const finish = (c: OwnedCard) => (c.variant === 'anime' ? 3 : c.variant === 'prime' ? 2 : c.variant === 'reverse' ? 1 : 0);
     return [...seen.values()]
       .filter((card) => !q || normalize(displayName(ATHLETES_BY_ID[card.athleteId])).includes(q))
       .sort((a, b) => {

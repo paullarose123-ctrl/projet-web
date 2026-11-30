@@ -7,7 +7,7 @@ import { cardsOfSerie, currentSerie, releasedAthletes, releasedSeries, serieDef,
 import { serieProgress } from '../engine/badges';
 import { useNow } from '../hooks/useNow';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
-import { RARITIES, RARITY_TIERS, collectionNumber, displayName, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
+import { RARITIES, RARITY_TIERS, canBeAnimated, collectionNumber, displayName, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import type { OwnedCard, RarityId, SportId } from '../engine/types';
 import { Card } from '../components/Card';
 import { SportIcon } from '../components/SportIcon';
@@ -80,7 +80,8 @@ function Club() {
       if (q && !normalize(`${displayName(athlete)} ${athlete.nick ?? ''} ${athlete.latin ?? ''}`).includes(q)) return false;
       return true;
     });
-    const rank = (g: Group) => rarityOf(ATHLETES_BY_ID[g.cards[0].athleteId]).order * 1000 + (g.cards[0].variant === 'prime' ? 500 : g.cards[0].variant === 'reverse' ? 200 : 0) + rarityScore(ATHLETES_BY_ID[g.cards[0].athleteId]);
+    const finish = { anime: 800, prime: 500, reverse: 200, base: 0 };
+    const rank = (g: Group) => rarityOf(ATHLETES_BY_ID[g.cards[0].athleteId]).order * 1000 + finish[g.cards[0].variant] + rarityScore(ATHLETES_BY_ID[g.cards[0].athleteId]);
     list = list.sort((a, b) => {
       if (sort === 'number') return collectionNumber(ATHLETES_BY_ID[a.cards[0].athleteId]).localeCompare(collectionNumber(ATHLETES_BY_ID[b.cards[0].athleteId]), 'fr', { numeric: true });
       if (sort === 'rarity') return rank(b) - rank(a);
@@ -253,6 +254,29 @@ function HabitatTab({ active, done, total, onClick }: { active: boolean; done: n
   );
 }
 
+/** Onglet des cartes Animées (une vraie vidéo) dans l'album de la Série 1, après les Habitats. */
+function AnimeeTab({ active, done, total, onClick }: { active: boolean; done: number; total: number; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      className={`sport-tab sport-tab--anime${active ? ' is-active' : ''}${done === total ? ' is-complete' : ''}`}
+      onClick={onClick}
+      style={{ ['--sport' as string]: '#e0314a' }}
+    >
+      <svg className="sport-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth={1.8} />
+        <path d="M10 9 L15.5 12 L10 15 Z" fill="currentColor" />
+      </svg>
+      <span>Animées</span>
+      <small>
+        {done}/{total}
+      </small>
+    </button>
+  );
+}
+
 /**
  * L'album : un par série (Série 1 · Animaux du monde, Série 2 · Mexique…), chacun rangé par famille, puis ses
  * Habitats. Le choix de la série n'apparaît qu'une fois la deuxième sortie.
@@ -268,23 +292,28 @@ function Album() {
   const cards = useMemo(() => cardsOfSerie(serie), [serie]);
   // les familles présentes dans la série (toutes pour la Série 1)
   const families = useMemo(() => SPORT_ORDER.filter((id) => cards.some((a) => a.sport === id && !a.habitat)), [cards]);
-  // une famille de la série, ou ses cartes Habitat
-  const [sport, setSport] = useState<SportId | 'habitats'>(() => families[0] ?? 'felins');
+  // une famille de la série, ses cartes Habitat, ou (Série 1) ses cartes Animées
+  const [sport, setSport] = useState<SportId | 'habitats' | 'animees'>(() => families[0] ?? 'felins');
+  const animees = useMemo(() => (serie === 1 ? cards.filter((a) => canBeAnimated(a)) : []), [serie, cards]);
+  const animeesOwned = new Set(collection.filter((c) => c.variant === 'anime').map((c) => c.athleteId));
   const [limit, setLimit] = useState(PAGE);
 
   useEffect(() => setLimit(PAGE), [sport, serie]);
   // en changeant de série, on revient à sa première famille
-  useEffect(() => setSport((s) => (s === 'habitats' || families.includes(s) ? s : (families[0] ?? 'felins'))), [families]);
+  useEffect(
+    () => setSport((s) => (s === 'habitats' || (s === 'animees' && animees.length) || families.includes(s as SportId) ? s : (families[0] ?? 'felins'))),
+    [families, animees.length],
+  );
 
   const athletes = useMemo(
     () =>
       // de la plus rare (Icônes, Légendaires) à la plus commune, puis dans l'ordre des numéros de collection
-      cards
-        .filter((a) => (sport === 'habitats' ? !!a.habitat : a.sport === sport && !a.habitat))
-        .sort((a, b) => rarityOf(b).order - rarityOf(a).order || collectionNumber(a).localeCompare(collectionNumber(b), 'fr', { numeric: true })),
-    [sport, cards],
+      (sport === 'animees' ? animees : cards.filter((a) => (sport === 'habitats' ? !!a.habitat : a.sport === sport && !a.habitat))).sort(
+        (a, b) => rarityOf(b).order - rarityOf(a).order || collectionNumber(a).localeCompare(collectionNumber(b), 'fr', { numeric: true }),
+      ),
+    [sport, cards, animees],
   );
-  const owned = athletes.filter((a) => discovered[a.id]).length;
+  const owned = athletes.filter((a) => (sport === 'animees' ? animeesOwned.has(a.id) : discovered[a.id])).length;
   const habitats = cards.filter((a) => a.habitat);
   const [serieOwned, serieTotal] = serieProgress(discovered, serie);
 
@@ -347,10 +376,13 @@ function Album() {
           total={habitats.length}
           onClick={() => setSport('habitats')}
         />
+        {animees.length > 0 && (
+          <AnimeeTab active={sport === 'animees'} done={animees.filter((a) => animeesOwned.has(a.id)).length} total={animees.length} onClick={() => setSport('animees')} />
+        )}
       </div>
       <div className="album-head">
         <h2>
-          {sport === 'habitats' ? 'Habitats' : SPORTS[sport].name} <small>{owned}/{athletes.length}</small>
+          {sport === 'habitats' ? 'Habitats' : sport === 'animees' ? 'Animées' : SPORTS[sport].name} <small>{owned}/{athletes.length}</small>
         </h2>
         <span className="meter">
           <span className="meter__fill" style={{ width: `${(owned / Math.max(1, athletes.length)) * 100}%` }} />
@@ -358,9 +390,11 @@ function Album() {
       </div>
       <div className="card-grid card-grid--album">
         {athletes.slice(0, limit).map((athlete) => {
-          const have = !!discovered[athlete.id];
-          const mine = collection.find((c) => c.athleteId === athlete.id);
-          const card = mine ?? { athleteId: athlete.id, variant: 'base' as const };
+          // onglet des Animées : la version Animée de l'espèce, à obtenir en plus de sa carte classique
+          const anime = sport === 'animees';
+          const have = anime ? animeesOwned.has(athlete.id) : !!discovered[athlete.id];
+          const mine = collection.find((c) => c.athleteId === athlete.id && (!anime || c.variant === 'anime'));
+          const card = mine ?? { athleteId: athlete.id, variant: anime ? ('anime' as const) : ('base' as const) };
           return (
             <div key={athlete.id} className="card-cell">
               {/* une carte pas encore découverte reste grisée, et sa fiche ne s'ouvre qu'une fois la carte obtenue */}

@@ -1712,8 +1712,8 @@
   contain-intrinsic-size: 140px 200px;
 }
 
-/* une Prime ou une Reverse : son halo et ses étincelles débordent de la case (que content-visibility couperait) */
-.card-cell:has(.card.is-prime, .card.is-reverse) {
+/* une Prime, une Reverse ou une Animée : son halo et ses étincelles débordent de la case (que content-visibility couperait) */
+.card-cell:has(.card.is-prime, .card.is-reverse, .card.is-anime) {
   content-visibility: visible;
   z-index: 1;
 }
@@ -2059,6 +2059,10 @@
 .chip-rarity--reverse {
   background: linear-gradient(115deg, #ffc9df, #ffe6c4 35%, #c8f2df 65%, #d6d0ff);
   color: #5b4380;
+}
+.chip-rarity--anime {
+  background: linear-gradient(115deg, #b8001f, #ff4d5e 45%, #ffb3b8);
+  color: #fff7f7;
 }
 .chip-rarity--icon,
 .chip-rarity--icone {

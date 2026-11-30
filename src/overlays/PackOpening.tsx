@@ -100,7 +100,7 @@ export function isSpecial(card: CardFace): boolean {
   // les Habitats n'ont pas de révélation « animal » (drapeau, numéro) : ils se retournent sur place
   if (ATHLETES_BY_ID[card.athleteId].habitat) return false;
   // une Icône (espèce disparue) est la carte la plus rare du jeu : elle a toujours sa grande révélation
-  return tierOf(card) >= 3 || card.variant === 'prime' || isIcon(ATHLETES_BY_ID[card.athleteId]);
+  return tierOf(card) >= 3 || card.variant === 'prime' || card.variant === 'anime' || isIcon(ATHLETES_BY_ID[card.athleteId]);
 }
 
 /**
@@ -111,6 +111,7 @@ const MYSTERY_LIGHT = '#f6e3b0';
 
 export function glowOf(card: CardFace): string {
   if (card.variant === 'prime') return '#f2b8cf';
+  if (card.variant === 'anime') return '#ff5a6e';
   if (card.variant === 'reverse') return '#e3c6ff';
   if (ATHLETES_BY_ID[card.athleteId].habitat) return '#e9c77b';
   // Icône : marbre blanc et or
@@ -120,6 +121,8 @@ export function glowOf(card: CardFace): string {
 
 export function confettiColors(card: CardFace): string[] {
   if (card.variant === 'prime') return ['#f2b8cf', '#f6dc95', '#a8e6d4', '#a0cdd7', '#c9aee8', '#ffffff'];
+  // Animée : éclats de rubis
+  if (card.variant === 'anime') return ['#d4142f', '#ff4d5e', '#ff9aa5', '#ffe3e3', '#ffffff', '#b8001f'];
   // Icône : poussière d'étoiles, ivoire, or et bleu de nuit claire
   if (isIcon(ATHLETES_BY_ID[card.athleteId])) return ['#fff3c4', '#ffffff', '#f3dc9a', '#cfe3ff', '#e0c27a'];
   // Légendaire : feuilles d'or et de feu
@@ -130,7 +133,7 @@ export function confettiColors(card: CardFace): string[] {
 /** Ambiance de la révélation : lucioles (Épique), feuilles d'or (Légendaire), étoiles (Icône), pétales (Prime). */
 export function themeOf(card: CardFace): RevealTheme {
   if (card.variant === 'prime') return 'petales';
-  if (isIcon(ATHLETES_BY_ID[card.athleteId])) return 'etoiles';
+  if (card.variant === 'anime' || isIcon(ATHLETES_BY_ID[card.athleteId])) return 'etoiles';
   return tierOf(card) >= 4 ? 'feuilles' : 'lucioles';
 }
 
@@ -236,8 +239,9 @@ function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDon
   const [step, setStep] = useState(0);
   const confetti = useRef<ConfettiHandle>(null);
   const prime = card.variant === 'prime';
+  const anime = card.variant === 'anime';
   const icon = isIcon(athlete);
-  const title = prime ? 'PRIME' : icon ? 'ICÔNE' : rarity.name.toUpperCase();
+  const title = prime ? 'PRIME' : anime ? 'ANIMÉE' : icon ? 'ICÔNE' : rarity.name.toUpperCase();
   const photo = usePhoto(athlete);
   const silhouette = photo.src && photo.cutout ? photo.src : null;
   // étapes : 0 drapeau, 1 famille, 2 note, (2.5 silhouette si photo détourée), 3 carte
@@ -287,7 +291,7 @@ function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDon
 
   return (
     <div
-      className={`walkout walkout--${prime ? 'prime' : rarity.id} walkout--step-${step}`}
+      className={`walkout walkout--${prime || anime ? 'prime' : rarity.id}${anime ? ' walkout--anime' : ''} walkout--step-${step}`}
       style={{ ['--beam' as string]: glowOf(card) }}
       role="dialog"
       aria-modal="true"
@@ -440,7 +444,7 @@ export function PackOpening() {
 
   const cards = opening?.cards ?? [];
   // intensité de la déchirure : 0 commune → 4 légendaire, 5 Icône ou Prime (sans couleur : rien ne dévoile la carte)
-  const intensity = useMemo(() => Math.max(0, ...cards.map((c) => (c.variant === 'prime' ? 5 : tierOf(c)))), [cards]);
+  const intensity = useMemo(() => Math.max(0, ...cards.map((c) => (c.variant === 'prime' || c.variant === 'anime' ? 5 : tierOf(c)))), [cards]);
   // un fond différent à chaque ouverture
   const backdrop = useMemo(() => (opening ? pickBackdrop(opening.serie ?? 1) : null), [opening]);
 
