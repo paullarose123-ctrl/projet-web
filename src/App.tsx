@@ -33,7 +33,7 @@ import { NowPlaying } from './components/NowPlaying';
 import { accountsEnabled } from './account/supabase';
 import { Landscape } from './components/PackScene';
 import { SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
-import { SNOWCAP_TILE, SNOWDRIFT_TILE, SNOWGROUND_TILE, SapinMark } from './components/Noel';
+import { SNOWCAP_TILE, SNOWDRIFT_TILE, SNOWGROUND_TILE } from './components/Noel';
 import { Snowfall } from './components/Snowfall';
 
 const NAV: Array<{ id: Tab; label: string; icon: ReactNode }> = [
@@ -98,13 +98,11 @@ function Topbar() {
       <button type="button" className="brand" onClick={() => setTab('boosters')} aria-label="AnimalCards, retour aux boosters">
         <Logo className="brand__logo" />
         {/* sur téléphone, la feuille du logo devient une citrouille pendant Halloween, une calavera pendant le Jour des
-            morts, un petit sapin décoré à Noël */}
+            morts ; à Noël, le vrai logo reste */}
         {season === 'halloween' ? (
           <PumpkinMark className="brand__mark" />
         ) : season === 'muertos' ? (
           <CalaveraMark className="brand__mark" />
-        ) : season === 'noel' ? (
-          <SapinMark className="brand__mark" />
         ) : (
           <LogoMark className="brand__mark" />
         )}
