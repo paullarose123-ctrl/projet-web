@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../store/game';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { RARITIES, RARITY_ORDER } from '../engine/cards';
-import { ICON_PACK_FIRST, ICON_PACK_PRIME_CHANCE, SHOP_PACKS, iconOdds, iconPool, habitatOdds, isIconPack, primeOdds, primePool, reverseOdds, serieOdds, sportPack, type PackDef } from '../engine/packs';
+import { ICON_PACK_FIRST, ICON_PACK_PRIME_CHANCE, SHOP_PACKS, animeOdds, iconOdds, iconPool, habitatOdds, isIconPack, primeOdds, primePool, reverseOdds, serieOdds, sportPack, type PackDef } from '../engine/packs';
 import type { SportId } from '../engine/types';
 import { PackArt } from '../components/PackArt';
 import { Balles } from '../components/Balles';
@@ -38,6 +38,17 @@ function SerieShares({ pack }: { pack: PackDef }) {
   );
 }
 
+function AnimeeRow({ pack }: { pack: PackDef }) {
+  if (animeOdds(pack) <= 0) return null;
+  return (
+    <li className="rarity-row rarity-row--anime">
+      <span className="rarity-dot" />
+      <span>Version Animée (vidéo)</span>
+      <b>{percent(animeOdds(pack))}</b>
+    </li>
+  );
+}
+
 /** Pack Icônes : ce que donne chacune de ses trois cartes. */
 function IconPackOdds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
   const first = Object.entries(ICON_PACK_FIRST) as [keyof typeof RARITIES, number][];
@@ -57,6 +68,7 @@ function IconPackOdds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
               <b>{percent(odds / total)}</b>
             </li>
           ))}
+        <AnimeeRow pack={pack} />
       </ul>
       <p className="small muted">2e carte : une Légendaire, ou une version Prime</p>
       <ul>
@@ -106,6 +118,7 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
             <b>{percent(prime)}</b>
           </li>
         )}
+        <AnimeeRow pack={pack} />
         {iconOdds(pack) > 0 && (
           <li className="rarity-row rarity-row--icone">
             <span className="rarity-dot" />

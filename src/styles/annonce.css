@@ -1,0 +1,214 @@
+/* ───────────── Annonce de l'accueil : les cartes Animées de la Série 1 ─────────────
+   Le rubis du contour des cartes Animées, sur le fond de nuit des bannières de l'accueil. */
+
+.annonce-anim {
+  --annonce-w: 88px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 18px;
+  align-items: center;
+  padding: 24px 22px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 90, 110, 0.35);
+  background:
+    radial-gradient(60% 120% at 88% 50%, rgba(255, 77, 94, 0.18), transparent 70%),
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 140, 150, 0.08), transparent 60%),
+    linear-gradient(160deg, #2a0710, #12050b 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 225, 0.08), 0 18px 40px rgba(20, 0, 6, 0.45);
+}
+
+/* filet de cadre, comme sur les autres bannières */
+.annonce-anim::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border: 1px solid rgba(255, 190, 196, 0.14);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.annonce-anim__close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 200, 205, 0.2);
+  background: rgba(0, 0, 0, 0.3);
+  color: #ffd9dc;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.annonce-anim__text {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.annonce-anim .eyebrow {
+  color: #ff8a95;
+}
+
+.annonce-anim h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.6vw, 2.15rem);
+  background: linear-gradient(180deg, #fff5f5 30%, #ffb3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.3));
+}
+
+.annonce-anim__sub {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--text-dim);
+}
+
+.annonce-anim__sub b {
+  color: #ffd2d6;
+}
+
+.annonce-anim__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* bouton principal en rubis pastel, à plat comme les autres (sélecteur renforcé : il passe devant les couleurs des
+   fêtes) */
+.annonce-anim .annonce-anim__cta .btn.btn--primary:not(.btn--booster):not(.btn--booster-mx):not(.btn--booster-hv) {
+  --pastel: #ffa3ad;
+  --ink: #4d0612;
+  --edge: #c9405a;
+  background: var(--pastel);
+  color: var(--ink);
+  border-color: transparent;
+  text-shadow: none;
+  box-shadow: 0 4px 0 var(--edge), 0 10px 20px rgba(20, 0, 6, 0.4);
+}
+
+.annonce-anim .annonce-anim__cta .btn.btn--primary:not(.btn--booster):not(.btn--booster-mx):not(.btn--booster-hv):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pastel) 88%, #ffffff);
+  box-shadow: 0 6px 0 var(--edge), 0 14px 26px rgba(20, 0, 6, 0.45);
+}
+
+.annonce-anim__slot .card {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+}
+
+/* A · éventail : le texte, puis les cinq cartes en main */
+.annonce-anim__fan {
+  position: relative;
+  justify-self: center;
+  width: calc(var(--annonce-w) * 3.7);
+  height: calc(var(--annonce-w) * 1.7);
+}
+
+.annonce-anim__fan .annonce-anim__slot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--annonce-w) * 0.12);
+  margin-left: calc(var(--annonce-w) * -0.5);
+  z-index: calc(10 - var(--i) * var(--i));
+  transform-origin: 50% 120%;
+  transform: translateX(calc(var(--i) * var(--annonce-w) * 0.5)) rotate(calc(var(--i) * 8deg)) translateY(calc(var(--i) * var(--i) * 3px));
+}
+
+/* B · vitrine : le texte, puis les cinq cartes côte à côte */
+.annonce-anim--vitrine {
+  --annonce-w: 92px;
+  justify-items: center;
+  text-align: center;
+}
+
+.annonce-anim--vitrine .annonce-anim__text {
+  justify-items: center;
+}
+
+.annonce-anim--vitrine .annonce-anim__cta {
+  justify-content: center;
+}
+
+.annonce-anim__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* C · vedette : une grande carte qui passe d'une Animée à l'autre, à côté du texte */
+.annonce-anim--vedette {
+  --annonce-w: 150px;
+}
+
+.annonce-anim__vedette {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.annonce-anim__star {
+  filter: drop-shadow(0 0 18px rgba(255, 77, 94, 0.45));
+  animation: annonce-star-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes annonce-star-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-4deg) scale(0.94);
+  }
+}
+
+.annonce-anim__dots {
+  display: flex;
+  gap: 8px;
+}
+
+.annonce-anim__dots button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 200, 205, 0.3);
+  cursor: pointer;
+}
+
+.annonce-anim__dots .is-on {
+  background: #ff5a6e;
+  box-shadow: 0 0 8px rgba(255, 90, 110, 0.8);
+}
+
+@media (min-width: 760px) {
+  .annonce-anim {
+    --annonce-w: 120px;
+    grid-template-columns: 1fr auto;
+    padding: 28px 32px;
+  }
+
+  .annonce-anim--vitrine {
+    --annonce-w: 118px;
+    grid-template-columns: 1fr;
+  }
+
+  .annonce-anim--vedette {
+    --annonce-w: 168px;
+    grid-template-columns: auto 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .annonce-anim__star {
+    animation: none;
+  }
+}

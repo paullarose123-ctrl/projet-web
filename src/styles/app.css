@@ -1104,6 +1104,11 @@
   --dot: linear-gradient(135deg, #ffb6d5, #ffe0b0 35%, #b9efd6 65%, #c9c2ff);
 }
 
+/* Animée : le rubis de son contour */
+.rarity-row--anime {
+  --dot: linear-gradient(115deg, #b8001f, #ff4d5e 45%, #ffb3b8);
+}
+
 .rarity-row .meter__fill {
   background: var(--dot);
 }
