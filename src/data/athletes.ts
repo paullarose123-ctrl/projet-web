@@ -724,7 +724,6 @@ const MEXIQUE: Athlete[] = [
   x('caracara-de-guadalupe', 'Caracara de Guadalupe', 'rapaces', 'rapace-faucon', 'Île Guadalupe', 'MX', 40, 58, 'Accusé de tuer les chevreaux, il a été exterminé par les éleveurs de l’île Guadalupe ; les derniers ont été abattus en 1900 par un collectionneur.', { ...L('Caracara lutosa'), ...D(1900) }),
   x('colombe-de-socorro', 'Tourterelle de Socorro', 'oiseaux', 'oiseau-voyageur', 'Île Socorro', 'MX', 34, 40, 'Disparue de son île, Socorro, en 1972, chassée par les chats et privée de ses sous-bois par les moutons ; elle survit dans quelques élevages, en attendant d’y revenir.', { ...L('Zenaida graysoni'), ...D(1972) }),
   x('petrel-de-guadalupe', 'Pétrel de Guadalupe', 'oiseaux', 'oiseau-voyageur', 'Île Guadalupe', 'MX', 12, 30, 'Ce petit oiseau de mer nichait dans des terriers sur l’île Guadalupe ; les chats introduits l’ont fait disparaître.', { ...L('Hydrobates macrodactylus'), ...D(1912) }),
-  x('skiffia-dore', 'Skiffia doré', 'poissons', 'poisson-etrange', 'Rivière Teuchitlán, Jalisco', 'MX', 26, 24, 'Disparu de sa rivière en 1996, il a survécu en aquarium ; en 2022, 1 200 de ces poissons ont été relâchés dans le Teuchitlán.', { ...L('Skiffia francesae'), ...D(1996) }),
 ].map(mx);
 
 // ───────────────────────── SÉRIE 3 · HIVER ─────────────────────────

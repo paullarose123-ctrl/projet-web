@@ -112,11 +112,20 @@ export const SERIE3_RETIREES: Record<string, string> = {
  */
 const REVENUS = new Set(['phoque-moine-des-caraibes', 'grand-pingouin']);
 
+/**
+ * Espèces retirées de la Série 2 (Mexique) après sa sortie → espèce proche (sauvegardes < v24) : le skiffia doré, faute
+ * d'une belle photo, devient le cyprinodon de Catarina, autre petit poisson Icône du Mexique.
+ */
+export const SERIE2_RETIREES: Record<string, string> = {
+  'skiffia-dore': 'cyprinodon-de-catarina',
+};
+
 /** Identifiant actuel d'une carte qui a pu être enregistrée avant un remplacement. */
 export function currentAthleteId(id: string): string {
   const next = PREHISTOIRE_REMPLACEE[id] ?? (REVENUS.has(id) ? undefined : ICONES_REMPLACEES[id]) ?? id;
   const icon = ICONES_RETIREES[next] ?? next;
   const serie2 = SERIE2_REMPLACEES[icon] ?? icon;
-  const serie3 = SERIE3_RETIREES[serie2] ?? serie2;
+  const serie2b = SERIE2_RETIREES[serie2] ?? serie2;
+  const serie3 = SERIE3_RETIREES[serie2b] ?? serie2b;
   return SERIE1_RETIREES[serie3] ?? serie3;
 }

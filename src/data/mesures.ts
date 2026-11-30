@@ -538,7 +538,6 @@ export const MESURES: Record<string, Mesure> = {
   'characodon-arc-en-ciel': [0.005, 0.065, 'L', 3],
   'xenotoca-a-queue-rouge': [0.008, 0.07, 'L', 3],
   'grenouille-de-montezuma': [0.06, 0.1, 'L', 6],
-  'skiffia-dore': [0.004, 0.045, 'L', null],
   'raton-laveur-de-cozumel': [3, 0.85, 'L', 8],
   'souris-des-volcans': [0.05, 0.22, 'L', 1.5],
   'rat-kangourou-de-phillips': [0.06, 0.28, 'L', 3],

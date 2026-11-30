@@ -6139,19 +6139,6 @@
   ],
   "v": "d4b35568"
  },
- "skiffia-dore": {
-  "file": "skiffia-dore.webp",
-  "cutout": false,
-  "author": "saraalien1",
-  "license": "CC BY-NC 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "page": "https://www.inaturalist.org/photos/744223468",
-  "brut": [
-   1800,
-   1200
-  ],
-  "v": "cd71b033"
- },
  "souris": {
   "file": "souris.webp",
   "cutout": false,
