@@ -2114,5 +2114,23 @@
     "auteur": "Dougal Townsend",
     "licence": "CC BY-NC 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
-  }
+  },
+  "grand-pingouin": {
+    "url": "https://media.audubon.org/boa_illustration/plate-341-great-auk.jpg",
+    "page": "https://www.audubon.org/birds-of-america/great-auk",
+    "auteur": "John James Audubon",
+    "licence": "Public domain",
+    "licenceUrl": ""
+  },
+  "cormoran-de-pallas": "Extinctbirds1907 P39 Carbo perspicillatus0369.png",
+  "otarie-du-japon": {
+    "fichier": "Sea lion in Takeshima, Japan (June 1934).jpg",
+    "recadrage": [
+      0.03,
+      0,
+      0.72,
+      1
+    ]
+  },
+  "tarpan": "Kherson tarpan.jpg"
 }

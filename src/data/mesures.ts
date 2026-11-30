@@ -678,6 +678,10 @@ export const MESURES: Record<string, Mesure> = {
   samoyede: [25, 0.55, 'H', 13],
   malamute: [38, 0.64, 'H', 12],
   'cheval-yakoute': [450, 1.4, 'H', 25],
+  'grand-pingouin': [5, 0.85, 'H', null],
+  'cormoran-de-pallas': [6, 0.9, 'L', null],
+  'otarie-du-japon': [490, 2.4, 'L', null],
+  tarpan: [300, 1.3, 'H', null],
 };
 
 const SENS_LABEL: Record<Sens, string> = { L: 'Longueur', H: 'Hauteur', E: 'Envergure' };

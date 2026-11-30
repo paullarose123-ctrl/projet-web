@@ -563,9 +563,10 @@ async function download() {
  * retournée, et { "etendre": true, "miroir": true } retourne la photo avant de prolonger son fond uni.
  * { "etendre": true, "fond": "auto" | "#rrggbb", "marge": 0.05 } : la photo entière (animal photographié en studio sur
  * un fond uni qu'il touche), réduite d'une marge et centrée sur ce fond ("auto" = la couleur de son bord supérieur).
- * { "etendre": true, "place": 0.7, "bas": "miroir" } : la photo entière, avec "place" (0 à 1) du vide au-dessus et le
- * reste en dessous ; le haut prolonge sa rangée de bord (ciel ou neige unis), le bas aussi, ou son reflet avec "miroir"
- * (neige ou glace un peu texturée, où une rangée recopiée ferait des traits).
+ * { "etendre": true, "place": 0.7, "haut": "miroir", "bas": "miroir" } : la photo entière, avec "place" (0 à 1) du vide
+ * au-dessus et le reste en dessous ; chaque bord prolonge sa dernière rangée (ciel ou neige unis), son reflet avec
+ * "miroir" (neige, eau ou mur un peu texturés, où une rangée recopiée ferait des traits), ou sa couleur moyenne avec
+ * "uni" (ciel blanc et granuleux d'une vieille photo).
  */
 async function renderCard(id) {
   let raw = join(RAW_DIR, `${id}.jpg`);
@@ -580,7 +581,7 @@ async function renderCard(id) {
       raw = mirrored;
     }
     if (spec.etendre && spec.fond) return renderOnPlainBackground(raw, target, spec.fond, spec.marge ?? 0.05, W, H);
-    if (spec.etendre && typeof spec.place === 'number') return renderExtended(raw, target, spec.place, spec.bas, W, H);
+    if (spec.etendre && typeof spec.place === 'number') return renderExtended(raw, target, spec.place, spec.haut, spec.bas, W, H);
     spec = spec.corps ? { corps: spec.corps } : spec.etendre ? 'etendre' : spec.cadre;
   }
   if (spec && !Array.isArray(spec) && typeof spec === 'object' && spec.corps) {
@@ -626,15 +627,25 @@ async function renderCard(id) {
 }
 
 /** La photo entière dans la fenêtre, prolongée en haut ("place" du vide) et en bas (rangée recopiée, ou reflet). */
-async function renderExtended(raw, target, place, bas, W, H) {
+async function renderExtended(raw, target, place, haut, bas, W, H) {
   const front = await sharp(raw).resize(W, H, { fit: 'inside' }).toBuffer();
   const { width, height } = await sharp(front).metadata();
   const free = H - height;
   const top = Math.round(free * Math.min(1, Math.max(0, place)));
   const left = Math.floor((W - width) / 2);
-  const up = await sharp(front).extend({ top, left, right: W - width - left, extendWith: 'copy' }).toBuffer();
+  // "uni" : la couleur moyenne des rangées du bord (ciel blanc d'une vieille photo, qui recopiée ferait des traits)
+  const edge = async (y) => {
+    // stats() lit l'image d'entrée : la bande est d'abord extraite dans son propre tampon
+    const band = await sharp(front).extract({ left: 0, top: y, width, height: 2 }).toBuffer();
+    const { channels } = await sharp(band).stats();
+    // photo en niveaux de gris : un seul canal
+    const [r, g = r, b = r] = channels.slice(0, 3).map((c) => Math.round(c.mean));
+    return { r, g, b, alpha: 1 };
+  };
+  const fill = async (mode, y) => (mode === 'uni' ? { extendWith: 'background', background: await edge(y) } : { extendWith: mode === 'miroir' ? 'mirror' : 'copy' });
+  const up = await sharp(front).extend({ top, left, right: W - width - left, ...(await fill(haut, 0)) }).toBuffer();
   await sharp(up)
-    .extend({ bottom: free - top, extendWith: bas === 'miroir' ? 'mirror' : 'copy' })
+    .extend({ bottom: free - top, ...(await fill(bas, height - 2)) })
     .webp({ quality: 82 })
     .toFile(target);
 }

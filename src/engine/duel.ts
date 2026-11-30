@@ -143,7 +143,7 @@ const CONTINENT: Record<string, Continent> = Object.fromEntries(
     [
       ['afrique', 'BW CD CG CM DZ EG ET GA GH KE KM LR MA MG MU NA RW SC SD SO TZ ZA'],
       ['asie', 'BD CN ID IN IR JP KZ LK MN MY NP PH SA SY TH TW VN RU'],
-      ['europe', 'BE CH DE ES FI FR GB GB-ENG GB-SCT GB-WLS GR HR IE IS IT NL NO PL RO SI SE'],
+      ['europe', 'BE CH DE ES FI FR GB GB-ENG GB-SCT GB-WLS GR HR IE IS IT NL NO PL RO SI SE UA'],
       ['amerique', 'AR BO BR CA CL CO CR CU EC GT JM MX PA PE US GL'],
       ['oceanie', 'AU FJ MP NZ PG'],
     ] as Array<[Continent, string]>
@@ -349,7 +349,7 @@ function pondDesOeufs(e: Encyclo, a: Athlete): boolean {
 /** Oiseaux qui ne volent pas ; et parmi les autres animaux, ceux qui volent vraiment (planer ne compte pas). */
 const OISEAUX_COUREURS = new Set([
   'manchot-empereur', 'autruche', 'autruche-d-arabie', 'kiwi', 'casoar', 'emeu', 'emeu-de-king-island',
-  'hv-manchot-empereur', 'manchot-royal', 'manchot-adelie', 'manchot-a-jugulaire', 'gorfou-sauteur',
+  'hv-manchot-empereur', 'manchot-royal', 'manchot-adelie', 'manchot-a-jugulaire', 'gorfou-sauteur', 'grand-pingouin',
 ]);
 const VOLANTS = new Set([
   'vampire', 'pipistrelle', 'chauve-souris-des-agaves',

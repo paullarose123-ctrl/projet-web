@@ -3215,6 +3215,30 @@
       "miroir": true,
       "etendre": true,
       "place": 0.55
-    }
+    },
+    "grand-pingouin": {
+      "miroir": true,
+      "cadre": [
+        0.3,
+        0.5,
+        1
+      ]
+    },
+    "cormoran-de-pallas": [
+      0.5,
+      0.47,
+      1.15
+    ],
+    "otarie-du-japon": {
+      "etendre": true,
+      "place": 0.62,
+      "haut": "uni",
+      "bas": "miroir"
+    },
+    "tarpan": [
+      0.6,
+      0.5,
+      1
+    ]
   }
 }

@@ -847,6 +847,11 @@ const HIVER: Athlete[] = [
   x('samoyede', 'Samoyède', 'ferme', 'ferme-compagnon', 'Neige et maisons', 'RU', 52, 50, 'Les Nénètses de Sibérie l’élevaient pour garder les rennes et tirer les traîneaux ; il dormait sous la tente pour tenir chaud à la famille.', C),
   x('malamute', 'Malamute d’Alaska', 'ferme', 'ferme-trait', 'Neige et traîneaux', 'US', 50, 66, 'Plus lourd et plus fort que le husky, il tirait de lourdes charges sur la glace pour le peuple inupiat des Malemiut.', C),
   x('cheval-yakoute', 'Cheval yakoute', 'ferme', 'ferme-trait', 'Plaines gelées de la Iakoutie', 'RU', 40, 60, 'Il passe l’hiver dehors par −50 °C, sans écurie : il trouve l’herbe en grattant la neige avec ses sabots.', L('Equus caballus')),
+  // Icônes : espèces du froid disparues ; photos d'époque (noir et blanc) ou peintures pour celles jamais photographiées
+  x('grand-pingouin', 'Grand pingouin', 'oiseaux', 'oiseau-coureur', 'Îles de l’Atlantique Nord', 'IS', 66, 60, 'Le vrai « pingouin », qui ne volait pas ; les deux derniers ont été tués en 1844 sur l’îlot d’Eldey, en Islande, pour un collectionneur.', { ...L('Pinguinus impennis'), ...D(1844) }),
+  x('cormoran-de-pallas', 'Cormoran de Pallas', 'oiseaux', 'oiseau-voyageur', 'Îles du Commandeur', 'RU', 34, 46, 'Le plus grand des cormorans, presque incapable de voler, découvert par Steller en 1741 ; mangé par les chasseurs de fourrures, il a disparu vers 1850.', { ...L('Urile perspicillatus'), ...D(1850) }),
+  x('otarie-du-japon', 'Otarie du Japon', 'marins', 'marin-pinnipede', 'Côtes de la mer du Japon', 'JP', 44, 62, 'Elle vivait des côtes de la Corée à celles d’Hokkaidō ; chassée pour sa graisse et sa peau, et capturée pour les cirques, la dernière a été vue en 1974, près de l’île de Rebun.', { ...L('Zalophus japonicus'), ...D(1974) }),
+  x('tarpan', 'Tarpan', 'ongules', 'ongule-sprinteur', 'Steppes d’Europe de l’Est', 'UA', 46, 66, 'Le cheval sauvage d’Europe, gris souris à crinière noire, qui grattait la neige pour trouver l’herbe ; le dernier est mort en captivité en 1909.', { ...L('Equus ferus ferus'), ...D(1909) }),
 
 ].map(hv);
 
