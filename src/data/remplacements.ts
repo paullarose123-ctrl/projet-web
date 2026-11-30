@@ -102,7 +102,8 @@ export const SERIE3_RETIREES: Record<string, string> = {
   'otarie-du-japon': 'loutre-du-japon',
   'loup-des-malouines': 'loup-du-japon',
   'criquet-des-rocheuses': 'tetras-des-bruyeres',
-  'poisson-des-glaces': 'legine-antarctique',
+  'poisson-des-glaces': 'loup-atlantique',
+  'legine-antarctique': 'loup-atlantique',
   golomyanka: 'omble-chevalier',
   'calmar-colossal': 'meduse-a-criniere-de-lion',
 };

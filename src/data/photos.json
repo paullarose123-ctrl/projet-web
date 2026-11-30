@@ -463,7 +463,7 @@
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
   "page": "https://www.inaturalist.org/photos/474764155",
-  "v": "52f326cb"
+  "v": "cd722304"
  },
  "bilby": {
   "file": "bilby.webp",
@@ -1179,11 +1179,15 @@
  "chirou": {
   "file": "chirou.webp",
   "cutout": false,
-  "author": "pfaucher",
+  "author": "georgeyang",
   "license": "CC BY-NC 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "page": "https://www.inaturalist.org/photos/26678858",
-  "v": "26842dec"
+  "page": "https://www.inaturalist.org/photos/424078044",
+  "brut": [
+   2048,
+   1536
+  ],
+  "v": "9873398f"
  },
  "chirurgien-bleu": {
   "file": "chirurgien-bleu.webp",
@@ -3100,7 +3104,7 @@
    1800,
    2689
   ],
-  "v": "5ffd9659"
+  "v": "4661212d"
  },
  "hv-leopard-de-mer": {
   "file": "hv-leopard-de-mer.webp",
@@ -3460,15 +3464,6 @@
    1196
   ],
   "v": "afb588ff"
- },
- "legine-antarctique": {
-  "file": "legine-antarctique.webp",
-  "cutout": false,
-  "author": "Citron",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "page": "https://commons.wikimedia.org/wiki/File:Dissostichus_mawsoni.jpg",
-  "v": "d6de6dda"
  },
  "lemming": {
   "file": "lemming.webp",
@@ -5043,15 +5038,15 @@
  "phoque-a-capuchon": {
   "file": "phoque-a-capuchon.webp",
   "cutout": false,
-  "author": "Justin Hofman",
+  "author": "Sihan (Max) Chen",
   "license": "CC BY-NC 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "page": "https://www.inaturalist.org/photos/363849010",
+  "page": "https://www.inaturalist.org/photos/535288097",
   "brut": [
-   1664,
-   1664
+   2048,
+   1366
   ],
-  "v": "885e75e9"
+  "v": "57bdf0d0"
  },
  "phoque-barbu": {
   "file": "phoque-barbu.webp",
@@ -5078,15 +5073,15 @@
  "phoque-de-weddell": {
   "file": "phoque-de-weddell.webp",
   "cutout": false,
-  "author": "Vassil Tzvetanov",
-  "license": "CC BY 2.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Curious_Weddel_Seal.jpg",
+  "author": "Dougal Townsend",
+  "license": "CC BY-NC 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+  "page": "https://www.inaturalist.org/photos/6200350",
   "brut": [
-   640,
-   480
+   2048,
+   1365
   ],
-  "v": "a1cf8f70"
+  "v": "99295e05"
  },
  "phoque-du-baikal": {
   "file": "phoque-du-baikal.webp",
@@ -5095,7 +5090,7 @@
   "license": "CC BY-NC 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
   "page": "https://www.inaturalist.org/photos/598723181",
-  "v": "5615bf9b"
+  "v": "8ec04f23"
  },
  "phoque-du-groenland": {
   "file": "phoque-du-groenland.webp",
@@ -5113,7 +5108,7 @@
   "license": "CC BY-NC 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
   "page": "https://www.inaturalist.org/photos/621977784",
-  "v": "d3d95096"
+  "v": "e4222048"
  },
  "phoque-moine-des-caraibes": {
   "file": "phoque-moine-des-caraibes.webp",

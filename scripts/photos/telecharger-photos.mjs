@@ -563,6 +563,9 @@ async function download() {
  * retournée, et { "etendre": true, "miroir": true } retourne la photo avant de prolonger son fond uni.
  * { "etendre": true, "fond": "auto" | "#rrggbb", "marge": 0.05 } : la photo entière (animal photographié en studio sur
  * un fond uni qu'il touche), réduite d'une marge et centrée sur ce fond ("auto" = la couleur de son bord supérieur).
+ * { "etendre": true, "place": 0.7, "bas": "miroir" } : la photo entière, avec "place" (0 à 1) du vide au-dessus et le
+ * reste en dessous ; le haut prolonge sa rangée de bord (ciel ou neige unis), le bas aussi, ou son reflet avec "miroir"
+ * (neige ou glace un peu texturée, où une rangée recopiée ferait des traits).
  */
 async function renderCard(id) {
   let raw = join(RAW_DIR, `${id}.jpg`);
@@ -577,6 +580,7 @@ async function renderCard(id) {
       raw = mirrored;
     }
     if (spec.etendre && spec.fond) return renderOnPlainBackground(raw, target, spec.fond, spec.marge ?? 0.05, W, H);
+    if (spec.etendre && typeof spec.place === 'number') return renderExtended(raw, target, spec.place, spec.bas, W, H);
     spec = spec.corps ? { corps: spec.corps } : spec.etendre ? 'etendre' : spec.cadre;
   }
   if (spec && !Array.isArray(spec) && typeof spec === 'object' && spec.corps) {
@@ -617,6 +621,20 @@ async function renderCard(id) {
   await sharp(raw)
     .extract({ left, top, width: Math.round(Math.min(cw, width - left)), height: Math.round(Math.min(ch, height - top)) })
     .resize(W, H, { fit: 'cover' })
+    .webp({ quality: 82 })
+    .toFile(target);
+}
+
+/** La photo entière dans la fenêtre, prolongée en haut ("place" du vide) et en bas (rangée recopiée, ou reflet). */
+async function renderExtended(raw, target, place, bas, W, H) {
+  const front = await sharp(raw).resize(W, H, { fit: 'inside' }).toBuffer();
+  const { width, height } = await sharp(front).metadata();
+  const free = H - height;
+  const top = Math.round(free * Math.min(1, Math.max(0, place)));
+  const left = Math.floor((W - width) / 2);
+  const up = await sharp(front).extend({ top, left, right: W - width - left, extendWith: 'copy' }).toBuffer();
+  await sharp(up)
+    .extend({ bottom: free - top, extendWith: bas === 'miroir' ? 'mirror' : 'copy' })
     .webp({ quality: 82 })
     .toFile(target);
 }

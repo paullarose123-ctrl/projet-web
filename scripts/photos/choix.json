@@ -1751,9 +1751,9 @@
     "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
   "chirou": {
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/26678858/original.jpeg",
-    "page": "https://www.inaturalist.org/photos/26678858",
-    "auteur": "pfaucher",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/424078044/original.jpeg",
+    "page": "https://www.inaturalist.org/photos/424078044",
+    "auteur": "georgeyang",
     "licence": "CC BY-NC 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
   },
@@ -1765,9 +1765,9 @@
     "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
   "phoque-a-capuchon": {
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/363849010/original.jpg",
-    "page": "https://www.inaturalist.org/photos/363849010",
-    "auteur": "Justin Hofman",
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/535288097/original.jpg",
+    "page": "https://www.inaturalist.org/photos/535288097",
+    "auteur": "Sihan (Max) Chen",
     "licence": "CC BY-NC 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
   },
@@ -2107,6 +2107,12 @@
     "licence": "CC BY 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "legine-antarctique": "Dissostichus mawsoni.jpg",
-  "habitat-hv-laponie": "Palkaskero in Muonio, Finland, 2019 January.jpg"
+  "habitat-hv-laponie": "Palkaskero in Muonio, Finland, 2019 January.jpg",
+  "phoque-de-weddell": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/6200350/original.jpg",
+    "page": "https://www.inaturalist.org/photos/6200350",
+    "auteur": "Dougal Townsend",
+    "licence": "CC BY-NC 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
+  }
 }

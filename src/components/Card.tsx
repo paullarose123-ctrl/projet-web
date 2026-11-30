@@ -36,6 +36,8 @@ interface CardProps {
   style?: CSSProperties;
   /** affiche la carte dans le style d'une autre série (maquettes des séries à venir) */
   serie?: number;
+  /** carte animée : une courte vidéo en boucle à la place de la photo (sources : mp4, et webm plus léger) */
+  video?: { mp4: string; webm?: string };
 }
 
 /** Taille du nom : le serif est plus large qu'une police condensée, on réduit pour les noms longs. */
@@ -282,7 +284,7 @@ function Greca() {
   );
 }
 
-export const Card = memo(function Card({ card, size = 'md', tilt = false, locked = false, hideFacts = false, onClick, className = '', style, serie }: CardProps) {
+export const Card = memo(function Card({ card, size = 'md', tilt = false, locked = false, hideFacts = false, onClick, className = '', style, serie, video }: CardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -408,6 +410,12 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
               {habitat && !showPhoto ? (
                 // en attendant sa photo, un Habitat montre son paysage peint
                 <PackScene scene={habitat.scene} seed={athlete.id} className="card__landscape" shade={false} />
+              ) : showPhoto && video ? (
+                // carte animée : la vidéo en boucle, muette, la photo en attendant qu'elle charge
+                <video className="card__photo card__video" poster={photo.src} autoPlay muted loop playsInline preload="auto" draggable={false}>
+                  {video.webm && <source src={video.webm} type="video/webm" />}
+                  <source src={video.mp4} type="video/mp4" />
+                </video>
               ) : showPhoto ? (
                 <img className="card__photo" src={photo.src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPhotoFailed(true)} />
               ) : (
