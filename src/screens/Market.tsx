@@ -109,7 +109,9 @@ function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }
   const setTab = useUi((s) => s.setTab);
   const q = normalize(filters.query.trim());
   const results = active
-    .filter((l) => l.sellerId !== me && l.expiresAt > now && matchesFilters(l.card, l.price, filters, q))
+    // ses propres annonces sont dans « Mes ventes », sauf les ventes du jeu (vente flash AnimalCards, déjà réglées pour le
+    // vendeur), visibles par tous, même par le compte qui les a déposées
+    .filter((l) => (l.sellerId !== me || l.sellerDone) && l.expiresAt > now && matchesFilters(l.card, l.price, filters, q))
     .sort((a, b) => (filters.sort === 'price-asc' ? a.price - b.price : filters.sort === 'price-desc' ? b.price - a.price : b.createdAt - a.createdAt));
   return (
     <section className="market-section" aria-labelledby="online-title">
@@ -133,7 +135,7 @@ function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }
       ) : (
         <ul className="listings">
           {results.slice(0, 60).map((listing) => (
-            <OnlineRow key={listing.id} listing={listing} now={now} />
+            <OnlineRow key={listing.id} listing={listing} now={now} mine={listing.sellerId === me} />
           ))}
         </ul>
       )}
