@@ -463,6 +463,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
         {hiver && <Ferns />}
         <div className="card__holo" aria-hidden="true" />
         <div className="card__shine" aria-hidden="true" />
+        {/* Prime et Reverse : un reflet de lumière balaie la carte de temps en temps (voir card.css) */}
+        {(prime || reverse) && <div className="card__glint" aria-hidden="true" />}
       </div>
     </div>
   );

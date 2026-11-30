@@ -1712,6 +1712,12 @@
   contain-intrinsic-size: 140px 200px;
 }
 
+/* une Prime ou une Reverse : son halo et ses étincelles débordent de la case (que content-visibility couperait) */
+.card-cell:has(.card.is-prime, .card.is-reverse) {
+  content-visibility: visible;
+  z-index: 1;
+}
+
 .count-badge,
 .team-badge,
 .lock-badge {
