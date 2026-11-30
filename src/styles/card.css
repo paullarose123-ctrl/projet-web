@@ -384,29 +384,29 @@
 
 .card.is-prime::before {
   box-shadow:
-    0 0 1em 0.5em rgba(255, 240, 210, 0.95),
-    0 -0.7em 3.2em 1.2em rgba(255, 140, 205, 0.85),
-    0.9em 0.3em 3.2em 1.2em rgba(160, 182, 255, 0.85),
-    -0.9em 0.6em 3.2em 1.2em rgba(255, 206, 120, 0.9);
+    0 0 0.7em 0.25em rgba(255, 240, 210, 0.6),
+    0 -0.5em 2.2em 0.6em rgba(255, 140, 205, 0.5),
+    0.6em 0.2em 2.2em 0.6em rgba(160, 182, 255, 0.5),
+    -0.6em 0.4em 2.2em 0.6em rgba(255, 206, 120, 0.55);
 }
 
 .card.is-reverse::before {
   box-shadow:
-    0 0 1em 0.5em rgba(255, 255, 255, 0.9),
-    -0.9em -0.6em 3.2em 1.2em rgba(255, 140, 195, 0.85),
-    0.9em -0.6em 3.2em 1.2em rgba(120, 190, 255, 0.85),
-    0.9em 0.8em 3.2em 1.2em rgba(170, 135, 255, 0.85),
-    -0.9em 0.8em 3.2em 1.2em rgba(110, 222, 165, 0.85);
+    0 0 0.7em 0.25em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.2em 0.6em rgba(255, 140, 195, 0.5),
+    0.6em -0.4em 2.2em 0.6em rgba(120, 190, 255, 0.5),
+    0.6em 0.5em 2.2em 0.6em rgba(170, 135, 255, 0.5),
+    -0.6em 0.5em 2.2em 0.6em rgba(110, 222, 165, 0.5);
 }
 
 @keyframes card-aura {
   from {
-    opacity: 0.6;
-    transform: scale(0.98);
+    opacity: 0.55;
+    transform: scale(0.99);
   }
   to {
-    opacity: 1;
-    transform: scale(1.03);
+    opacity: 0.95;
+    transform: scale(1.015);
   }
 }
 
@@ -415,14 +415,14 @@
 .card.is-reverse::after {
   content: '';
   position: absolute;
-  inset: -1.6em;
+  inset: -1.1em;
   z-index: 3;
   pointer-events: none;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 5% 5% / 3em 3em,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 98% 18% / 2em 2em,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 1% 74% / 1.8em 1.8em,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 95% 97% / 2.6em 2.6em;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 5% 5% / 2em 2em,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 98% 18% / 1.3em 1.3em,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 1% 74% / 1.2em 1.2em,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0 -10Q0 0 10 0Q0 0 0 10Q0 0 -10 0Q0 0 0 -10Z' fill='%23fffaf0'/%3E%3Ccircle r='2.2' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 95% 97% / 1.7em 1.7em;
   filter: drop-shadow(0 0 0.3em rgba(255, 236, 180, 0.95));
   animation: card-sparkle 1.9s ease-in-out infinite alternate;
 }
@@ -434,11 +434,11 @@
 
 @keyframes card-sparkle {
   from {
-    opacity: 0.15;
+    opacity: 0;
     transform: scale(0.96);
   }
   to {
-    opacity: 1;
+    opacity: 0.7;
     transform: scale(1.02);
   }
 }
@@ -460,21 +460,21 @@
   bottom: -20%;
   left: 0;
   width: 46%;
-  background: linear-gradient(100deg, transparent 18%, rgba(255, 255, 255, 0.15) 34%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0.15) 66%, transparent 82%);
+  background: linear-gradient(100deg, transparent 22%, rgba(255, 255, 255, 0.08) 36%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.08) 64%, transparent 78%);
   transform: translateX(-170%) skewX(-14deg);
-  animation: card-glint 4s ease-in-out infinite;
+  animation: card-glint 6.5s ease-in-out infinite;
 }
 
 .card.is-reverse .card__glint::before {
-  background: linear-gradient(100deg, transparent 15%, rgba(255, 170, 215, 0.35) 32%, rgba(255, 255, 255, 0.85) 50%, rgba(160, 205, 255, 0.4) 66%, transparent 84%);
-  animation-delay: -2s;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 170, 215, 0.16) 34%, rgba(255, 255, 255, 0.4) 50%, rgba(160, 205, 255, 0.18) 64%, transparent 80%);
+  animation-delay: -3.2s;
 }
 
 @keyframes card-glint {
   0% {
     transform: translateX(-170%) skewX(-14deg);
   }
-  40%,
+  28%,
   100% {
     transform: translateX(330%) skewX(-14deg);
   }
