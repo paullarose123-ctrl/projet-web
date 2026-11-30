@@ -584,7 +584,6 @@ export const POPULATIONS: Record<string, number> = {
   'omble-chevalier': 100_000_000,
   lompe: 100_000_000,
   'loup-atlantique': 10_000_000,
-  'legine-antarctique': 10_000_000,
   'hv-harfang': 28_000,
   'pygargue-de-steller': 4_000,
   gerfaut: 20_000,

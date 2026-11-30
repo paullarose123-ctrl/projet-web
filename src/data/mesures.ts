@@ -634,7 +634,6 @@ export const MESURES: Record<string, Mesure> = {
   'omble-chevalier': [2, 0.6, 'L', 20],
   lompe: [5, 0.5, 'L', 13],
   'loup-atlantique': [15, 1.5, 'L', 20],
-  'legine-antarctique': [100, 2, 'L', 50],
   'hv-harfang': [2, 1.5, 'E', 10],
   'pygargue-de-steller': [7, 2.4, 'E', 25],
   gerfaut: [1.7, 1.3, 'E', 15],

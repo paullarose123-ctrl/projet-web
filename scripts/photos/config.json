@@ -2794,11 +2794,11 @@
       ]
     },
     "bharal": {
-      "corps": [
-        0.34,
-        0.18,
-        0.98,
-        0.88
+      "miroir": true,
+      "cadre": [
+        0.44,
+        0.5,
+        1
       ]
     },
     "hv-phoque-du-groenland": {
@@ -2849,12 +2849,9 @@
       ]
     },
     "phoque-du-saimaa": {
-      "corps": [
-        0.08,
-        0.3,
-        0.9,
-        0.98
-      ]
+      "etendre": true,
+      "place": 0.72,
+      "bas": "miroir"
     },
     "hv-macaque-japonais": {
       "corps": [
@@ -2951,14 +2948,11 @@
         0.92
       ]
     },
-    "chirou": {
-      "corps": [
-        0.22,
-        0.12,
-        0.9,
-        0.95
-      ]
-    },
+    "chirou": [
+      0.5,
+      0.5,
+      1
+    ],
     "otarie-a-fourrure-antarctique": [
       0.6,
       0.5,
@@ -3096,9 +3090,9 @@
       1
     ],
     "hv-husky": [
-      0.35,
-      0.72,
-      1.6
+      0.32,
+      0.7,
+      1.25
     ],
     "samoyede": [
       0.5,
@@ -3142,9 +3136,9 @@
       ]
     },
     "phoque-du-baikal": [
-      0.37,
       0.5,
-      1
+      0.48,
+      1.2
     ],
     "plongeon-imbrin": [
       0.52,
@@ -3187,11 +3181,6 @@
       0.5,
       1.6
     ],
-    "legine-antarctique": [
-      0.74,
-      0.5,
-      1
-    ],
     "habitat-hv-laponie": [
       0.5,
       0.5,
@@ -3216,6 +3205,16 @@
       0.6,
       0.5,
       1
-    ]
+    ],
+    "phoque-de-weddell": [
+      0.47,
+      0.5,
+      1
+    ],
+    "phoque-a-capuchon": {
+      "miroir": true,
+      "etendre": true,
+      "place": 0.55
+    }
   }
 }
