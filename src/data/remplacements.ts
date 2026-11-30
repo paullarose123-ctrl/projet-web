@@ -93,13 +93,11 @@ export const SERIE2_REMPLACEES: Record<string, string> = {
 
 /**
  * Cartes de la Série 3 (Hiver) retirées avant sa sortie, faute de vraie photo (page d'aperçu seulement) : ses Icônes
- * deviennent une Icône de la Série 1, les autres une espèce de l'hiver de la même famille. Le grand pingouin, revenu
- * un temps dans cette série, redevient le canard des Mariannes (ICONES_REMPLACEES).
+ * deviennent une Icône de la Série 1, les autres une espèce de l'hiver de la même famille. Le cormoran de Pallas et
+ * l'otarie du Japon en sont sortis : ils sont revenus comme Icônes de la série, avec le grand pingouin (REVENUS).
  */
 export const SERIE3_RETIREES: Record<string, string> = {
-  'cormoran-de-pallas': 'canard-des-mariannes',
   'canard-du-labrador': 'canard-des-mariannes',
-  'otarie-du-japon': 'loutre-du-japon',
   'loup-des-malouines': 'loup-du-japon',
   'criquet-des-rocheuses': 'tetras-des-bruyeres',
   'poisson-des-glaces': 'loup-atlantique',
@@ -108,14 +106,26 @@ export const SERIE3_RETIREES: Record<string, string> = {
   'calmar-colossal': 'meduse-a-criniere-de-lion',
 };
 
-/** Retiré du jeu puis revenu : le phoque moine des Caraïbes est redevenu une Icône dans la Série 2. */
-const REVENUS = new Set(['phoque-moine-des-caraibes']);
+/**
+ * Retirés du jeu puis revenus : le phoque moine des Caraïbes est redevenu une Icône dans la Série 2, le grand pingouin
+ * dans la Série 3 (avec le cormoran de Pallas et l'otarie du Japon, sortis de SERIE3_RETIREES).
+ */
+const REVENUS = new Set(['phoque-moine-des-caraibes', 'grand-pingouin']);
+
+/**
+ * Espèces retirées de la Série 2 (Mexique) après sa sortie → espèce proche (sauvegardes < v24) : le skiffia doré, faute
+ * d'une belle photo, devient le cyprinodon de Catarina, autre petit poisson Icône du Mexique.
+ */
+export const SERIE2_RETIREES: Record<string, string> = {
+  'skiffia-dore': 'cyprinodon-de-catarina',
+};
 
 /** Identifiant actuel d'une carte qui a pu être enregistrée avant un remplacement. */
 export function currentAthleteId(id: string): string {
   const next = PREHISTOIRE_REMPLACEE[id] ?? (REVENUS.has(id) ? undefined : ICONES_REMPLACEES[id]) ?? id;
   const icon = ICONES_RETIREES[next] ?? next;
   const serie2 = SERIE2_REMPLACEES[icon] ?? icon;
-  const serie3 = SERIE3_RETIREES[serie2] ?? serie2;
+  const serie2b = SERIE2_RETIREES[serie2] ?? serie2;
+  const serie3 = SERIE3_RETIREES[serie2b] ?? serie2b;
   return SERIE1_RETIREES[serie3] ?? serie3;
 }

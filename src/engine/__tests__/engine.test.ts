@@ -89,7 +89,9 @@ describe('boosters', () => {
     // le phoque moine des Caraïbes, revenu en Icône de la Série 2, reste lui-même ; les espèces retirées de la Série 2
     // avant sa sortie deviennent leur remplaçante
     expect(currentFace({ athleteId: 'phoque-moine-des-caraibes', variant: 'base' }).athleteId).toBe('phoque-moine-des-caraibes');
-    expect(currentFace({ athleteId: 'quiscale-a-bec-fin', variant: 'base' }).athleteId).toBe('skiffia-dore');
+    expect(currentFace({ athleteId: 'quiscale-a-bec-fin', variant: 'base' }).athleteId).toBe('cyprinodon-de-catarina');
+    // le skiffia doré, retiré de la Série 2 après sa sortie, devient le cyprinodon de Catarina
+    expect(currentFace({ athleteId: 'skiffia-dore', variant: 'base' }).athleteId).toBe('cyprinodon-de-catarina');
     expect(currentFace({ athleteId: 'totoaba', variant: 'base' }).athleteId).toBe('xenotoca-a-queue-rouge');
     const zebre = ATHLETES_BY_ID.zebre;
     expect(baseValueOf(zebre, 'reverse')).toBeGreaterThan(baseValueOf(zebre));

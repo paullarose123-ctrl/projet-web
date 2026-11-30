@@ -2677,14 +2677,6 @@
       0.42,
       1.2
     ],
-    "skiffia-dore": {
-      "corps": [
-        0.27,
-        0.38,
-        0.79,
-        0.74
-      ]
-    },
     "granatelle-multicolore": {
       "corps": [
         0.19,
@@ -3215,6 +3207,25 @@
       "miroir": true,
       "etendre": true,
       "place": 0.55
+    },
+    "grand-pingouin": {
+      "miroir": true,
+      "cadre": [
+        0.3,
+        0.5,
+        1
+      ]
+    },
+    "cormoran-de-pallas": [
+      0.5,
+      0.47,
+      1.15
+    ],
+    "otarie-du-japon": {
+      "etendre": true,
+      "place": 0.6,
+      "haut": "uni",
+      "bas": "miroir"
     }
   }
 }

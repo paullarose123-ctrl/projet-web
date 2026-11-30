@@ -1506,6 +1506,19 @@
   "page": "https://commons.wikimedia.org/wiki/File:Towerrabe.png",
   "v": "165fe74a"
  },
+ "cormoran-de-pallas": {
+  "file": "cormoran-de-pallas.webp",
+  "cutout": false,
+  "author": "John Gerrard Keulemans",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Extinctbirds1907_P39_Carbo_perspicillatus0369.png",
+  "brut": [
+   1800,
+   2546
+  ],
+  "v": "8d202dba"
+ },
  "couleuvre": {
   "file": "couleuvre.webp",
   "cutout": false,
@@ -2351,6 +2364,19 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
   "page": "https://www.inaturalist.org/photos/754512898",
   "v": "bad43366"
+ },
+ "grand-pingouin": {
+  "file": "grand-pingouin.webp",
+  "cutout": false,
+  "author": "John James Audubon",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "page": "https://www.audubon.org/birds-of-america/great-auk",
+  "brut": [
+   3000,
+   1769
+  ],
+  "v": "881a9b4f"
  },
  "grand-tetras": {
   "file": "grand-tetras.webp",
@@ -4642,6 +4668,19 @@
   "page": "https://www.inaturalist.org/photos/354563509",
   "v": "5fe1e017"
  },
+ "otarie-du-japon": {
+  "file": "otarie-du-japon.webp",
+  "cutout": false,
+  "author": "Auteur inconnu (1934)",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Sea_lion_in_Takeshima,_Japan_(June_1934).jpg",
+  "brut": [
+   640,
+   426
+  ],
+  "v": "f4c2492f"
+ },
  "otocyon": {
   "file": "otocyon.webp",
   "cutout": false,
@@ -6099,19 +6138,6 @@
    1350
   ],
   "v": "d4b35568"
- },
- "skiffia-dore": {
-  "file": "skiffia-dore.webp",
-  "cutout": false,
-  "author": "saraalien1",
-  "license": "CC BY-NC 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "page": "https://www.inaturalist.org/photos/744223468",
-  "brut": [
-   1800,
-   1200
-  ],
-  "v": "cd71b033"
  },
  "souris": {
   "file": "souris.webp",

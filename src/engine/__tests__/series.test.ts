@@ -27,11 +27,11 @@ describe('Série 2 · Mexique', () => {
   };
   const PAID = [...SHOP_PACKS, sportPack('felins', SPORTS.felins.name)];
 
-  it('compte 116 cartes : espèces, Icônes et Habitats', () => {
+  it('compte 115 cartes : espèces, Icônes et Habitats (le skiffia doré retiré)', () => {
     const cards = cardsOfSerie(2);
-    expect(cards.length).toBe(116);
+    expect(cards.length).toBe(115);
     expect(cards.filter((a) => a.habitat).length).toBe(6);
-    expect(cards.filter((a) => a.retired && !a.habitat).length).toBe(6);
+    expect(cards.filter((a) => a.retired && !a.habitat).length).toBe(5);
     expect(new Set(ATHLETES.map((a) => a.id)).size).toBe(ATHLETES.length);
   });
 
@@ -82,7 +82,7 @@ describe('Série 2 · Mexique', () => {
     expect(freePackOf(2, OCT_31)).toBe(FREE_PACK);
     expect(freePackOf(2, NOV_1)).toBe(FREE_PACK_MEXIQUE);
     expect(releasedAthletes(OCT_31).some((a) => serieOf(a) === 2)).toBe(false);
-    expect(releasedAthletes(NOV_1).filter((a) => serieOf(a) === 2).length).toBe(116);
+    expect(releasedAthletes(NOV_1).filter((a) => serieOf(a) === 2).length).toBe(115);
     const before = createMarket(OCT_31, mulberry32(3));
     expect(before.listings.every((l) => serieOf(ATHLETES_BY_ID[l.card.athleteId]) === 1)).toBe(true);
   });
@@ -109,7 +109,7 @@ describe('Série 3 · Hiver', () => {
     expect(freePackOf(3, NOV_30)).toBe(FREE_PACK);
     expect(freePackOf(3, DEC_1)).toBe(FREE_PACK_HIVER);
     expect(releasedAthletes(NOV_30).some((a) => serieOf(a) === 3)).toBe(false);
-    expect(releasedAthletes(DEC_1).filter((a) => serieOf(a) === 3).length).toBe(100);
+    expect(releasedAthletes(DEC_1).filter((a) => serieOf(a) === 3).length).toBe(103);
   });
 
   it('avant sa sortie, aucun booster ne donne ses cartes ; ensuite, son booster ne donne qu’elles et les packs mêlent les trois séries', () => {
@@ -123,7 +123,7 @@ describe('Série 3 · Hiver', () => {
     for (const pack of PAID) expect(seriesFrom(pack, rng), pack.id).toEqual([1, 2, 3]);
   });
 
-  it('le Pack Icônes donne aussi des cartes de l’Hiver dès sa sortie (ses deux premières cartes : l’Hiver n’a pas d’Icône)', () => {
+  it('le Pack Icônes donne aussi les cartes et les Icônes de l’Hiver dès sa sortie', () => {
     const icones = SHOP_PACKS.find((pack) => pack.id === 'icones')!;
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOV_30);
@@ -131,14 +131,16 @@ describe('Série 3 · Hiver', () => {
     vi.setSystemTime(DEC_1);
     expect(serieOdds(icones, 3)).toBeGreaterThan(0.03);
     expect(seriesFrom(icones, mulberry32(9))).toEqual([1, 2, 3]);
-    for (let i = 0; i < 200; i++) expect(ATHLETES_BY_ID[openPack(icones, mulberry32(i))[2].athleteId].retired).toBeTruthy();
+    const thirds = Array.from({ length: 400 }, (_, i) => ATHLETES_BY_ID[openPack(icones, mulberry32(i))[2].athleteId]);
+    for (const card of thirds) expect(card.retired).toBeTruthy();
+    expect(thirds.some((card) => serieOf(card) === 3)).toBe(true);
   });
 
-  it('compte 100 cartes : des espèces et des Habitats, sans Icône', () => {
+  it('compte 103 cartes : des espèces, 3 Icônes et 6 Habitats', () => {
     const cards = cardsOfSerie(3);
-    expect(cards.length).toBe(100);
+    expect(cards.length).toBe(103);
     expect(cards.filter((a) => a.habitat).length).toBe(6);
-    expect(cards.filter((a) => a.retired && !a.habitat).length).toBe(0);
+    expect(cards.filter((a) => a.retired && !a.habitat).length).toBe(3);
     expect(new Set(ATHLETES.map((a) => a.id)).size).toBe(ATHLETES.length);
   });
 
@@ -166,7 +168,7 @@ describe('Série 3 · Hiver', () => {
 
   it('numérote ses cartes G1, G2…', () => {
     const numbers = cardsOfSerie(3).map((a) => collectionNumber(a));
-    expect(new Set(numbers).size).toBe(100);
+    expect(new Set(numbers).size).toBe(103);
     expect(numbers.every((n) => /^G\d+$/.test(n))).toBe(true);
   });
 });

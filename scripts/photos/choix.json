@@ -1570,13 +1570,6 @@
   },
   "singe-hurleur": "Mantled howler monkey and baby (81337)2.jpg",
   "singe-hurleur-noir": "Alouatta pigra 256798434.jpg",
-  "skiffia-dore": {
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/744223468/original.jpg",
-    "page": "https://www.inaturalist.org/photos/744223468",
-    "auteur": "saraalien1",
-    "licence": "CC BY-NC 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
-  },
   "souris": "Maus außer Haus.JPG",
   "souris-des-volcans": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/75234980/original.jpeg",
@@ -2114,5 +2107,14 @@
     "auteur": "Dougal Townsend",
     "licence": "CC BY-NC 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
-  }
+  },
+  "grand-pingouin": {
+    "url": "https://media.audubon.org/boa_illustration/plate-341-great-auk.jpg",
+    "page": "https://www.audubon.org/birds-of-america/great-auk",
+    "auteur": "John James Audubon",
+    "licence": "Public domain",
+    "licenceUrl": ""
+  },
+  "cormoran-de-pallas": "Extinctbirds1907 P39 Carbo perspicillatus0369.png",
+  "otarie-du-japon": "Sea lion in Takeshima, Japan (June 1934).jpg"
 }

@@ -724,7 +724,6 @@ const MEXIQUE: Athlete[] = [
   x('caracara-de-guadalupe', 'Caracara de Guadalupe', 'rapaces', 'rapace-faucon', 'Île Guadalupe', 'MX', 40, 58, 'Accusé de tuer les chevreaux, il a été exterminé par les éleveurs de l’île Guadalupe ; les derniers ont été abattus en 1900 par un collectionneur.', { ...L('Caracara lutosa'), ...D(1900) }),
   x('colombe-de-socorro', 'Tourterelle de Socorro', 'oiseaux', 'oiseau-voyageur', 'Île Socorro', 'MX', 34, 40, 'Disparue de son île, Socorro, en 1972, chassée par les chats et privée de ses sous-bois par les moutons ; elle survit dans quelques élevages, en attendant d’y revenir.', { ...L('Zenaida graysoni'), ...D(1972) }),
   x('petrel-de-guadalupe', 'Pétrel de Guadalupe', 'oiseaux', 'oiseau-voyageur', 'Île Guadalupe', 'MX', 12, 30, 'Ce petit oiseau de mer nichait dans des terriers sur l’île Guadalupe ; les chats introduits l’ont fait disparaître.', { ...L('Hydrobates macrodactylus'), ...D(1912) }),
-  x('skiffia-dore', 'Skiffia doré', 'poissons', 'poisson-etrange', 'Rivière Teuchitlán, Jalisco', 'MX', 26, 24, 'Disparu de sa rivière en 1996, il a survécu en aquarium ; en 2022, 1 200 de ces poissons ont été relâchés dans le Teuchitlán.', { ...L('Skiffia francesae'), ...D(1996) }),
 ].map(mx);
 
 // ───────────────────────── SÉRIE 3 · HIVER ─────────────────────────
@@ -847,6 +846,10 @@ const HIVER: Athlete[] = [
   x('samoyede', 'Samoyède', 'ferme', 'ferme-compagnon', 'Neige et maisons', 'RU', 52, 50, 'Les Nénètses de Sibérie l’élevaient pour garder les rennes et tirer les traîneaux ; il dormait sous la tente pour tenir chaud à la famille.', C),
   x('malamute', 'Malamute d’Alaska', 'ferme', 'ferme-trait', 'Neige et traîneaux', 'US', 50, 66, 'Plus lourd et plus fort que le husky, il tirait de lourdes charges sur la glace pour le peuple inupiat des Malemiut.', C),
   x('cheval-yakoute', 'Cheval yakoute', 'ferme', 'ferme-trait', 'Plaines gelées de la Iakoutie', 'RU', 40, 60, 'Il passe l’hiver dehors par −50 °C, sans écurie : il trouve l’herbe en grattant la neige avec ses sabots.', L('Equus caballus')),
+  // Icônes : espèces du froid disparues ; photo d'époque (noir et blanc) ou peinture pour celles jamais photographiées
+  x('grand-pingouin', 'Grand pingouin', 'oiseaux', 'oiseau-coureur', 'Îles de l’Atlantique Nord', 'IS', 66, 60, 'Le vrai « pingouin », qui ne volait pas ; les deux derniers ont été tués en 1844 sur l’îlot d’Eldey, en Islande, pour un collectionneur.', { ...L('Pinguinus impennis'), ...D(1844) }),
+  x('cormoran-de-pallas', 'Cormoran de Pallas', 'oiseaux', 'oiseau-voyageur', 'Îles du Commandeur', 'RU', 34, 46, 'Le plus grand des cormorans, presque incapable de voler, découvert par Steller en 1741 ; mangé par les chasseurs de fourrures, il a disparu vers 1850.', { ...L('Urile perspicillatus'), ...D(1850) }),
+  x('otarie-du-japon', 'Otarie du Japon', 'marins', 'marin-pinnipede', 'Côtes de la mer du Japon', 'JP', 44, 62, 'Elle vivait des côtes de la Corée à celles d’Hokkaidō ; chassée pour sa graisse et sa peau, et capturée pour les cirques, la dernière a été vue en 1974, près de l’île de Rebun.', { ...L('Zalophus japonicus'), ...D(1974) }),
 
 ].map(hv);
 

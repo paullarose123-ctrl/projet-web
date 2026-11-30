@@ -349,7 +349,7 @@ function pondDesOeufs(e: Encyclo, a: Athlete): boolean {
 /** Oiseaux qui ne volent pas ; et parmi les autres animaux, ceux qui volent vraiment (planer ne compte pas). */
 const OISEAUX_COUREURS = new Set([
   'manchot-empereur', 'autruche', 'autruche-d-arabie', 'kiwi', 'casoar', 'emeu', 'emeu-de-king-island',
-  'hv-manchot-empereur', 'manchot-royal', 'manchot-adelie', 'manchot-a-jugulaire', 'gorfou-sauteur',
+  'hv-manchot-empereur', 'manchot-royal', 'manchot-adelie', 'manchot-a-jugulaire', 'gorfou-sauteur', 'grand-pingouin',
 ]);
 const VOLANTS = new Set([
   'vampire', 'pipistrelle', 'chauve-souris-des-agaves',
