@@ -12,7 +12,7 @@ import { SportIcon } from './SportIcon';
 import { PackScene } from './PackScene';
 import { serieOf } from '../engine/series';
 import { animeeVideo } from '../data/animees';
-import { isLite } from '../fluidite';
+import { CardVideo } from './CardVideo';
 
 // Carte au style « cadre de naturaliste » : palette de booster selon le palier (forêt, cimes, savane…),
 // cadre sombre avec un onglet en haut à gauche, losange avec le numéro de collection, famille écrite à la verticale,
@@ -298,7 +298,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const reverse = variant === 'reverse';
   const anime = variant === 'anime';
   // carte Animée : sa vidéo en boucle (une carte encore à découvrir, ou le mode léger des téléphones lents, garde la photo)
-  const clip = video ?? (anime && !locked && !isLite() ? animeeVideo(athlete.id) : undefined);
+  const clip = video ?? (anime && !locked ? animeeVideo(athlete.id) : undefined);
   const sport = SPORTS[athlete.sport];
   const width = WIDTHS[size];
   const tiny = size === 'xs';
@@ -418,10 +418,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
                 <PackScene scene={habitat.scene} seed={athlete.id} className="card__landscape" shade={false} />
               ) : showPhoto && clip ? (
                 // carte animée : la vidéo en boucle, muette, la photo en attendant qu'elle charge
-                <video className="card__photo card__video" poster={photo.src} autoPlay muted loop playsInline preload="auto" draggable={false}>
-                  {clip.webm && <source src={clip.webm} type="video/webm" />}
-                  <source src={clip.mp4} type="video/mp4" />
-                </video>
+                <CardVideo mp4={clip.mp4} webm={clip.webm} poster={photo.src} />
               ) : showPhoto ? (
                 <img className="card__photo" src={photo.src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPhotoFailed(true)} />
               ) : (
