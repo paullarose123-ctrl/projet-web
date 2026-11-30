@@ -3234,12 +3234,6 @@
       "place": 0.6,
       "haut": "uni",
       "bas": "miroir"
-    },
-    "tarpan": {
-      "etendre": true,
-      "place": 0.62,
-      "haut": "uni",
-      "bas": "miroir"
     }
   }
 }

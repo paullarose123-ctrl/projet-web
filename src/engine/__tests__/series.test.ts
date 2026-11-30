@@ -109,7 +109,7 @@ describe('Série 3 · Hiver', () => {
     expect(freePackOf(3, NOV_30)).toBe(FREE_PACK);
     expect(freePackOf(3, DEC_1)).toBe(FREE_PACK_HIVER);
     expect(releasedAthletes(NOV_30).some((a) => serieOf(a) === 3)).toBe(false);
-    expect(releasedAthletes(DEC_1).filter((a) => serieOf(a) === 3).length).toBe(104);
+    expect(releasedAthletes(DEC_1).filter((a) => serieOf(a) === 3).length).toBe(103);
   });
 
   it('avant sa sortie, aucun booster ne donne ses cartes ; ensuite, son booster ne donne qu’elles et les packs mêlent les trois séries', () => {
@@ -136,11 +136,11 @@ describe('Série 3 · Hiver', () => {
     expect(thirds.some((card) => serieOf(card) === 3)).toBe(true);
   });
 
-  it('compte 104 cartes : des espèces, 4 Icônes et 6 Habitats', () => {
+  it('compte 103 cartes : des espèces, 3 Icônes et 6 Habitats', () => {
     const cards = cardsOfSerie(3);
-    expect(cards.length).toBe(104);
+    expect(cards.length).toBe(103);
     expect(cards.filter((a) => a.habitat).length).toBe(6);
-    expect(cards.filter((a) => a.retired && !a.habitat).length).toBe(4);
+    expect(cards.filter((a) => a.retired && !a.habitat).length).toBe(3);
     expect(new Set(ATHLETES.map((a) => a.id)).size).toBe(ATHLETES.length);
   });
 
@@ -168,7 +168,7 @@ describe('Série 3 · Hiver', () => {
 
   it('numérote ses cartes G1, G2…', () => {
     const numbers = cardsOfSerie(3).map((a) => collectionNumber(a));
-    expect(new Set(numbers).size).toBe(104);
+    expect(new Set(numbers).size).toBe(103);
     expect(numbers.every((n) => /^G\d+$/.test(n))).toBe(true);
   });
 });

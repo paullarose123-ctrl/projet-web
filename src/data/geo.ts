@@ -78,7 +78,6 @@ export const REGIONS: Region[] = [
   { key: 'SD', codes: ['SD'], iso: '729', at: [30, 15.5] },
   { key: 'MU', codes: ['MU'], at: [57.6, -20.3] },
   { key: 'RO', codes: ['RO'], iso: '642', at: [25, 45.9] },
-  { key: 'UA', codes: ['UA'], iso: '804', at: [31.2, 49] },
   { key: 'GT', codes: ['GT'], iso: '320', at: [-90.3, 15.7] },
   { key: 'SC', codes: ['SC'], at: [55.5, -4.6] },
   { key: 'MP', codes: ['MP'], at: [145.7, 15.2] },

@@ -779,7 +779,6 @@ export const ENCYCLOPEDIE: Record<string, Encyclo> = {
   'grand-pingouin': f('piscivore', 'Poissons comme le capelan et le hareng', 'jour', 'En colonies de milliers d’oiseaux sur quelques îles rocheuses', 'Ponte d’un seul œuf, posé sur la roche nue', 'EX', 'C’est lui, le premier « pingouin » : en anglais, « penguin » désignait cet oiseau, avant que les marins donnent ce nom aux manchots du pôle Sud, qui lui ressemblaient.', M('Chasse pour sa chair, ses œufs et ses plumes, puis collectionneurs')),
   'cormoran-de-pallas': f('piscivore', 'Poissons', 'jour', 'En colonies sur les falaises', 'Ponte inconnue', 'EX', 'Il portait de grands cercles de peau nue autour des yeux, d’où son nom anglais de « cormoran à lunettes ».', M('Chasse pour sa viande par les chasseurs de fourrures')),
   'otarie-du-japon': f('piscivore', 'Poissons, calmars et poulpes', 'jour-nuit', 'En colonies sur les rochers et les plages', 'Gestation de près d’un an ; 1 petit', 'EX', 'Plus grande que l’otarie de Californie, sa proche cousine, elle a longtemps été prise pour une simple variété de celle-ci.', M('Chasse pour sa graisse et sa peau, pêche, captures pour les cirques')),
-  tarpan: f('herbivore', 'Herbes des steppes ; l’hiver, il grattait la neige pour les trouver', 'jour', 'En hardes menées par un étalon', 'Gestation de 11 mois ; 1 poulain', 'EX', 'Un seul tarpan a été photographié vivant : le « tarpan de Kherson », en 1884, celui de cette carte.', M('Chasse, croisements avec les chevaux domestiques, steppes mises en culture')),
   // Icônes
 };
 

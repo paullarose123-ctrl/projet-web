@@ -6302,19 +6302,6 @@
   "page": "https://pixabay.com/photos/tardigrade-waterbear-microscopic-10187598/",
   "v": "048cbb4e"
  },
- "tarpan": {
-  "file": "tarpan.webp",
-  "cutout": false,
-  "author": "Scherer (1884)",
-  "license": "Public domain",
-  "licenseUrl": "",
-  "page": "https://commons.wikimedia.org/wiki/File:Kherson_tarpan.jpg",
-  "brut": [
-   748,
-   683
-  ],
-  "v": "54edcac7"
- },
  "tarsier": {
   "file": "tarsier.webp",
   "cutout": false,

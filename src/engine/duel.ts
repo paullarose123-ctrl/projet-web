@@ -143,7 +143,7 @@ const CONTINENT: Record<string, Continent> = Object.fromEntries(
     [
       ['afrique', 'BW CD CG CM DZ EG ET GA GH KE KM LR MA MG MU NA RW SC SD SO TZ ZA'],
       ['asie', 'BD CN ID IN IR JP KZ LK MN MY NP PH SA SY TH TW VN RU'],
-      ['europe', 'BE CH DE ES FI FR GB GB-ENG GB-SCT GB-WLS GR HR IE IS IT NL NO PL RO SI SE UA'],
+      ['europe', 'BE CH DE ES FI FR GB GB-ENG GB-SCT GB-WLS GR HR IE IS IT NL NO PL RO SI SE'],
       ['amerique', 'AR BO BR CA CL CO CR CU EC GT JM MX PA PE US GL'],
       ['oceanie', 'AU FJ MP NZ PG'],
     ] as Array<[Continent, string]>
