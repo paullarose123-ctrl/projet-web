@@ -2,11 +2,13 @@ import type { Athlete, BaseRarityId, CardFace, SportId, Variant } from './types'
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS } from '../data/sports';
 import {
+  ANIME_CHANCE,
   ICON_CHANCE,
   HABITAT_CHANCE,
   PRIME_CHANCE,
   RARITY_ORDER,
   REVERSE_CHANCE,
+  canBeAnimated,
   canBePrime,
   canBeReverse,
   dropWeight,
@@ -263,6 +265,22 @@ export function serieOdds(pack: PackDef, serie: number): number {
   return byRarity(pack.odds);
 }
 
+/** Espèces qui peuvent sortir de ce booster en version Animée (une vraie vidéo : quelques espèces de la Série 1). */
+export function animePool(pack: PackDef): Athlete[] {
+  let pool = animePools.get(cacheKey(pack));
+  if (!pool) {
+    pool = isIconPack(pack) ? [] : ATHLETES.filter((athlete) => canBeAnimated(athlete) && inPack(pack, athlete));
+    animePools.set(cacheKey(pack), pool);
+  }
+  return pool;
+}
+const animePools = new Map<string, Athlete[]>();
+
+/** Probabilité qu'une carte ordinaire du booster sorte en version Animée (affichée en boutique). */
+export function animeOdds(pack: PackDef): number {
+  return animePool(pack).length ? ANIME_CHANCE : 0;
+}
+
 /** Probabilité qu'une carte ordinaire du booster soit une Icône (affichée en boutique ; 1 pour les packs d'Icônes). */
 export function iconOdds(pack: PackDef): number {
   if (isIconPack(pack)) return 1;
@@ -334,6 +352,11 @@ function drawCard(
   if (allowHabitat && rng() < ICON_CHANCE) {
     const icons = iconPool(pack).filter((icon) => !taken.has(icon.id));
     if (icons.length) return cardOf(pickFresh(rng, icons, iconWeight, avoid, taken), 'base');
+  }
+  // une Animée (une vraie vidéo), plus rarement encore qu'une Prime, dans les boosters qui contiennent ces espèces
+  if (allowHabitat && animePool(pack).length && rng() < ANIME_CHANCE) {
+    const animated = animePool(pack).filter((one) => !taken.has(one.id));
+    if (animated.length) return cardOf(pickFresh(rng, animated, () => 1, avoid, taken), 'anime');
   }
   athlete ??= pickFresh(rng, pool[rollRarity(rng, odds, pool, taken)], dropWeight, avoid, taken);
   if (canBePrime(athlete) && rng() < pack.primeChance) return cardOf(athlete, 'prime');
@@ -430,8 +453,9 @@ export function openPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string> = n
 
 export function cardRank(card: CardFace): number {
   const athlete = ATHLETES_BY_ID[card.athleteId];
-  // une Prime est toujours révélée en dernier, quelle que soit la rareté de son espèce
-  return (card.variant === 'prime' ? 100 : 0) + rarityOf(athlete).order * 10 + (card.variant === 'reverse' ? 2 : 0) + rarityScore(athlete) / 100;
+  // une Prime est toujours révélée en dernier, quelle que soit la rareté de son espèce, et une Animée après elle
+  const special = card.variant === 'anime' ? 200 : card.variant === 'prime' ? 100 : 0;
+  return special + rarityOf(athlete).order * 10 + (card.variant === 'reverse' ? 2 : 0) + rarityScore(athlete) / 100;
 }
 
 export function sortByRarity(cards: CardFace[]): CardFace[] {

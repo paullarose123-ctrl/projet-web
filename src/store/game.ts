@@ -590,12 +590,19 @@ export const useGame = create<GameState>()(
         let best = state.stats.bestPull;
         for (const face of faces) {
           const card = toOwned(face, now);
-          const isNew = face.variant === 'prime' ? !primesFound[face.athleteId] : !discovered[face.athleteId];
+          // une Animée est nouvelle tant qu'on n'a pas déjà l'Animée de cette espèce
+          const isNew =
+            face.variant === 'prime'
+              ? !primesFound[face.athleteId]
+              : face.variant === 'anime'
+                ? !state.collection.some((c) => c.athleteId === face.athleteId && c.variant === 'anime')
+                : !discovered[face.athleteId];
           discovered[face.athleteId] = (discovered[face.athleteId] ?? 0) + 1;
           if (face.variant === 'prime') primesFound[face.athleteId] = (primesFound[face.athleteId] ?? 0) + 1;
           owned.push({ ...face, uid: card.uid, isNew });
           newCards.push(card);
-          const rank = (c: CardFace) => rarityOf(ATHLETES_BY_ID[c.athleteId]).order * 100 + (c.variant === 'prime' ? 50 : c.variant === 'reverse' ? 20 : 0) + rarityScore(ATHLETES_BY_ID[c.athleteId]);
+          const rank = (c: CardFace) =>
+            rarityOf(ATHLETES_BY_ID[c.athleteId]).order * 100 + (c.variant === 'anime' ? 80 : c.variant === 'prime' ? 50 : c.variant === 'reverse' ? 20 : 0) + rarityScore(ATHLETES_BY_ID[c.athleteId]);
           if (!best || rank(face) > rank(best)) best = face;
         }
         set((s) => ({
@@ -608,7 +615,7 @@ export const useGame = create<GameState>()(
         bumpDaily({
           packs: 1,
           newSpecies: new Set(faces.map((f) => f.athleteId).filter((id) => !state.discovered[id])).size,
-          rare: faces.filter((f) => f.variant === 'prime' || rarityOf(ATHLETES_BY_ID[f.athleteId]).order >= 2).length,
+          rare: faces.filter((f) => f.variant === 'prime' || f.variant === 'anime' || rarityOf(ATHLETES_BY_ID[f.athleteId]).order >= 2).length,
           mexique: faces.filter((f) => serieOf(ATHLETES_BY_ID[f.athleteId]) === 2).length,
           hiver: faces.filter((f) => serieOf(ATHLETES_BY_ID[f.athleteId]) === 3).length,
         });

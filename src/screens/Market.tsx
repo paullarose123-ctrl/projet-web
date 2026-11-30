@@ -61,6 +61,7 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
           <b>{displayName(athlete)}</b>
           {!discovered && <span className="new-tag">Nouveau</span>}
           {listing.card.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime</span>}
+          {listing.card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
@@ -167,6 +168,7 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
           <b>{displayName(athlete)}</b>
           {!discovered && <span className="new-tag">Nouveau</span>}
           {listing.card.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime</span>}
+          {listing.card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">

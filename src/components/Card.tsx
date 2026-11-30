@@ -11,6 +11,8 @@ import { Bust } from './Bust';
 import { SportIcon } from './SportIcon';
 import { PackScene } from './PackScene';
 import { serieOf } from '../engine/series';
+import { animeeVideo } from '../data/animees';
+import { isLite } from '../fluidite';
 
 // Carte au style « cadre de naturaliste » : palette de booster selon le palier (forêt, cimes, savane…),
 // cadre sombre avec un onglet en haut à gauche, losange avec le numéro de collection, famille écrite à la verticale,
@@ -294,6 +296,9 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const icon = isIcon(athlete);
   const prime = variant === 'prime';
   const reverse = variant === 'reverse';
+  const anime = variant === 'anime';
+  // carte Animée : sa vidéo en boucle (une carte encore à découvrir, ou le mode léger des téléphones lents, garde la photo)
+  const clip = video ?? (anime && !locked && !isLite() ? animeeVideo(athlete.id) : undefined);
   const sport = SPORTS[athlete.sport];
   const width = WIDTHS[size];
   const tiny = size === 'xs';
@@ -308,7 +313,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
-  const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : icon ? 'Icône' : milieuCourt(athlete);
+  const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? 'Animée' : icon ? 'Icône' : milieuCourt(athlete);
   // le losange porte le numéro de la carte dans l'album
   const number = collectionNumber(athlete);
   const subtitle = [athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
@@ -355,6 +360,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     icon ? 'is-icon' : '',
     prime ? 'is-prime' : '',
     reverse ? 'is-reverse' : '',
+    anime ? 'is-anime' : '',
     habitat ? 'is-habitat' : '',
     // les cartes du Mexique : bordure pastel et frise aztèque, cadre à gradins, pyramide sur l'horizon
     mexique ? 'serie-2' : '',
@@ -373,7 +379,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
 
   const ariaLabel = habitat
     ? `${athlete.last}, carte Habitat n° ${number}, ${athlete.role}`
-    : `${displayName(athlete)}, ${rarity.name}${prime ? ' Prime' : ''}${reverse ? ' Reverse' : ''}, n° ${number}`;
+    : `${displayName(athlete)}, ${rarity.name}${prime ? ' Prime' : ''}${reverse ? ' Reverse' : ''}${anime ? ' Animée' : ''}, n° ${number}`;
 
   return (
     <div
@@ -410,11 +416,11 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
               {habitat && !showPhoto ? (
                 // en attendant sa photo, un Habitat montre son paysage peint
                 <PackScene scene={habitat.scene} seed={athlete.id} className="card__landscape" shade={false} />
-              ) : showPhoto && video ? (
+              ) : showPhoto && clip ? (
                 // carte animée : la vidéo en boucle, muette, la photo en attendant qu'elle charge
                 <video className="card__photo card__video" poster={photo.src} autoPlay muted loop playsInline preload="auto" draggable={false}>
-                  {video.webm && <source src={video.webm} type="video/webm" />}
-                  <source src={video.mp4} type="video/mp4" />
+                  {clip.webm && <source src={clip.webm} type="video/webm" />}
+                  <source src={clip.mp4} type="video/mp4" />
                 </video>
               ) : showPhoto ? (
                 <img className="card__photo" src={photo.src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPhotoFailed(true)} />
@@ -472,7 +478,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
         <div className="card__holo" aria-hidden="true" />
         <div className="card__shine" aria-hidden="true" />
         {/* Prime et Reverse : un reflet de lumière balaie la carte de temps en temps (voir card.css) */}
-        {(prime || reverse) && <div className="card__glint" aria-hidden="true" />}
+        {(prime || reverse || anime) && <div className="card__glint" aria-hidden="true" />}
       </div>
     </div>
   );

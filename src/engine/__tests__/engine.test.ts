@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ATHLETES, ATHLETES_BY_ID } from '../../data/athletes';
-import { baseValueOf, canBePrime, canBeReverse, currentFace, rarityOf } from '../cards';
-import { FREE_ODDS, FREE_PACK, FREE_PACK_CREDITS, MAX_FREE_PACKS, NO_DUPE_WINDOW, addFreePacks, SHOP_PACKS, openPack, primeOdds, sportPack } from '../packs';
+import { ANIME_CHANCE, ANIME_MAX_VALUE, ANIME_MIN_VALUE, ICON_CHANCE, ICON_MIN_VALUE, baseValueOf, canBeAnimated, canBePrime, canBeReverse, currentFace, rarityOf } from '../cards';
+import { FREE_ODDS, FREE_PACK, FREE_PACK_CREDITS, MAX_FREE_PACKS, NO_DUPE_WINDOW, addFreePacks, SHOP_PACKS, animeOdds, animePool, cardRank, openPack, primeOdds, sportPack } from '../packs';
+import { ANIMEES } from '../../data/animees';
 import { advanceMarket, createAiListing, createMarket, createMyListing, marketPrice, netAfterTax, TARGET_LISTINGS, type MarketState } from '../market';
 import { MAX_QUESTIONS, RECORDS, RECORDS_BY_THEME, RECORD_ORDER, ROUNDS, THEMES, aiSkill, autoTeamFrom, classeOf, compare, createDuel, drawRecords, duelResult, formatRecordValue, playDuelRound, recordValue, type DuelCard, type Theme } from '../duel';
 import { mulberry32 } from '../random';
@@ -17,9 +18,46 @@ describe('boosters', () => {
     for (let i = 0; i < 50; i++) {
       const cards = openPack(FREE_PACK, rng);
       expect(cards).toHaveLength(5);
-      const orders = cards.map((c) => rarityOf(ATHLETES_BY_ID[c.athleteId]).order);
+      // une Prime ou une Animée est toujours révélée en dernier ; les autres, de la moins rare à la plus rare
+      const ranks = cards.map(cardRank);
+      expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+      const orders = cards.filter((c) => c.variant !== 'prime' && c.variant !== 'anime').map((c) => rarityOf(ATHLETES_BY_ID[c.athleteId]).order);
       expect(orders).toEqual([...orders].sort((a, b) => a - b));
     }
+  });
+
+  it('sort parfois une carte Animée : plus rare qu’une Prime, moins qu’une Icône, des cinq espèces de la Série 1', () => {
+    expect(Object.keys(ANIMEES).sort()).toEqual(['cerf', 'hyene', 'lynx-pardelle', 'ours-brun', 'renard-roux']);
+    for (const id of Object.keys(ANIMEES)) expect(ATHLETES_BY_ID[id]?.serie ?? 1, id).toBe(1);
+    expect(ANIME_CHANCE).toBeGreaterThan(ICON_CHANCE);
+    for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones')]) {
+      expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack));
+      expect(animePool(pack).length, pack.id).toBe(5);
+    }
+    expect(animeOdds(SHOP_PACKS.find((p) => p.id === 'icones')!)).toBe(0);
+    // sur beaucoup de boosters, quelques Animées sortent, toujours d'une espèce qui a sa vidéo, révélées en dernier
+    const rng = mulberry32(5);
+    let animees = 0;
+    for (let i = 0; i < 3000; i++) {
+      const cards = openPack(FREE_PACK, rng);
+      cards.forEach((card, index) => {
+        if (card.variant !== 'anime') return;
+        animees++;
+        expect(canBeAnimated(ATHLETES_BY_ID[card.athleteId])).toBe(true);
+        expect(index).toBe(cards.length - 1);
+      });
+    }
+    expect(animees).toBeGreaterThan(4);
+    expect(animees).toBeLessThan(40);
+    // sa valeur : entre une belle Prime et une Icône ; une Animée d'une espèce sans vidéo redevient classique
+    for (const id of Object.keys(ANIMEES)) {
+      const value = baseValueOf(ATHLETES_BY_ID[id], 'anime');
+      expect(value).toBeGreaterThanOrEqual(ANIME_MIN_VALUE);
+      expect(value).toBeLessThanOrEqual(ANIME_MAX_VALUE);
+      expect(value).toBeLessThan(ICON_MIN_VALUE);
+    }
+    expect(currentFace({ athleteId: 'lion', variant: 'anime' }).variant).toBe('base');
+    expect(currentFace({ athleteId: 'ours-brun', variant: 'anime' }).variant).toBe('anime');
   });
 
   it('ne redonne aucune espèce sur 7 boosters d’affilée', () => {

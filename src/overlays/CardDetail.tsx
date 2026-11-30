@@ -19,6 +19,7 @@ import { Landscape } from '../components/PackScene';
 import { Flag, countryName } from '../components/Flag';
 import { Balles } from '../components/Balles';
 import { photoCredit } from '../photos';
+import { ANIMEES } from '../data/animees';
 import { useOnline, ONLINE_HOURS } from '../store/online';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
@@ -127,10 +128,17 @@ function OnlineSellForm({ card, onDone }: { card: OwnedCard; onDone: () => void 
 /** Choix de l'acheteur : les autres joueurs (en ligne, avec un compte) ou les collectionneurs du jeu. */
 function SellPanel({ card, onDone }: { card: OwnedCard; onDone: () => void }) {
   const connected = useAccount((s) => !!s.session);
-  const online = accountsEnabled();
+  // une carte Animée ne passe pas encore par le marché en ligne (le serveur ne connaît pas cette version)
+  const anime = card.variant === 'anime';
+  const online = accountsEnabled() && !anime;
   const [mode, setMode] = useState<'online' | 'ai'>(online && connected ? 'online' : 'ai');
   return (
     <div className="sell-panel">
+      {anime && accountsEnabled() && (
+        <p className="info-bar">
+          <span>Les cartes Animées se vendent pour l’instant aux collectionneurs du jeu.</span>
+        </p>
+      )}
       {online && (
         <div className="segmented segmented--sm" role="tablist" aria-label="À qui vendre">
           <button type="button" role="tab" aria-selected={mode === 'online'} className={mode === 'online' ? 'is-active' : ''} onClick={() => setMode('online')}>
@@ -371,12 +379,22 @@ export function CardDetail() {
               {photoCredit(face.athleteId)!.cutout ? ' (détourée)' : ''}
             </p>
           )}
+          {face.variant === 'anime' && ANIMEES[face.athleteId] && (
+            <p className="detail__credit">
+              Vidéo :{' '}
+              <a href={ANIMEES[face.athleteId].page} target="_blank" rel="noreferrer">
+                {ANIMEES[face.athleteId].author}
+              </a>
+              , {ANIMEES[face.athleteId].license} (Pexels)
+            </p>
+          )}
         </div>
         <div className="detail__info">
           <div className="detail__chips">
             <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
             {face.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime{athlete.prime ? ` ${athlete.prime.year}` : ''}</span>}
             {face.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
+            {face.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
             {habitat && <span className="chip-rarity chip-rarity--habitat">Habitat</span>}
             <span className="chip-rarity">N° {collectionNumber(athlete)}</span>
           </div>
@@ -431,6 +449,13 @@ export function CardDetail() {
           {face.variant === 'prime' && athlete.prime && (
             <p className="detail__prime">
               <b>Version Prime {athlete.prime.year}</b> : {athlete.prime.note}
+            </p>
+          )}
+
+          {face.variant === 'anime' && (
+            <p className="detail__prime">
+              <b>Version Animée</b> : une vraie vidéo de l'animal à la place de sa photo, dans un contour rubis. Seules quelques espèces de la Série 1 existent en
+              Animée, un peu plus rares qu'une Prime et un peu moins qu'une Icône (environ 1 carte sur 830 dans les boosters).
             </p>
           )}
 

@@ -1,4 +1,5 @@
 import type { Athlete, BaseRarityId, CardFace, Rarity, RarityId, Variant } from './types';
+import { ANIMEES } from '../data/animees';
 import { currentAthleteId } from '../data/remplacements';
 import { SPORT_ORDER } from '../data/sports';
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
@@ -106,6 +107,20 @@ export const PRIME_VALUE_MULTIPLIER = 6;
 /** valeur minimale d'une carte Prime au marché */
 export const PRIME_MIN_VALUE = 50_000;
 
+// ───────────── Animée ─────────────
+// Quelques espèces de la Série 1 (src/data/animees.ts) existent en version Animée : une vraie vidéo à la place de la
+// photo, dans un contour rubis. Environ 1 carte sur 830 dans les boosters qui contiennent ces espèces : un peu plus
+// rare qu'une Prime (1 sur 300 à 750 selon le booster), un peu moins qu'une Icône (1 sur 1 000).
+export const ANIME_CHANCE = 0.0012;
+export const ANIME_VALUE_MULTIPLIER = 12;
+/** une Animée vaut entre une belle Prime et une Icône (400 000 au moins) */
+export const ANIME_MIN_VALUE = 200_000;
+export const ANIME_MAX_VALUE = 380_000;
+
+export function canBeAnimated(athlete: Athlete): boolean {
+  return !!ANIMEES[athlete.id];
+}
+
 // ───────────── Reverse ─────────────
 // Finition aquarelle : seules les cartes Rares, Épiques et Légendaires peuvent sortir en Reverse (environ 1 sur 20),
 // identique à la classique, mais avec une cote plus élevée. Jamais une Commune, une Peu commune, une Icône ni un Habitat.
@@ -126,7 +141,8 @@ export function currentFace<T extends CardFace>(card: T): T {
   const athleteId = currentAthleteId(card.athleteId);
   const athlete = ATHLETES_BY_ID[athleteId];
   if (!athlete) return { ...card, athleteId };
-  const invalid = (card.variant === 'reverse' && !canBeReverse(athlete)) || (card.variant === 'prime' && !canBePrime(athlete));
+  const invalid =
+    (card.variant === 'reverse' && !canBeReverse(athlete)) || (card.variant === 'prime' && !canBePrime(athlete)) || (card.variant === 'anime' && !canBeAnimated(athlete));
   return { ...card, athleteId, variant: invalid ? 'base' : card.variant };
 }
 
@@ -176,6 +192,8 @@ export function baseValueOf(athlete: Athlete, variant: Variant = 'base'): number
     value = rarity.baseValue * (1 + withinTier * 1.5);
   }
   value *= multiplier;
+  // une Animée vaut entre une belle Prime et une Icône, quelle que soit la rareté de son espèce
+  if (variant === 'anime') return roundPrice(clamp(value * ANIME_VALUE_MULTIPLIER, ANIME_MIN_VALUE, ANIME_MAX_VALUE));
   // une Prime est un individu unique et célèbre (Hachikō, Dolly…) : elle vaut cher même si son espèce est commune
   return roundPrice(variant === 'prime' ? Math.max(value, PRIME_MIN_VALUE) : value);
 }

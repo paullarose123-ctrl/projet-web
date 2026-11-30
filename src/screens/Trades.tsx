@@ -19,7 +19,8 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-const label = (face: CardFace) => `${ATHLETES_BY_ID[face.athleteId]?.last ?? '?'}${face.variant === 'prime' ? ' (Prime)' : face.variant === 'reverse' ? ' (Reverse)' : ''}`;
+const label = (face: CardFace) =>
+  `${ATHLETES_BY_ID[face.athleteId]?.last ?? '?'}${face.variant === 'prime' ? ' (Prime)' : face.variant === 'reverse' ? ' (Reverse)' : face.variant === 'anime' ? ' (Animée)' : ''}`;
 
 /** Fenêtre d'échange avec un ami : 1. la carte que je propose, 2. l'espèce que je veux en retour (même rareté). */
 export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose: () => void }) {
@@ -37,7 +38,8 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
     const seen = new Set<string>();
     const q = normalize(query.trim());
     return collection
-      .filter((c) => !c.locked && !busyUids(reserve).has(c.uid) && ATHLETES_BY_ID[c.athleteId])
+      // (une Animée ne s'échange pas encore : le serveur ne connaît pas cette version)
+      .filter((c) => !c.locked && !busyUids(reserve).has(c.uid) && ATHLETES_BY_ID[c.athleteId] && c.variant !== 'anime')
       .filter((c) => {
         const key = `${c.athleteId}:${c.variant}`;
         if (seen.has(key)) return false;
