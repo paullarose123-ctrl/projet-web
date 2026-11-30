@@ -455,7 +455,7 @@ export function CardDetail() {
           {face.variant === 'anime' && (
             <p className="detail__prime">
               <b>Version Animée</b> : une vraie vidéo de l'animal à la place de sa photo, dans un contour rubis. Seules quelques espèces de la Série 1 existent en
-              Animée, un peu plus rares qu'une Prime et un peu moins qu'une Icône (environ 1 carte sur 830 dans les boosters).
+              Animée, à peu près aussi rares qu'une Prime et moins qu'une Icône (environ 1 carte sur 625 dans les boosters).
             </p>
           )}
 

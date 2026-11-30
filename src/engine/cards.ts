@@ -109,9 +109,9 @@ export const PRIME_MIN_VALUE = 50_000;
 
 // ───────────── Animée ─────────────
 // Quelques espèces de la Série 1 (src/data/animees.ts) existent en version Animée : une vraie vidéo à la place de la
-// photo, dans un contour rubis. Environ 1 carte sur 830 dans les boosters qui contiennent ces espèces : un peu plus
-// rare qu'une Prime (1 sur 300 à 750 selon le booster), un peu moins qu'une Icône (1 sur 1 000).
-export const ANIME_CHANCE = 0.0012;
+// photo, dans un contour rubis. Environ 1 carte sur 625 dans les boosters qui contiennent ces espèces : à peu près
+// aussi rare qu'une Prime (1 sur 290 à 770 selon le booster), moins rare qu'une Icône (1 sur 1 000).
+export const ANIME_CHANCE = 0.0016;
 export const ANIME_VALUE_MULTIPLIER = 12;
 /** une Animée vaut entre une belle Prime et une Icône (400 000 au moins) */
 export const ANIME_MIN_VALUE = 200_000;
