@@ -34,7 +34,23 @@ describe('boosters', () => {
       expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack));
       expect(animePool(pack).length, pack.id).toBe(5);
     }
-    expect(animeOdds(SHOP_PACKS.find((p) => p.id === 'icones')!)).toBe(0);
+    // le Pack Icônes aussi (tous les packs payants) : sur sa 1re carte, l'Icône restant la dernière
+    const icones = SHOP_PACKS.find((p) => p.id === 'icones')!;
+    expect(animeOdds(icones)).toBe(ANIME_CHANCE);
+    expect(animePool(icones).length).toBe(5);
+    const iconRng = mulberry32(11);
+    let iconAnimees = 0;
+    for (let i = 0; i < 4000; i++) {
+      const cards = openPack(icones, iconRng);
+      cards.forEach((card, index) => {
+        if (card.variant === 'anime') {
+          iconAnimees++;
+          expect(index).toBe(0);
+        }
+      });
+      expect(ATHLETES_BY_ID[cards[2].athleteId].retired).toBe(true);
+    }
+    expect(iconAnimees).toBeGreaterThan(0);
     // sur beaucoup de boosters, quelques Animées sortent, toujours d'une espèce qui a sa vidéo, révélées en dernier
     const rng = mulberry32(5);
     let animees = 0;

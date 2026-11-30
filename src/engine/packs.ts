@@ -269,14 +269,15 @@ export function serieOdds(pack: PackDef, serie: number): number {
 export function animePool(pack: PackDef): Athlete[] {
   let pool = animePools.get(cacheKey(pack));
   if (!pool) {
-    pool = isIconPack(pack) ? [] : ATHLETES.filter((athlete) => canBeAnimated(athlete) && inPack(pack, athlete));
+    pool = ATHLETES.filter((athlete) => canBeAnimated(athlete) && inPack(pack, athlete));
     animePools.set(cacheKey(pack), pool);
   }
   return pool;
 }
 const animePools = new Map<string, Athlete[]>();
 
-/** Probabilité qu'une carte ordinaire du booster sorte en version Animée (affichée en boutique). */
+/** Probabilité qu'une carte ordinaire du booster sorte en version Animée (affichée en boutique ; pour le Pack Icônes,
+ *  sa 1re carte). */
 export function animeOdds(pack: PackDef): number {
   return animePool(pack).length ? ANIME_CHANCE : 0;
 }
@@ -354,13 +355,20 @@ function drawCard(
     if (icons.length) return cardOf(pickFresh(rng, icons, iconWeight, avoid, taken), 'base');
   }
   // une Animée (une vraie vidéo), plus rarement encore qu'une Prime, dans les boosters qui contiennent ces espèces
-  if (allowHabitat && animePool(pack).length && rng() < ANIME_CHANCE) {
-    const animated = animePool(pack).filter((one) => !taken.has(one.id));
-    if (animated.length) return cardOf(pickFresh(rng, animated, () => 1, avoid, taken), 'anime');
+  if (allowHabitat) {
+    const animee = drawAnimee(rng, pack, avoid, taken);
+    if (animee) return animee;
   }
   athlete ??= pickFresh(rng, pool[rollRarity(rng, odds, pool, taken)], dropWeight, avoid, taken);
   if (canBePrime(athlete) && rng() < pack.primeChance) return cardOf(athlete, 'prime');
   return cardOf(athlete, canBeReverse(athlete) && rng() < REVERSE_CHANCE ? 'reverse' : 'base');
+}
+
+/** Une carte Animée, avec la chance ANIME_CHANCE, si le booster contient des espèces animées ; sinon null. */
+function drawAnimee(rng: Rng, pack: PackDef, avoid: ReadonlySet<string>, taken: ReadonlySet<string>): CardFace | null {
+  if (!animePool(pack).length || rng() >= ANIME_CHANCE) return null;
+  const animated = animePool(pack).filter((one) => !taken.has(one.id));
+  return animated.length ? cardOf(pickFresh(rng, animated, () => 1, avoid, taken), 'anime') : null;
 }
 
 /** Une Icône, tirée selon sa célébrité (les plus célèbres sortent le plus rarement), jamais en Reverse ni en Prime. */
@@ -431,8 +439,8 @@ export function openPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string> = n
     const isLast = i === pack.size - 1;
     let card: CardFace;
     if (isIconPack(pack)) {
-      // une Rare ou mieux, puis une Légendaire ou une Prime, puis une Icône
-      if (i === 0) card = drawCard(rng, pack, ICON_PACK_FIRST, pool, false, avoid, taken);
+      // une Rare ou mieux (ou, rarement, une Animée), puis une Légendaire ou une Prime, puis une Icône
+      if (i === 0) card = drawAnimee(rng, pack, avoid, taken) ?? drawCard(rng, pack, ICON_PACK_FIRST, pool, false, avoid, taken);
       else if (i === 1 && rng() < ICON_PACK_PRIME_CHANCE) card = cardOf(pickFresh(rng, primePool(pack), primeWeight, avoid, taken), 'prime');
       else if (i === 1) card = drawCard(rng, pack, { legendaire: 1 }, pool, false, avoid, taken);
       else card = drawIcon(rng, pack, avoid, taken);

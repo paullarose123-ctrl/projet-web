@@ -1,3 +1,4 @@
+import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
 import { useMemo, type CSSProperties, type PointerEvent } from 'react';
 import type { CardFace } from '../engine/types';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
@@ -552,6 +553,8 @@ export function HomeScreen() {
   return (
     <div className="screen screen--home">
       <FreePackHero />
+      {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
+      <AnimeesAnnonce look="eventail" />
       {/* du 1er au 24 décembre, le calendrier de l'Avent juste sous les boosters gratuits */}
       <AdventCalendar />
       <PiocheMiracle />
