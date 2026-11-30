@@ -1681,6 +1681,13 @@
   --givre: color-mix(in srgb, var(--trim) 80%, transparent);
 }
 
+/* Icônes de l'hiver : les collines sous le nom gardent le blanc et or des Icônes, et le givre se dessine en or */
+.card.serie-3.is-icon:not(.is-prime, .is-reverse, .is-habitat) {
+  --hill-far: #efe6d2;
+  --hill-near: #ffffff;
+  --givre: color-mix(in srgb, var(--trim) 55%, transparent);
+}
+
 .card.serie-3 .card__inner {
   transform: scale(0.95);
 }

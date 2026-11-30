@@ -3231,14 +3231,15 @@
     ],
     "otarie-du-japon": {
       "etendre": true,
-      "place": 0.62,
+      "place": 0.6,
       "haut": "uni",
       "bas": "miroir"
     },
-    "tarpan": [
-      0.6,
-      0.5,
-      1
-    ]
+    "tarpan": {
+      "etendre": true,
+      "place": 0.62,
+      "haut": "uni",
+      "bas": "miroir"
+    }
   }
 }
