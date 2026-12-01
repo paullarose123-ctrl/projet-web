@@ -7212,12 +7212,6 @@
   }
 }
 
-/* le petit sapin du logo sur téléphone */
-.sapin-mark {
-  height: 1.05em;
-  filter: drop-shadow(0 0 6px rgba(168, 220, 255, 0.55));
-}
-
 /* sur grand écran, un tapis de neige relie les décors des deux coins, tout le long du bas de l'écran */
 .hw-snowground {
   display: none;

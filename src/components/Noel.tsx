@@ -310,17 +310,3 @@ export const ICICLES_TILE = svgUrl(
       .map(([x, y, l]) => `<path d="M${x - 1.5} ${y - 1}L${x + 1.6} ${y - 1}L${x + 0.2} ${y + l}Z" fill="#dff1ff" fill-opacity="0.9"/><path d="M${x - 0.6} ${y}L${x} ${y}L${x} ${y + l * 0.7}Z" fill="#fff" fill-opacity="0.8"/>`)
       .join(''),
 );
-
-/** Petit sapin décoré : la marque du logo sur téléphone, pendant Noël. */
-export function SapinMark({ className = '' }: { className?: string }) {
-  return (
-    <svg className={`pumpkin-mark sapin-mark ${className}`} viewBox="-6 -13 12 13.4" aria-hidden="true">
-      <rect x={-0.7} y={-1.6} width={1.4} height={1.8} fill={XMAS.trunk} />
-      <path d="M0 -9.6L4.6 -1.4Q0 -0.6 -4.6 -1.4Z M0 -11L3.6 -4.8Q0 -4.1 -3.6 -4.8Z" fill={XMAS.pine} />
-      <path d="M0 -11L1.4 -8.6L-1.3 -8.6Z" fill={XMAS.snow} />
-      <path d={circle(-1.8, -2.6, 0.6) + circle(1.6, -3.2, 0.6) + circle(0.2, -6.2, 0.55)} fill={XMAS.red} />
-      <path d={circle(0.4, -2, 0.5) + circle(-1, -5.4, 0.5) + circle(1.5, -6.4, 0.45)} fill={XMAS.gold} />
-      <path d={star(0, -11.4, 1.6)} fill={XMAS.gold} />
-    </svg>
-  );
-}
