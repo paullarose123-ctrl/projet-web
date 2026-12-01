@@ -346,12 +346,30 @@
     -0.6em 0.5em 2.2em 0.6em rgba(110, 222, 165, 0.5);
 }
 
+/* la même lueur que la Prime, dans la couleur de sa série : verte pour le Mexique, bleue pour l'Hiver */
+.card.is-prime.serie-2::before {
+  box-shadow:
+    0 0 0.7em 0.25em rgba(225, 255, 235, 0.6),
+    0 -0.5em 2.2em 0.6em rgba(60, 200, 120, 0.5),
+    0.6em 0.2em 2.2em 0.6em rgba(140, 235, 170, 0.5),
+    -0.6em 0.4em 2.2em 0.6em rgba(20, 150, 90, 0.55);
+}
+
+.card.is-prime.serie-3::before {
+  box-shadow:
+    0 0 0.7em 0.25em rgba(230, 245, 255, 0.6),
+    0 -0.5em 2.2em 0.6em rgba(90, 170, 255, 0.5),
+    0.6em 0.2em 2.2em 0.6em rgba(160, 215, 255, 0.5),
+    -0.6em 0.4em 2.2em 0.6em rgba(40, 110, 230, 0.55);
+}
+
+/* Animée : la même lueur que la Prime, en rouge */
 .card.is-anime::before {
   box-shadow:
-    0 0 0.7em 0.25em rgba(255, 220, 220, 0.55),
-    0 -0.5em 2.2em 0.6em rgba(230, 30, 60, 0.55),
-    0.6em 0.3em 2.2em 0.6em rgba(255, 120, 110, 0.5),
-    -0.6em 0.4em 2.2em 0.6em rgba(180, 0, 35, 0.5);
+    0 0 0.7em 0.25em rgba(255, 228, 228, 0.6),
+    0 -0.5em 2.2em 0.6em rgba(255, 50, 80, 0.5),
+    0.6em 0.2em 2.2em 0.6em rgba(255, 130, 130, 0.5),
+    -0.6em 0.4em 2.2em 0.6em rgba(200, 0, 40, 0.55);
 }
 
 @keyframes card-aura {
@@ -391,6 +409,14 @@
 .card.is-anime::after {
   filter: drop-shadow(0 0 0.3em rgba(255, 120, 130, 0.95));
   animation-delay: -0.4s;
+}
+
+.card.is-prime.serie-2::after {
+  filter: drop-shadow(0 0 0.3em rgba(150, 240, 180, 0.95));
+}
+
+.card.is-prime.serie-3::after {
+  filter: drop-shadow(0 0 0.3em rgba(170, 215, 255, 0.95));
 }
 
 @keyframes card-sparkle {

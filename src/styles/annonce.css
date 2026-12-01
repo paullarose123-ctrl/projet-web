@@ -1,5 +1,6 @@
 /* ───────────── Annonce de l'accueil : les cartes Animées de la Série 1 ─────────────
-   Le rubis du contour des cartes Animées, sur le fond de nuit des bannières de l'accueil. */
+   Le fond de nuit bleue des autres annonces de l'accueil, et le rubis des cartes Animées en touches (surtitre,
+   bouton, lueur derrière l'éventail). */
 
 .annonce-anim {
   --annonce-w: 88px;
@@ -11,12 +12,11 @@
   align-items: center;
   padding: 24px 22px;
   border-radius: 24px;
-  border: 1px solid rgba(255, 90, 110, 0.35);
+  border: 1px solid rgba(169, 201, 226, 0.3);
   background:
-    radial-gradient(60% 120% at 88% 50%, rgba(255, 77, 94, 0.18), transparent 70%),
-    radial-gradient(120% 90% at 0% 0%, rgba(255, 140, 150, 0.08), transparent 60%),
-    linear-gradient(160deg, #2a0710, #12050b 70%);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 225, 0.08), 0 18px 40px rgba(20, 0, 6, 0.45);
+    radial-gradient(60% 120% at 85% 50%, rgba(255, 90, 110, 0.1), transparent 70%),
+    radial-gradient(ellipse at 30% 20%, #17334f, #081626 70%);
+  box-shadow: inset 0 1px 0 rgba(232, 222, 196, 0.06), 0 18px 40px rgba(3, 10, 6, 0.4);
 }
 
 /* filet de cadre, comme sur les autres bannières */
@@ -25,7 +25,7 @@
   position: absolute;
   inset: 8px;
   z-index: -1;
-  border: 1px solid rgba(255, 190, 196, 0.14);
+  border: 1px solid rgba(255, 248, 236, 0.12);
   border-radius: 16px;
   pointer-events: none;
 }
@@ -38,9 +38,9 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 200, 205, 0.2);
+  border: 1px solid rgba(191, 230, 255, 0.25);
   background: rgba(0, 0, 0, 0.3);
-  color: #ffd9dc;
+  color: #e6f4ff;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
@@ -60,7 +60,7 @@
 .annonce-anim h2 {
   margin: 0;
   font-size: clamp(1.5rem, 3.6vw, 2.15rem);
-  background: linear-gradient(180deg, #fff5f5 30%, #ffb3b8 100%);
+  background: linear-gradient(180deg, #ffffff 30%, #bfe6ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -74,7 +74,7 @@
 }
 
 .annonce-anim__sub b {
-  color: #ffd2d6;
+  color: var(--text);
 }
 
 .annonce-anim__cta {

@@ -11,7 +11,7 @@ import { CardBack } from '../components/CardBack';
 import { CardBackMexique } from '../components/CardBackMexique';
 import { CardBackHiver } from '../components/CardBackHiver';
 import { HABITATS_HIVER } from '../data/habitats';
-import { serieDef } from '../engine/series';
+import { serieDef, serieOf } from '../engine/series';
 import { Landscape, type SceneDef } from '../components/PackScene';
 import { MEXICO_SCENES, MexicoBackdrop, type MexicoScene } from '../components/MexicoBackdrop';
 import { HERO_SCENE, SCREEN_SCENES } from '../art/scenes';
@@ -110,7 +110,11 @@ export function isSpecial(card: CardFace): boolean {
 const MYSTERY_LIGHT = '#f6e3b0';
 
 export function glowOf(card: CardFace): string {
-  if (card.variant === 'prime') return '#f2b8cf';
+  // Prime : nacre rose (Série 1), verte (Mexique) ou bleue (Hiver), comme le halo de la carte
+  if (card.variant === 'prime') {
+    const serie = serieOf(ATHLETES_BY_ID[card.athleteId]);
+    return serie === 2 ? '#7fe0a8' : serie === 3 ? '#9fd0ff' : '#f2b8cf';
+  }
   if (card.variant === 'anime') return '#ff5a6e';
   if (card.variant === 'reverse') return '#e3c6ff';
   if (ATHLETES_BY_ID[card.athleteId].habitat) return '#e9c77b';
