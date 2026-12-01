@@ -101,12 +101,15 @@ export function WinterScene({
   id,
   seed,
   moon = [0.5, 0.36],
+  moonSize = 1,
 }: {
   w: number;
   h: number;
   id: string;
   seed: string;
   moon?: [number, number];
+  /** taille de la lune (1 : celle du booster et des cartes) */
+  moonSize?: number;
 }) {
   const key = `${seed}:${w}x${h}`;
   let art = cache.get(key);
@@ -158,11 +161,13 @@ export function WinterScene({
         ))}
       </g>
       {/* pleine lune */}
-      <circle cx={mx} cy={my} r={48 * k} fill={`url(#${id}-glow)`} />
-      <circle cx={mx} cy={my} r={24 * k} fill="none" stroke={MOON} strokeOpacity={0.18} strokeWidth={0.5} />
-      <circle cx={mx} cy={my} r={13 * k} fill={MOON} />
-      <circle cx={mx + 3.5 * k} cy={my - 2.5 * k} r={2.4 * k} fill="#d6e6f2" opacity={0.6} />
-      <circle cx={mx - 4 * k} cy={my + 3 * k} r={1.6 * k} fill="#d6e6f2" opacity={0.5} />
+      <g transform={moonSize === 1 ? undefined : `translate(${f(mx)} ${f(my)}) scale(${moonSize}) translate(${f(-mx)} ${f(-my)})`}>
+        <circle cx={mx} cy={my} r={48 * k} fill={`url(#${id}-glow)`} />
+        <circle cx={mx} cy={my} r={24 * k} fill="none" stroke={MOON} strokeOpacity={0.18} strokeWidth={0.5} />
+        <circle cx={mx} cy={my} r={13 * k} fill={MOON} />
+        <circle cx={mx + 3.5 * k} cy={my - 2.5 * k} r={2.4 * k} fill="#d6e6f2" opacity={0.6} />
+        <circle cx={mx - 4 * k} cy={my + 3 * k} r={1.6 * k} fill="#d6e6f2" opacity={0.5} />
+      </g>
       {/* sommets enneigés */}
       {art.far.map((m, i) => (
         <g key={i}>
