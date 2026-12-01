@@ -1,27 +1,25 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useGame } from '../store/game';
 import { useNow } from '../hooks/useNow';
 import { AVENT, AVENT_DAYS, AVENT_LAYOUT, aventDay, aventOpened, type AventDay } from '../engine/avent';
-import { AVENT_BACK, AVENT_GROUND, AVENT_STARS_A, AVENT_STARS_B } from '../art/avent';
-import { ellipse, f, poly, type Pt } from '../art/kit';
+import { AVENT_BACK } from '../art/avent';
+import { WinterScene } from '../art/hiver';
+import { ellipse, poly, type Pt } from '../art/kit';
 import { BallIcon } from './Balles';
 import { MiniPack } from './MiniPack';
 import { PackArt } from './PackArt';
 import { SportIcon } from './SportIcon';
 import { CardBackHiver } from './CardBackHiver';
 import { star } from './Noel';
-import { fox, rabbit, stag } from './PackScene';
 import { sfx } from '../audio/sfx';
 
-// Calendrier de l'Avent, sur l'accueil du 1er au 24 décembre (voir engine/avent.ts), dans la nature comme le reste du
-// jeu : le grand sapin de la forêt, la nuit, sous la neige et la lune. Ses lumières chaudes scintillent, une chouette
-// cligne des yeux sur une branche. Sur ses branches, 23 nichoirs en bois, porte ronde fermée et numérotée dans le
-// désordre ; tout en haut, l'étoile du sapin garde la case du 24. Le nichoir du jour brille autour de sa porte et un
-// rouge-gorge sautille sur son toit ; on le touche, la porte s'ouvre sur une lumière chaude et une mésange s'envole.
-// Puis le cadeau arrive à l'écran, emballé dans du papier kraft avec sa ficelle et un brin de sapin : il tremble,
-// s'ouvre dans un éclat de lumière et montre ce qu'il contient. Les nichoirs ouverts restent éclairés, leur cadeau
-// au creux de l'entrée ; les nichoirs oubliés restent fermés, pris dans le givre.
+// Calendrier de l'Avent, sur l'accueil du 1er au 24 décembre (voir engine/avent.ts), dans le paysage de la Série 3
+// (art/hiver.tsx) : la nuit polaire, l'aurore, les sommets et les sapins enneigés. Au premier plan, le grand sapin, en
+// aplats bleu nuit et bonnets de neige comme les autres sapins de l'Hiver. Sur ses branches, 23 nichoirs sobres,
+// porte ronde numérotée dans le désordre ; tout en haut, l'étoile garde la case du 24. Le nichoir du jour se balance
+// doucement ; on le touche, sa porte se retourne sur le cadeau, puis une carte de l'Hiver arrive à l'écran et se
+// retourne comme dans un booster. Rien ne clignote : seule la neige tombe.
 
 type BoxState = 'open' | 'today' | 'missed' | 'later';
 
@@ -57,189 +55,76 @@ function Bolt({ className = '' }: { className?: string }) {
 
 // ───────────── le grand sapin ─────────────
 
-/** Les cinq étages du sapin : [pointe, base, demi-largeur], dans un repère de 100 × 125. */
+/** Le sapin dans un repère de 100 × 125 : pied, hauteur, demi-largeur du dernier étage. */
+const TX = 50;
+const TB = 112;
+const TH = 106;
+const TW = TH * 0.42;
+/** Les cinq étages : [haut, bas, demi-largeur], en fractions de la hauteur (0 = pied, -1 = pointe). */
 const TIERS: [number, number, number][] = [
-  [3, 27, 15],
-  [13, 41, 23],
-  [26, 55, 31],
-  [39, 69, 39],
-  [52, 83, 47],
+  [-1, -0.8, 0.3],
+  [-0.88, -0.62, 0.47],
+  [-0.71, -0.43, 0.64],
+  [-0.53, -0.22, 0.82],
+  [-0.33, 0, 1],
 ];
+const ty = (v: number) => TB + v * TH;
+const tx = (v: number) => TX + v * TW;
 
 /** Les nichoirs sur les branches : une rangée par étage (2, 3, 4, 5, 6), puis trois dans la neige au pied du sapin. */
 const SPOTS: Pt[] = [
-  ...[
-    [21, 2],
-    [35, 3],
-    [49, 4],
-    [63, 5],
-    [77, 6],
-  ].flatMap(([y, n]) => Array.from({ length: n }, (_, i): Pt => [50 + (i - (n - 1) / 2) * 14, y])),
-  [22, 104],
-  [50, 108],
-  [78, 104],
+  ...TIERS.flatMap(([, bottom, hw], i): Pt[] => {
+    const n = i + 2;
+    return Array.from({ length: n }, (_, k): Pt => [tx((k - (n - 1) / 2) * ((hw * 1.55) / n)), ty(bottom - 0.085)]);
+  }),
+  [12, 115.5],
+  [31, 118.5],
+  [80, 117],
 ];
 /** Les jours des nichoirs, mélangés (le 24 est l'étoile). */
 const DAYS = AVENT_LAYOUT.filter((day) => day !== AVENT_DAYS);
 
-const WARM = ['#ffd166', '#ffe7a3', '#ffb35c', '#fff1c1'];
-
-function useTreeArt() {
-  return useMemo(() => {
-    let body = '';
-    let shade = '';
-    let snow = '';
-    let lumps = '';
-    let wire = '';
-    const bulbs: [number, number, string, number][] = [];
-    TIERS.forEach(([apex, base, half], k) => {
-      // l'étage : un triangle au bas festonné en pointes
-      const n = 8;
-      const pts: Pt[] = [[50, apex], [50 + half, base]];
-      for (let i = 1; i < n; i++) pts.push([50 + half - (i * 2 * half) / n, base - (i % 2 ? 3.4 : 0.4)]);
-      pts.push([50 - half, base]);
-      body += poly(pts);
-      shade += poly([[50, apex], [50 + half, base], [50, base - 1]]);
-      // la neige : un bonnet à la pointe, et des paquets sur les pointes du bas
-      const t = 0.17;
-      snow += poly([[50, apex - 0.6], [50 + half * t, apex + (base - apex) * t], [50 + half * t * 0.3, apex + (base - apex) * t * 1.12], [50 - half * t * 0.4, apex + (base - apex) * t * 0.98], [50 - half * t, apex + (base - apex) * t]]);
-      for (let i = 2; i <= n - 2; i += 2) lumps += ellipse(50 + half - (i * 2 * half) / n, base - 1.4, 1.7, 0.75);
-      // une guirlande de lumières chaudes en feston sur l'étage
-      const y0 = apex + (base - apex) * 0.62;
-      const w0 = half * 0.62;
-      wire += `M${f(50 - w0)} ${f(y0)}Q50 ${f(y0 + 7)} ${f(50 + w0)} ${f(y0 - 1)}`;
-      const count = 4 + k;
-      for (let i = 0; i <= count; i++) {
-        const u = i / count;
-        const x = (1 - u) * (1 - u) * (50 - w0) + 2 * u * (1 - u) * 50 + u * u * (50 + w0);
-        const y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * (y0 + 7) + u * u * (y0 - 1);
-        bulbs.push([x, y + 0.8, WARM[(i + k) % WARM.length], (i + k) % 2]);
-      }
-    });
-    return { body, shade, snow, lumps, wire, bulbs };
-  }, []);
+/** Un étage : un triangle au bas en pointes, et son bonnet de neige. */
+function tierArt([top, bottom, hw]: [number, number, number]): { body: string; snow: string } {
+  const body = poly([
+    [TX, ty(top)],
+    [tx(hw), ty(bottom)],
+    [tx(hw * 0.5), ty(bottom - 0.025)],
+    [TX, ty(bottom - 0.01)],
+    [tx(-hw * 0.5), ty(bottom - 0.025)],
+    [tx(-hw), ty(bottom)],
+  ]);
+  const t = 0.34;
+  const sy = top + (bottom - top) * t;
+  const snow = poly([
+    [TX, ty(top) - 0.4],
+    [tx(hw * t), ty(sy)],
+    [tx(hw * t * 0.45), ty(sy - 0.02)],
+    [tx(hw * t * 0.1), ty(sy + 0.012)],
+    [tx(-hw * t * 0.4), ty(sy - 0.018)],
+    [tx(-hw * t), ty(sy)],
+  ]);
+  return { body, snow };
 }
 
-/** Le sapin, son tronc, la neige à son pied et ses lumières. */
+const TREE = TIERS.map(tierArt);
+
+/** Le grand sapin, dans le langage des paysages de l'Hiver : des aplats bleu nuit et des bonnets de neige. */
 function Tree() {
-  const id = `sapin${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const art = useTreeArt();
   return (
     <svg className="avent__tree-art" viewBox="0 0 100 125" aria-hidden="true">
-      <defs>
-        <radialGradient id={`${id}-glow`}>
-          <stop offset="0" stopColor="#fff2c4" stopOpacity={0.95} />
-          <stop offset="0.4" stopColor="#ffc861" stopOpacity={0.4} />
-          <stop offset="1" stopColor="#ffc861" stopOpacity={0} />
-        </radialGradient>
-        <linearGradient id={`${id}-snow`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f4f9ff" />
-          <stop offset="1" stopColor="#c9dcef" />
-        </linearGradient>
-      </defs>
-      {/* la neige au pied du sapin, et son ombre */}
-      <path d="M-240 132V108Q-120 100 -20 102Q20 90 50 93T120 101Q220 100 340 108V132Z" fill={`url(#${id}-snow)`} />
-      <path d={ellipse(50, 95.5, 22, 3)} fill="#8fb0cf" opacity={0.5} />
-      {/* des animaux dans la neige : un cerf (sur grand écran, à gauche du sapin), un lièvre, un renard */}
-      <g transform="translate(-58 106) scale(1.25)">{stag('#5b3d28')}</g>
-      <g transform="translate(-88 109) scale(0.9)">{stag('#6b4a33')}</g>
-      <g transform="translate(36 115) scale(0.55)">{rabbit('#9a7552')}</g>
-      <g transform="translate(94 101.4) scale(0.5)">{fox('#d9662a', '#fff4e6')}</g>
-      {/* une souche dans la neige, où la chouette s'est posée */}
-      <path d="M3.6 96.6H13.4L13 102H4Z" fill="#6b4428" />
-      <path d={ellipse(8.5, 96.6, 4.9, 1.5)} fill="#c4925a" />
-      <path d={ellipse(8.5, 96.2, 4.4, 0.9)} fill="#f4f9ff" />
-      {/* le tronc */}
-      <path d="M45.6 80H54.4L55.4 96H44.6Z" fill="#5a3a24" />
-      <path d="M48 82V95M51.6 83V94" stroke="#3e2716" strokeWidth={0.6} opacity={0.7} />
-      {/* les étages, de bas en haut (l'étage du haut passe devant celui du dessous) */}
-      <path d={art.body} fill="#1f4d3a" />
-      <path d={art.shade} fill="#0c2a1f" opacity={0.35} />
-      <path d={art.snow} fill="#f4f9ff" opacity={0.94} />
-      <path d={art.lumps} fill="#f4f9ff" opacity={0.9} />
-      {/* les lumières : le fil, puis deux rangs de halos qui s'allument tour à tour */}
-      <path d={art.wire} fill="none" stroke="#2c1d12" strokeWidth={0.35} opacity={0.7} />
-      {[0, 1].map((group) => (
-        <g key={group} className={`avent__lights avent__lights--${group ? 'b' : 'a'}`}>
-          {art.bulbs
-            .filter((b) => b[3] === group)
-            .map(([x, y], k) => (
-              <circle key={k} cx={f(x)} cy={f(y)} r={3.4} fill={`url(#${id}-glow)`} />
-            ))}
-        </g>
+      {/* la neige au pied du sapin, et son ombre bleutée */}
+      <path d={ellipse(TX, TB + 3, 62, 9)} fill="#eef5fc" />
+      <path d={ellipse(TX, TB + 1.6, TW * 1.1, 3.2)} fill="#9fbfdc" opacity={0.55} />
+      <path d={poly([[TX - 3, TB - 6], [TX + 3, TB - 6], [TX + 3.6, TB + 1.6], [TX - 3.6, TB + 1.6]])} fill="#0b2236" />
+      {TREE.slice()
+        .reverse()
+        .map((t, i) => (
+          <path key={i} d={t.body} fill={i % 2 ? '#0e2a42' : '#0b2236'} />
+        ))}
+      {TREE.map((t, i) => (
+        <path key={i} d={t.snow} fill="#f4f9ff" opacity={0.92} />
       ))}
-      {art.bulbs.map(([x, y, color], k) => (
-        <circle key={k} cx={f(x)} cy={f(y)} r={0.85} fill={color} />
-      ))}
-    </svg>
-  );
-}
-
-/** Chouette perchée sur une branche, qui cligne des yeux de temps en temps. */
-function Owl() {
-  return (
-    <svg className="avent__owl" viewBox="-10 -14 20 22" aria-hidden="true">
-      <path d="M-6.4 -8.6L-5 -13L-3 -9.4ZM6.4 -8.6L5 -13L3 -9.4Z" fill="#6b4a2f" />
-      <ellipse cx={0} cy={-2} rx={7.2} ry={9} fill="#7a5638" />
-      <ellipse cx={0} cy={1.4} rx={4.6} ry={5.4} fill="#d9bf96" />
-      <path d="M-3 0.4l1 1 1-1M1 0.4l1 1 1-1M-1 3l1 1 1-1" stroke="#8a6a46" strokeWidth={0.5} fill="none" />
-      <circle cx={-2.9} cy={-6} r={2.7} fill="#fff4dc" />
-      <circle cx={2.9} cy={-6} r={2.7} fill="#fff4dc" />
-      <circle cx={-2.9} cy={-6} r={1.5} fill="#e0a019" />
-      <circle cx={2.9} cy={-6} r={1.5} fill="#e0a019" />
-      <circle cx={-2.9} cy={-6} r={0.8} fill="#1b1410" />
-      <circle cx={2.9} cy={-6} r={0.8} fill="#1b1410" />
-      <g className="avent__owl-lids">
-        <ellipse cx={-2.9} cy={-6} rx={2.8} ry={2.8} fill="#7a5638" />
-        <ellipse cx={2.9} cy={-6} rx={2.8} ry={2.8} fill="#7a5638" />
-      </g>
-      <path d="M-0.9 -4.4L0 -2.4L0.9 -4.4Z" fill="#e0a019" />
-      <path d="M-3 7.2l-1 1.2M-1.6 7.4v1.4M1.6 7.4v1.4M3 7.2l1 1.2" stroke="#e0a019" strokeWidth={0.7} strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Rouge-gorge posé sur le toit du nichoir du jour, qui sautille. */
-function Robin() {
-  return (
-    <svg className="nichoir__robin" viewBox="-12 -16 24 18" aria-hidden="true">
-      <path d="M-9 -6L-12.5 -9L-11.5 -4.5Z" fill="#6b4a33" />
-      <ellipse cx={-1} cy={-6} rx={8} ry={6} fill="#8a6345" />
-      <path d="M-1.5 -10.5C3 -11 6.6 -8 6 -3.8C5.4 -1 2 0 -0.6 -0.6C1.6 -3 1.6 -7.4 -1.5 -10.5Z" fill="#e2603a" />
-      <circle cx={4.4} cy={-11} r={4.2} fill="#8a6345" />
-      <path d="M2.4 -12.6C5 -14.4 8.4 -12.4 8 -9.6C6.6 -8.6 4.4 -8.8 3 -10Z" fill="#e2603a" />
-      <circle cx={5.4} cy={-12} r={0.75} fill="#1b1410" />
-      <path d="M8.2 -11.2L11 -10.4L8.2 -9.6Z" fill="#3a2a1d" />
-      <path d="M-2 -0.4V2M1 -0.6V2" stroke="#4a3526" strokeWidth={0.7} strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Mésange qui s'envole du nichoir qu'on ouvre. */
-function Bird() {
-  return (
-    <svg className="nichoir__bird" viewBox="-12 -12 24 20" aria-hidden="true">
-      <ellipse cx={0} cy={0} rx={6} ry={4.4} fill="#f2c94c" />
-      <path d="M-6 -1L-11 -3L-10 1.6Z" fill="#4a6fa5" />
-      <circle cx={4.4} cy={-2.6} r={3.4} fill="#2a3b55" />
-      <circle cx={4.6} cy={-2.2} r={2} fill="#ffffff" />
-      <circle cx={5.4} cy={-2.8} r={0.6} fill="#1b1410" />
-      <path d="M7.4 -2.6L9.6 -2L7.4 -1.4Z" fill="#3a2a1d" />
-      <path className="nichoir__wing" d="M-2 -2C-1 -10 4 -11 5 -8C3 -5 1 -3 -2 -2Z" fill="#4a6fa5" />
-    </svg>
-  );
-}
-
-/** Le toit et le corps d'un nichoir (la porte ronde et son entrée sont posées par-dessus). */
-function NichoirArt() {
-  return (
-    <svg className="nichoir__art" viewBox="-12 -4 124 124" aria-hidden="true">
-      <rect className="nichoir__body" x={6} y={34} width={88} height={82} rx={5} />
-      <path className="nichoir__grain" d="M24 40V112M42 38V114M58 38V114M76 40V112" />
-      <rect className="nichoir__perch" x={44} y={98} width={12} height={6} rx={3} />
-      <path className="nichoir__roofline" d="M-6 44L50 8L106 44" />
-      <path d="M-8 38.6L50 2.6L108 38.6" fill="none" stroke="#f4f9ff" strokeWidth={8} strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M8 31q2 5 4 0M26 19.6q2 6 4 0M70 19.6q2 6 4 0M88 31q2 5 4 0" fill="#f4f9ff" />
     </svg>
   );
 }
@@ -255,25 +140,27 @@ function Nichoir({ day, index, state, opening, at, onOpen }: { day: number; inde
         : state === 'missed'
           ? `Nichoir du ${date}, passé`
           : `Nichoir du ${date}, à ouvrir ce jour-là`;
-  const lit = state === 'open' || opening;
   return (
     <button
       type="button"
-      className={`nichoir nichoir--w${index % 4} nichoir--${state}${opening ? ' is-opening' : ''}${lit ? ' is-lit' : ''}`}
+      className={`nichoir nichoir--${state}${opening ? ' is-opening' : ''}`}
       style={{ left: `${at[0]}%`, top: `${(at[1] / 125) * 100}%`, '--i': index } as CSSProperties}
       disabled={state !== 'today' || opening}
       onClick={onOpen}
       aria-label={label}
       title={label}
     >
-      <NichoirArt />
-      <span className="nichoir__hole">{lit && <SmallGift entry={entry} />}</span>
+      <svg className="nichoir__art" viewBox="-12 -14 24 26" aria-hidden="true">
+        <path className="nichoir__body" d="M-9 -3L0 -11L9 -3V10H-9Z" />
+        <path className="nichoir__roof" d="M-11 -2.4L0 -12L11 -2.4" />
+      </svg>
+      {/* la porte ronde : son numéro d'un côté, le cadeau de l'autre (elle se retourne à l'ouverture) */}
       <span className="nichoir__door">
-        <b>{day}</b>
+        <b className="nichoir__num">{day}</b>
+        <span className="nichoir__gift-side">
+          <SmallGift entry={entry} />
+        </span>
       </span>
-      {state === 'missed' && <i className="nichoir__givre" />}
-      {state === 'today' && !opening && <Robin />}
-      {opening && <Bird />}
     </button>
   );
 }
@@ -281,12 +168,12 @@ function Nichoir({ day, index, state, opening, at, onOpen }: { day: number; inde
 /** L'étoile en haut du sapin : la case du 24. */
 function Etoile({ state, opening, onOpen }: { state: BoxState; opening: boolean; onOpen: () => void }) {
   const entry = AVENT[AVENT_DAYS - 1];
-  const lit = state === 'open' || opening;
   const label = state === 'open' ? `24 décembre : ${shortTitle(entry)}` : state === 'today' ? 'Ouvrir l’étoile du 24 décembre' : 'L’étoile du 24 décembre, le grand cadeau du réveillon';
   return (
     <button
       type="button"
-      className={`etoile etoile--${state}${opening ? ' is-opening' : ''}${lit ? ' is-lit' : ''}`}
+      className={`etoile etoile--${state}${opening ? ' is-opening' : ''}`}
+      style={{ top: `${((ty(-1) - 1.5) / 125) * 100}%` }}
       disabled={state !== 'today' || opening}
       onClick={onOpen}
       aria-label={label}
@@ -294,7 +181,6 @@ function Etoile({ state, opening, onOpen }: { state: BoxState; opening: boolean;
     >
       <svg viewBox="-12 -12 24 24" aria-hidden="true">
         <path d={star(0, 0.6, 11)} className="etoile__shape" />
-        <path d={star(0, 0.6, 7.6)} className="etoile__core" />
       </svg>
       <b>24</b>
     </button>
@@ -303,37 +189,7 @@ function Etoile({ state, opening, onOpen }: { state: BoxState; opening: boolean;
 
 // ───────────── la cérémonie du cadeau ─────────────
 
-/** Le cadeau emballé dans du papier kraft : sa ficelle, son brin de sapin et ses baies (le couvercle s'envole). */
-function Present() {
-  return (
-    <svg className="avent-reveal__present" viewBox="0 0 120 110" aria-hidden="true">
-      <g className="avent-reveal__box">
-        <rect x={14} y={42} width={92} height={64} rx={4} fill="#c9a271" />
-        <path d="M14 56H106M14 72H106M14 90H106" stroke="#b08a5a" strokeWidth={0.8} opacity={0.5} />
-        <rect x={60} y={42} width={46} height={64} fill="#000" opacity={0.1} />
-        <path d="M59 42V106M62 42V106" stroke="#7a4a24" strokeWidth={1.4} />
-        <path d="M14 74H106M14 77H106" stroke="#7a4a24" strokeWidth={1.4} />
-      </g>
-      <g className="avent-reveal__lid">
-        <rect x={8} y={28} width={104} height={18} rx={3} fill="#d4ad7c" />
-        <rect x={8} y={40} width={104} height={6} fill="#000" opacity={0.12} />
-        <path d="M59 28V46M62 28V46" stroke="#7a4a24" strokeWidth={1.4} />
-        {/* le nœud de ficelle, un brin de sapin, des baies et une pomme de pin */}
-        <path d="M60.5 28C50 14 40 22 48 27C52 29 57 29 60.5 28ZM60.5 28C71 14 81 22 73 27C69 29 64 29 60.5 28Z" fill="none" stroke="#7a4a24" strokeWidth={1.6} />
-        <path d="M60 26L30 14M60 26L88 12M44 20.2L41 15.6M44 20.2L40.6 22.4M36 17L33.6 12.6M36 17L32.6 19.4M74 19.4L76.2 14.6M74 19.4L77.6 21.4M82 15.6L83.4 10.8M82 15.6L86 17.2" stroke="#2f6b4a" strokeWidth={2.4} strokeLinecap="round" />
-        <path d="M60 26L30 14M60 26L88 12" stroke="#1f4d3a" strokeWidth={1} />
-        <ellipse cx={68} cy={21} rx={4} ry={6} transform="rotate(-30 68 21)" fill="#8a5a2c" />
-        <path d="M65 17l5 2M64.4 20.4l6 1.6M65 23.6l4.6 1" stroke="#5a3a1c" strokeWidth={0.9} />
-        <circle cx={54} cy={22} r={3} fill="#c0392b" />
-        <circle cx={50} cy={25} r={2.6} fill="#d64541" />
-        <circle cx={55.6} cy={26.6} r={2.4} fill="#b3262e" />
-        <circle cx={53} cy={21} r={0.9} fill="#fff" opacity={0.7} />
-      </g>
-    </svg>
-  );
-}
-
-/** Le cadeau en grand, qui sort du paquet. */
+/** Le cadeau en grand, au dos de la carte retournée. */
 function BigGift({ entry }: { entry: AventDay }) {
   const reward = entry.reward;
   if (reward.kind === 'credits') {
@@ -379,44 +235,39 @@ function Reveal({ day, onClaim }: { day: number; onClaim: () => void }) {
   const reward = entry.reward;
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    // le paquet arrive et tremble, s'ouvre dans un éclat, puis le cadeau sort
+    // une carte de l'Hiver arrive, se retourne comme dans un booster et montre le cadeau
     const timers = [
-      window.setTimeout(() => sfx.drumroll(0.9), 550),
-      window.setTimeout(() => sfx.burst(), 1500),
-      window.setTimeout(() => sfx.fanfare(), 1650),
-      window.setTimeout(() => setReady(true), 2100),
+      window.setTimeout(() => sfx.flip(), 900),
+      window.setTimeout(() => sfx.reveal(2), 1250),
+      window.setTimeout(() => setReady(true), 1800),
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
   const action = reward.kind === 'pack' ? (reward.pack.size > 1 ? 'Ouvrir le pack' : 'Découvrir la carte') : 'Récupérer';
   return createPortal(
     <div className="avent-reveal" role="dialog" aria-modal="true" aria-label={`Calendrier de l’Avent, ${day} décembre`}>
-      <div className="avent-reveal__glow" aria-hidden="true" />
-      <div className="avent-reveal__rays" aria-hidden="true" />
       <p className="avent-reveal__date">
         Calendrier de l’Avent · {day === 1 ? '1er' : day} décembre
       </p>
       <div className="avent-reveal__stage">
-        <Present />
-        <span className="avent-reveal__flash" aria-hidden="true" />
-        <span className="avent-reveal__gift">
-          <BigGift entry={entry} />
-        </span>
-        <span className="avent-reveal__sparks" aria-hidden="true">
-          {Array.from({ length: 22 }, (_, k) => (
-            <i
-              key={k}
-              className={k % 4 === 0 ? 'is-star' : k % 3 === 0 ? 'is-red' : k % 3 === 1 ? 'is-green' : ''}
-              style={{ '--a': `${(k * 360) / 22 + (k % 2) * 8}deg`, '--r': `${110 + (k % 5) * 24}px` } as CSSProperties}
-            />
-          ))}
-        </span>
+        <div className="avent-flip">
+          <div className="avent-flip__inner">
+            <div className="avent-flip__back">
+              <CardBackHiver />
+            </div>
+            <div className="avent-flip__face">
+              <span className="avent-reveal__gift">
+                <BigGift entry={entry} />
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
       <div className="avent-reveal__text">
         <h2>{entry.title} !</h2>
         {entry.note && <p>{entry.note}</p>}
       </div>
-      <button type="button" className={`btn btn--primary btn--lg avent-reveal__claim${ready ? ' is-ready' : ''}`} disabled={!ready} onClick={onClaim}>
+      <button type="button" className={`btn btn--primary btn--booster-hv btn--lg avent-reveal__claim${ready ? ' is-ready' : ''}`} disabled={!ready} onClick={onClaim}>
         {action}
       </button>
     </div>,
@@ -426,14 +277,29 @@ function Reveal({ day, onClaim }: { day: number; onClaim: () => void }) {
 
 // ───────────── le calendrier ─────────────
 
-/** Neige qui tombe sur la forêt. */
-const FLAKES = Array.from({ length: 18 }, (_, k) => ({
+/** Neige qui tombe doucement sur la forêt : de petits points, comme sur le dos des cartes de l'Hiver. */
+const FLAKES = Array.from({ length: 16 }, (_, k) => ({
   left: `${(k * 61.8) % 100}%`,
-  '--s': `${2 + ((k * 7) % 5)}px`,
-  '--d': `${9 + ((k * 5) % 8)}s`,
-  '--delay': `${-((k * 3.7) % 14).toFixed(1)}s`,
-  '--o': `${0.5 + ((k * 13) % 40) / 100}`,
+  '--s': `${2 + ((k * 7) % 3)}px`,
+  '--d': `${16 + ((k * 5) % 9)}s`,
+  '--delay': `${-((k * 3.7) % 20).toFixed(1)}s`,
+  '--o': `${0.45 + ((k * 13) % 35) / 100}`,
 })) as CSSProperties[];
+
+/** Le paysage de l'Hiver derrière le calendrier : en largeur sur grand écran, en hauteur sur téléphone. */
+function Backdrop() {
+  const id = `avent${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  return (
+    <>
+      <svg className="avent__scene avent__scene--wide" viewBox="0 0 320 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <WinterScene w={320} h={160} id={`${id}w`} seed="Calendrier de l'Avent" moon={[0.93, 0.2]} />
+      </svg>
+      <svg className="avent__scene avent__scene--tall" viewBox="0 0 120 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <WinterScene w={120} h={220} id={`${id}t`} seed="Calendrier de l'Avent · téléphone" moon={[0.86, 0.07]} moonSize={0.5} />
+      </svg>
+    </>
+  );
+}
 
 export function AdventCalendar() {
   const now = useNow(60_000);
@@ -475,20 +341,12 @@ export function AdventCalendar() {
     setOpening(null);
   };
   const date = `${today === 1 ? '1er' : today} décembre`;
-  const style = {
-    '--fall': `${height || 800}px`,
-    '--ground': AVENT_GROUND,
-    '--stars-a': AVENT_STARS_A,
-    '--stars-b': AVENT_STARS_B,
-  } as CSSProperties;
+  const style = { '--fall': `${height || 800}px` } as CSSProperties;
 
   return (
     <section ref={ref} className="panel avent" aria-labelledby="avent-title" style={style}>
       <div className="avent__sky" aria-hidden="true">
-        <i className="avent__stars" />
-        <i className="avent__stars avent__stars--b" />
-        <i className="avent__moon" />
-        <i className="avent__ground" />
+        <Backdrop />
         <span className="avent__snow">
           {FLAKES.map((flake, k) => (
             <i key={k} style={flake} />
@@ -503,21 +361,20 @@ export function AdventCalendar() {
             ? `${entry.note ? `${entry.note}. ` : ''}${today < AVENT_DAYS ? 'Un autre nichoir s’ouvrira demain.' : 'Joyeux Noël !'}`
             : today === AVENT_DAYS
               ? 'Le grand cadeau du réveillon t’attend dans l’étoile du sapin : touche-la !'
-              : `${entry.note ? `${entry.note} ! ` : ''}Un nichoir par jour jusqu’au 24 décembre, chacun avec son cadeau ; l’étoile garde celui du réveillon. Le rouge-gorge t’attend sur celui du jour !`}
+              : `${entry.note ? `${entry.note} ! ` : ''}Un nichoir par jour jusqu’au 24 décembre, chacun avec son cadeau ; l’étoile garde celui du réveillon.`}
         </p>
         <p className="avent__progress">
           {opened.length} cadeau{opened.length > 1 ? 'x' : ''} ouvert{opened.length > 1 ? 's' : ''} sur {AVENT_DAYS}
           {today < AVENT_DAYS ? ` · encore ${AVENT_DAYS - today} jour${AVENT_DAYS - today > 1 ? 's' : ''} avant le réveillon` : ' · c’est le réveillon !'}
         </p>
         {!doneToday && (
-          <button type="button" className="btn btn--primary avent__cta" disabled={!!opening || !!reveal} onClick={() => open(today)}>
+          <button type="button" className="btn btn--primary btn--booster-hv avent__cta" disabled={!!opening || !!reveal} onClick={() => open(today)}>
             {today === AVENT_DAYS ? 'Ouvrir l’étoile' : 'Ouvrir le nichoir du jour'}
           </button>
         )}
       </header>
       <div className="avent__tree">
         <Tree />
-        <Owl />
         <Etoile state={stateOf(AVENT_DAYS)} opening={opening === AVENT_DAYS} onOpen={() => open(AVENT_DAYS)} />
         {SPOTS.map((at, k) => (
           <Nichoir key={DAYS[k]} day={DAYS[k]} index={k} state={stateOf(DAYS[k])} opening={opening === DAYS[k]} at={at} onOpen={() => open(DAYS[k])} />

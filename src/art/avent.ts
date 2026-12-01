@@ -1,8 +1,8 @@
-import { area, circle, draw, ellipse, f, hills, mix, mountain, mulberry32, pine, poly, spots, type Rng } from './kit';
+import { area, circle, draw, hills, mix, mountain, mulberry32, pine, poly, spots, type Rng } from './kit';
 
-// Le calendrier de l'Avent (components/Avent.tsx), peint dans le langage des boosters et des dos de cartes : aplats,
-// brume entre les plans, une nuit polaire sous l'aurore. Chaque image est tracée une seule fois et posée en image de
-// fond (une seule image pour les 24 cartes) : rien de lourd à redessiner, même quand tout bouge.
+// Le calendrier de l'Avent (components/Avent.tsx) : la petite carte de l'Hiver d'un cadeau « carte », peinte dans le
+// langage des boosters et des dos de cartes (aplats, nuit polaire sous l'aurore), tracée une seule fois et posée en
+// image de fond.
 
 const SKY = ['#081a33', '#1d4f6e', '#6fb3c8'];
 const SNOW = '#f4f9ff';
@@ -70,83 +70,3 @@ export const AVENT_BACK = (() => {
   ].join('');
   return url(w, h, body);
 })();
-
-/**
- * Face d'une carte ouverte : un papier de givre, son filet et des flocons en filigrane ; le cadeau (icône et nom)
- * s'y pose par-dessus, et le cadre prend la couleur du cadeau, comme la rareté sur les cartes du jeu.
- */
-export const AVENT_FRONT = (() => {
-  const r = mulberry32(12);
-  const [w, h] = [100, 140];
-  let flakes = '';
-  for (let i = 0; i < 14; i++) {
-    const [x, y, s] = [r() * w, r() * h, 2 + r() * 3];
-    for (let k = 0; k < 3; k++) {
-      const a = (k * Math.PI) / 3;
-      flakes += `M${f(x - Math.cos(a) * s)} ${f(y - Math.sin(a) * s)}L${f(x + Math.cos(a) * s)} ${f(y + Math.sin(a) * s)}`;
-    }
-  }
-  const body = [
-    `<defs><radialGradient id="p" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe2f4"/></radialGradient></defs>`,
-    `<rect width="${w}" height="${h}" fill="url(#p)"/>`,
-    `<path d="${flakes}" stroke="#7fa6c8" stroke-opacity="0.35" stroke-width="0.7" stroke-linecap="round"/>`,
-    `<rect x="4" y="4" width="92" height="132" rx="3" fill="none" stroke="#0d2a4a" stroke-opacity="0.35" stroke-width="0.6"/>`,
-  ].join('');
-  return url(w, h, body);
-})();
-
-/** Le pied du calendrier : sommets enneigés, brume, deux rangées de sapins poudrés et la neige au premier plan. */
-export const AVENT_GROUND = (() => {
-  const r = mulberry32(7);
-  const [w, h] = [1200, 150];
-  // le profil part de y = 172 (SCENE_H) : on dessine dans un repère de 172 de haut, cadré sur le bas
-  const far: ReturnType<typeof mountain>[] = [];
-  for (let x = 40; x < w; x += 150 + r() * 90) far.push(mountain(r, x, 70 + r() * 18, 128, 60 + r() * 30, 60 + r() * 30));
-  const l1 = hills(r, 126, 4);
-  const l2 = hills(r, 142, 3.4);
-  const l3 = hills(r, 160, 2.6);
-  const p1 = snowyPines(spots(r, l1, w, 10, 16, 6));
-  const p2 = snowyPines(spots(r, l2, w, 16, 26, 11));
-  let drifts = '';
-  for (let x = 30; x < w; x += 110 + r() * 80) drifts += ellipse(x, 166 + r() * 3, 26 + r() * 20, 1.8);
-  const body = [
-    `<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[2]}" stop-opacity="0"/><stop offset="1" stop-color="${SNOW}" stop-opacity="0.7"/></linearGradient></defs>`,
-    `<g transform="translate(0 -22)">`,
-    ...far.map((m) => `<path d="${m.body}" fill="${mix(FAR, SKY[1], 0.35)}"/><path d="${m.shadow}" fill="${NEAR}" opacity="0.2"/><path d="${m.snow}" fill="${SNOW}" opacity="0.92"/>`),
-    `<rect x="0" y="100" width="${w}" height="34" fill="url(#m)" opacity="0.6"/>`,
-    `<path d="${area(l1, w)}" fill="${mix(SNOW, FAR, 0.35)}"/><path d="${p1.trees}" fill="${tone(0.5)}"/><path d="${p1.snow}" fill="${SNOW}" opacity="0.85"/>`,
-    `<rect x="0" y="126" width="${w}" height="22" fill="url(#m)" opacity="0.35"/>`,
-    `<path d="${area(l2, w)}" fill="${mix(SNOW, FAR, 0.15)}"/><path d="${p2.trees}" fill="${tone(0.78)}"/><path d="${p2.snow}" fill="${SNOW}" opacity="0.9"/>`,
-    `<path d="${area(l3, w)}" fill="${SNOW}"/><path d="${drifts}" fill="#9fbfdc" opacity="0.45"/>`,
-    `</g>`,
-  ].join('');
-  return url(w, h, body, 'xMidYMax slice');
-})();
-
-/** Aurore boréale du ciel du calendrier : trois rubans flous, étirés sur toute la largeur. */
-export const AVENT_AURORA = (() => {
-  const r = mulberry32(3);
-  const [w, h] = [400, 120];
-  const ribbons = [ribbon(r, w, 48, 18, 16), ribbon(r, w, 70, 12, 12), ribbon(r, w, 34, 9, 10)];
-  const body = [
-    `<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${AURORA[0]}"/><stop offset="0.5" stop-color="${AURORA[1]}"/><stop offset="1" stop-color="${AURORA[2]}"/></linearGradient>`,
-    `<filter id="b" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs>`,
-    `<g filter="url(#b)">${ribbons.map((d, i) => `<path d="${d}" fill="url(#a)" opacity="${[0.6, 0.45, 0.35][i]}"/>`).join('')}</g>`,
-  ].join('');
-  return url(w, h, body, 'none');
-})();
-
-/** Ciel étoilé en motif (deux motifs décalés, qui scintillent tour à tour). */
-function starTile(seed: number, count: number, w: number, h: number): string {
-  const r = mulberry32(seed);
-  let big = '';
-  let small = '';
-  for (let i = 0; i < count; i++) {
-    const [x, y] = [r() * w, r() * h];
-    if (i % 4 === 0) big += circle(x, y, 0.9 + r() * 0.5);
-    else small += circle(x, y, 0.4 + r() * 0.45);
-  }
-  return url(w, h, `<path d="${small}" fill="#fff" opacity="0.75"/><path d="${big}" fill="#fff"/>`, 'none');
-}
-export const AVENT_STARS_A = starTile(31, 18, 180, 140);
-export const AVENT_STARS_B = starTile(77, 14, 210, 160);
