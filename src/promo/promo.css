@@ -1318,3 +1318,216 @@ body {
   gap: 14px;
   justify-content: center;
 }
+
+/* ───────────── flyer de la Série 3 · Hiver (flyer-hiver.tsx), même gabarit A4 ───────────── */
+
+.flyer--hiver {
+  background: #0b2236;
+}
+
+.flyer-hv__scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* nuit en haut pour le logo, nuit plus dense en bas pour les textes et le QR code */
+.flyer-hv__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(8, 26, 51, 0.55), rgba(8, 26, 51, 0) 22%),
+    linear-gradient(rgba(11, 34, 54, 0) 48%, rgba(11, 34, 54, 0.86) 60%, rgba(8, 22, 38, 0.97) 76%);
+}
+
+.flyer--hiver .flyer__logo {
+  padding-top: 22px;
+  font-size: 72px;
+}
+
+.flyer--hiver .flyer__kicker {
+  margin-top: 0;
+  font-size: 25px;
+  color: #f4f9ff;
+}
+
+.flyer-hv__head {
+  position: relative;
+  margin-top: 8px;
+}
+
+.flyer-hv__head p {
+  margin: 0;
+}
+
+.flyer-hv__tag {
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7ff0c1, #5fd4d8, #b28cff);
+  color: #0b2236;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.flyer-hv__title {
+  position: relative;
+  margin: -2px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1;
+  color: #f4fbff;
+  text-shadow:
+    0 0 30px rgba(127, 240, 193, 0.45),
+    0 6px 24px rgba(8, 26, 51, 0.8);
+}
+
+.flyer-hv__sub {
+  margin-top: 2px !important;
+  font-family: var(--font-card);
+  font-style: italic;
+  font-size: 24px;
+  color: #cfeaf5;
+  text-shadow: 0 2px 10px rgba(8, 26, 51, 0.8);
+}
+
+.flyer-hv__fan {
+  margin-top: 12px;
+  height: 258px;
+}
+
+.flyer-hv__teaser {
+  position: relative;
+  margin: 0 70px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.15;
+  color: #f4fbff;
+}
+
+.flyer-hv__serie {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 12px 50px 0;
+  padding: 10px 20px 10px 16px;
+  border-radius: 22px;
+  background: linear-gradient(100deg, rgba(127, 240, 193, 0.14), rgba(178, 140, 255, 0.18));
+  box-shadow: inset 0 0 0 2px rgba(127, 240, 193, 0.55);
+  text-align: left;
+}
+
+.flyer-hv__pack {
+  flex: none;
+  width: 64px;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+}
+
+.flyer-hv__serie ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flyer-hv__serie li,
+.flyer-hv__features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #b9d3e3;
+}
+
+.flyer-hv__serie b {
+  color: #f4fbff;
+  font-size: 19px;
+  margin-right: 2px;
+}
+
+.flyer--hiver svg[viewBox='0 0 24 24'] {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: #cdeef3;
+  fill: none;
+  stroke: #0b2236;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flyer-hv__features {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 14px 40px 0;
+  text-align: center;
+}
+
+.flyer-hv__features li {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flyer-hv__features li {
+  font-size: 15px;
+}
+
+.flyer-hv__features b {
+  display: block;
+  color: #f4fbff;
+  font-size: 18px;
+}
+
+.flyer-hv__qr {
+  bottom: 30px;
+  padding: 14px 24px;
+  background: rgba(244, 249, 255, 0.07);
+  box-shadow: inset 0 0 0 2px rgba(127, 240, 193, 0.45);
+}
+
+.flyer-hv__qr .flyer__qr-code {
+  width: 158px;
+  height: 158px;
+  padding: 11px;
+  background: #f4fbff;
+}
+
+.flyer-hv__qr .flyer__url {
+  color: #7ff0c1;
+}
+
+.flyer-hv__qr .flyer__small {
+  color: #b9d3e3;
+}
+
+.flyer-hv__features svg[viewBox='0 0 24 24'] {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+}
+
+.flyer-hv__qr .flyer__scan {
+  font-size: 34px;
+  white-space: nowrap;
+}
+
+.flyer-hv__qr .flyer__url {
+  font-size: 32px;
+}
+
+.flyer-hv__serie svg[viewBox='0 0 24 24'] {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
