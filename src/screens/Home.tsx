@@ -8,7 +8,7 @@ import { RARITIES, RARITY_TIERS, rarityOf } from '../engine/cards';
 import { freePackChoices } from '../engine/packs';
 import { PackArt, boosterButton } from '../components/PackArt';
 import { Landscape } from '../components/PackScene';
-import { HERO_SCENE_HALLOWEEN, HERO_SCENE_MUERTOS, HERO_SCENE_NOEL } from '../art/scenes';
+import { HERO_SCENE_HALLOWEEN } from '../art/scenes';
 import { AdventCalendar } from '../components/Avent';
 import { Card } from '../components/Card';
 import { CardBackMexique } from '../components/CardBackMexique';
@@ -256,8 +256,14 @@ function FreePackHero() {
   };
 
   return (
-    <section className={`hero${duo ? ' hero--duo' : ''}${trio ? ' hero--trio' : ''}`} aria-labelledby="hero-title" onPointerMove={tiltHero} onPointerLeave={untiltHero}>
-      <Landscape className="hero__art" scene={season === 'halloween' ? HERO_SCENE_HALLOWEEN : season === 'noel' ? HERO_SCENE_NOEL : HERO_SCENE_MUERTOS} seed="accueil" />
+    <section
+      className={`hero${season === 'halloween' ? '' : ' hero--bleu'}${duo ? ' hero--duo' : ''}${trio ? ' hero--trio' : ''}`}
+      aria-labelledby="hero-title"
+      onPointerMove={tiltHero}
+      onPointerLeave={untiltHero}
+    >
+      {/* le paysage peint ne reste qu'à Halloween ; le reste de l'année, le fond bleu des autres annonces de l'accueil */}
+      {season === 'halloween' && <Landscape className="hero__art" scene={HERO_SCENE_HALLOWEEN} seed="accueil" />}
       <SaisonHead seed="accueil" pendants={false} />
       <div className="hero__pack">
         <div className="hero__boosters">
