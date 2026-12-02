@@ -699,6 +699,18 @@
   }
 }
 
+/* hors Halloween : le même fond bleu que les annonces de l'accueil (Série 3, cartes Animées), sans paysage */
+.hero.hero--bleu {
+  border-color: rgba(169, 201, 226, 0.3);
+  background:
+    radial-gradient(60% 120% at 85% 50%, rgba(191, 227, 247, 0.1), transparent 70%),
+    radial-gradient(ellipse at 30% 20%, #17334f, #081626 70%);
+}
+
+.hero.hero--bleu::after {
+  content: none;
+}
+
 .hero__pack {
   position: relative;
   z-index: 1;
