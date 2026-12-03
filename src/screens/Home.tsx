@@ -68,23 +68,23 @@ function Showcase() {
   );
 }
 
-/** Invitation à créer un compte, tant que le joueur joue en invité. */
+/** Invitation à créer un compte, tant que le joueur joue en invité : tout en haut de l'accueil, en rouge, pour tous. */
 function AccountInvite() {
   const guest = useAccount((s) => !s.session);
   const packsOpened = useGame((s) => s.stats.packsOpened);
   const setTab = useUi((s) => s.setTab);
   if (!guest || !accountsEnabled()) return null;
   return (
-    <section className={`panel invite${packsOpened > 0 ? ' invite--alert' : ''}`} aria-labelledby="invite-title">
+    <section className="panel invite invite--alert" aria-labelledby="invite-title">
       <div>
-        <h2 id="invite-title">{packsOpened > 0 ? 'Tes cartes ne sont pas encore sauvegardées !' : 'Garde ta collection pour toujours'}</h2>
+        <h2 id="invite-title">{packsOpened > 0 ? 'Tes cartes ne sont pas encore sauvegardées !' : 'Crée ton compte pour garder tes cartes !'}</h2>
         <p className="muted">
           {packsOpened > 0
             ? 'Crée un compte avec un pseudo et un mot de passe : ta progression sera sauvegardée et tu la retrouveras partout.'
-            : 'Un pseudo, un mot de passe, et ta progression est sauvegardée : tu la retrouves sur n’importe quel appareil.'}
+            : 'Sans compte, tes cartes peuvent disparaître. Un pseudo, un mot de passe, et ta progression est sauvegardée : tu la retrouves sur n’importe quel appareil.'}
         </p>
       </div>
-      <button type="button" className={`btn ${packsOpened > 0 ? 'btn--danger' : 'btn--primary'}`} onClick={() => setTab('profil')}>
+      <button type="button" className="btn btn--danger" onClick={() => setTab('profil')}>
         Créer mon compte
       </button>
     </section>
@@ -558,13 +558,14 @@ function RecentPulls() {
 export function HomeScreen() {
   return (
     <div className="screen screen--home">
+      {/* sans compte : l'invitation à créer un compte passe avant tout le reste, en rouge */}
+      <AccountInvite />
       <FreePackHero />
       {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
       <AnimeesAnnonce look="eventail" />
       {/* du 1er au 24 décembre, le calendrier de l'Avent juste sous les boosters gratuits */}
       <AdventCalendar />
       <PiocheMiracle />
-      <AccountInvite />
       <SaisonBanner />
       <OnlinePlayers />
       <ExpansionBanner />

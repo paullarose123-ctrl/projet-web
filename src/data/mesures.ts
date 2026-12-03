@@ -400,7 +400,6 @@ export const MESURES: Record<string, Mesure> = {
 
   // invertébrés marins
   pieuvre: [5, 1.3, 'L', 2],
-  'calmar-geant': [275, 12, 'L', 5],
   meduse: [0.05, 0.3, 'L', 1],
   'etoile-de-mer': [0.1, 0.2, 'L', 10],
   'crevette-mante': [0.03, 0.15, 'L', 20],

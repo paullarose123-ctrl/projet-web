@@ -17,7 +17,7 @@ export const QUIZ: { record: RecordId; question: string; a: string; b: string }[
   { record: 'oeufs', question: 'Lequel pond des œufs\u00a0?', a: 'dauphin', b: 'ornithorynque' },
   { record: 'rare', question: 'Qui est le plus rare\u00a0?', a: 'tigre', b: 'panda' },
   { record: 'nombreux', question: 'Qui est le plus nombreux sur Terre\u00a0?', a: 'pigeon', b: 'poule' },
-  { record: 'grand', question: 'Qui est le plus grand\u00a0?', a: 'calmar-geant', b: 'baleine-bleue' },
+  { record: 'grand', question: 'Qui est le plus grand\u00a0?', a: 'cachalot', b: 'baleine-bleue' },
   { record: 'leger', question: 'Qui est le plus léger\u00a0?', a: 'souris', b: 'colibri' },
   { record: 'rare', question: 'Qui est le plus rare\u00a0?', a: 'loup', b: 'lion' },
   { record: 'lourd', question: 'Qui est le plus lourd\u00a0?', a: 'gorille', b: 'ours-polaire' },

@@ -146,6 +146,8 @@ describe('boosters', () => {
     expect(currentFace({ athleteId: 'quiscale-a-bec-fin', variant: 'base' }).athleteId).toBe('cyprinodon-de-catarina');
     // le skiffia doré, retiré de la Série 2 après sa sortie, devient le cyprinodon de Catarina
     expect(currentFace({ athleteId: 'skiffia-dore', variant: 'base' }).athleteId).toBe('cyprinodon-de-catarina');
+    // le calmar géant, retiré de la Série 1 en décembre 2026, devient le cachalot (Rare lui aussi), Reverse comprise
+    expect(currentFace({ athleteId: 'calmar-geant', variant: 'reverse' })).toEqual({ athleteId: 'cachalot', variant: 'reverse' });
     expect(currentFace({ athleteId: 'totoaba', variant: 'base' }).athleteId).toBe('xenotoca-a-queue-rouge');
     const zebre = ATHLETES_BY_ID.zebre;
     expect(baseValueOf(zebre, 'reverse')).toBeGreaterThan(baseValueOf(zebre));

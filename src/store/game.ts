@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist, type PersistStorage, type StateStorage } from 'zustand/middleware';
 import type { CardFace, OwnedCard } from '../engine/types';
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
-import { ICONES_REMPLACEES, ICONES_RETIREES, PREHISTOIRE_REMPLACEE, SERIE1_RETIREES, SERIE2_REMPLACEES, SERIE2_RETIREES } from '../data/remplacements';
+import { ICONES_REMPLACEES, ICONES_RETIREES, PREHISTOIRE_REMPLACEE, SERIE1_RETIREES, SERIE1_RETIREES_DEC, SERIE2_REMPLACEES, SERIE2_RETIREES } from '../data/remplacements';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { canBePrime, canBeReverse, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import { FREE_PACK, MAX_FREE_PACKS, NO_DUPE_WINDOW, SHOP_PACKS, addFreePacks, freePackById, freePackOf, openPack, sportPack, type PackDef } from '../engine/packs';
@@ -71,7 +71,7 @@ export const FAVORITES_SIZE = 5;
  */
 const SAVE_NAME = import.meta.env.MODE === 'apercu' ? 'animalcards-apercu' : 'animalcards-save';
 /** Version du format de la sauvegarde (voir `migrate` plus bas). */
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 export { MAX_FREE_PACKS };
 export const START_BALLES = 5_000;
 /** solde affiché « ∞ » quand les crédits illimités sont activées */
@@ -1283,7 +1283,7 @@ export const useGame = create<GameState>()(
       storage: deferredStorage(createJSONStorage(() => safeStorage)),
       migrate: (persisted, version) => {
         let state = persisted as GameState;
-        // versions 5, 7, 8, 9, 11, 20 et 24 : des espèces sont remplacées par une autre ; les cartes déjà obtenues deviennent
+        // versions 5, 7, 8, 9, 11, 20, 24 et 25 : des espèces sont remplacées par une autre ; les cartes déjà obtenues deviennent
         // la nouvelle espèce (identifiants remplacés partout dans la sauvegarde). Avant le nettoyage des espèces
         // inconnues (versions 4 et 11).
         const replacements = {
@@ -1294,6 +1294,7 @@ export const useGame = create<GameState>()(
           ...(version < 11 ? SERIE2_REMPLACEES : {}),
           ...(version < 20 ? SERIE1_RETIREES : {}),
           ...(version < 24 ? SERIE2_RETIREES : {}),
+          ...(version < 25 ? SERIE1_RETIREES_DEC : {}),
         };
         if (Object.keys(replacements).length) {
           let text = JSON.stringify(state);

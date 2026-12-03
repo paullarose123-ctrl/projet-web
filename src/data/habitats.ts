@@ -142,7 +142,7 @@ const DEFS: Def[] = [
   {
     id: 'mariannes', name: 'Fosse des Mariannes', sport: 'invertebres', country: 'XO', fame: 80,
     lieu: 'Océan Pacifique, près de l’île de Guam', superficie: '2 550 km de long',
-    especes: ['baudroie', 'isopode-geant', 'poulpe-dumbo', 'calmar-geant'],
+    especes: ['baudroie', 'isopode-geant', 'poulpe-dumbo'],
     fact: 'L’endroit le plus profond des océans : près de 11 000 m sous la surface. L’Everest y disparaîtrait entièrement.',
     scene: { kind: 'abysses', creature: 'baudroie', palette: { sky: ['#14306a', '#020818'], sun: '#dff4ff', far: '#1c2f66', near: '#01040d', accent: '#8fd3ff', accent2: '#ff8fb8' } },
   },
