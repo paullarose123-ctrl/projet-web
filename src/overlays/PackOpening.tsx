@@ -157,11 +157,21 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
       ))}
       <div className="eclat__stage">
         <div className="eclat__spin">
+          {/* tranches de la carte : quand elle passe de profil, on voit son épaisseur */}
+          <i className="eclat__edge eclat__edge--left" />
+          <i className="eclat__edge eclat__edge--right" />
+          {/* le dos des deux côtés pendant les tours (une vraie carte qui tourne), la face n'arrive qu'au dernier */}
           <div className="eclat__face eclat__face--back">
             <BackOf serie={serie} />
+            <i className="eclat__shade" />
+          </div>
+          <div className="eclat__face eclat__face--back2">
+            <BackOf serie={serie} />
+            <i className="eclat__shade" />
           </div>
           <div className="eclat__face eclat__face--front">
             <Card card={card} size="xl" />
+            <i className="eclat__shade" />
           </div>
         </div>
       </div>

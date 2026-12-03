@@ -4043,10 +4043,11 @@ html.lite .view {
   }
 }
 
-/* la carte, au milieu, qui tourne */
+/* la carte, au milieu, qui tourne : deux tours et demi qui ralentissent. Une ombre fonce la carte quand elle passe
+   de profil, pour qu'on lise bien la rotation. */
 .eclat__stage {
   position: relative;
-  perspective: 1300px;
+  perspective: 900px;
   animation: eclat-arrive 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
@@ -4064,73 +4065,169 @@ html.lite .view {
 .eclat__spin {
   position: relative;
   transform-style: preserve-3d;
-  animation: eclat-spin 2.1s 0.05s linear both;
+  animation: eclat-spin 2.3s 0.05s linear both;
 }
 
-/* trois tours et demi qui ralentissent ; la carte passe de dos à face quand elle est de profil (81 %). On échange
-   les faces nous-mêmes, Safari ignorant souvent backface-visibility (la vidéo des Animées). */
 @keyframes eclat-spin {
-  0% {
-    transform: rotateY(0deg);
+  0.0% {
+    transform: rotateY(0.0deg);
   }
-  9% {
-    transform: rotateY(170deg);
+  2.5% {
+    transform: rotateY(65.8deg);
   }
-  18% {
-    transform: rotateY(330deg);
+  5.0% {
+    transform: rotateY(128.4deg);
   }
-  27% {
-    transform: rotateY(480deg);
+  7.5% {
+    transform: rotateY(187.7deg);
   }
-  36% {
-    transform: rotateY(620deg);
+  10.0% {
+    transform: rotateY(243.9deg);
   }
-  45% {
-    transform: rotateY(750deg);
+  12.5% {
+    transform: rotateY(297.1deg);
   }
-  54% {
-    transform: rotateY(870deg);
+  15.0% {
+    transform: rotateY(347.3deg);
   }
-  63% {
-    transform: rotateY(980deg);
+  17.5% {
+    transform: rotateY(394.6deg);
   }
-  72% {
-    transform: rotateY(1080deg);
+  20.0% {
+    transform: rotateY(439.2deg);
   }
-  81% {
-    transform: rotateY(1170deg);
+  22.5% {
+    transform: rotateY(481.1deg);
   }
-  90% {
-    transform: rotateY(1240deg);
+  25.0% {
+    transform: rotateY(520.3deg);
   }
-  95% {
-    transform: rotateY(1266deg);
+  27.5% {
+    transform: rotateY(557.0deg);
   }
-  100% {
-    transform: rotateY(1260deg);
+  30.0% {
+    transform: rotateY(591.3deg);
+  }
+  32.5% {
+    transform: rotateY(623.2deg);
+  }
+  35.0% {
+    transform: rotateY(652.8deg);
+  }
+  37.5% {
+    transform: rotateY(680.3deg);
+  }
+  40.0% {
+    transform: rotateY(705.6deg);
+  }
+  42.5% {
+    transform: rotateY(728.9deg);
+  }
+  45.0% {
+    transform: rotateY(750.3deg);
+  }
+  47.5% {
+    transform: rotateY(769.8deg);
+  }
+  50.0% {
+    transform: rotateY(787.5deg);
+  }
+  52.5% {
+    transform: rotateY(803.5deg);
+  }
+  55.0% {
+    transform: rotateY(818.0deg);
+  }
+  57.5% {
+    transform: rotateY(830.9deg);
+  }
+  60.0% {
+    transform: rotateY(842.4deg);
+  }
+  62.5% {
+    transform: rotateY(852.5deg);
+  }
+  65.0% {
+    transform: rotateY(861.4deg);
+  }
+  67.5% {
+    transform: rotateY(869.1deg);
+  }
+  70.0% {
+    transform: rotateY(875.7deg);
+  }
+  72.5% {
+    transform: rotateY(881.3deg);
+  }
+  75.0% {
+    transform: rotateY(885.9deg);
+  }
+  77.5% {
+    transform: rotateY(889.7deg);
+  }
+  80.0% {
+    transform: rotateY(892.8deg);
+  }
+  82.5% {
+    transform: rotateY(898.2deg);
+  }
+  85.0% {
+    transform: rotateY(902.6deg);
+  }
+  87.5% {
+    transform: rotateY(905.6deg);
+  }
+  90.0% {
+    transform: rotateY(907.1deg);
+  }
+  92.5% {
+    transform: rotateY(907.0deg);
+  }
+  95.0% {
+    transform: rotateY(905.5deg);
+  }
+  97.5% {
+    transform: rotateY(903.0deg);
+  }
+  100.0% {
+    transform: rotateY(900.0deg);
   }
 }
 
-.eclat__face--back {
+.eclat__face {
+  border-radius: 8% / 5.7%;
+}
+
+.eclat__face--back,
+.eclat__face--back2 {
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: 8% / 5.7%;
   overflow: hidden;
-  animation: eclat-back 2.1s 0.05s linear both;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
+/* le second dos, au revers du premier ; il laisse la place à la face quand la carte passe de profil (53.6 %) */
+.eclat__face--back2 {
+  transform: rotateY(180deg) translateZ(0.5px);
+  animation: eclat-back2 2.3s 0.05s linear both;
+}
+
+/* la face, au revers : elle n'apparaît qu'au dernier passage de profil (on échange nous-mêmes, Safari ignorant
+   souvent backface-visibility avec la vidéo des Animées) */
 .eclat__face--front {
+  position: relative;
   transform: rotateY(180deg);
-  animation: eclat-front 2.1s 0.05s linear both;
+  animation: eclat-front 2.3s 0.05s linear both;
 }
 
-@keyframes eclat-back {
+@keyframes eclat-back2 {
   0%,
-  80.9% {
+  53.5% {
     opacity: 1;
   }
-  81%,
+  53.6%,
   100% {
     opacity: 0;
   }
@@ -4138,12 +4235,168 @@ html.lite .view {
 
 @keyframes eclat-front {
   0%,
-  80.9% {
+  53.5% {
     opacity: 0;
   }
-  81%,
+  53.6%,
   100% {
     opacity: 1;
+  }
+}
+
+.eclat__edge {
+  position: absolute;
+  top: 1.2%;
+  bottom: 1.2%;
+  width: 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b525c, #1d2126 50%, #3a4048);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 60%, transparent);
+}
+
+.eclat__edge--left {
+  left: -3.5px;
+  transform: rotateY(90deg);
+}
+
+.eclat__edge--right {
+  right: -3.5px;
+  transform: rotateY(90deg);
+}
+
+.eclat__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 60%, rgba(255, 255, 255, 0.15));
+  animation: eclat-shade 2.3s 0.05s linear both;
+}
+
+@keyframes eclat-shade {
+  0.0% {
+    opacity: 0.00;
+  }
+  2.5% {
+    opacity: 0.55;
+  }
+  5.0% {
+    opacity: 0.47;
+  }
+  7.5% {
+    opacity: 0.08;
+  }
+  10.0% {
+    opacity: 0.54;
+  }
+  12.5% {
+    opacity: 0.53;
+  }
+  15.0% {
+    opacity: 0.13;
+  }
+  17.5% {
+    opacity: 0.34;
+  }
+  20.0% {
+    opacity: 0.59;
+  }
+  22.5% {
+    opacity: 0.51;
+  }
+  25.0% {
+    opacity: 0.20;
+  }
+  27.5% {
+    opacity: 0.18;
+  }
+  30.0% {
+    opacity: 0.47;
+  }
+  32.5% {
+    opacity: 0.60;
+  }
+  35.0% {
+    opacity: 0.55;
+  }
+  37.5% {
+    opacity: 0.38;
+  }
+  40.0% {
+    opacity: 0.15;
+  }
+  42.5% {
+    opacity: 0.09;
+  }
+  45.0% {
+    opacity: 0.30;
+  }
+  47.5% {
+    opacity: 0.46;
+  }
+  50.0% {
+    opacity: 0.55;
+  }
+  52.5% {
+    opacity: 0.60;
+  }
+  55.0% {
+    opacity: 0.59;
+  }
+  57.5% {
+    opacity: 0.56;
+  }
+  60.0% {
+    opacity: 0.51;
+  }
+  62.5% {
+    opacity: 0.44;
+  }
+  65.0% {
+    opacity: 0.37;
+  }
+  67.5% {
+    opacity: 0.31;
+  }
+  70.0% {
+    opacity: 0.25;
+  }
+  72.5% {
+    opacity: 0.19;
+  }
+  75.0% {
+    opacity: 0.15;
+  }
+  77.5% {
+    opacity: 0.11;
+  }
+  80.0% {
+    opacity: 0.08;
+  }
+  82.5% {
+    opacity: 0.02;
+  }
+  85.0% {
+    opacity: 0.03;
+  }
+  87.5% {
+    opacity: 0.06;
+  }
+  90.0% {
+    opacity: 0.07;
+  }
+  92.5% {
+    opacity: 0.07;
+  }
+  95.0% {
+    opacity: 0.06;
+  }
+  97.5% {
+    opacity: 0.03;
+  }
+  100.0% {
+    opacity: 0.00;
   }
 }
 
@@ -4154,14 +4407,16 @@ html.lite .view {
     display: none;
   }
   .eclat__spin,
-  .eclat__face--back,
-  .eclat__face--front {
+  .eclat__face--back2,
+  .eclat__face--front,
+  .eclat__shade {
     animation: none;
   }
   .eclat__spin {
     transform: rotateY(180deg);
   }
-  .eclat__face--back {
+  .eclat__face--back2,
+  .eclat__shade {
     opacity: 0;
   }
 }
