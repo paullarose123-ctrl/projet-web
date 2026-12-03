@@ -105,6 +105,19 @@ export function isSpecial(card: CardFace): boolean {
  */
 const MYSTERY_LIGHT = '#f6e3b0';
 
+/** Éclats en étoile de la lueur : position (% de l'écran), retard (s), taille. */
+const DAZZLE_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = [
+  [22, 28, 0.35, 1],
+  [76, 22, 0.5, 0.8],
+  [84, 62, 0.42, 1.2],
+  [16, 70, 0.6, 0.9],
+  [62, 82, 0.7, 0.7],
+  [38, 16, 0.8, 0.7],
+  [50, 30, 0.55, 0.6],
+  [30, 54, 0.9, 0.8],
+  [70, 44, 1, 0.6],
+];
+
 /** Ordre des cartes spéciales pour choisir la lueur quand plusieurs sont révélées d'un coup. */
 function specialRank(card: CardFace): number {
   if (card.variant === 'anime') return 7;
@@ -317,7 +330,7 @@ export function PackOpening() {
     if (best) dazzleFor(best);
     setRevealed(cards.length);
     setCurrent(cards.length - 1);
-    window.setTimeout(() => setStage('summary'), best ? 1800 : 900);
+    window.setTimeout(() => setStage('summary'), best ? 3000 : 900);
   }, [revealed, cards, dazzleFor]);
 
   useEffect(() => {
@@ -614,8 +627,20 @@ export function PackOpening() {
           className="dazzle"
           style={{ ['--glow' as string]: dazzle.color }}
           aria-hidden="true"
-          onAnimationEnd={() => setDazzle(null)}
-        />
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setDazzle(null);
+          }}
+        >
+          <i className="dazzle__wash" />
+          <i className="dazzle__rays" />
+          <i className="dazzle__ring" />
+          <i className="dazzle__ring dazzle__ring--late" />
+          <i className="dazzle__core" />
+          <i className="dazzle__streak" />
+          {DAZZLE_SPARKS.map(([x, y, delay, size], i) => (
+            <i key={i} className="dazzle__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
+          ))}
+        </div>
       )}
 
       {stage === 'summary' && (
