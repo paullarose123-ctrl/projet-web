@@ -4258,58 +4258,12 @@
   border-color: #c9aee8;
 }
 
-/* le nom de la rareté, entre deux rameaux de feuilles qui poussent */
+/* le nom de la rareté */
 .walkout__crest {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: clamp(2px, 1.5vw, 12px);
-}
-
-.walkout__sprig {
-  flex: none;
-  width: clamp(46px, 14vw, 96px);
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--beam) 70%, transparent));
-}
-
-.walkout__sprig--right {
-  transform: scaleX(-1);
-}
-
-.walkout__sprig-stem {
-  fill: none;
-  stroke: color-mix(in srgb, var(--beam) 70%, #fff);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-dasharray: 70;
-  stroke-dashoffset: 70;
-  animation: sprig-stem 0.7s 0.55s ease-out forwards;
-}
-
-.walkout__sprig-leaf {
-  fill: color-mix(in srgb, var(--beam) 75%, #fff);
-  transform-box: fill-box;
-  transform-origin: 0% 50%;
-  transform: scale(0);
-  animation: sprig-leaf 0.5s calc(0.75s + var(--i) * 0.07s) cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
-}
-
-.walkout--prime .walkout__sprig g:nth-child(odd) .walkout__sprig-leaf {
-  fill: #f2b8cf;
-}
-
-@keyframes sprig-stem {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes sprig-leaf {
-  to {
-    transform: scale(1);
-  }
 }
 
 .walkout__clue {

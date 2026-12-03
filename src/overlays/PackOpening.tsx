@@ -144,30 +144,6 @@ export function themeOf(card: CardFace): RevealTheme {
 /** Ce qui retombe à la révélation : des feuilles (lilas pour une Épique, d'or pour une Légendaire), des étoiles, des pétales. */
 export const SHOWER: Record<RevealTheme, NatureShape> = { lucioles: 'feuille', feuilles: 'feuille', etoiles: 'etoile', petales: 'petale' };
 
-// Rameau de feuilles qui encadre le nom de la rareté (la feuille du logo, en guirlande) : position, angle, taille.
-const SPRIG_LEAVES: Array<[x: number, y: number, angle: number, scale: number]> = [
-  [55, 15.4, 218, 1.05],
-  [48, 15.8, 142, 1.1],
-  [39, 16, 214, 1.25],
-  [31, 15.8, 146, 1.25],
-  [22, 15, 212, 1.15],
-  [14, 13.8, 150, 1.05],
-  [6, 12.2, 186, 1],
-];
-
-function Sprig({ side }: { side: 'left' | 'right' }) {
-  return (
-    <svg className={`walkout__sprig walkout__sprig--${side}`} viewBox="0 0 64 28" aria-hidden="true">
-      <path className="walkout__sprig-stem" d="M63,15 C47,16.2 27,17 5,12" />
-      {SPRIG_LEAVES.map(([x, y, angle, scale], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
-          <path className="walkout__sprig-leaf" d="M0,0 C3,-4.6 8,-4.4 11,0 C8,4.4 3,4.6 0,0Z" style={{ ['--i' as string]: i }} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 // Particules de lumière qui flottent dans la scène (positions fixes, pour un rendu stable).
 const DUST = Array.from({ length: 16 }, (_, i) => ({
   x: (i * 37 + 11) % 100,
@@ -345,11 +321,9 @@ function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDon
       {step === 3 && (
         <div className="walkout__reveal">
           <div className="walkout__crest">
-            <Sprig side="left" />
             <p className="walkout__title" data-text={title}>
               {title}
             </p>
-            <Sprig side="right" />
           </div>
           <div className="walkout__body">
             <div className="walkout__hero">
