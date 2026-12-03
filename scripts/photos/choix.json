@@ -211,7 +211,6 @@
     "licence": "CC BY-NC 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
   },
-  "calmar-geant": "Architeuthis dux 68146399.jpg",
   "cameleon": "Furcifer pardalis 004.jpg",
   "canard-des-mariannes": "Anas platyrhynchos oustaleti last male.jpg",
   "capucin": "Black-striped capuchin (Cebus libidinosus) Pantanal.jpg",
@@ -1715,13 +1714,7 @@
   "limule": "Overturned horseshoe crab on Plum Island (70116).jpg",
   "dalmatien": "Dog park photos (14293239497).jpg",
   "caniche": "The dog, summer 2020.jpg",
-  "hv-panthere-des-neiges": {
-    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/345672780/original.jpeg",
-    "page": "https://www.inaturalist.org/photos/345672780",
-    "auteur": "kesangchunit",
-    "licence": "CC BY-NC 4.0",
-    "licenceUrl": "https://creativecommons.org/licenses/by-nc/4.0/"
-  },
+  "hv-panthere-des-neiges": "Snow leopard (1985510).jpg",
   "rhinopitheque-du-yunnan": {
     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/762371812/original.jpg",
     "page": "https://www.inaturalist.org/photos/762371812",

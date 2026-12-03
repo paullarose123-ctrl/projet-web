@@ -5989,15 +5989,20 @@
   margin: 0;
 }
 
-/* sans compte après un premier booster : l'invitation passe au rouge pour qu'on ne la rate pas */
+/* sans compte : l'invitation est rouge vif, tout en haut de l'accueil, pour qu'aucun joueur ne la rate */
 .invite--alert {
-  border-color: var(--bad);
-  background: linear-gradient(180deg, rgba(232, 134, 107, 0.2), rgba(232, 134, 107, 0.08));
-  box-shadow: 0 0 0 1px var(--bad), 0 10px 30px rgba(232, 134, 107, 0.2);
+  --invite-red: #ff4d4f;
+  border-color: var(--invite-red);
+  background: linear-gradient(180deg, #e0303a, #b81c28);
+  box-shadow: 0 0 0 2px var(--invite-red), 0 10px 34px rgba(255, 60, 60, 0.35);
 }
 
 .invite--alert h2 {
-  color: var(--bad);
+  color: #ffffff;
+}
+
+.invite--alert p.muted {
+  color: #ffe1e1;
 }
 
 .save-alert {
@@ -6027,9 +6032,9 @@
 
 .save-alert .btn--danger,
 .invite--alert .btn--danger {
-  background: var(--bad);
+  background: #ffffff;
   border-color: transparent;
-  color: #2a0e08;
+  color: #c01d27;
   font-weight: 800;
 }
 

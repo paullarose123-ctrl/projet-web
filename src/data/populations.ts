@@ -385,7 +385,6 @@ export const POPULATIONS: Record<string, number> = {
 
   // invertébrés marins
   pieuvre: 1e9,
-  'calmar-geant': 1_000_000,
   meduse: 1e12,
   'etoile-de-mer': 1e10,
   'crevette-mante': 1e9,

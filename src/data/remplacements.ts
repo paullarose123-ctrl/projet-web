@@ -82,6 +82,14 @@ export const SERIE1_RETIREES: Record<string, string> = {
 };
 
 /**
+ * Espèces retirées de la Série 1 en décembre 2026 (sauvegardes < v25) : le calmar géant, seule Rare des invertébrés,
+ * devient le cachalot, son grand prédateur des profondeurs, Rare lui aussi.
+ */
+export const SERIE1_RETIREES_DEC: Record<string, string> = {
+  'calmar-geant': 'cachalot',
+};
+
+/**
  * Espèces de la Série 2 (Mexique) remplacées avant sa sortie, faute de vraie photo libre → espèce de la même famille
  * et, pour l'Icône, Icône (sauvegardes < v11 de la page d'aperçu : la série n'était pas sortie sur le site public).
  */
@@ -127,5 +135,6 @@ export function currentAthleteId(id: string): string {
   const serie2 = SERIE2_REMPLACEES[icon] ?? icon;
   const serie2b = SERIE2_RETIREES[serie2] ?? serie2;
   const serie3 = SERIE3_RETIREES[serie2b] ?? serie2b;
-  return SERIE1_RETIREES[serie3] ?? serie3;
+  const serie1 = SERIE1_RETIREES[serie3] ?? serie3;
+  return SERIE1_RETIREES_DEC[serie1] ?? serie1;
 }

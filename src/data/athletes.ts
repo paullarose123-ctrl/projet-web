@@ -496,8 +496,6 @@ const CURATED: Athlete[] = [
   // ───────────────────────── INVERTÉBRÉS MARINS ─────────────────────────
   x('pieuvre', 'Pieuvre', 'invertebres', 'cephalopode', 'Fonds rocheux', 'XO', 84, 68, 'Trois cœurs, du sang bleu et des neurones jusque dans ses huit bras.', { ...L('Octopus vulgaris'), ...P('2010', 'Paul, le poulpe d’Oberhausen qui a prédit huit résultats sur huit au Mondial 2010.'),
   }),
-  x('calmar-geant', 'Calmar géant', 'invertebres', 'cephalopode', 'Abysses', 'XO', 78, 82, 'Ses yeux, gros comme des ballons de football, sont parmi les plus grands du règne animal.', { ...L('Architeuthis dux'),
-  }),
   x('meduse', 'Méduse', 'invertebres', 'invertebre-etrange', 'Océans', 'XO', 76, 52, 'Sans cerveau ni cœur, les méduses dérivent dans les océans depuis plus de 500 millions d’années.', L('Medusozoa')),
   x('etoile-de-mer', 'Étoile de mer', 'invertebres', 'invertebre-etrange', 'Rochers', 'FR', 72, 46, 'Fait repousser un bras perdu ; chez certaines espèces, un bras peut redonner un animal entier.', L('Asteroidea')),
   x('crevette-mante', 'Crevette-mante', 'invertebres', 'crustace', 'Récif corallien', 'AU', 66, 76, 'Son coup de massue est si rapide qu’il fait bouillir l’eau et brise les vitres d’aquarium.', { ...L('Odontodactylus scyllarus'),

@@ -1897,11 +1897,16 @@
   background: linear-gradient(180deg, #0f2a44, #1d4f6e 60%, #7fc4cf);
 }
 
+/* le même voile que les Prime de la Série 1 (bandes en biais, lignes nacrées et paillettes), en bleus de glace et de
+   nuit polaire ; comme sur les autres Prime, il ondule doucement */
 .serie-3.is-prime.has-photo .card__window::after {
   background:
     radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.05em, transparent 0.12em) 0 0 / 0.6em 0.8em,
-    repeating-linear-gradient(125deg, rgba(127, 240, 193, 0.55) 0 2.4em, rgba(244, 249, 255, 0.35) 2.4em 4.4em, rgba(178, 140, 255, 0.5) 4.4em 6.8em);
-  opacity: 0.55;
+    repeating-radial-gradient(ellipse at 15% 115%, rgba(255, 255, 255, 0.32) 0 0.1em, transparent 0.1em 1.1em),
+    repeating-linear-gradient(125deg, #8fc8f2 0 2.2em, #e6f4ff 2.2em 4.4em, #5b9fe0 4.4em 6.6em, #b8dcf7 6.6em 8.8em) 0 0 / 140% 140%;
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+  animation: prime-veil 10s ease-in-out infinite alternate;
 }
 
 .serie-3.is-prime .card__holo {

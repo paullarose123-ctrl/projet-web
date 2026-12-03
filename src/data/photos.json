@@ -736,15 +736,6 @@
   ],
   "v": "e07873d4"
  },
- "calmar-geant": {
-  "file": "calmar-geant.webp",
-  "cutout": false,
-  "author": "Auckland War Memorial Museum",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Architeuthis_dux_68146399.jpg",
-  "v": "0a4e1a1b"
- },
  "cameleon": {
   "file": "cameleon.webp",
   "cutout": false,
@@ -3214,11 +3205,15 @@
  "hv-panthere-des-neiges": {
   "file": "hv-panthere-des-neiges.webp",
   "cutout": false,
-  "author": "kesangchunit",
-  "license": "CC BY-NC 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
-  "page": "https://www.inaturalist.org/photos/345672780",
-  "v": "cda4e061"
+  "author": "strichpunkt (Pixabay)",
+  "license": "CC0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Snow_leopard_(1985510).jpg",
+  "v": "aeae3c5e",
+  "brut": [
+   1800,
+   1193
+  ]
  },
  "hv-phoque-du-groenland": {
   "file": "hv-phoque-du-groenland.webp",

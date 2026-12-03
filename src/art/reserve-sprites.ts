@@ -240,7 +240,6 @@ const LOOKS: Record<string, Partial<Look>> = {
   'petrel-des-neiges': { A: '#f6f4ee', B: '#f6f4ee' },
   samoyede: { A: '#f6f3ea', B: '#f6f3ea' },
   malamute: { A: '#6a6e72', B: '#f1ede4' },
-  'calmar-geant': { A: '#c84a3a' },
   suricate: { type: 'rongeur', A: '#c4a070', B: '#e8d6b8' },
   'loutre-de-mer': { type: 'mustelide', A: '#5a3e2a', B: '#a88a6a' },
 };

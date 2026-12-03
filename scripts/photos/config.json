@@ -272,14 +272,6 @@
       0.5,
       1
     ],
-    "calmar-geant": {
-      "corps": [
-        0.03,
-        0,
-        0.88,
-        1
-      ]
-    },
     "cameleon": {
       "corps": [
         0,
@@ -3100,9 +3092,9 @@
       ]
     },
     "hv-panthere-des-neiges": [
-      0.74,
+      0.46,
       0.5,
-      1.1
+      1
     ],
     "ours-bleu-du-tibet": [
       0.45,
