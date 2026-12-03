@@ -105,18 +105,67 @@ export function isSpecial(card: CardFace): boolean {
  */
 const MYSTERY_LIGHT = '#f6e3b0';
 
-/** Éclats en étoile de la lueur : position (% de l'écran), retard (s), taille. */
-const DAZZLE_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = [
-  [22, 28, 0.35, 1],
-  [76, 22, 0.5, 0.8],
-  [84, 62, 0.42, 1.2],
-  [16, 70, 0.6, 0.9],
-  [62, 82, 0.7, 0.7],
-  [38, 16, 0.8, 0.7],
-  [50, 9, 0.55, 0.6],
-  [30, 54, 0.9, 0.8],
-  [70, 44, 1, 0.6],
+/** Éclats en étoile autour de la carte : position (% de l'écran), retard (s), taille. */
+const ECLAT_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = [
+  [18, 24, 1.9, 1],
+  [80, 20, 2.05, 0.8],
+  [86, 64, 1.95, 1.2],
+  [14, 72, 2.15, 0.9],
+  [64, 88, 2.25, 0.7],
+  [36, 10, 2.3, 0.7],
+  [28, 50, 2.4, 0.8],
+  [74, 42, 2.5, 0.6],
 ];
+
+/** Durée de l'éclat (ms) : la lumière monte, la carte tourne et se pose, puis la lumière retombe. */
+const ECLAT_MS = 3600;
+
+/**
+ * Révélation d'une carte rare : la lumière de sa couleur éblouit tout le fond (verte pour une Prime du Mexique,
+ * rouge pour une Animée, or pour une Légendaire…) et, au milieu, la carte tourne en 3D sur elle-même, ralentit et se
+ * pose face à nous. Un toucher passe.
+ */
+function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone: () => void }) {
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const land = window.setTimeout(() => sfx.fanfare(), 1900);
+    const end = window.setTimeout(() => done.current(), ECLAT_MS);
+    return () => {
+      window.clearTimeout(land);
+      window.clearTimeout(end);
+    };
+  }, []);
+  return (
+    <div
+      className="eclat"
+      style={{ ['--glow' as string]: glowOf(card) }}
+      aria-hidden="true"
+      onClick={(event) => {
+        event.stopPropagation();
+        done.current();
+      }}
+    >
+      <i className="eclat__bg" />
+      <i className="eclat__rays" />
+      <i className="eclat__ring" />
+      <i className="eclat__ring eclat__ring--late" />
+      {ECLAT_SPARKS.map(([x, y, delay, size], i) => (
+        <i key={i} className="eclat__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
+      ))}
+      <div className="eclat__stage">
+        <div className="eclat__spin">
+          <div className="eclat__face eclat__face--back">
+            <BackOf serie={serie} />
+          </div>
+          <div className="eclat__face eclat__face--front">
+            <Card card={card} size="xl" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** Ordre des cartes spéciales pour choisir la lueur quand plusieurs sont révélées d'un coup. */
 function specialRank(card: CardFace): number {
@@ -247,7 +296,7 @@ export function PackOpening() {
   const [current, setCurrent] = useState(0);
   const [leaving, setLeaving] = useState(false);
   // carte rare retournée : une lueur de sa couleur éblouit tout l'écran
-  const [dazzle, setDazzle] = useState<{ color: string; id: number; cx: number; cy: number; hw: number; hh: number } | null>(null);
+  const [eclat, setEclat] = useState<{ card: CardFace; id: number } | null>(null);
   const [soldDupes, setSoldDupes] = useState(false);
   // récapitulatif : carte dont la fiche express est affichée (par défaut la meilleure, la dernière)
   const [focus, setFocus] = useState<number | null>(null);
@@ -271,7 +320,7 @@ export function PackOpening() {
       setRevealed(0);
       setCurrent(0);
       setLeaving(false);
-      setDazzle(null);
+      setEclat(null);
       setSoldDupes(false);
       setFocus(null);
       setRip(0);
@@ -284,17 +333,11 @@ export function PackOpening() {
   // un fond différent à chaque ouverture
   const backdrop = useMemo(() => (opening ? pickBackdrop(opening.serie ?? 1) : null), [opening]);
 
-  /** Éblouissement plein écran de la couleur de la carte (verte pour une Prime du Mexique, rouge pour une Animée…). */
-  const dazzleFor = useCallback((card: CardFace) => {
-    window.setTimeout(() => {
-      sfx.fanfare();
-      // la lumière se centre sur la carte (plus haut sur téléphone, où la fiche est en dessous)
-      const box = document.querySelector('.stage-card')?.getBoundingClientRect();
-      const cx = box ? ((box.left + box.width / 2) / window.innerWidth) * 100 : 50;
-      const cy = box ? ((box.top + box.height / 2) / window.innerHeight) * 100 : 48;
-      setDazzle({ color: glowOf(card), id: Date.now(), cx, cy, hw: box ? box.width / 2 : 150, hh: box ? box.height / 2 : 210 });
-      // après le retournement (1 s) : on voit la carte tourner, puis la lumière éclate autour d'elle
-    }, 700);
+  /** Carte rare : tout l'écran s'illumine de sa couleur et elle tourne en 3D au milieu (la carte du plateau se
+   *  retourne dessous, on la retrouve quand la lumière retombe). */
+  const eclatFor = useCallback((card: CardFace) => {
+    sfx.whoosh();
+    setEclat({ card, id: Date.now() });
   }, []);
 
   const revealNext = useCallback(() => {
@@ -302,9 +345,9 @@ export function PackOpening() {
     const card = cards[revealed];
     sfx.flip();
     window.setTimeout(() => sfx.reveal(tierOf(card)), 250);
-    if (isSpecial(card)) dazzleFor(card);
+    if (isSpecial(card)) eclatFor(card);
     setRevealed((r) => r + 1);
-  }, [opening, revealed, cards, dazzleFor]);
+  }, [opening, revealed, cards, eclatFor]);
 
   // un clic : retourne la carte affichée ; clic suivant : elle sort et la suivante entre
   const advance = useCallback(() => {
@@ -332,11 +375,11 @@ export function PackOpening() {
     sfx.reveal(Math.max(...rest.map(tierOf)));
     // la lueur de la plus belle carte révélée d'un coup (Animée ou Prime d'abord, sinon la plus rare)
     const best = rest.filter(isSpecial).sort((a, b) => specialRank(b) - specialRank(a))[0];
-    if (best) dazzleFor(best);
+    if (best) eclatFor(best);
     setRevealed(cards.length);
     setCurrent(cards.length - 1);
-    window.setTimeout(() => setStage('summary'), best ? 3000 : 900);
-  }, [revealed, cards, dazzleFor]);
+    window.setTimeout(() => setStage('summary'), best ? 3900 : 900);
+  }, [revealed, cards, eclatFor]);
 
   useEffect(() => {
     if (!opening) return;
@@ -626,27 +669,7 @@ export function PackOpening() {
         </div>
       )}
 
-      {dazzle && (
-        <div
-          key={dazzle.id}
-          className="dazzle"
-          style={{ ['--glow' as string]: dazzle.color, ['--cx' as string]: `${dazzle.cx}%`, ['--cy' as string]: `${dazzle.cy}%`, ['--hw' as string]: `${dazzle.hw}px`, ['--hh' as string]: `${dazzle.hh}px` }}
-          aria-hidden="true"
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget) setDazzle(null);
-          }}
-        >
-          <i className="dazzle__wash" />
-          <i className="dazzle__rays" />
-          <i className="dazzle__ring" />
-          <i className="dazzle__ring dazzle__ring--late" />
-          <i className="dazzle__core" />
-          <i className="dazzle__streak" />
-          {DAZZLE_SPARKS.map(([x, y, delay, size], i) => (
-            <i key={i} className="dazzle__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
-          ))}
-        </div>
-      )}
+      {eclat && <Eclat key={eclat.id} card={eclat.card} serie={serie} onDone={() => setEclat(null)} />}
 
       {stage === 'summary' && (
         <div className="opening__summary" role="dialog" aria-modal="true" aria-labelledby="summary-heading">
