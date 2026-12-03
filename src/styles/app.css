@@ -5993,7 +5993,7 @@
 .invite--alert {
   --invite-red: #ff4d4f;
   border-color: var(--invite-red);
-  background: linear-gradient(180deg, rgba(200, 30, 40, 0.55), rgba(150, 20, 30, 0.4));
+  background: linear-gradient(180deg, #e0303a, #b81c28);
   box-shadow: 0 0 0 2px var(--invite-red), 0 10px 34px rgba(255, 60, 60, 0.35);
 }
 
