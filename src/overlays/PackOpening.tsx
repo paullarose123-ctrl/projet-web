@@ -113,7 +113,7 @@ const DAZZLE_SPARKS: Array<[x: number, y: number, delay: number, size: number]> 
   [16, 70, 0.6, 0.9],
   [62, 82, 0.7, 0.7],
   [38, 16, 0.8, 0.7],
-  [50, 30, 0.55, 0.6],
+  [50, 9, 0.55, 0.6],
   [30, 54, 0.9, 0.8],
   [70, 44, 1, 0.6],
 ];
@@ -247,7 +247,7 @@ export function PackOpening() {
   const [current, setCurrent] = useState(0);
   const [leaving, setLeaving] = useState(false);
   // carte rare retournée : une lueur de sa couleur éblouit tout l'écran
-  const [dazzle, setDazzle] = useState<{ color: string; id: number } | null>(null);
+  const [dazzle, setDazzle] = useState<{ color: string; id: number; cx: number; cy: number; hw: number; hh: number } | null>(null);
   const [soldDupes, setSoldDupes] = useState(false);
   // récapitulatif : carte dont la fiche express est affichée (par défaut la meilleure, la dernière)
   const [focus, setFocus] = useState<number | null>(null);
@@ -288,8 +288,13 @@ export function PackOpening() {
   const dazzleFor = useCallback((card: CardFace) => {
     window.setTimeout(() => {
       sfx.fanfare();
-      setDazzle({ color: glowOf(card), id: Date.now() });
-    }, 220);
+      // la lumière se centre sur la carte (plus haut sur téléphone, où la fiche est en dessous)
+      const box = document.querySelector('.stage-card')?.getBoundingClientRect();
+      const cx = box ? ((box.left + box.width / 2) / window.innerWidth) * 100 : 50;
+      const cy = box ? ((box.top + box.height / 2) / window.innerHeight) * 100 : 48;
+      setDazzle({ color: glowOf(card), id: Date.now(), cx, cy, hw: box ? box.width / 2 : 150, hh: box ? box.height / 2 : 210 });
+      // après le retournement (1 s) : on voit la carte tourner, puis la lumière éclate autour d'elle
+    }, 700);
   }, []);
 
   const revealNext = useCallback(() => {
@@ -625,7 +630,7 @@ export function PackOpening() {
         <div
           key={dazzle.id}
           className="dazzle"
-          style={{ ['--glow' as string]: dazzle.color }}
+          style={{ ['--glow' as string]: dazzle.color, ['--cx' as string]: `${dazzle.cx}%`, ['--cy' as string]: `${dazzle.cy}%`, ['--hw' as string]: `${dazzle.hw}px`, ['--hh' as string]: `${dazzle.hh}px` }}
           aria-hidden="true"
           onAnimationEnd={(event) => {
             if (event.target === event.currentTarget) setDazzle(null);
