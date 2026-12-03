@@ -108,6 +108,8 @@ export function isSpecial(card: CardFace): boolean {
  * qu'on les retourne (l'intensité de la déchirure, elle, suit la meilleure carte).
  */
 const MYSTERY_LIGHT = '#f6e3b0';
+/** étincelles de la révélation avant que la carte se retourne : dorées, quelle que soit la rareté */
+const MYSTERY_FX = [MYSTERY_LIGHT, '#ffffff', '#f3dc9a', '#e9c77b'];
 
 export function glowOf(card: CardFace): string {
   // Prime : nacre rose (Série 1), verte (Mexique) ou bleue (Hiver), comme le halo de la carte
@@ -224,12 +226,17 @@ function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDon
   const title = prime ? 'PRIME' : anime ? 'ANIMÉE' : icon ? 'ICÔNE' : rarity.name.toUpperCase();
   const photo = usePhoto(athlete);
   const silhouette = photo.src && photo.cutout ? photo.src : null;
-  // étapes : 0 drapeau, 1 famille, 2 note, (2.5 silhouette si photo détourée), 3 carte
+  // étapes : 0 pays, 1 famille, 2 numéro, (2.5 ombre de l'animal si photo détourée), 3 la carte tourne et se révèle
   const [shadow, setShadow] = useState(false);
+  // à l'étape 3 : « spin » la carte tourne sur son dos, « landed » elle est retournée face à nous
+  const [landed, setLanded] = useState(false);
+  // la couleur de la carte n'éclate qu'au moment où elle se montre (un peu après le début du retournement)
+  const [bright, setBright] = useState(false);
   const theme = themeOf(card);
   const fxColors = useMemo(() => [glowOf(card), ...confettiColors(card)], [card]);
   // téléphone : la carte seule, bien centrée ; la fiche s'ouvre à la demande
   const phone = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
+  const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [showStats, setShowStats] = useState(false);
 
   useEffect(() => {
@@ -255,88 +262,116 @@ function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDon
     return () => window.clearTimeout(id);
   }, [shadow]);
 
+  // la carte tourne de plus en plus vite sur son dos, puis ralentit et se retourne face à nous
   useEffect(() => {
-    if (step === 3) {
-      sfx.fanfare();
-      confetti.current?.burst(confettiColors(card), rarity.order === 4 || prime || icon ? 70 : 44, SHOWER[themeOf(card)]);
-    } else if (step > 0) {
-      sfx.pulse();
-    }
-  }, [step, card, prime, icon, rarity.order]);
+    if (step !== 3 || landed) return;
+    const id = window.setTimeout(() => setLanded(true), calm ? 0 : 1150);
+    return () => window.clearTimeout(id);
+  }, [step, landed, calm]);
+
+  useEffect(() => {
+    if (step > 0 && step < 3) sfx.pulse();
+    if (step === 3 && !landed) sfx.whoosh();
+  }, [step, landed]);
+
+  useEffect(() => {
+    if (!landed || bright) return;
+    const id = window.setTimeout(() => setBright(true), calm ? 0 : 550);
+    return () => window.clearTimeout(id);
+  }, [landed, bright, calm]);
+
+  useEffect(() => {
+    if (!bright) return;
+    sfx.fanfare();
+    confetti.current?.burst(confettiColors(card), rarity.order === 4 || prime || icon ? 70 : 44, SHOWER[themeOf(card)]);
+  }, [bright, card, prime, icon, rarity.order]);
 
   const skip = useCallback(() => {
     if (step < 3) setStep(3);
+    else if (!landed) setLanded(true);
     else onDone();
-  }, [step, onDone]);
+  }, [step, landed, onDone]);
+
+  // jusqu'à la révélation, une lumière dorée qui ne trahit pas la rareté ; ensuite, la couleur de la carte
+  const mystery = !bright;
+  const look = mystery ? 'mystere' : prime || anime ? 'prime' : rarity.id;
+  // trois indices sous la carte, un de plus à chaque étape (le pays tout de suite)
+  const hints = [
+    { key: 'pays', shown: true, body: <><Flag code={athlete.country} className="walkout__hint-flag" /> {countryName(athlete.country)}</> },
+    { key: 'famille', shown: step >= 1, body: <><SportIcon sport={athlete.sport} className="walkout__hint-icon" /> {SPORTS[athlete.sport].name}</> },
+    { key: 'numero', shown: step >= 2, body: <>N° {collectionNumber(athlete)}</> },
+  ];
 
   return (
     <div
-      className={`walkout walkout--${prime || anime ? 'prime' : rarity.id}${anime ? ' walkout--anime' : ''} walkout--step-${step}`}
-      style={{ ['--beam' as string]: glowOf(card) }}
+      className={`walkout walkout--${look}${anime && !mystery ? ' walkout--anime' : ''} walkout--step-${step}${step === 3 ? (landed ? ' is-landed' : ' is-spinning') : ''}`}
+      style={{ ['--beam' as string]: mystery ? MYSTERY_LIGHT : glowOf(card), ['--charge' as string]: shadow ? 4 : step }}
       role="dialog"
       aria-modal="true"
       aria-label={`Révélation ${title}`}
       onClick={skip}
     >
-      {/* le paysage de la famille apparaît quand la famille est dévoilée, sous un ciel de la couleur de la rareté */}
+      {/* le paysage de la famille, d'abord dans la pénombre, puis éclairé quand la carte se retourne */}
       <Landscape className="walkout__scene" scene={packScene('sport', athlete.sport)} seed={`Pack ${SPORTS[athlete.sport].name}`} />
       <div className="walkout__sky" aria-hidden="true" />
-      {/* rayons et soleil cerclé d'anneaux, comme sur les boosters : il se lève quand la carte apparaît */}
+      {/* rayons et soleil cerclé d'anneaux, comme sur les boosters : il se lève quand la carte se retourne */}
       <div className="walkout__rays" aria-hidden="true" />
       <div className="walkout__sun" aria-hidden="true">
         <i />
         <i />
         <i />
       </div>
-      {/* étincelles aspirées vers un cœur d'énergie, puis gerbe et ambiance de la rareté (lucioles, feuilles d'or, étoiles, pétales) */}
-      <RevealFx phase={step === 3 ? 'burst' : 'charge'} colors={fxColors} intensity={rarity.order === 4 || prime || icon ? 1.5 : 1} theme={theme} />
+      {/* étincelles aspirées vers la carte, puis gerbe et ambiance de la rareté (lucioles, feuilles d'or, étoiles, pétales) */}
+      <RevealFx phase={bright ? 'burst' : 'charge'} colors={bright ? fxColors : MYSTERY_FX} intensity={rarity.order === 4 || prime || icon ? 1.5 : 1} theme={theme} />
       <div className="walkout__floor" aria-hidden="true" />
-      {/* à chaque indice, une onde ; à la révélation, un flash blanc et une onde de choc */}
-      <div className="walkout__wave" key={`wave-${step}-${shadow}`} aria-hidden="true" />
-      {step === 3 && <div className="walkout__flash" aria-hidden="true" />}
-      {step === 3 && <div className="walkout__streak" aria-hidden="true" />}
-      {step < 3 && (
-        <div className="walkout__clue" key={`${step}-${shadow}`}>
-          {step === 0 && (
-            <>
-              <Flag code={athlete.country} className="walkout__flag" />
-              <span className="walkout__label">{countryName(athlete.country)}</span>
-            </>
-          )}
-          {step === 1 && (
-            <>
-              <SportIcon sport={athlete.sport} className="walkout__sport" />
-              <span className="walkout__label">{SPORTS[athlete.sport].name}</span>
-            </>
-          )}
-          {step === 2 && !shadow && (
-            <>
-              <span className="walkout__ovr">{collectionNumber(athlete)}</span>
-              <span className="walkout__label">{isIcon(athlete) ? 'Icône' : athlete.role}</span>
-            </>
-          )}
-          {step === 2 && shadow && silhouette && <img className="walkout__silhouette" src={silhouette} alt="" />}
-        </div>
-      )}
-      {step === 3 && (
-        <div className="walkout__reveal">
-          <div className="walkout__crest">
+      <div className="walkout__wave" key={`wave-${step}-${shadow}-${bright}`} aria-hidden="true" />
+      {bright && <div className="walkout__flash" aria-hidden="true" />}
+      <div className="walkout__reveal">
+        <div className="walkout__crest">
+          {landed && (
             <p className="walkout__title" data-text={title}>
               {title}
             </p>
-          </div>
-          <div className="walkout__body">
-            <div className="walkout__hero">
-              <div className="walkout__aura" aria-hidden="true" />
-              <Card card={card} size="xl" tilt className="walkout__card" />
-            </div>
-            {/* lire la fiche ne ferme pas la révélation ; sur téléphone, elle s'ouvre à la demande */}
-            {(showStats || !phone) && (
-              <div className="walkout__stats" onClick={(event) => event.stopPropagation()}>
-                <CardStats card={card} />
+          )}
+        </div>
+        <div className="walkout__body">
+          <div className="walkout__hero">
+            {landed && <div className="walkout__aura" aria-hidden="true" />}
+            {/* la carte, vue de dos : elle flotte, frémit à chaque indice, puis tourne et se retourne */}
+            <div className="walkout__float" key={step < 3 ? `tick-${step}-${shadow}` : 'reveal'}>
+              <div className="walkout__spin">
+                <div className="walkout__face walkout__face--back" aria-hidden="true">
+                  <BackOf serie={serie} />
+                  <div className="walkout__seep" />
+                  {shadow && silhouette && (
+                    <div className="walkout__shade">
+                      <img src={silhouette} alt="" />
+                    </div>
+                  )}
+                </div>
+                <div className="walkout__face walkout__face--front">
+                  <Card card={card} size="xl" tilt={landed} className="walkout__card" />
+                </div>
               </div>
-            )}
+            </div>
           </div>
+          {/* lire la fiche ne ferme pas la révélation ; sur téléphone, elle s'ouvre à la demande */}
+          {landed && (showStats || !phone) && (
+            <div className="walkout__stats" onClick={(event) => event.stopPropagation()}>
+              <CardStats card={card} />
+            </div>
+          )}
+        </div>
+        {!landed && (
+          <ul className="walkout__hints" aria-live="polite">
+            {hints.map((hint) => (
+              <li key={hint.key} className={`walkout__hint${hint.shown ? ' is-shown' : ''}`}>
+                {hint.shown ? hint.body : '?'}
+              </li>
+            ))}
+          </ul>
+        )}
+        {landed && (
           <div className="walkout__actions">
             <button type="button" className={`btn btn--primary ${boosterButton(serie)}`} onClick={onDone}>
               Continuer
@@ -354,15 +389,16 @@ function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDon
               </button>
             )}
           </div>
-        </div>
-      )}
-      {step < 3 && (
+        )}
+      </div>
+      {!landed && (
         <button
           type="button"
           className="walkout__skip"
           onClick={(event) => {
             event.stopPropagation();
-            setStep(3);
+            if (step < 3) setStep(3);
+            else setLanded(true);
           }}
         >
           Passer

@@ -1293,35 +1293,6 @@ h3 {
   }
 }
 
-/* trait de lumière horizontal, comme un reflet d'objectif de cinéma */
-.walkout__streak {
-  position: fixed;
-  left: -10%;
-  right: -10%;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  background: linear-gradient(90deg, transparent, var(--beam) 30%, #fff 50%, var(--beam) 70%, transparent);
-  box-shadow: 0 0 24px var(--beam), 0 0 60px var(--beam);
-  pointer-events: none;
-  animation: streak 1.3s ease-out forwards;
-}
-
-@keyframes streak {
-  0% {
-    opacity: 0;
-    transform: scaleX(0.1);
-  }
-  15% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scaleX(1.3) scaleY(0.3);
-  }
-}
-
 /* la carte, posée dans un halo de sa couleur qui respire */
 .walkout__hero {
   position: relative;
@@ -1413,14 +1384,12 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .walkout__wave,
   .walkout__flash,
-  .walkout__streak,
   .walkout__aura,
   .walkout__card,
   .walkout__title {
     animation: none !important;
   }
   .walkout__flash,
-  .walkout__streak,
   .walkout__wave {
     display: none;
   }
@@ -4066,4 +4035,394 @@ html.lite .has-tilt[data-active='true'] .card__player {
 /* changement d'écran sans pivot 3D */
 html.lite .view {
   animation: none;
+}
+
+/* ───────────── Révélation d'une carte rare : la carte tourne et se retourne ─────────────
+   Jusqu'au retournement, rien ne trahit la rareté : nuit sombre, lumière dorée, paysage de la famille dans la pénombre.
+   La carte flotte, vue de dos ; à chaque indice elle frémit et la lumière filtre un peu plus par ses bords. Puis elle
+   tourne de plus en plus vite, ralentit et se retourne face à nous : le soleil se lève dans la couleur de la carte. */
+.walkout--mystere {
+  background: radial-gradient(70% 60% at 50% 46%, #1b1d24, #05060a 72%);
+}
+
+.walkout.walkout--mystere .walkout__scene {
+  opacity: 0.3;
+  filter: brightness(0.55) saturate(0.6);
+}
+
+.walkout.walkout--mystere .walkout__sun {
+  opacity: 0.3;
+  transform: translate(-50%, -50%) scale(0.72);
+}
+
+.walkout.walkout--mystere .walkout__rays {
+  opacity: 0.1;
+}
+
+.walkout.walkout--mystere .walkout__sky {
+  opacity: 0.4;
+}
+
+.walkout__scene {
+  transition:
+    opacity 1s ease,
+    filter 1s ease;
+}
+
+.walkout__hero {
+  perspective: 1300px;
+}
+
+.walkout__float {
+  transform-style: preserve-3d;
+  animation:
+    back-tick 0.8s cubic-bezier(0.3, 1.4, 0.5, 1),
+    back-bob 3.4s 0.8s ease-in-out infinite;
+}
+
+.walkout--step-0 .walkout__float {
+  animation:
+    back-rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both,
+    back-bob 3.4s 0.9s ease-in-out infinite;
+}
+
+.walkout.is-spinning .walkout__float,
+.walkout.is-landed .walkout__float {
+  animation: none;
+}
+
+@keyframes back-rise {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.85);
+    filter: brightness(0);
+  }
+}
+
+@keyframes back-tick {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: rotateY(-24deg) scale(1.04);
+  }
+  65% {
+    transform: rotateY(10deg) scale(1.02);
+  }
+}
+
+@keyframes back-bob {
+  50% {
+    transform: translateY(-10px) rotateZ(-0.8deg) rotateY(6deg);
+  }
+}
+
+.walkout__spin {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.walkout__face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.walkout__face--back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8% / 5.7%;
+  /* la lumière filtre par les bords, un peu plus à chaque indice */
+  box-shadow:
+    0 0 calc(6px + var(--charge, 0) * 9px) calc(var(--charge, 0) * 1.5px) color-mix(in srgb, var(--beam) 75%, transparent),
+    0 18px 40px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.6s ease;
+}
+
+.walkout__face--front {
+  transform: rotateY(180deg);
+}
+
+/* la carte ne fait plus son entrée à elle : c'est le dos qui tourne */
+.walkout__face--front .walkout__card {
+  animation: none;
+}
+
+.walkout__seep {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 calc(var(--charge, 0) * 7px) color-mix(in srgb, var(--beam) 80%, #fff);
+  opacity: 0.8;
+  transition: box-shadow 0.6s ease;
+}
+
+/* l'ombre de l'animal, devinée à travers le dos de la carte */
+.walkout__shade {
+  position: absolute;
+  inset: 10% 8% 6%;
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+  animation: shade-in 0.7s ease-out both;
+}
+
+.walkout__shade img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: brightness(0) drop-shadow(0 0 12px color-mix(in srgb, var(--beam) 80%, transparent));
+  opacity: 0.82;
+}
+
+@keyframes shade-in {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(6px);
+  }
+}
+
+/* elle tourne sur son dos, de plus en plus vite… */
+.walkout.is-spinning .walkout__spin {
+  animation: spin-fast 1.15s cubic-bezier(0.5, 0, 1, 1) forwards;
+}
+
+.walkout.is-spinning .walkout__face--back {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  --charge: 6;
+}
+
+.walkout.is-spinning .walkout__face--front {
+  visibility: hidden;
+}
+
+@keyframes spin-fast {
+  from {
+    transform: translateY(0) scale(1) rotateY(0deg);
+  }
+  to {
+    transform: translateY(-8px) scale(1.06) rotateY(1080deg);
+  }
+}
+
+/* …puis ralentit et se retourne : le dos s'efface pile quand la carte est de profil */
+.walkout.is-landed .walkout__spin {
+  animation: spin-land 0.95s linear both;
+}
+
+.walkout.is-landed .walkout__face--back {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  animation: face-off 0.95s linear both;
+}
+
+.walkout.is-landed .walkout__face--front {
+  animation: face-on 0.95s linear both;
+}
+
+@keyframes spin-land {
+  0% {
+    transform: translateY(-8px) scale(1.06) rotateY(0deg);
+  }
+  20% {
+    transform: translateY(-6px) scale(1.06) rotateY(200deg);
+  }
+  40% {
+    transform: translateY(-4px) scale(1.05) rotateY(340deg);
+  }
+  60% {
+    transform: translateY(-2px) scale(1.03) rotateY(440deg);
+  }
+  75% {
+    transform: translateY(0px) scale(1.01) rotateY(500deg);
+  }
+  88% {
+    transform: translateY(0px) scale(1) rotateY(535deg);
+  }
+  95% {
+    transform: translateY(0px) scale(1) rotateY(543deg);
+  }
+  100% {
+    transform: translateY(0px) scale(1) rotateY(540deg);
+  }
+}
+
+@keyframes face-off {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  62.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes face-on {
+  0%,
+  62% {
+    opacity: 0;
+  }
+  62.5%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* le flash et le titre attendent que la carte soit face à nous */
+.walkout.is-landed .walkout__flash {
+  background: radial-gradient(circle at 50% 50%, #fff 0%, color-mix(in srgb, var(--beam) 70%, transparent) 30%, transparent 70%);
+  animation: flash-land 0.9s ease-out both;
+}
+
+@keyframes flash-land {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.walkout.is-landed .walkout__title {
+  animation-delay: 0.75s;
+}
+
+.walkout.is-landed .walkout__aura {
+  animation:
+    aura-in 1s 0.55s ease-out both,
+    aura-breathe 3s ease-in-out 1.55s infinite;
+}
+
+.walkout.is-landed .walkout__stats,
+.walkout.is-landed .walkout__actions {
+  animation: hints-in 0.6s 0.95s ease-out both;
+}
+
+/* les trois indices sous la carte : des points d'interrogation qui se dévoilent un à un */
+.walkout__hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  animation: hints-in 0.6s 0.3s ease-out both;
+}
+
+.walkout.is-spinning .walkout__hints {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes hints-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.walkout__hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 96px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.22);
+  background: rgba(5, 8, 12, 0.5);
+  color: rgba(255, 255, 255, 0.35);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.walkout__hint.is-shown {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--beam) 70%, transparent);
+  color: #fff;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--beam) 35%, transparent);
+  animation: hint-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes hint-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+.walkout__hint-flag {
+  width: 26px;
+  height: auto;
+  border-radius: 3px;
+}
+
+.walkout__hint-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--beam);
+}
+
+/* Animée : titre et halo rubis, comme sa carte (pas la nacre des Prime) */
+.walkout--anime .walkout__title {
+  background: linear-gradient(180deg, #fff 8%, #ff9aa5 45%, #e0283f 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.walkout--anime .walkout__aura {
+  background: radial-gradient(closest-side, #ffd0d5 0%, rgba(224, 40, 63, 0.7) 38%, transparent 75%);
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+/* grand écran : la fiche se pose à droite sans pousser la carte, qui reste au centre */
+@media (min-width: 1180px) {
+  .walkout__body {
+    position: relative;
+  }
+  .walkout__stats {
+    position: absolute;
+    left: calc(100% + 32px);
+    top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .walkout__hints {
+    gap: 6px;
+  }
+  .walkout__hint {
+    min-width: 64px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walkout__float,
+  .walkout.is-spinning .walkout__spin,
+  .walkout.is-landed .walkout__spin,
+  .walkout.is-landed .walkout__face--back,
+  .walkout.is-landed .walkout__face--front {
+    animation: none !important;
+  }
+  .walkout.is-landed .walkout__spin {
+    transform: rotateY(180deg);
+  }
+  .walkout.is-landed .walkout__face--back {
+    opacity: 0;
+  }
 }

@@ -4266,61 +4266,6 @@
   gap: clamp(2px, 1.5vw, 12px);
 }
 
-.walkout__clue {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  animation: clue-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
-}
-
-@keyframes clue-in {
-  from {
-    opacity: 0;
-    transform: scale(2.4);
-    filter: blur(10px);
-  }
-}
-
-.walkout__flag {
-  width: min(220px, 50vw);
-  height: auto;
-  aspect-ratio: 3 / 2;
-  border-radius: 6px;
-  box-shadow: 0 0 60px color-mix(in srgb, var(--beam) 60%, transparent);
-}
-
-.walkout__sport {
-  width: min(150px, 34vw);
-  height: auto;
-  color: var(--beam);
-  filter: drop-shadow(0 0 24px var(--beam));
-}
-
-.walkout__silhouette {
-  width: min(320px, 70vw);
-  max-height: 62vh;
-  object-fit: contain;
-  filter: brightness(0) drop-shadow(0 0 24px var(--beam)) drop-shadow(0 0 60px var(--beam));
-}
-
-.walkout__ovr {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(7rem, 30vw, 13rem);
-  line-height: 0.85;
-  color: #fff;
-  text-shadow: 0 0 40px var(--beam), 0 0 90px var(--beam);
-}
-
-.walkout__label {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.6rem, 6vw, 2.6rem);
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 .walkout__reveal {
   position: relative;
   /* devant les feuilles, pétales et étoiles qui retombent : la carte et sa fiche restent lisibles */
@@ -4329,7 +4274,10 @@
   justify-items: center;
   gap: 14px;
   padding: 16px;
-  animation: shake 0.5s 0.1s;
+}
+
+.walkout.is-landed .walkout__reveal {
+  animation: shake 0.5s 0.05s;
 }
 
 .walkout .confetti {
