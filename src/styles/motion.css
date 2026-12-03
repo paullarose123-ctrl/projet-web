@@ -3871,8 +3871,10 @@ html.lite .view {
   place-items: center;
   overflow: hidden;
   cursor: pointer;
-  --deep: color-mix(in srgb, var(--glow) 62%, #000);
-  --mid: color-mix(in srgb, var(--glow) 88%, #000);
+  /* couleur de la carte assombrie : une lumière profonde plutôt que pastel */
+  --rich: color-mix(in srgb, var(--glow) 72%, #000);
+  --mid: color-mix(in srgb, var(--glow) 45%, #000);
+  --deep: color-mix(in srgb, var(--glow) 22%, #000);
   animation: eclat-life 3.6s linear forwards;
 }
 
@@ -3902,10 +3904,9 @@ html.lite .view {
   inset: 0;
   background: radial-gradient(
     circle at 50% 50%,
-    #fff 0%,
-    color-mix(in srgb, var(--glow) 45%, #fff) 14%,
-    var(--glow) 34%,
-    var(--mid) 58%,
+    var(--glow) 0%,
+    var(--rich) 22%,
+    var(--mid) 52%,
     var(--deep) 100%
   );
   animation: eclat-bg 3.6s ease-in-out both;
@@ -3913,13 +3914,13 @@ html.lite .view {
 
 @keyframes eclat-bg {
   0% {
-    filter: brightness(1.8);
+    filter: brightness(1.5);
   }
   12% {
     filter: brightness(1);
   }
   52% {
-    filter: brightness(1.25);
+    filter: brightness(1.15);
   }
   70% {
     filter: brightness(1);
@@ -3932,7 +3933,7 @@ html.lite .view {
   width: 220vmax;
   height: 220vmax;
   margin: -110vmax 0 0 -110vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.5) 0deg 2.5deg, transparent 2.5deg 14deg);
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow) 70%, transparent) 0deg 2.5deg, transparent 2.5deg 14deg);
   mask-image: radial-gradient(circle, #000 4%, transparent 34%);
   -webkit-mask-image: radial-gradient(circle, #000 4%, transparent 34%);
   animation: eclat-rays 3.6s linear both;
@@ -3954,10 +3955,10 @@ html.lite .view {
   height: 240px;
   margin: -120px 0 0 -120px;
   border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.9);
+  border: 3px solid var(--glow);
   box-shadow:
-    0 0 24px var(--mid),
-    inset 0 0 24px var(--mid);
+    0 0 24px var(--rich),
+    inset 0 0 24px var(--rich);
   animation: eclat-ring 1.4s 1.85s cubic-bezier(0.1, 0.6, 0.3, 1) both;
 }
 
