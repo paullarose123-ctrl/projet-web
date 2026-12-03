@@ -48,7 +48,7 @@ const SHOWCASE_HIVER: CardFace[] = [
   { athleteId: 'mx-jaguar', variant: 'prime' },
   { athleteId: 'hv-ours-polaire', variant: 'prime' },
   { athleteId: 'guepard', variant: 'prime' },
-  { athleteId: 'mx-axolotl', variant: 'base' },
+  { athleteId: 'orang-outan', variant: 'base' },
 ];
 
 function Showcase() {
