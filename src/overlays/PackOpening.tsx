@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
 import { useGame, formatBalles } from '../store/game';
 import { useUi } from '../store/ui';
 import { ATHLETES_BY_ID } from '../data/athletes';
-import { SPORTS } from '../data/sports';
-import { collectionNumber, isIcon, quickSellValue, rarityOf } from '../engine/cards';
+import { isIcon, quickSellValue, rarityOf } from '../engine/cards';
 import type { CardFace } from '../engine/types';
 import { Card } from '../components/Card';
 import { ALL_PACK_SCENES, PackArt, boosterButton, packScene } from '../components/PackArt';
@@ -17,20 +16,17 @@ import { MEXICO_SCENES, MexicoBackdrop, type MexicoScene } from '../components/M
 import { HERO_SCENE, SCREEN_SCENES } from '../art/scenes';
 import { NOUVEAUX } from '../art/arenes';
 import { Logo } from '../components/Logo';
-import { Flag, countryName } from '../components/Flag';
 import { CardStats } from '../components/CardStats';
-import { SportIcon } from '../components/SportIcon';
-import { RevealFx, type RevealTheme } from '../components/RevealFx';
+import type { RevealTheme } from '../components/RevealFx';
 import type { NatureShape } from '../components/natureShapes';
 import { Confetti, type ConfettiHandle } from '../components/Confetti';
 import { sfx } from '../audio/sfx';
-import { usePhoto } from '../photos';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { watchScene } from '../fluidite';
 
 // pack : le sachet attend ; charging : il se charge et tremble ; tearing : il se déchire et les cartes sortent
-type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'walkout' | 'summary';
+type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'summary';
 
 /** Paysages possibles derrière une ouverture : tous ceux des boosters, des familles, des écrans et des nouveaux terrains de duel. */
 const BACKDROPS: SceneDef[] = [...ALL_PACK_SCENES, HERO_SCENE, ...Object.values(SCREEN_SCENES), ...NOUVEAUX.map((n) => n.scene)];
@@ -108,8 +104,14 @@ export function isSpecial(card: CardFace): boolean {
  * qu'on les retourne (l'intensité de la déchirure, elle, suit la meilleure carte).
  */
 const MYSTERY_LIGHT = '#f6e3b0';
-/** étincelles de la révélation avant que la carte se retourne : dorées, quelle que soit la rareté */
-const MYSTERY_FX = [MYSTERY_LIGHT, '#ffffff', '#f3dc9a', '#e9c77b'];
+
+/** Ordre des cartes spéciales pour choisir la lueur quand plusieurs sont révélées d'un coup. */
+function specialRank(card: CardFace): number {
+  if (card.variant === 'anime') return 7;
+  if (card.variant === 'prime') return 6;
+  if (isIcon(ATHLETES_BY_ID[card.athleteId])) return 5;
+  return tierOf(card);
+}
 
 export function glowOf(card: CardFace): string {
   // Prime : nacre rose (Série 1), verte (Mexique) ou bleue (Hiver), comme le halo de la carte
@@ -215,200 +217,6 @@ function BackOf({ serie, mixed = false }: { serie: number; mixed?: boolean }) {
   return serie === 2 ? <CardBackMexique /> : <CardBack label={mixed ? null : 'Série 1'} />;
 }
 
-function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDone: () => void }) {
-  const athlete = ATHLETES_BY_ID[card.athleteId];
-  const rarity = rarityOf(athlete);
-  const [step, setStep] = useState(0);
-  const confetti = useRef<ConfettiHandle>(null);
-  const prime = card.variant === 'prime';
-  const anime = card.variant === 'anime';
-  const icon = isIcon(athlete);
-  const title = prime ? 'PRIME' : anime ? 'ANIMÉE' : icon ? 'ICÔNE' : rarity.name.toUpperCase();
-  const photo = usePhoto(athlete);
-  const silhouette = photo.src && photo.cutout ? photo.src : null;
-  // étapes : 0 pays, 1 famille, 2 numéro, (2.5 ombre de l'animal si photo détourée), 3 la carte tourne et se révèle
-  const [shadow, setShadow] = useState(false);
-  // à l'étape 3 : « spin » la carte tourne sur son dos, « landed » elle est retournée face à nous
-  const [landed, setLanded] = useState(false);
-  // la couleur de la carte n'éclate qu'au moment où elle se montre (un peu après le début du retournement)
-  const [bright, setBright] = useState(false);
-  const theme = themeOf(card);
-  const fxColors = useMemo(() => [glowOf(card), ...confettiColors(card)], [card]);
-  // téléphone : la carte seule, bien centrée ; la fiche s'ouvre à la demande
-  const phone = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
-  const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const [showStats, setShowStats] = useState(false);
-
-  useEffect(() => {
-    if (step >= 3) return;
-    if (step === 0) sfx.drumroll(silhouette ? 3.6 : 2.6);
-    const id = window.setTimeout(
-      () => {
-        if (step === 2 && silhouette && !shadow) {
-          setShadow(true);
-          return;
-        }
-        setStep((s) => s + 1);
-      },
-      step === 0 ? 1100 : 950,
-    );
-    return () => window.clearTimeout(id);
-  }, [step, silhouette, shadow]);
-
-  useEffect(() => {
-    if (!shadow) return;
-    sfx.burst();
-    const id = window.setTimeout(() => setStep(3), 1100);
-    return () => window.clearTimeout(id);
-  }, [shadow]);
-
-  // la carte tourne de plus en plus vite sur son dos, puis ralentit et se retourne face à nous
-  useEffect(() => {
-    if (step !== 3 || landed) return;
-    const id = window.setTimeout(() => setLanded(true), calm ? 0 : 1150);
-    return () => window.clearTimeout(id);
-  }, [step, landed, calm]);
-
-  useEffect(() => {
-    if (step > 0 && step < 3) sfx.pulse();
-    if (step === 3 && !landed) sfx.whoosh();
-  }, [step, landed]);
-
-  useEffect(() => {
-    if (!landed || bright) return;
-    const id = window.setTimeout(() => setBright(true), calm ? 0 : 550);
-    return () => window.clearTimeout(id);
-  }, [landed, bright, calm]);
-
-  useEffect(() => {
-    if (!bright) return;
-    sfx.fanfare();
-    confetti.current?.burst(confettiColors(card), rarity.order === 4 || prime || icon ? 70 : 44, SHOWER[themeOf(card)]);
-  }, [bright, card, prime, icon, rarity.order]);
-
-  const skip = useCallback(() => {
-    if (step < 3) setStep(3);
-    else if (!landed) setLanded(true);
-    else onDone();
-  }, [step, landed, onDone]);
-
-  // jusqu'à la révélation, une lumière dorée qui ne trahit pas la rareté ; ensuite, la couleur de la carte
-  const mystery = !bright;
-  const look = mystery ? 'mystere' : prime || anime ? 'prime' : rarity.id;
-  // trois indices sous la carte, un de plus à chaque étape (le pays tout de suite)
-  const hints = [
-    { key: 'pays', shown: true, body: <><Flag code={athlete.country} className="walkout__hint-flag" /> {countryName(athlete.country)}</> },
-    { key: 'famille', shown: step >= 1, body: <><SportIcon sport={athlete.sport} className="walkout__hint-icon" /> {SPORTS[athlete.sport].name}</> },
-    { key: 'numero', shown: step >= 2, body: <>N° {collectionNumber(athlete)}</> },
-  ];
-
-  return (
-    <div
-      className={`walkout walkout--${look}${anime && !mystery ? ' walkout--anime' : ''} walkout--step-${step}${step === 3 ? (landed ? ' is-landed' : ' is-spinning') : ''}`}
-      style={{ ['--beam' as string]: mystery ? MYSTERY_LIGHT : glowOf(card), ['--charge' as string]: shadow ? 4 : step }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Révélation ${title}`}
-      onClick={skip}
-    >
-      {/* le paysage de la famille, d'abord dans la pénombre, puis éclairé quand la carte se retourne */}
-      <Landscape className="walkout__scene" scene={packScene('sport', athlete.sport)} seed={`Pack ${SPORTS[athlete.sport].name}`} />
-      <div className="walkout__sky" aria-hidden="true" />
-      {/* rayons et soleil cerclé d'anneaux, comme sur les boosters : il se lève quand la carte se retourne */}
-      <div className="walkout__rays" aria-hidden="true" />
-      <div className="walkout__sun" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      {/* étincelles aspirées vers la carte, puis gerbe et ambiance de la rareté (lucioles, feuilles d'or, étoiles, pétales) */}
-      <RevealFx phase={bright ? 'burst' : 'charge'} colors={bright ? fxColors : MYSTERY_FX} intensity={rarity.order === 4 || prime || icon ? 1.5 : 1} theme={theme} />
-      <div className="walkout__floor" aria-hidden="true" />
-      <div className="walkout__wave" key={`wave-${step}-${shadow}-${bright}`} aria-hidden="true" />
-      {bright && <div className="walkout__flash" aria-hidden="true" />}
-      <div className="walkout__reveal">
-        <div className="walkout__crest">
-          {landed && (
-            <p className="walkout__title" data-text={title}>
-              {title}
-            </p>
-          )}
-        </div>
-        <div className="walkout__body">
-          <div className="walkout__hero">
-            {landed && <div className="walkout__aura" aria-hidden="true" />}
-            {/* la carte, vue de dos : elle flotte, frémit à chaque indice, puis tourne et se retourne */}
-            <div className="walkout__float" key={step < 3 ? `tick-${step}-${shadow}` : 'reveal'}>
-              <div className="walkout__spin">
-                <div className="walkout__face walkout__face--back" aria-hidden="true">
-                  <BackOf serie={serie} />
-                  <div className="walkout__seep" />
-                  {shadow && silhouette && (
-                    <div className="walkout__shade">
-                      <img src={silhouette} alt="" />
-                    </div>
-                  )}
-                </div>
-                <div className="walkout__face walkout__face--front">
-                  <Card card={card} size="xl" tilt={landed} className="walkout__card" />
-                </div>
-              </div>
-            </div>
-          </div>
-          {/* lire la fiche ne ferme pas la révélation ; sur téléphone, elle s'ouvre à la demande */}
-          {landed && (showStats || !phone) && (
-            <div className="walkout__stats" onClick={(event) => event.stopPropagation()}>
-              <CardStats card={card} />
-            </div>
-          )}
-        </div>
-        {!landed && (
-          <ul className="walkout__hints" aria-live="polite">
-            {hints.map((hint) => (
-              <li key={hint.key} className={`walkout__hint${hint.shown ? ' is-shown' : ''}`}>
-                {hint.shown ? hint.body : '?'}
-              </li>
-            ))}
-          </ul>
-        )}
-        {landed && (
-          <div className="walkout__actions">
-            <button type="button" className={`btn btn--primary ${boosterButton(serie)}`} onClick={onDone}>
-              Continuer
-            </button>
-            {phone && !showStats && (
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setShowStats(true);
-                }}
-              >
-                Voir la fiche
-              </button>
-            )}
-          </div>
-        )}
-      </div>
-      {!landed && (
-        <button
-          type="button"
-          className="walkout__skip"
-          onClick={(event) => {
-            event.stopPropagation();
-            if (step < 3) setStep(3);
-            else setLanded(true);
-          }}
-        >
-          Passer
-        </button>
-      )}
-      <Confetti ref={confetti} />
-    </div>
-  );
-}
-
 export function PackOpening() {
   const opening = useGame((s) => s.opening);
   const close = useGame((s) => s.closeOpening);
@@ -425,7 +233,8 @@ export function PackOpening() {
   // carte affichée en grand (une seule à la fois) et sortie en cours vers la suivante
   const [current, setCurrent] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const [walkoutIndex, setWalkoutIndex] = useState<number | null>(null);
+  // carte rare retournée : une lueur de sa couleur éblouit tout l'écran
+  const [dazzle, setDazzle] = useState<{ color: string; id: number } | null>(null);
   const [soldDupes, setSoldDupes] = useState(false);
   // récapitulatif : carte dont la fiche express est affichée (par défaut la meilleure, la dernière)
   const [focus, setFocus] = useState<number | null>(null);
@@ -449,7 +258,7 @@ export function PackOpening() {
       setRevealed(0);
       setCurrent(0);
       setLeaving(false);
-      setWalkoutIndex(null);
+      setDazzle(null);
       setSoldDupes(false);
       setFocus(null);
       setRip(0);
@@ -462,18 +271,22 @@ export function PackOpening() {
   // un fond différent à chaque ouverture
   const backdrop = useMemo(() => (opening ? pickBackdrop(opening.serie ?? 1) : null), [opening]);
 
+  /** Éblouissement plein écran de la couleur de la carte (verte pour une Prime du Mexique, rouge pour une Animée…). */
+  const dazzleFor = useCallback((card: CardFace) => {
+    window.setTimeout(() => {
+      sfx.fanfare();
+      setDazzle({ color: glowOf(card), id: Date.now() });
+    }, 220);
+  }, []);
+
   const revealNext = useCallback(() => {
     if (!opening || revealed >= cards.length) return;
     const card = cards[revealed];
-    if (isSpecial(card)) {
-      setWalkoutIndex(revealed);
-      setStage('walkout');
-      return;
-    }
     sfx.flip();
     window.setTimeout(() => sfx.reveal(tierOf(card)), 250);
+    if (isSpecial(card)) dazzleFor(card);
     setRevealed((r) => r + 1);
-  }, [opening, revealed, cards]);
+  }, [opening, revealed, cards, dazzleFor]);
 
   // un clic : retourne la carte affichée ; clic suivant : elle sort et la suivante entre
   const advance = useCallback(() => {
@@ -495,28 +308,17 @@ export function PackOpening() {
   }, [stage, leaving, cards.length, revealed, current, revealNext]);
 
   const revealAll = useCallback(() => {
-    // révèle tout jusqu'à la prochaine carte spéciale (qui a droit à sa mise en scène)
-    let next = revealed;
-    while (next < cards.length && !isSpecial(cards[next])) next += 1;
-    if (next > revealed) {
-      sfx.flip();
-      sfx.reveal(tierOf(cards[next - 1]));
-      setRevealed(next);
-      setCurrent(next - 1);
-    }
-    if (next < cards.length) {
-      window.setTimeout(
-        () => {
-          setCurrent(next);
-          setWalkoutIndex(next);
-          setStage('walkout');
-        },
-        next > revealed ? 600 : 0,
-      );
-    } else {
-      window.setTimeout(() => setStage('summary'), 900);
-    }
-  }, [revealed, cards]);
+    if (revealed >= cards.length) return;
+    sfx.flip();
+    const rest = cards.slice(revealed);
+    sfx.reveal(Math.max(...rest.map(tierOf)));
+    // la lueur de la plus belle carte révélée d'un coup (Animée ou Prime d'abord, sinon la plus rare)
+    const best = rest.filter(isSpecial).sort((a, b) => specialRank(b) - specialRank(a))[0];
+    if (best) dazzleFor(best);
+    setRevealed(cards.length);
+    setCurrent(cards.length - 1);
+    window.setTimeout(() => setStage('summary'), best ? 1800 : 900);
+  }, [revealed, cards, dazzleFor]);
 
   useEffect(() => {
     if (!opening) return;
@@ -719,7 +521,7 @@ export function PackOpening() {
         </div>
       )}
 
-      {(stage === 'cards' || stage === 'walkout') && cards[current] && (
+      {stage === 'cards' && cards[current] && (
         <div className="opening__cards opening__cards--single">
           <p className="opening__progress">
             {opening.packName} · carte {current + 1} sur {cards.length}
@@ -806,16 +608,13 @@ export function PackOpening() {
         </div>
       )}
 
-      {stage === 'walkout' && walkoutIndex !== null && (
-        <Walkout
-          card={cards[walkoutIndex]}
-          serie={serie}
-          onDone={() => {
-            setRevealed(walkoutIndex + 1);
-            setCurrent(walkoutIndex);
-            setWalkoutIndex(null);
-            setStage('cards');
-          }}
+      {dazzle && (
+        <div
+          key={dazzle.id}
+          className="dazzle"
+          style={{ ['--glow' as string]: dazzle.color }}
+          aria-hidden="true"
+          onAnimationEnd={() => setDazzle(null)}
         />
       )}
 
