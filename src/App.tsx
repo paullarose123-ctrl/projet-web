@@ -95,7 +95,7 @@ function Topbar() {
   return (
     <header className="topbar">
       <button type="button" className="brand" onClick={() => setTab('boosters')} aria-label="AnimalCards, retour aux boosters">
-        <Logo className="brand__logo" />
+        <Logo className="brand__logo" withPaw />
         {/* sur téléphone, la feuille du logo devient une citrouille pendant Halloween, une calavera pendant le Jour des
             morts ; à Noël, le vrai logo reste */}
         {season === 'halloween' ? (

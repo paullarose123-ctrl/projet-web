@@ -260,41 +260,46 @@
 }
 
 /* ───────────── Logo ───────────── */
+/* Le nom en Lilita One ; dans la barre du site, la patte en relief devant (voir components/Logo.tsx).
+   --logo-paw : couleur de la patte (accent de la saison), --logo-relief : son relief, plus foncé. */
 .logo {
-  --logo-card: var(--accent-text);
+  --logo-paw: var(--accent-text);
+  --logo-relief: var(--accent);
   display: inline-block;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.005em;
+  -webkit-text-stroke: 0.012em currentColor;
   white-space: nowrap;
 }
 
-.logo__i {
-  position: relative;
-  display: inline-block;
+.logo--paw {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.07em;
 }
 
-/* le point du i : une petite feuille */
-.logo__card {
-  position: absolute;
-  left: 50%;
-  top: 0.02em;
-  width: 0.2em;
-  height: 0.2em;
-  border-radius: 0 0.2em 0 0.2em;
-  background: var(--logo-card);
-  transform: translateX(-38%) rotate(-12deg);
+/* la patte a la hauteur des lettres et se pose sur leur ligne de base */
+.logo-paw {
+  flex: none;
+  width: 0.74em;
+  height: 0.74em;
+  overflow: visible;
+  transform: translateY(0.115em);
 }
 
 .logo-mark {
+  --logo-paw: var(--accent-text);
+  --logo-relief: var(--accent);
   display: inline-block;
-  width: 0.82em;
-  height: 0.82em;
-  border-radius: 0 0.82em 0 0.82em;
-  background: linear-gradient(135deg, var(--accent-text), var(--accent));
-  box-shadow: inset 0.06em -0.06em 0 rgba(255, 255, 255, 0.18);
-  transform: rotate(-12deg);
+  line-height: 0;
+}
+
+.logo-mark .logo-paw {
+  width: 0.9em;
+  height: 0.9em;
+  transform: none;
 }
 
 .topbar__right {
@@ -941,8 +946,10 @@
     transform: rotate(8deg) translateY(16px);
   }
   /* cinq cartes (avec celles du Mexique) : plus serrées, en éventail plus ouvert, le lion au centre */
+  /* décalé vers la gauche pour que la dernière carte ne soit pas coupée par le bord du cadre */
   .showcase__fan--five {
-    padding: 18px 34px 30px 24px;
+    padding: 18px 64px 30px 24px;
+    transform: translateX(-34px);
   }
   .showcase__fan--five .showcase__slot + .showcase__slot {
     margin-left: -66px;
@@ -1371,7 +1378,6 @@
 }
 
 .pack-art__logo .logo {
-  --logo-card: var(--ink);
   font-size: 10.5cqw;
   color: var(--ink);
 }
@@ -1379,7 +1385,7 @@
 .pack-art__series {
   left: 0;
   right: 0;
-  top: 22.5%;
+  top: 24.5%;
   text-align: center;
   font-family: var(--font-body);
   font-weight: 600;
@@ -2745,7 +2751,6 @@
 }
 
 .pack3d__back .logo {
-  --logo-card: #fff8ec;
   font-size: 26px;
 }
 
@@ -3945,7 +3950,6 @@
 }
 
 .card-back__crest .logo {
-  --logo-card: #fff0cf;
   font-size: 12cqw;
   color: #fff8ec;
   text-shadow: 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.5);
@@ -6838,6 +6842,11 @@
   --accent-text: #f4a94e;
 }
 
+:root.saison-fete .logo,
+:root.saison-fete .logo-mark {
+  --logo-relief: #8a4a14;
+}
+
 .saison-fete .firefly {
   background: #ffd08a;
   box-shadow: 0 0 6px 2px rgba(255, 168, 70, 0.8), 0 0 18px 6px rgba(240, 110, 40, 0.35);
@@ -7014,6 +7023,11 @@
   --accent-text: #ff6fbf;
 }
 
+:root.saison-muertos .logo,
+:root.saison-muertos .logo-mark {
+  --logo-relief: #7d2a6a;
+}
+
 .saison-muertos .panel {
   border-color: rgba(255, 111, 191, 0.24);
 }
@@ -7114,6 +7128,12 @@
    Une nuit d'hiver bleu marine, le bleu glacier pour les accents, les boutons principaux en rouge pastel, et la neige qui
    tombe à la place des lucioles (components/Snowfall.tsx). Aucun décor de fête : ni guirlande, ni glaçons, ni sapins ou
    cadeaux dans les coins, ni neige sur les boutons. */
+:root.saison-noel .logo,
+:root.saison-noel .logo-mark {
+  /* la patte du logo : bleu glacier sur un relief bleu plus foncé */
+  --logo-relief: #3b7cb8;
+}
+
 :root.saison-noel {
   /* l'or et l'orange des accents passent au bleu glacier */
   --accent-text: #a8dcff;
@@ -8036,3 +8056,4 @@ html.lite .snowfall--front {
     animation: none;
   }
 }
+
