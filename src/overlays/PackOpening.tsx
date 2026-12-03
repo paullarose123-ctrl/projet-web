@@ -147,9 +147,11 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
       }}
     >
       <i className="eclat__bg" />
-      <i className="eclat__rays" />
-      <i className="eclat__ring" />
-      <i className="eclat__ring eclat__ring--late" />
+      {/* aurore : trois voiles de lumière qui ondulent sur tout l'écran */}
+      <i className="eclat__aurora eclat__aurora--1" />
+      <i className="eclat__aurora eclat__aurora--2" />
+      <i className="eclat__aurora eclat__aurora--3" />
+      <i className="eclat__bloom" />
       {ECLAT_SPARKS.map(([x, y, delay, size], i) => (
         <i key={i} className="eclat__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
       ))}
