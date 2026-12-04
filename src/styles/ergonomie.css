@@ -1144,3 +1144,19 @@
 .socle .socle__value {
   bottom: 27%;
 }
+
+/* Collection (Album et Mes cartes) : les cartes posées sur un bloc, plus directement sur le décor */
+.card-grid--panel {
+  padding: 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(230, 196, 120, 0.05), transparent 60%),
+    linear-gradient(180deg, rgba(232, 222, 196, 0.03), rgba(232, 222, 196, 0) 45%),
+    var(--bg-2);
+  box-shadow: inset 0 1px 0 rgba(232, 222, 196, 0.05), 0 10px 28px rgba(3, 10, 6, 0.28);
+}
+
+.card-grid--panel:empty {
+  display: none;
+}
