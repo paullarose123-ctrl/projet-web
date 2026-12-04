@@ -4,7 +4,8 @@ import { isLite } from '../fluidite';
 
 export interface ConfettiHandle {
   /** sans forme : confettis de papier ; sinon feuilles, pétales ou étoiles */
-  burst: (colors: string[], count?: number, shape?: NatureShape) => void;
+  /** `radial` : les confettis partent dans toutes les directions depuis le centre de l'écran, comme une explosion. */
+  burst: (colors: string[], count?: number, shape?: NatureShape, radial?: boolean) => void;
 }
 
 interface Particle {
@@ -19,6 +20,8 @@ interface Particle {
   color: string;
   life: number;
   shape?: NatureShape;
+  /** freinage dans l'air à chaque image (1 : aucun) */
+  drag: number;
 }
 
 // Confettis en canvas, déclenchés à la révélation des grosses cartes.
@@ -36,7 +39,8 @@ export const Confetti = forwardRef<ConfettiHandle>(function Confetti(_, ref) {
     particles.current = particles.current.filter((p) => p.life > 0 && p.y < canvas.height / dpr + 40);
     for (const p of particles.current) {
       p.vy += 0.18;
-      p.vx *= 0.99;
+      p.vx *= p.drag;
+      if (p.drag < 0.99) p.vy *= p.drag;
       // une feuille ou un pétale freine dans l'air et se balance
       if (p.shape && p.shape !== 'etoile') {
         p.vy = Math.min(p.vy, 2.2);
@@ -64,7 +68,7 @@ export const Confetti = forwardRef<ConfettiHandle>(function Confetti(_, ref) {
   };
 
   useImperativeHandle(ref, () => ({
-    burst: (colors, count = 160, shape) => {
+    burst: (colors, count = 160, shape, radial = false) => {
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -76,20 +80,23 @@ export const Confetti = forwardRef<ConfettiHandle>(function Confetti(_, ref) {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       for (let i = 0; i < count; i++) {
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
-        const speed = 7 + Math.random() * 11;
+        const angle = radial ? Math.random() * Math.PI * 2 : -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
+        const speed = radial ? 18 + Math.random() * 24 : 7 + Math.random() * 11;
         particles.current.push({
-          x: w / 2 + (Math.random() - 0.5) * 80,
-          y: h * 0.55,
+          // l'explosion part du bord de la carte, au milieu de l'écran
+          x: w / 2 + (radial ? Math.cos(angle) * 110 : (Math.random() - 0.5) * 80),
+          y: radial ? h * 0.5 + Math.sin(angle) * 150 : h * 0.55,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           rot: Math.random() * Math.PI,
           vr: (Math.random() - 0.5) * 0.3,
-          w: 6 + Math.random() * 7,
+          w: radial ? 9 + Math.random() * 9 : 6 + Math.random() * 7,
           h: 3 + Math.random() * 5,
           color: colors[i % colors.length],
           life: 140 + Math.random() * 80,
           shape,
+          // l'explosion : les confettis partent très vite puis freinent net, comme soufflés
+          drag: radial ? 0.95 : 0.99,
         });
       }
       cancelAnimationFrame(frame.current);

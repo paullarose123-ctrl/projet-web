@@ -118,17 +118,16 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
   const confetti = useRef<ConfettiHandle>(null);
   const done = useRef(onDone);
   done.current = onDone;
+  // la carte se pose : explosion, fanfare, et feuilles, étoiles ou pétales de sa couleur projetés dans tous les sens.
+  // Déclenché par la fin d'une animation CSS (et non un minuteur) pour tomber pile avec l'éclair et les rayons.
+  const explode = () => {
+    sfx.burst();
+    sfx.fanfare();
+    confetti.current?.burst(confettiColors(card), 180, SHOWER[themeOf(card)], true);
+  };
   useEffect(() => {
-    // la carte se pose : fanfare et pluie de feuilles, d'étoiles ou de pétales de sa couleur (comme partout dans le jeu)
-    const land = window.setTimeout(() => {
-      sfx.fanfare();
-      confetti.current?.burst(confettiColors(card), 60, SHOWER[themeOf(card)]);
-    }, 2566);
     const end = window.setTimeout(() => done.current(), ECLAT_MS);
-    return () => {
-      window.clearTimeout(land);
-      window.clearTimeout(end);
-    };
+    return () => window.clearTimeout(end);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
@@ -145,6 +144,9 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
       <i className="eclat__night" />
       <Snowfall />
       <i className="eclat__glow" />
+      <i className="eclat__rays" />
+      <i className="eclat__flash" />
+      <i className="eclat__cue" onAnimationEnd={explode} />
       <div className="eclat__stage">
         <div className="eclat__spin">
           {/* tranches de la carte : quand elle passe de profil, on voit son épaisseur */}
@@ -169,6 +171,7 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
           </div>
         </div>
       </div>
+      <Confetti ref={confetti} />
     </div>
   );
 }
