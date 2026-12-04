@@ -117,6 +117,13 @@ const ECLAT_SPARKS: Array<[x: number, y: number, delay: number, size: number]> =
   [74, 42, 3.17, 0.6],
 ];
 
+/** Gerbe de particules à l'arrivée : angle (°), distance (part de l'écran), taille. */
+const ECLAT_BURST: Array<[angle: number, dist: number, size: number]> = Array.from({ length: 34 }, (_, i) => [
+  (i * 360) / 34 + ((i * 37) % 11),
+  0.55 + ((i * 13) % 7) / 10,
+  0.6 + ((i * 7) % 5) / 5,
+]);
+
 /** Durée de l'éclat (ms) : la lumière monte, la carte tourne et se pose, puis la lumière retombe. */
 const ECLAT_MS = 5000;
 
@@ -155,12 +162,18 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
       {ECLAT_SPARKS.map(([x, y, delay, size], i) => (
         <i key={i} className="eclat__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
       ))}
+      {/* quand la carte se pose : une gerbe de particules lumineuses part d'elle dans toutes les directions */}
+      <div className="eclat__burst">
+        {ECLAT_BURST.map(([angle, dist, size], i) => (
+          <i key={i} style={{ ['--a' as string]: `${angle}deg`, ['--d' as string]: dist, ['--z' as string]: size }} />
+        ))}
+      </div>
       <div className="eclat__stage">
         <div className="eclat__spin">
           {/* tranches de la carte : quand elle passe de profil, on voit son épaisseur */}
           <i className="eclat__edge eclat__edge--left" />
           <i className="eclat__edge eclat__edge--right" />
-          {/* d'un côté le dos, de l'autre la carte floutée ; la vraie face n'arrive qu'au dernier tour */}
+          {/* d'un côté le dos, de l'autre la carte en noir et blanc, qui s'éclaire à chaque tour (nom caché) ; la vraie face, en couleurs, n'arrive qu'au dernier tour */}
           <div className="eclat__face eclat__face--back">
             <BackOf serie={serie} />
             <i className="eclat__shade" />
@@ -170,6 +183,8 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
               <div className="eclat__blur">
                 <Card card={card} size="xl" />
               </div>
+              {/* le nom et le numéro restent dans l'ombre jusqu'au bout */}
+              <i className="eclat__veil" />
             </div>
             <i className="eclat__shade" />
           </div>

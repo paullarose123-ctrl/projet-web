@@ -3918,11 +3918,14 @@ html.lite .view {
   12% {
     filter: brightness(1);
   }
-  52% {
-    filter: brightness(1.15);
-  }
-  70% {
+  50% {
     filter: brightness(1);
+  }
+  53% {
+    filter: brightness(1.7);
+  }
+  72% {
+    filter: brightness(1.05);
   }
 }
 
@@ -4048,13 +4051,84 @@ html.lite .view {
 .eclat__stage {
   position: relative;
   perspective: 900px;
-  animation: eclat-arrive 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  animation: eclat-push 3.2s linear both;
 }
 
-@keyframes eclat-arrive {
-  from {
+/* la carte arrive, s'approche pendant qu'elle tourne, puis se pose d'un coup : petit rebond et secousse */
+@keyframes eclat-push {
+  0% {
     opacity: 0;
-    transform: scale(0.5);
+    transform: translate(0, 0) scale(0.5);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  11% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  70% {
+    transform: translate(0, 0) scale(1.14);
+  }
+  80% {
+    transform: translate(0, 0) scale(1.2);
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  84% {
+    transform: translate(0, 0) scale(0.95);
+  }
+  86% {
+    transform: translate(-7px, 4px) scale(1.02);
+  }
+  88% {
+    transform: translate(6px, -5px) scale(1);
+  }
+  90% {
+    transform: translate(-4px, 2px) scale(1);
+  }
+  93% {
+    transform: translate(2px, -1px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+/* gerbe de particules lumineuses à l'arrivée */
+.eclat__burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+}
+
+.eclat__burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--z, 1) * 14px);
+  height: calc(var(--z, 1) * 14px);
+  margin: calc(var(--z, 1) * -7px) 0 0 calc(var(--z, 1) * -7px);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--glow) 45%, #fff);
+  box-shadow:
+    0 0 12px var(--glow),
+    0 0 30px var(--glow);
+  opacity: 0;
+  animation: eclat-burst 1.3s 2.62s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+@keyframes eclat-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(60px) scale(1.4);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(calc(var(--d, 1) * 55vmax)) scale(0.3);
   }
 }
 
@@ -4362,7 +4436,7 @@ html.lite .view {
   }
 }
 
-/* la face mystère : la carte floutée, qu'on devine sans la reconnaître */
+/* la face mystère : la carte en noir et blanc, sans son nom ni son numéro */
 .eclat__mystery {
   position: relative;
   border-radius: inherit;
@@ -4371,8 +4445,32 @@ html.lite .view {
 }
 
 .eclat__blur {
-  filter: blur(9px) brightness(0.8);
-  transform: scale(1.08);
+  filter: grayscale(1) contrast(1.35) brightness(0.2);
+  animation: eclat-unveil 3.6s 0.05s linear both;
+}
+
+/* noir et blanc, d'abord presque noir, puis de plus en plus lisible à chaque passage */
+@keyframes eclat-unveil {
+  0% {
+    filter: grayscale(1) contrast(1.4) brightness(0.15);
+  }
+  58% {
+    filter: grayscale(1) contrast(1.3) brightness(0.9);
+  }
+  100% {
+    filter: grayscale(1) contrast(1.3) brightness(0.9);
+  }
+}
+
+.eclat__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(28% 15% at 16% 11%, #000 55%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, transparent 66%, rgba(0, 0, 0, 0.94) 76%, #000 100%);
 }
 
 
@@ -4595,6 +4693,7 @@ html.lite .view {
 @media (prefers-reduced-motion: reduce) {
   .eclat__aurora,
   .eclat__bloom,
+  .eclat__burst,
   .eclat__spark {
     display: none;
   }
