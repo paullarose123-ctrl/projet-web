@@ -759,51 +759,40 @@
   width: 110px;
 }
 
-/* les annonces : compactes, une par ligne (carte · infos · prix et boutons sur PC) */
+/* les annonces : une par ligne (carte · infos · prix et boutons sur PC), et seulement les premières à l'écran */
 .listings.listings--tiles {
-  --listing-card-w: 64px;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 12px;
 }
 
 .listings--tiles .listing.listing--tile {
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px 12px;
-  padding: 8px 12px;
-}
-
-.listing--tile .listing__info {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 4px 10px;
-}
-
-.listing--tile .listing__name,
-.listing--tile .listing__meta {
-  grid-column: 1 / -1;
+  align-items: start;
+  gap: 12px 14px;
+  padding: 14px;
 }
 
 .listing--tile .listing__name {
-  font-size: 0.95rem;
+  font-size: 1.02rem;
 }
 
 .listing--tile .listing__meta {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
 }
 
 @media (min-width: 760px) {
   .listings--tiles .listing.listing--tile {
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0 16px;
+    align-items: center;
+    gap: 0 18px;
   }
 
   .listing--tile .listing__foot {
     grid-column: auto;
     flex-wrap: nowrap;
     justify-content: flex-end;
-    gap: 16px;
-    padding: 0 0 0 16px;
+    gap: 18px;
+    padding: 0 0 0 18px;
     border-top: 0;
     border-left: 1px solid var(--line);
     align-self: stretch;
@@ -815,25 +804,15 @@
   }
 }
 
-@media (max-width: 759px) {
-  .listings.listings--tiles {
-    --listing-card-w: 54px;
-  }
+.listings-more {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin: 12px auto 0;
+}
 
-  .listing--tile .listing__info {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .listing--tile .listing__foot {
-    padding-top: 6px;
-  }
-
-  .listing--tile .listing__price {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 1.05rem;
-  }
+.listings-more small {
+  color: var(--text-dim);
 }
 
 .listing__tags {
@@ -874,7 +853,7 @@
   display: grid;
   gap: 2px;
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   color: #f3dc9a;
 }
 

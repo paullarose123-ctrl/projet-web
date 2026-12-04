@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { useGame } from '../store/game';
 import { useUi, DEFAULT_FILTERS } from '../store/ui';
 import { useNow, formatDuration, timeAgo } from '../hooks/useNow';
@@ -19,9 +19,6 @@ import type { CardFace } from '../engine/types';
 import type { MarketFilters } from '../store/ui';
 import { SaisonHead } from '../components/Saison';
 import { releasedSeries, serieOf } from '../engine/series';
-
-// La carte d'une annonce, en petit : les annonces restent compactes, une par ligne
-const LISTING_CARD = { ['--card-w' as string]: 'var(--listing-card-w)' } as CSSProperties;
 
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -73,7 +70,7 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
   const rarity = rarityOf(athlete);
   return (
     <li className="listing listing--online listing--tile">
-      <Card card={listing.card} size="xs" style={LISTING_CARD} onClick={() => openDetail({ card: listing.card })} />
+      <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
@@ -122,6 +119,19 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
   );
 }
 
+// Moins d'annonces à l'écran : les premières seulement, puis « Voir plus » pour en afficher davantage
+const ONLINE_SHOWN = 5;
+const AI_SHOWN = 8;
+
+function MoreListings({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
+  if (total <= shown) return null;
+  return (
+    <button type="button" className="btn btn--ghost listings-more" onClick={onMore}>
+      Voir plus d’annonces <small>({total - shown} de plus)</small>
+    </button>
+  );
+}
+
 /** Les annonces des joueurs, en tête de l'onglet Acheter. */
 function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }) {
   const active = useOnline((s) => s.active);
@@ -130,6 +140,7 @@ function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }
   const me = useAccount((s) => s.session?.userId);
   const setTab = useUi((s) => s.setTab);
   const discovered = useGame((s) => s.discovered);
+  const [shown, setShown] = useState(ONLINE_SHOWN);
   const q = normalize(filters.query.trim());
   const results = active
     // ses propres annonces sont dans « Mes ventes », sauf les ventes du jeu (vente flash AnimalCards, déjà réglées pour le
@@ -156,11 +167,14 @@ function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }
       ) : results.length === 0 ? (
         <p className="muted">{active.length ? 'Aucune annonce de joueur ne correspond à ta recherche.' : 'Aucun joueur ne vend de carte pour l’instant. Sois le premier : ouvre une de tes cartes et choisis « Mettre en vente ».'}</p>
       ) : (
-        <ul className="listings listings--tiles">
-          {results.slice(0, 60).map((listing) => (
-            <OnlineRow key={listing.id} listing={listing} now={now} mine={listing.sellerId === me} />
-          ))}
-        </ul>
+        <>
+          <ul className="listings listings--tiles">
+            {results.slice(0, shown).map((listing) => (
+              <OnlineRow key={listing.id} listing={listing} now={now} mine={listing.sellerId === me} />
+            ))}
+          </ul>
+          <MoreListings shown={shown} total={results.length} onMore={() => setShown((n) => n + ONLINE_SHOWN)} />
+        </>
       )}
     </section>
   );
@@ -186,7 +200,7 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
 
   return (
     <li className={`listing listing--tile${listing.bidder === 'me' ? ' is-leading' : ''}`}>
-      <Card card={listing.card} size="xs" style={LISTING_CARD} onClick={() => openDetail({ card: listing.card, listingId: listing.id })} />
+      <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card, listingId: listing.id })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
@@ -271,6 +285,7 @@ function BuyTab() {
   const filters = useUi((s) => s.marketFilters);
   const setFilters = useUi((s) => s.setMarketFilters);
   const now = useNow(1000);
+  const [shown, setShown] = useState(AI_SHOWN);
   const released = releasedSeries(now);
 
   const results = useMemo(() => {
@@ -391,11 +406,14 @@ function BuyTab() {
           </button>
         </div>
       ) : (
-        <ul className="listings listings--tiles">
-          {results.slice(0, 60).map((listing) => (
-            <ListingRow key={listing.id} listing={listing} now={now} />
-          ))}
-        </ul>
+        <>
+          <ul className="listings listings--tiles">
+            {results.slice(0, shown).map((listing) => (
+              <ListingRow key={listing.id} listing={listing} now={now} />
+            ))}
+          </ul>
+          <MoreListings shown={shown} total={results.length} onMore={() => setShown((n) => n + AI_SHOWN)} />
+        </>
       )}
     </>
   );
@@ -407,7 +425,7 @@ function MyListingRow({ listing, now }: { listing: MyListing; now: number }) {
   const openDetail = useUi((s) => s.openDetail);
   return (
     <li className={`listing listing--mine is-${listing.status}`}>
-      <Card card={listing.card} size="xs" style={LISTING_CARD} onClick={() => openDetail({ card: listing.card })} />
+      <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
