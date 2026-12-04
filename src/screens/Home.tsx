@@ -291,11 +291,9 @@ function FreePackHero() {
               >
                 <PackArt tone={pack.tone} name={pack.name} title={serie.name} size={pack.size} className={freePacks > 0 ? 'is-ready' : ''} />
               </button>
+              {fresh && <b className="serie-tile__new">Nouveau</b>}
               <div className="serie-tile__text">
-                <span className="serie-tile__kicker">
-                  Série {serie.number}
-                  {fresh && <b className="serie-tile__new">Nouveau</b>}
-                </span>
+                <span className="serie-tile__kicker">Série {serie.number}</span>
                 <h2>{serie.name}</h2>
                 <p>{serieContentsShort(serie)}</p>
               </div>
@@ -548,17 +546,18 @@ export function HomeScreen() {
   return (
     <div className="screen screen--home">
       <FreePackHero />
-      {/* sans compte : l'invitation à créer un compte, juste sous les boosters (masquable pour la journée) */}
-      <AccountInvite />
-      {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
-      <AnimeesAnnonce look="eventail" />
-      {/* du 1er au 24 décembre, le calendrier de l'Avent juste sous les boosters gratuits */}
-      <AdventCalendar />
-      <PiocheMiracle />
+      {/* juste après les boosters : les objectifs et le résumé de la collection */}
       <div className="grid-2 grid-2--even">
         <Objectives />
         <CollectionSummary />
       </div>
+      {/* sans compte : l'invitation à créer un compte (masquable pour la journée) */}
+      <AccountInvite />
+      {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
+      <AnimeesAnnonce look="eventail" />
+      {/* du 1er au 24 décembre, le calendrier de l'Avent */}
+      <AdventCalendar />
+      <PiocheMiracle />
       <SaisonBanner />
       <ExpansionBanner />
       <OnlinePlayers />
