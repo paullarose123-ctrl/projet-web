@@ -346,9 +346,22 @@ function CollectionSummary() {
     <section className="panel summary cv" aria-labelledby="summary-title">
       <div className="summary__head">
         <h2 id="summary-title">Ta collection</h2>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setTab('collection')}>
-          Voir l’album
-        </button>
+        <div className="summary__actions">
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => {
+              // les badges sont dans le Profil : on y va, puis on descend jusqu'à eux
+              setTab('profil');
+              window.setTimeout(() => document.getElementById('mes-badges')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+            }}
+          >
+            Voir mes badges
+          </button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setTab('collection')}>
+            Voir l’album
+          </button>
+        </div>
       </div>
       <div className="summary__box">
         <p className="summary__big">
@@ -515,13 +528,13 @@ export function HomeScreen() {
   return (
     <div className="screen screen--home">
       <FreePackHero />
-      {/* juste après les boosters : les objectifs et le résumé de la collection */}
+      {/* sans compte : l'invitation à créer un compte (masquable pour la journée), juste sous les boosters */}
+      <AccountInvite />
+      {/* puis les objectifs et le résumé de la collection */}
       <div className="grid-2 grid-2--even">
         <Objectives />
         <CollectionSummary />
       </div>
-      {/* sans compte : l'invitation à créer un compte (masquable pour la journée) */}
-      <AccountInvite />
       {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
       <AnimeesAnnonce look="eventail" />
       {/* du 1er au 24 décembre, le calendrier de l'Avent */}
@@ -531,11 +544,14 @@ export function HomeScreen() {
       <ExpansionBanner />
       <OnlinePlayers />
       <RecentPulls />
-      <p className="footnote">
-        Mesures, populations et anecdotes réelles (estimations arrondies). {releasedAthletes().filter((a) => !a.habitat).length} espèces, dont{' '}
-        {releasedAthletes().filter((a) => a.retired).length} Icônes (espèces disparues), et {releasedAthletes().filter((a) => a.habitat).length} cartes Habitat. Photos libres de Wikimedia Commons, iNaturalist, Unsplash et Pixabay, auteurs crédités dans la fiche de chaque carte ; pour une Icône sans photo d’elle-même, un animal vivant de la même espèce.
-      </p>
-      <p className="footnote">© 2026 AnimalCards · le jeu, ses dessins et ses textes : tous droits réservés. Mesure d’audience anonyme, sans cookie (GoatCounter).</p>
+      {/* les sources et les droits : du texte important, en noir pour bien se lire */}
+      <footer className="home-notes">
+        <p className="footnote">
+          Mesures, populations et anecdotes réelles (estimations arrondies). {releasedAthletes().filter((a) => !a.habitat).length} espèces, dont{' '}
+          {releasedAthletes().filter((a) => a.retired).length} Icônes (espèces disparues), et {releasedAthletes().filter((a) => a.habitat).length} cartes Habitat. Photos libres de Wikimedia Commons, iNaturalist, Unsplash et Pixabay, auteurs crédités dans la fiche de chaque carte ; pour une Icône sans photo d’elle-même, un animal vivant de la même espèce.
+        </p>
+        <p className="footnote">© 2026 AnimalCards · le jeu, ses dessins et ses textes : tous droits réservés. Mesure d’audience anonyme, sans cookie (GoatCounter).</p>
+      </footer>
     </div>
   );
 }
