@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useGame } from '../store/game';
 import { useUi, DEFAULT_FILTERS } from '../store/ui';
 import { useNow, formatDuration, timeAgo } from '../hooks/useNow';
@@ -19,6 +19,9 @@ import type { CardFace } from '../engine/types';
 import type { MarketFilters } from '../store/ui';
 import { SaisonHead } from '../components/Saison';
 import { releasedSeries, serieOf } from '../engine/series';
+
+// La carte d'une annonce, en petit : les annonces restent compactes, une par ligne
+const LISTING_CARD = { ['--card-w' as string]: 'var(--listing-card-w)' } as CSSProperties;
 
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -70,7 +73,7 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
   const rarity = rarityOf(athlete);
   return (
     <li className="listing listing--online listing--tile">
-      <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card })} />
+      <Card card={listing.card} size="xs" style={LISTING_CARD} onClick={() => openDetail({ card: listing.card })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
@@ -183,7 +186,7 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
 
   return (
     <li className={`listing listing--tile${listing.bidder === 'me' ? ' is-leading' : ''}`}>
-      <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card, listingId: listing.id })} />
+      <Card card={listing.card} size="xs" style={LISTING_CARD} onClick={() => openDetail({ card: listing.card, listingId: listing.id })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
@@ -404,7 +407,7 @@ function MyListingRow({ listing, now }: { listing: MyListing; now: number }) {
   const openDetail = useUi((s) => s.openDetail);
   return (
     <li className={`listing listing--mine is-${listing.status}`}>
-      <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card })} />
+      <Card card={listing.card} size="xs" style={LISTING_CARD} onClick={() => openDetail({ card: listing.card })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>

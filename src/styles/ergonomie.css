@@ -759,24 +759,81 @@
   width: 110px;
 }
 
+/* les annonces : compactes, une par ligne (carte · infos · prix et boutons sur PC) */
 .listings.listings--tiles {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 12px;
+  --listing-card-w: 64px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .listings--tiles .listing.listing--tile {
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 12px 14px;
-  padding: 14px;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+}
+
+.listing--tile .listing__info {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.listing--tile .listing__name,
+.listing--tile .listing__meta {
+  grid-column: 1 / -1;
 }
 
 .listing--tile .listing__name {
-  font-size: 1.02rem;
+  font-size: 0.95rem;
 }
 
 .listing--tile .listing__meta {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+}
+
+@media (min-width: 760px) {
+  .listings--tiles .listing.listing--tile {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 16px;
+  }
+
+  .listing--tile .listing__foot {
+    grid-column: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 0 0 0 16px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    align-self: stretch;
+  }
+
+  .listing--tile .listing__price {
+    justify-items: end;
+    align-content: center;
+  }
+}
+
+@media (max-width: 759px) {
+  .listings.listings--tiles {
+    --listing-card-w: 54px;
+  }
+
+  .listing--tile .listing__info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .listing--tile .listing__foot {
+    padding-top: 6px;
+  }
+
+  .listing--tile .listing__price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 1.05rem;
+  }
 }
 
 .listing__tags {
@@ -817,7 +874,7 @@
   display: grid;
   gap: 2px;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   color: #f3dc9a;
 }
 
