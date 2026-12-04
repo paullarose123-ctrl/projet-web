@@ -5,14 +5,15 @@ import { useSyncExternalStore } from 'react';
 // les flous d'arrière-plan disparaissent, les effets de révélation ont moins de particules. Les animations qui
 // racontent quelque chose (ouverture d'un booster, pioche, duel) restent.
 //
-// Réglage du joueur (Profil) : « auto » (par défaut), « leger » ou « complet ». En automatique, le jeu mesure la
+// Réglage du joueur (Profil) : « leger » (par défaut pour tous depuis décembre 2026), « auto » ou « complet ». En automatique, le jeu mesure la
 // fluidité réelle quelques secondes après le chargement, puis pendant la première ouverture de booster (la scène la
 // plus chargée) : si les images arrivent trop lentement, il passe en mode léger et s'en souvient une semaine (puis il
 // remesure, en mode complet).
 
 export type Fluidite = 'auto' | 'leger' | 'complet';
 
-const CHOICE_KEY = 'animalcards:fluidite';
+// nouvelle clé en décembre 2026 : tous les joueurs repartent en mode léger, et peuvent remettre les animations complètes
+const CHOICE_KEY = 'animalcards:animations';
 const DETECT_KEY = 'animalcards:fluidite-mesure';
 const RECHECK = 7 * 24 * 3600_000;
 
@@ -42,7 +43,7 @@ function write(key: string, value: string): void {
 
 export function fluiditeChoice(): Fluidite {
   const value = read(CHOICE_KEY);
-  return value === 'leger' || value === 'complet' ? value : 'auto';
+  return value === 'auto' || value === 'complet' ? value : 'leger';
 }
 
 /** Le mode léger est-il actif ? */

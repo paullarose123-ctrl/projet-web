@@ -261,7 +261,7 @@ function Playing({ duel, me }: { duel: LiveDuel; me: string }) {
             </button>
           )}
           {!confirmQuit ? (
-            <button type="button" className="btn btn--ghost" onClick={() => setConfirmQuit(true)}>
+            <button type="button" className="btn btn--abandon" onClick={() => setConfirmQuit(true)}>
               Abandonner
             </button>
           ) : (

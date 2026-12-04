@@ -324,25 +324,15 @@ function Badges() {
   );
 }
 
-/** Un ami : sa photo, son pseudo, sa vitrine (à déplier), et un défi en duel contre les animaux de sa vitrine. */
+/** Un ami : sa photo, son pseudo, sa vitrine (à déplier), et un défi en duel en direct. */
 function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: () => void }) {
-  const startMatch = useGame((s) => s.startMatch);
-  const match = useGame((s) => s.match);
   const challengeLive = useLive((s) => s.challenge);
   const liveBusy = useLive((s) => s.busy);
-  const setTab = useUi((s) => s.setTab);
   const [open, setOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [trading, setTrading] = useState(false);
   const [visiting, setVisiting] = useState(false);
   const faces: CardFace[] = profile.favorites.filter((face) => ATHLETES_BY_ID[face?.athleteId]).slice(0, FAVORITES_SIZE);
-  const challenge = () => {
-    if (match) {
-      setTab('matchs');
-      return;
-    }
-    if (startMatch({ pseudo: profile.pseudo, cards: faces })) setTab('matchs');
-  };
 
   return (
     <li className="friend">
@@ -376,9 +366,6 @@ function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: ()
             title="Il reçoit une notification ; s’il accepte, vous jouez le même duel en même temps, chacun avec son équipe"
           >
             Duel en direct
-          </button>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={challenge} title="Un duel contre les animaux de sa vitrine (complétée au hasard), même s’il n’est pas là">
-            {match ? 'Duel en cours' : 'Contre sa vitrine'}
           </button>
           {confirmRemove ? (
             <button type="button" className="btn btn--danger btn--sm" onClick={onRemove}>
@@ -636,9 +623,9 @@ export function ProfileScreen() {
 }
 
 const FLUIDITE: Array<[Fluidite, string]> = [
-  ['auto', 'Automatique'],
   ['leger', 'Légères'],
   ['complet', 'Complètes'],
+  ['auto', 'Automatique'],
 ];
 
 /** Réglage des animations : allégées sur un téléphone lent (détecté tout seul en automatique). */
@@ -650,7 +637,7 @@ function AnimationsPanel() {
         ? 'Allégées : ton appareil a l’air un peu lent, le jeu reste fluide.'
         : 'Complètes : ton appareil suit sans problème.'
       : lite
-        ? 'Allégées : moins d’effets, un jeu plus fluide.'
+        ? 'Allégées : moins d’effets, un jeu plus fluide. Choisis « Complètes » pour tous les effets.'
         : 'Complètes : tous les effets.';
   return (
     <section className="panel">

@@ -466,8 +466,8 @@ function Album() {
           const card = mine ?? { athleteId: athlete.id, variant: anime ? ('anime' as const) : ('base' as const) };
           return (
             <div key={athlete.id} className={`card-cell${have ? '' : ' card-cell--missing'}`}>
-              {/* une carte pas encore découverte reste grisée ; sa fiche dit comment l'obtenir (booster ou marché) */}
-              <Card card={card} size="xs" locked={!have} onClick={() => openDetail(have ? { card } : { card, unknown: true })} />
+              {/* une carte pas encore découverte reste grisée, et ne s'ouvre pas : rien à lire dessus avant de l'avoir */}
+              <Card card={card} size="xs" locked={!have} onClick={have ? () => openDetail({ card }) : undefined} />
               {!have && <span className="album-name">{athlete.last}</span>}
             </div>
           );
