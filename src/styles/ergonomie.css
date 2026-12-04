@@ -21,6 +21,35 @@
   justify-self: start;
 }
 
+/* sur PC, le compteur se range à droite du titre : plus de vide en haut à droite du cadre */
+@media (min-width: 1100px) {
+  .series-hero__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px 24px;
+  }
+
+  /* le compteur, centré dans la hauteur du titre */
+  .series-hero__head .series-hero__status {
+    justify-self: end;
+    align-self: center;
+  }
+
+  /* le texte remonte : cadre moins haut, sous-titre sur une ligne */
+  .hero.hero--series {
+    padding-top: 16px;
+    gap: 14px;
+  }
+
+  .series-hero__title {
+    gap: 4px;
+  }
+
+  .hero--series .hero__sub {
+    max-width: none;
+  }
+}
+
 .series-hero__title {
   display: grid;
   gap: 6px;
@@ -105,7 +134,7 @@
 
 /* le sachet en grand : c'est lui qu'on vient ouvrir */
 .serie-tile__pack {
-  width: min(150px, 70%);
+  width: min(200px, 78%);
   padding: 0;
   border: 0;
   background: none;
