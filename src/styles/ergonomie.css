@@ -14,92 +14,11 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'title show'
-    'status show';
-  align-items: end;
-  gap: 12px 20px;
-}
-
-.series-hero__head .series-hero__title {
-  grid-area: title;
+  gap: 12px;
 }
 
 .series-hero__head .series-hero__status {
-  grid-area: status;
   justify-self: start;
-}
-
-/* les cartes à décrocher : un petit éventail de cinq, en haut à droite */
-.mini-showcase {
-  grid-area: show;
-  align-self: start;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  margin: 0;
-}
-
-.mini-showcase__fan {
-  display: flex;
-  padding: 6px 4px 14px;
-}
-
-.mini-showcase__slot {
-  --mini-w: 66px;
-  position: relative;
-  transform: rotate(calc(var(--i) * 8deg)) translateY(calc(var(--i) * var(--i) * 5px));
-  transition: transform 0.25s ease;
-}
-
-.mini-showcase__slot + .mini-showcase__slot {
-  margin-left: -28px;
-}
-
-.mini-showcase__slot:nth-child(3) {
-  z-index: 2;
-}
-
-.mini-showcase__slot:nth-child(2),
-.mini-showcase__slot:nth-child(4) {
-  z-index: 1;
-}
-
-.mini-showcase__slot:hover {
-  z-index: 3;
-  transform: translateY(-6px) scale(1.08);
-}
-
-.mini-showcase figcaption {
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-@media (max-width: 759px) {
-  .series-hero__head {
-    grid-template-areas:
-      'title show'
-      'status status';
-    gap: 12px 8px;
-  }
-
-  .mini-showcase__slot {
-    --mini-w: 40px;
-  }
-
-  .mini-showcase__slot + .mini-showcase__slot {
-    margin-left: -22px;
-  }
-
-  .mini-showcase__fan {
-    padding: 2px 0 14px;
-  }
-
-  .mini-showcase figcaption {
-    font-size: 0.65rem;
-  }
 }
 
 .series-hero__title {
