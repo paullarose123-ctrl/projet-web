@@ -3900,9 +3900,8 @@ html.lite .view {
   width: min(600px, 130vw);
   height: min(950px, 155vh);
   translate: -50% -50%;
-  background: var(--glow);
-  border-radius: 50%;
-  filter: blur(90px);
+  /* dégradé plutôt qu'un flou : un flou de 90 px sur tout l'écran faisait fermer l'onglet sur iPhone (mémoire) */
+  background: radial-gradient(closest-side, var(--glow), color-mix(in srgb, var(--glow) 55%, transparent) 45%, transparent);
   opacity: 0;
   animation: eclat-glow 5s ease-out both;
 }
@@ -4040,6 +4039,22 @@ html.lite .view {
   }
   100% {
     transform: translate(0, 0) scale(1.03);
+  }
+}
+
+/* pendant l'éclat, la neige du site (cachée sous l'ouverture) n'est plus dessinée : la mémoire du téléphone va à la carte qui tourne */
+body:has(.eclat) .snowfall:not(.eclat .snowfall) {
+  visibility: hidden;
+}
+
+/* sur téléphone, les rayons géants (un calque de 2,6 fois l'écran, masqué et mélangé) faisaient fermer l'onglet :
+   l'éclair, la secousse et les confettis suffisent, sans mélange de calques */
+@media (max-width: 760px), (pointer: coarse) {
+  .eclat > .eclat__rays {
+    display: none;
+  }
+  .eclat__flash {
+    mix-blend-mode: normal;
   }
 }
 
