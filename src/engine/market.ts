@@ -12,7 +12,7 @@ import { hashUnit, makeUid, pick, randInt, weightedPick, type Rng } from './rand
 
 export const MARKET_TAX = 0.05;
 export const MAX_MY_LISTINGS = 15;
-export const TARGET_LISTINGS = 64;
+export const TARGET_LISTINGS = 30;
 const MINUTE = 60_000;
 
 export interface Listing {
@@ -299,6 +299,13 @@ export function advanceMarket(state: MarketState, now: number, rng: Rng): { stat
       kept.push(listing);
     }
     listings = kept;
+    // un marché sauvegardé avec plus d'annonces (l'ancienne limite était 64) redescend à la limite : on garde celles où
+    // le joueur mène l'enchère, puis celles qui finissent le plus tôt
+    if (listings.length > TARGET_LISTINGS) {
+      const ranked = [...listings].sort((a, b) => Number(b.bidder === 'me') - Number(a.bidder === 'me') || a.expiresAt - b.expiresAt);
+      const keep = new Set(ranked.slice(0, Math.max(TARGET_LISTINGS, ranked.filter((l) => l.bidder === 'me').length)));
+      listings = listings.filter((l) => keep.has(l));
+    }
     while (listings.length < TARGET_LISTINGS) {
       const fresh = createAiListing(rng, t, news);
       const duration = fresh.expiresAt - fresh.createdAt;
