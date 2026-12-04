@@ -1110,22 +1110,18 @@
   justify-content: flex-end;
 }
 
-/* ───────────── Accueil : sources et droits, bien lisibles ───────────── */
+/* ───────────── Accueil : sources et droits, en noir pour bien se lire sur la neige ───────────── */
 .home-notes {
   display: grid;
   gap: 8px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  background: rgba(236, 241, 247, 0.96);
-  box-shadow: 0 8px 24px rgba(3, 10, 6, 0.25);
 }
 
 .home-notes .footnote {
   margin: 0;
   max-width: none;
-  color: #111418;
+  color: #0b0d10;
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.45;
 }
 

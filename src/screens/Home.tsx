@@ -544,7 +544,7 @@ export function HomeScreen() {
       <ExpansionBanner />
       <OnlinePlayers />
       <RecentPulls />
-      {/* les sources et les droits : du texte important, en noir sur un fond clair et opaque pour bien se lire */}
+      {/* les sources et les droits : du texte important, en noir pour bien se lire */}
       <footer className="home-notes">
         <p className="footnote">
           Mesures, populations et anecdotes réelles (estimations arrondies). {releasedAthletes().filter((a) => !a.habitat).length} espèces, dont{' '}
