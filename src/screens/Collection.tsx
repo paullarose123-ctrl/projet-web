@@ -259,7 +259,7 @@ function Club() {
       <p className="muted small">
         {groups.length} carte{groups.length > 1 ? 's' : ''} affichée{groups.length > 1 ? 's' : ''}
       </p>
-      <div className="card-grid card-grid--panel">
+      <div className="card-grid">
         {groups.slice(0, limit).map((group) => {
           const card = group.cards[0];
           return (
@@ -457,7 +457,7 @@ function Album() {
           </button>
         ))}
       </div>
-      <div className="card-grid card-grid--album card-grid--panel">
+      <div className="card-grid card-grid--album">
         {shown.slice(0, limit).map((athlete) => {
           // onglet des Animées : la version Animée de l'espèce, à obtenir en plus de sa carte classique
           const anime = sport === 'animees';
@@ -518,7 +518,12 @@ export function CollectionScreen() {
           </button>
         </div>
       </header>
-      {view === 'club' ? <Club /> : view === 'album' ? <Album /> : <WorldMap />}
+      {view === 'carte' ? (
+        <WorldMap />
+      ) : (
+        // un seul grand bloc pour tout l'Album ou Mes cartes : séries, familles, filtres et cartes
+        <section className="panel coll-panel">{view === 'club' ? <Club /> : <Album />}</section>
+      )}
     </div>
   );
 }
