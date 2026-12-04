@@ -3859,10 +3859,10 @@ html.lite .view {
   animation: none;
 }
 
-/* ───────────── Carte rare : la lumière éblouit tout le fond, la carte tourne en 3D au milieu ─────────────
-   Verte pour une Prime du Mexique, bleue pour une Prime de l'Hiver, rouge pour une Animée, or pour une Légendaire…
-   La lumière monte, la carte tourne trois tours et demi en ralentissant et se pose face à nous (vers 2,6 s), des
-   anneaux et des éclats partent d'elle, puis tout retombe et l'on retrouve la carte sur le plateau. */
+/* ───────────── Carte rare : sur la nuit du site, la carte tourne en 3D au milieu ─────────────
+   La couleur de la carte : verte pour une Prime du Mexique, bleue pour une Prime de l'Hiver, rouge pour une Animée, or pour une Légendaire…
+   Sur la nuit bleue de l'accueil, une lueur douce de la couleur de la carte s'allume derrière elle ; la carte tourne trois
+   tours et demi en ralentissant et se pose face à nous (vers 2,6 s), puis tout retombe et l'on retrouve la carte sur le plateau. */
 .eclat {
   position: fixed;
   inset: 0;
@@ -3884,6 +3884,58 @@ html.lite .view {
   pointer-events: none;
 }
 
+/* la nuit de l'accueil : le même bleu marine que l'hiver du site, un peu plus profond sur les bords */
+.eclat__night {
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 9, 18, 0.55), transparent 30%, transparent 70%, rgba(4, 9, 18, 0.6)),
+    linear-gradient(180deg, #0f1b2e, #0a1322 55%, #070e1a);
+}
+
+/* derrière la carte, une lueur douce de sa couleur : une colonne de lumière floue, sans bord ni anneau, qui monte
+   pendant la rotation et reste allumée une fois la carte posée */
+.eclat__glow {
+  left: 50%;
+  top: 50%;
+  width: min(520px, 120vw);
+  height: min(900px, 150vh);
+  translate: -50% -50%;
+  background: var(--glow);
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0;
+  animation: eclat-glow 5s ease-out both;
+}
+
+@keyframes eclat-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.6, 0.8);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(0.85, 0.95);
+  }
+  56% {
+    opacity: 0.4;
+    transform: scale(1, 1);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale(1, 1);
+  }
+}
+
+/* la neige du site qui tombe derrière la carte */
+.eclat .snowfall {
+  position: absolute;
+  z-index: 0;
+}
+
+.eclat .confetti {
+  z-index: 0;
+}
+
 @keyframes eclat-life {
   0% {
     opacity: 0;
@@ -3899,181 +3951,11 @@ html.lite .view {
   }
 }
 
-/* tout le fond éclairé : cœur blanc derrière la carte, la couleur de la carte, plus profonde vers les bords */
-.eclat__bg {
-  inset: 0;
-  /* fond sans cercle : la couleur en bandes douces, plus claire au milieu de l'écran */
-  background: linear-gradient(170deg, var(--deep) 0%, var(--mid) 38%, var(--rich) 55%, var(--mid) 72%, var(--deep) 100%);
-  animation: eclat-bg 5s ease-in-out both;
-}
-
-@keyframes eclat-bg {
-  0% {
-    filter: brightness(1.5);
-  }
-  12% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1);
-  }
-  53% {
-    filter: brightness(1.5);
-  }
-  64% {
-    filter: brightness(1);
-  }
-}
-
-.eclat__aurora {
-  left: -40vw;
-  width: 180vw;
-  height: 58vh;
-  border-radius: 50%;
-  /* rideaux verticaux, comme une aurore boréale, dans la couleur de la carte */
-  background:
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--glow) 50%, rgba(255, 255, 255, 0.3)) 0 3px, transparent 3px 22px),
-    linear-gradient(90deg, transparent 4%, var(--mid) 24%, color-mix(in srgb, var(--glow) 65%, #000) 48%, var(--rich) 66%, var(--mid) 84%, transparent 96%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 60%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%, #000 60%, transparent 100%);
-  filter: blur(10px);
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: eclat-aurora 5s ease-in-out both;
-}
-
-.eclat__aurora--1 {
-  top: -8vh;
-  --tilt: -14deg;
-  --from: -16%;
-  --to: 10%;
-}
-
-.eclat__aurora--2 {
-  top: 24vh;
-  --tilt: 9deg;
-  --from: 14%;
-  --to: -12%;
-  animation-delay: 0.15s;
-}
-
-.eclat__aurora--3 {
-  top: 52vh;
-  --tilt: -6deg;
-  --from: -10%;
-  --to: 14%;
-  animation-delay: 0.3s;
-}
-
-.eclat__aurora--4 {
-  top: 8vh;
-  --tilt: 22deg;
-  --from: 20%;
-  --to: -18%;
-  animation-delay: 0.45s;
-}
-
-.eclat__aurora--5 {
-  top: 66vh;
-  --tilt: 16deg;
-  --from: -22%;
-  --to: 6%;
-  animation-delay: 0.2s;
-}
-
-@keyframes eclat-aurora {
-  0% {
-    opacity: 0;
-    filter: blur(10px) brightness(1);
-    transform: translateX(var(--from)) rotate(var(--tilt)) skewX(18deg) scaleY(0.6);
-  }
-  16% {
-    opacity: 0.9;
-  }
-  30% {
-    transform: translateX(calc(var(--from) * 0.4 + var(--to) * 0.6)) rotate(calc(var(--tilt) * -0.5)) skewX(-14deg) scaleY(1.15);
-  }
-  48% {
-    filter: blur(10px) brightness(1);
-  }
-  /* la carte se pose : l'aurore s'embrase */
-  54% {
-    opacity: 1;
-    filter: blur(8px) brightness(1.7);
-    transform: translateX(var(--to)) rotate(var(--tilt)) skewX(12deg) scaleY(1.35);
-  }
-  66% {
-    opacity: 0.8;
-    filter: blur(10px) brightness(1);
-  }
-  100% {
-    opacity: 0;
-    filter: blur(10px) brightness(1);
-    transform: translateX(var(--from)) rotate(calc(var(--tilt) * 0.6)) skewX(-6deg) scaleY(0.9);
-  }
-}
-
-/* grande vague de lumière qui traverse l'écran en diagonale quand la carte se pose */
-.eclat__sweep {
-  top: -50vh;
-  bottom: -50vh;
-  left: -60vw;
-  width: 55vw;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 55%, transparent) 35%, color-mix(in srgb, var(--glow) 40%, #fff) 50%, color-mix(in srgb, var(--glow) 55%, transparent) 65%, transparent);
-  filter: blur(18px);
-  mix-blend-mode: screen;
-  opacity: 0;
-  transform: rotate(18deg);
-  animation: eclat-sweep 1.4s 2.55s cubic-bezier(0.3, 0.1, 0.3, 1) both;
-}
-
-@keyframes eclat-sweep {
-  0% {
-    opacity: 0;
-    transform: rotate(18deg) translateX(0);
-  }
-  15% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(18deg) translateX(230vw);
-  }
-}
-
-/* éclats en étoile à quatre branches */
-.eclat__spark {
-  width: calc(var(--s, 1) * 46px);
-  height: calc(var(--s, 1) * 46px);
-  margin: calc(var(--s, 1) * -23px) 0 0 calc(var(--s, 1) * -23px);
-  background:
-    linear-gradient(90deg, transparent 46%, #fff 50%, transparent 54%),
-    linear-gradient(0deg, transparent 46%, #fff 50%, transparent 54%),
-    radial-gradient(circle, #fff 0 8%, color-mix(in srgb, var(--glow) 70%, transparent) 14%, transparent 40%);
-  mask-image: radial-gradient(circle, #000 20%, transparent 70%);
-  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%);
-  animation: eclat-spark 1.2s ease-out both;
-}
-
-@keyframes eclat-spark {
-  0% {
-    opacity: 0;
-    transform: scale(0) rotate(0deg);
-  }
-  35% {
-    opacity: 1;
-    transform: scale(1.1) rotate(45deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.4) rotate(90deg);
-  }
-}
-
 /* la carte, au milieu, qui tourne : trois tours et demi qui ralentissent, pour le suspense. Une ombre fonce la carte quand elle passe
    de profil, pour qu'on lise bien la rotation. */
 .eclat__stage {
   position: relative;
+  z-index: 1;
   perspective: 900px;
   animation: eclat-push 3.2s linear both;
 }
@@ -4118,46 +4000,8 @@ html.lite .view {
   }
 }
 
-/* gerbe de particules lumineuses à l'arrivée */
-.eclat__burst {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-}
 
-.eclat__burst i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--z, 1) * 14px);
-  height: calc(var(--z, 1) * 14px);
-  margin: calc(var(--z, 1) * -7px) 0 0 calc(var(--z, 1) * -7px);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--glow) 45%, #fff);
-  box-shadow:
-    0 0 12px var(--glow),
-    0 0 30px var(--glow);
-  opacity: 0;
-  animation: eclat-burst 1.3s 2.62s cubic-bezier(0.1, 0.7, 0.3, 1) both;
-}
 
-@keyframes eclat-burst {
-  0% {
-    opacity: 0;
-    transform: rotate(var(--a)) translateX(calc(var(--card-w, 300px) * 0.55)) scale(1.4);
-  }
-  12% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(var(--a)) translateX(calc(var(--d, 1) * 55vmax)) scale(0.3);
-  }
-}
 
 .eclat__stage .card {
   --card-w: min(300px, 70vw, 52vh) !important;
@@ -4489,16 +4333,6 @@ html.lite .view {
   }
 }
 
-.eclat__veil {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(28% 15% at 16% 11%, #000 55%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, transparent 66%, rgba(0, 0, 0, 0.94) 76%, #000 100%);
-}
 
 
 .eclat__edge {
@@ -4717,11 +4551,12 @@ html.lite .view {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eclat__aurora,
-  .eclat__sweep,
-  .eclat__burst,
-  .eclat__spark {
+  .eclat .snowfall {
     display: none;
+  }
+  .eclat__glow {
+    animation: none;
+    opacity: 0.3;
   }
   .eclat__spin,
   .eclat__face--back,

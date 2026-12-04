@@ -24,6 +24,7 @@ import { sfx } from '../audio/sfx';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { watchScene } from '../fluidite';
+import { Snowfall } from '../components/Snowfall';
 
 // pack : le sachet attend ; charging : il se charge et tremble ; tearing : il se déchire et les cartes sortent
 type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'summary';
@@ -105,39 +106,30 @@ export function isSpecial(card: CardFace): boolean {
  */
 const MYSTERY_LIGHT = '#f6e3b0';
 
-/** Poussière d'étoiles qui scintille sur tout l'écran : position (% de l'écran), retard (s), taille. */
-const ECLAT_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = Array.from({ length: 30 }, (_, i) => [
-  (i * 37 + 7) % 100,
-  (i * 61 + 13) % 100,
-  0.2 + ((i * 0.53) % 4.2),
-  0.35 + ((i * 7) % 6) / 8,
-]);
-
-/** Gerbe de particules à l'arrivée : angle (°), distance (part de l'écran), taille. */
-const ECLAT_BURST: Array<[angle: number, dist: number, size: number]> = Array.from({ length: 34 }, (_, i) => [
-  (i * 360) / 34 + ((i * 37) % 11),
-  0.55 + ((i * 13) % 7) / 10,
-  0.6 + ((i * 7) % 5) / 5,
-]);
-
 /** Durée de l'éclat (ms) : la lumière monte, la carte tourne et se pose, puis la lumière retombe. */
 const ECLAT_MS = 5000;
 
 /**
- * Révélation d'une carte rare : la lumière de sa couleur éblouit tout le fond (verte pour une Prime du Mexique,
- * rouge pour une Animée, or pour une Légendaire…) et, au milieu, la carte tourne en 3D sur elle-même, ralentit et se
- * pose face à nous. Un toucher passe.
+ * Révélation d'une carte rare : sur la nuit bleue de l'accueil où tombe la neige, une lueur douce de la couleur de la
+ * carte (verte pour une Prime du Mexique, rouge pour une Animée, or pour une Légendaire…) s'allume derrière elle, et au
+ * milieu la carte tourne en 3D sur elle-même, ralentit et se pose face à nous. Un toucher passe.
  */
 function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone: () => void }) {
+  const confetti = useRef<ConfettiHandle>(null);
   const done = useRef(onDone);
   done.current = onDone;
   useEffect(() => {
-    const land = window.setTimeout(() => sfx.fanfare(), 2566);
+    // la carte se pose : fanfare et pluie de feuilles, d'étoiles ou de pétales de sa couleur (comme partout dans le jeu)
+    const land = window.setTimeout(() => {
+      sfx.fanfare();
+      confetti.current?.burst(confettiColors(card), 60, SHOWER[themeOf(card)]);
+    }, 2566);
     const end = window.setTimeout(() => done.current(), ECLAT_MS);
     return () => {
       window.clearTimeout(land);
       window.clearTimeout(end);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <div
@@ -149,30 +141,16 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
         done.current();
       }}
     >
-      <i className="eclat__bg" />
-      {/* aurore : trois voiles de lumière qui ondulent sur tout l'écran */}
-      <i className="eclat__aurora eclat__aurora--1" />
-      <i className="eclat__aurora eclat__aurora--2" />
-      <i className="eclat__aurora eclat__aurora--3" />
-      <i className="eclat__aurora eclat__aurora--4" />
-      <i className="eclat__aurora eclat__aurora--5" />
-      {/* à l'arrivée de la carte, une grande vague de lumière balaie tout l'écran */}
-      <i className="eclat__sweep" />
-      {ECLAT_SPARKS.map(([x, y, delay, size], i) => (
-        <i key={i} className="eclat__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
-      ))}
-      {/* quand la carte se pose : une gerbe de particules lumineuses part d'elle dans toutes les directions */}
-      <div className="eclat__burst">
-        {ECLAT_BURST.map(([angle, dist, size], i) => (
-          <i key={i} style={{ ['--a' as string]: `${angle}deg`, ['--d' as string]: dist, ['--z' as string]: size }} />
-        ))}
-      </div>
+      {/* la nuit de l'accueil, sa neige, et derrière la carte une lueur douce de sa couleur */}
+      <i className="eclat__night" />
+      <Snowfall />
+      <i className="eclat__glow" />
       <div className="eclat__stage">
         <div className="eclat__spin">
           {/* tranches de la carte : quand elle passe de profil, on voit son épaisseur */}
           <i className="eclat__edge eclat__edge--left" />
           <i className="eclat__edge eclat__edge--right" />
-          {/* d'un côté le dos, de l'autre la carte en noir et blanc, qui s'éclaire à chaque tour (nom caché) ; la vraie face, en couleurs, n'arrive qu'au dernier tour */}
+          {/* d'un côté le dos, de l'autre la carte en noir et blanc, qui s'éclaire à chaque tour ; la vraie face, en couleurs, n'arrive qu'au dernier tour */}
           <div className="eclat__face eclat__face--back">
             <BackOf serie={serie} />
             <i className="eclat__shade" />
@@ -182,8 +160,6 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
               <div className="eclat__blur">
                 <Card card={card} size="xl" />
               </div>
-              {/* le nom et le numéro restent dans l'ombre jusqu'au bout */}
-              <i className="eclat__veil" />
             </div>
             <i className="eclat__shade" />
           </div>
