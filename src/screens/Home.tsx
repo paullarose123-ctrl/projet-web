@@ -3,7 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import type { CardFace } from '../engine/types';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
 import { useUi } from '../store/ui';
-import { useNow, formatDuration, timeAgo } from '../hooks/useNow';
+import { useNow, formatDuration } from '../hooks/useNow';
 import { RARITIES, RARITY_TIERS, rarityOf } from '../engine/cards';
 import { freePackChoices } from '../engine/packs';
 import { PackArt, boosterButton } from '../components/PackArt';
@@ -537,37 +537,6 @@ function Objectives() {
   );
 }
 
-function MarketNewsPanel() {
-  const news = useGame((s) => s.market.news);
-  const setTab = useUi((s) => s.setTab);
-  const now = useNow(15_000);
-  return (
-    <section className="panel cv" aria-labelledby="news-title">
-      <div className="summary__head">
-        <h2 id="news-title">Actu du marché</h2>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setTab('mercato')}>
-          Ouvrir le marché
-        </button>
-      </div>
-      {news.length === 0 ? (
-        <p className="muted">Le marché s’éveille. Les premières tendances arrivent dans quelques minutes.</p>
-      ) : (
-        <ul className="news">
-          {news.slice(0, 5).map((item) => (
-            <li key={item.id} className={item.factor >= 1 ? 'is-up' : 'is-down'}>
-              <span className="news__arrow" aria-hidden="true">
-                {item.factor >= 1 ? '▲' : '▼'}
-              </span>
-              <span className="news__text">{item.text}</span>
-              <time className="news__time">{timeAgo(item.at, now)}</time>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
 function RecentPulls() {
   const collection = useGame((s) => s.collection);
   const openDetail = useUi((s) => s.openDetail);
@@ -605,7 +574,6 @@ export function HomeScreen() {
       <ExpansionBanner />
       <OnlinePlayers />
       <RecentPulls />
-      <MarketNewsPanel />
       <p className="footnote">
         Mesures, populations et anecdotes réelles (estimations arrondies). {releasedAthletes().filter((a) => !a.habitat).length} espèces, dont{' '}
         {releasedAthletes().filter((a) => a.retired).length} Icônes (espèces disparues), et {releasedAthletes().filter((a) => a.habitat).length} cartes Habitat. Photos libres de Wikimedia Commons, iNaturalist, Unsplash et Pixabay, auteurs crédités dans la fiche de chaque carte ; pour une Icône sans photo d’elle-même, un animal vivant de la même espèce.
