@@ -75,8 +75,8 @@ const BITS = Array.from({ length: 18 }, (_, i) => ({
   s: 7 + (i % 4) * 3,
 }));
 
-// Déchirure en dents de scie à 11,5 % du haut : le corps et la bande partagent le même tracé.
-const TEAR_POINTS = Array.from({ length: 21 }, (_, i) => `${i * 5}% ${(11.5 + (i % 2 ? 0.9 : -0.6) * (i % 3 ? 1 : 0.6)).toFixed(2)}%`);
+// Découpe nette, bien droite, à 11,5 % du haut (plus de dents de scie) : le corps et la bande partagent le même tracé.
+const TEAR_POINTS = ['0% 11.5%', '100% 11.5%'];
 const BODY_CLIP = `polygon(${TEAR_POINTS.join(', ')}, 100% 100%, 0% 100%)`;
 const STRIP_CLIP = `polygon(0% 0%, 100% 0%, ${TEAR_POINTS.slice().reverse().join(', ')})`;
 
@@ -436,7 +436,7 @@ export function PackOpening() {
   const tear = () => {
     if (stage !== 'pack') return;
     // 1. le sachet se charge : il tremble de plus en plus, la couture s'illumine (même lumière pour tous les boosters)
-    // 2. la bande s'arrache en dents de scie, des éclats volent, un faisceau de lumière jaillit
+    // 2. la bande s'arrache d'une découpe nette, des éclats volent, un faisceau de lumière jaillit
     // 3. les cartes montent hors du sachet, puis le sachet retombe et s'éloigne
     const charge = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 850;
     setStage('charging');

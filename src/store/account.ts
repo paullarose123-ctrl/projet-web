@@ -135,16 +135,19 @@ function fromNewerGame(data: unknown): boolean {
 
 /**
  * Progression d'une sauvegarde : actions du joueur (toutes celles qui changent la partie : expédition, récolte,
- * vente…), boosters ouverts, duels joués, cartes vendues ou achetées, cartes possédées, objectifs récupérés, et la
+ * vente…), boosters ouverts, duels joués, cartes vendues ou achetées, espèces découvertes, objectifs récupérés, et la
  * réserve (enclos ouverts, places, animaux installés, visiteurs récoltés).
+ * Les espèces découvertes, et non le nombre de cartes possédées : vendre ses doublons fait fondre la collection, et
+ * une partie qui vient d'en vendre des centaines passait pour « moins avancée » que celle du compte, qui était
+ * reprise… avec tous les doublons revenus (bug de décembre 2026 : « vendre les doublons » revenait en boucle).
  */
-function progressOf(raw: string | null): number {
+export function progressOf(raw: string | null): number {
   try {
     const saved = JSON.parse(raw ?? 'null') as {
       state?: {
         actions?: number;
         stats?: Record<string, number>;
-        collection?: unknown[];
+        discovered?: Record<string, unknown>;
         claimed?: unknown[];
         reserve?: { enclos?: Record<string, { places?: number; uids?: unknown[] } | undefined>; visitors?: number };
       };
@@ -155,7 +158,7 @@ function progressOf(raw: string | null): number {
     const reserve = enclos.reduce((sum, e) => sum + 1 + (e?.places ?? 0) + (e?.uids?.length ?? 0), 0) + Math.floor((state?.reserve?.visitors ?? 0) / 100);
     return (
       (state?.actions ?? 0) +
-      (stats.packsOpened ?? 0) + (stats.matchesPlayed ?? 0) + (stats.cardsSold ?? 0) + (stats.cardsBought ?? 0) + (state?.collection?.length ?? 0) + (state?.claimed?.length ?? 0) + reserve
+      (stats.packsOpened ?? 0) + (stats.matchesPlayed ?? 0) + (stats.cardsSold ?? 0) + (stats.cardsBought ?? 0) + Object.keys(state?.discovered ?? {}).length + (state?.claimed?.length ?? 0) + reserve
     );
   } catch {
     return 0;
