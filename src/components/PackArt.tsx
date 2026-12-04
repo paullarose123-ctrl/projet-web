@@ -181,6 +181,8 @@ export function PackArt({ tone, name, title: customTitle, sport, size = 5, guara
   if (tone === 'hiver') {
     return <PackArtHiver className={className} kicker={kicker} name={customTitle ?? (short === 'gratuit' ? 'Hiver' : title)} line={guarantee ?? `${size} carte${size > 1 ? 's' : ''}`} />;
   }
+  // les packs de la boutique (et ceux par famille) n'ont aucun sous-titre : ni « Série 1 », ni pastille sous le nom
+  const shopPack = tone !== 'bronze';
   const style = {
     '--near': scene.palette.near,
     '--ink': isLight(scene.palette.sky[0]) ? scene.palette.near : '#fff8ec',
@@ -196,12 +198,14 @@ export function PackArt({ tone, name, title: customTitle, sport, size = 5, guara
         <div className="pack-art__logo">
           <Logo />
         </div>
-        <div className="pack-art__series">Série 1</div>
+        {!shopPack && <div className="pack-art__series">Série 1</div>}
         <div className="pack-art__kicker">{kicker}</div>
         <div className="pack-art__name">{title}</div>
-        <div className="pack-art__line">
-          <span>{guarantee ?? `${size} carte${size > 1 ? 's' : ''}`}</span>
-        </div>
+        {!shopPack && (
+          <div className="pack-art__line">
+            <span>{guarantee ?? `${size} carte${size > 1 ? 's' : ''}`}</span>
+          </div>
+        )}
         <div className="pack-art__pillow" />
         <Plastic seed={name} />
         <div className="pack-art__seal pack-art__seal--top" />
