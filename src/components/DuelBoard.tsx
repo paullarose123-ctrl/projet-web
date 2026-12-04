@@ -188,11 +188,11 @@ export function DuelBoard({
         <div className="board__aside">
           {!reveal &&
             (!confirmAbandon ? (
-              <button type="button" className="btn btn--ghost btn--xs" onClick={() => setConfirmAbandon(true)}>
+              <button type="button" className="btn btn--abandon btn--sm" onClick={() => setConfirmAbandon(true)}>
                 Abandonner
               </button>
             ) : (
-              <button type="button" className="btn btn--danger btn--xs" onClick={onAbandon}>
+              <button type="button" className="btn btn--danger btn--sm" onClick={onAbandon}>
                 Confirmer (aucune récompense)
               </button>
             ))}

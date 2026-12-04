@@ -1066,3 +1066,16 @@
     min-width: max-content;
   }
 }
+
+/* ───────────── Duel : le bouton Abandonner, bien visible ───────────── */
+.btn.btn--abandon {
+  border: 1px solid rgba(232, 134, 107, 0.7);
+  background: rgba(232, 134, 107, 0.16);
+  color: #ffb9a3;
+  font-weight: 800;
+}
+
+.btn.btn--abandon:hover:not(:disabled) {
+  background: rgba(232, 134, 107, 0.28);
+  color: #ffd6c9;
+}
