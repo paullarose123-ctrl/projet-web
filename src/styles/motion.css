@@ -451,19 +451,6 @@ h3 {
   }
 }
 
-@keyframes badge-beat {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-  }
-  10% {
-    transform: scale(1.18) rotate(-6deg);
-  }
-  20% {
-    transform: scale(1) rotate(0deg);
-  }
-}
-
 /* le booster s'incline vers la souris */
 .hero__tilt {
   transform: perspective(800px) rotateX(var(--hx, 0deg)) rotateY(var(--hy, 0deg));
@@ -1243,70 +1230,6 @@ h3 {
   pointer-events: none;
 }
 
-/* onde lumineuse à chaque indice */
-.walkout__wave {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border-radius: 50%;
-  border: 2px solid var(--beam);
-  box-shadow: 0 0 30px var(--beam), inset 0 0 30px var(--beam);
-  pointer-events: none;
-  animation: wave-out 1.1s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
-}
-
-.walkout--step-3 .walkout__wave {
-  border-width: 6px;
-  animation-duration: 1.4s;
-}
-
-@keyframes wave-out {
-  from {
-    opacity: 0.9;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: scale(40);
-  }
-}
-
-/* flash blanc qui éblouit puis s'efface */
-.walkout__flash {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  background: radial-gradient(circle, #fff 20%, color-mix(in srgb, var(--beam) 60%, #fff));
-  pointer-events: none;
-  animation: flash-out 0.9s ease-out forwards;
-}
-
-@keyframes flash-out {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* trait de lumière horizontal, comme un reflet d'objectif de cinéma */
-.walkout__streak {
-  position: fixed;
-  left: -10%;
-  right: -10%;
-  top: 50%;
-  height: 3px;
-  margin-top: -1.5px;
-  background: linear-gradient(90deg, transparent, var(--beam) 30%, #fff 50%, var(--beam) 70%, transparent);
-  box-shadow: 0 0 24px var(--beam), 0 0 60px var(--beam);
-  pointer-events: none;
-  animation: streak 1.3s ease-out forwards;
-}
-
 @keyframes streak {
   0% {
     opacity: 0;
@@ -1322,118 +1245,9 @@ h3 {
   }
 }
 
-/* la carte, posée dans un halo de sa couleur qui respire */
-.walkout__hero {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.walkout__aura {
-  position: absolute;
-  inset: -40% -55%;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, color-mix(in srgb, var(--beam) 85%, #fff) 0%, color-mix(in srgb, var(--beam) 60%, transparent) 38%, transparent 75%);
-  filter: blur(18px);
-  animation:
-    aura-in 1s ease-out both,
-    aura-breathe 3s ease-in-out 1s infinite;
-  pointer-events: none;
-}
-
-.walkout--prime .walkout__aura {
-  background: conic-gradient(from 0deg, #f2b8cf, #f6dc95, #a8e6d4, #a0cdd7, #c9aee8, #f2b8cf);
-  mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
-  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
-  animation:
-    aura-in 1s ease-out both,
-    aura-spin 8s linear infinite;
-}
-
-@keyframes aura-in {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-}
-
-@keyframes aura-breathe {
-  0%,
-  100% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes aura-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* la carte jaillit du cœur d'énergie : petite, éblouissante et floue, puis nette */
-.walkout__card {
-  animation: card-emerge 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
-}
-
-@keyframes card-emerge {
-  0% {
-    opacity: 0;
-    transform: perspective(900px) translateY(40px) rotateX(35deg) rotateY(-180deg) scale(0.15);
-    filter: brightness(4) blur(12px);
-  }
-  55% {
-    opacity: 1;
-    filter: brightness(1.8) blur(0);
-  }
-  100% {
-    transform: perspective(900px) rotateY(0deg) scale(1);
-    filter: brightness(1) blur(0);
-  }
-}
-
-.walkout__title {
-  animation: title-rise 0.9s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  letter-spacing: 0.12em;
-}
-
-@keyframes title-rise {
-  from {
-    opacity: 0;
-    letter-spacing: 0.6em;
-    filter: blur(8px) drop-shadow(0 0 18px var(--beam));
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .walkout__wave,
-  .walkout__flash,
-  .walkout__streak,
-  .walkout__aura,
-  .walkout__card,
-  .walkout__title {
-    animation: none !important;
-  }
-  .walkout__flash,
-  .walkout__streak,
-  .walkout__wave {
-    display: none;
-  }
-  .walkout__rays,
-  .walkout__sun i,
   .stage-card.is-special:not(.is-flipped) .flip__back {
     animation: none !important;
-  }
-  .walkout__sprig-stem,
-  .walkout__sprig-leaf {
-    animation: none !important;
-    stroke-dashoffset: 0;
-    transform: none;
   }
 }
 
@@ -1567,35 +1381,6 @@ h3 {
   .clash__event {
     font-size: 1.3rem;
     text-align: center;
-  }
-}
-
-/* ───────────── Révélation sur téléphone : la carte au centre, le bouton toujours visible ───────────── */
-.walkout__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-@media (max-width: 760px) {
-  .walkout__reveal {
-    gap: 10px;
-    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-  .walkout__title {
-    font-size: clamp(2rem, 11vw, 3rem);
-    letter-spacing: 0.06em;
-  }
-  .walkout__card {
-    --card-w: min(260px, 66vw, 46vh) !important;
-  }
-  .walkout__aura {
-    inset: -25% -30%;
-  }
-  .walkout__streak {
-    left: 0;
-    right: 0;
   }
 }
 
@@ -4072,4 +3857,842 @@ html.lite .has-tilt[data-active='true'] .card__player {
 /* changement d'écran sans pivot 3D */
 html.lite .view {
   animation: none;
+}
+
+/* ───────────── Carte rare : sur la nuit du site, la carte tourne en 3D au milieu ─────────────
+   La couleur de la carte : verte pour une Prime du Mexique, bleue pour une Prime de l'Hiver, rouge pour une Animée, or pour une Légendaire…
+   Sur la nuit bleue de l'accueil, une lueur douce de la couleur de la carte s'allume derrière elle ; la carte tourne trois
+   tours et demi en ralentissant et se pose face à nous (vers 2,6 s), puis tout retombe et l'on retrouve la carte sur le plateau. */
+.eclat {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  /* couleur de la carte assombrie : une lumière profonde plutôt que pastel */
+  --rich: color-mix(in srgb, var(--glow) 40%, #000);
+  --mid: color-mix(in srgb, var(--glow) 22%, #000);
+  --deep: color-mix(in srgb, var(--glow) 9%, #000);
+  animation: eclat-life 5s linear forwards;
+}
+
+.eclat > i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+/* la nuit de l'accueil : le même bleu marine que l'hiver du site, un peu plus profond sur les bords */
+.eclat__night {
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 9, 18, 0.55), transparent 30%, transparent 70%, rgba(4, 9, 18, 0.6)),
+    linear-gradient(180deg, #0f1b2e, #0a1322 55%, #070e1a);
+}
+
+/* derrière la carte, une lueur douce de sa couleur : une colonne de lumière floue, sans bord ni anneau, qui monte
+   pendant la rotation et reste allumée une fois la carte posée */
+.eclat__glow {
+  left: 50%;
+  top: 50%;
+  width: min(600px, 130vw);
+  height: min(950px, 155vh);
+  translate: -50% -50%;
+  background: var(--glow);
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0;
+  animation: eclat-glow 5s ease-out both;
+}
+
+@keyframes eclat-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.6, 0.8);
+  }
+  49% {
+    opacity: 0.4;
+    transform: scale(0.9, 0.95);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.5, 1.25);
+  }
+  62% {
+    opacity: 0.65;
+    transform: scale(1.15, 1.05);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1.05, 1);
+  }
+}
+
+/* l'explosion quand la carte se pose (vers 2,6 s, soit 51 % des 5 s) : des rayons de lumière de sa couleur jaillissent
+   de derrière elle et s'éteignent en s'éloignant, tout l'écran s'illumine un instant et le fond tremble */
+.eclat__rays {
+  left: 50%;
+  top: 50%;
+  width: 260vmax;
+  height: 260vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--glow) 70%, #fff) 0deg 1.2deg,
+    transparent 2.6deg 9deg,
+    color-mix(in srgb, var(--glow) 50%, transparent) 9deg 9.8deg,
+    transparent 11deg 17deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 4%, #000 12%, rgba(0, 0, 0, 0.5) 30%, transparent 62%);
+  mask: radial-gradient(closest-side, transparent 4%, #000 12%, rgba(0, 0, 0, 0.5) 30%, transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: eclat-rays 5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes eclat-rays {
+  0%,
+  50.5% {
+    opacity: 0;
+    transform: scale(0.15) rotate(0deg);
+  }
+  52% {
+    opacity: 1;
+    transform: scale(0.45) rotate(4deg);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.15) rotate(14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15) rotate(14deg);
+  }
+}
+
+/* l'éclair : tout l'écran passe un instant dans la couleur de la carte, puis retombe */
+.eclat__flash {
+  inset: 0;
+  background: color-mix(in srgb, var(--glow) 75%, #fff);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: eclat-flash 5s linear both;
+}
+
+@keyframes eclat-flash {
+  0%,
+  50.8% {
+    opacity: 0;
+  }
+  51.6% {
+    opacity: 0.6;
+  }
+  58% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* le signal de l'explosion : une animation invisible qui se termine quand la carte se pose (Eclat écoute sa fin) */
+.eclat__cue {
+  width: 0;
+  height: 0;
+  animation: eclat-cue 2.45s linear both;
+}
+
+@keyframes eclat-cue {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* le fond tremble sous le choc */
+.eclat__night {
+  animation: eclat-quake 5s linear both;
+}
+
+@keyframes eclat-quake {
+  0%,
+  51% {
+    transform: translate(0, 0) scale(1.03);
+  }
+  52% {
+    transform: translate(-10px, 6px) scale(1.06);
+  }
+  53% {
+    transform: translate(9px, -7px) scale(1.05);
+  }
+  54% {
+    transform: translate(-6px, -4px) scale(1.04);
+  }
+  55.5% {
+    transform: translate(4px, 3px) scale(1.035);
+  }
+  57% {
+    transform: translate(0, 0) scale(1.03);
+  }
+  100% {
+    transform: translate(0, 0) scale(1.03);
+  }
+}
+
+/* la neige du site qui tombe derrière la carte */
+.eclat .snowfall {
+  position: absolute;
+  z-index: 0;
+}
+
+.eclat .confetti {
+  z-index: 0;
+}
+
+@keyframes eclat-life {
+  0% {
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* la carte, au milieu, qui tourne : trois tours et demi qui ralentissent, pour le suspense. Une ombre fonce la carte quand elle passe
+   de profil, pour qu'on lise bien la rotation. */
+.eclat__stage {
+  position: relative;
+  z-index: 1;
+  perspective: 900px;
+  animation: eclat-push 3.2s linear both;
+}
+
+/* la carte arrive, s'approche pendant qu'elle tourne, puis se pose d'un coup : petit rebond et secousse */
+@keyframes eclat-push {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  11% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  70% {
+    transform: translate(0, 0) scale(1.14);
+  }
+  80% {
+    transform: translate(0, 0) scale(1.2);
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  84% {
+    transform: translate(0, 0) scale(0.95);
+  }
+  86% {
+    transform: translate(-7px, 4px) scale(1.02);
+  }
+  88% {
+    transform: translate(6px, -5px) scale(1);
+  }
+  90% {
+    transform: translate(-4px, 2px) scale(1);
+  }
+  93% {
+    transform: translate(2px, -1px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+
+
+
+.eclat__stage .card {
+  --card-w: min(300px, 70vw, 52vh) !important;
+}
+
+.eclat__spin {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: eclat-spin 3.6s 0.05s linear both;
+}
+
+@keyframes eclat-spin {
+  0.0% {
+    transform: rotateY(0.0deg);
+  }
+  1.67% {
+    transform: rotateY(62.0deg);
+  }
+  3.33% {
+    transform: rotateY(121.8deg);
+  }
+  5.0% {
+    transform: rotateY(179.7deg);
+  }
+  6.67% {
+    transform: rotateY(235.6deg);
+  }
+  8.33% {
+    transform: rotateY(289.5deg);
+  }
+  10.0% {
+    transform: rotateY(341.5deg);
+  }
+  11.67% {
+    transform: rotateY(391.6deg);
+  }
+  13.33% {
+    transform: rotateY(439.8deg);
+  }
+  15.0% {
+    transform: rotateY(486.2deg);
+  }
+  16.67% {
+    transform: rotateY(530.8deg);
+  }
+  18.33% {
+    transform: rotateY(573.7deg);
+  }
+  20.0% {
+    transform: rotateY(614.9deg);
+  }
+  21.67% {
+    transform: rotateY(654.4deg);
+  }
+  23.33% {
+    transform: rotateY(692.2deg);
+  }
+  25.0% {
+    transform: rotateY(728.4deg);
+  }
+  26.67% {
+    transform: rotateY(763.1deg);
+  }
+  28.33% {
+    transform: rotateY(796.2deg);
+  }
+  30.0% {
+    transform: rotateY(827.8deg);
+  }
+  31.67% {
+    transform: rotateY(858.0deg);
+  }
+  33.33% {
+    transform: rotateY(886.7deg);
+  }
+  35.0% {
+    transform: rotateY(914.0deg);
+  }
+  36.67% {
+    transform: rotateY(939.9deg);
+  }
+  38.33% {
+    transform: rotateY(964.5deg);
+  }
+  40.0% {
+    transform: rotateY(987.8deg);
+  }
+  41.67% {
+    transform: rotateY(1009.9deg);
+  }
+  43.33% {
+    transform: rotateY(1030.7deg);
+  }
+  45.0% {
+    transform: rotateY(1050.4deg);
+  }
+  46.67% {
+    transform: rotateY(1068.9deg);
+  }
+  48.33% {
+    transform: rotateY(1086.2deg);
+  }
+  50.0% {
+    transform: rotateY(1102.5deg);
+  }
+  51.67% {
+    transform: rotateY(1117.7deg);
+  }
+  53.33% {
+    transform: rotateY(1131.9deg);
+  }
+  55.0% {
+    transform: rotateY(1145.2deg);
+  }
+  56.67% {
+    transform: rotateY(1157.5deg);
+  }
+  58.33% {
+    transform: rotateY(1168.9deg);
+  }
+  60.0% {
+    transform: rotateY(1179.4deg);
+  }
+  61.67% {
+    transform: rotateY(1189.0deg);
+  }
+  63.33% {
+    transform: rotateY(1197.9deg);
+  }
+  65.0% {
+    transform: rotateY(1206.0deg);
+  }
+  66.67% {
+    transform: rotateY(1213.3deg);
+  }
+  68.33% {
+    transform: rotateY(1220.0deg);
+  }
+  70.0% {
+    transform: rotateY(1226.0deg);
+  }
+  71.67% {
+    transform: rotateY(1231.3deg);
+  }
+  73.33% {
+    transform: rotateY(1236.1deg);
+  }
+  75.0% {
+    transform: rotateY(1240.3deg);
+  }
+  76.67% {
+    transform: rotateY(1244.0deg);
+  }
+  78.33% {
+    transform: rotateY(1247.2deg);
+  }
+  80.0% {
+    transform: rotateY(1249.9deg);
+  }
+  81.67% {
+    transform: rotateY(1254.3deg);
+  }
+  83.33% {
+    transform: rotateY(1258.2deg);
+  }
+  85.0% {
+    transform: rotateY(1261.4deg);
+  }
+  86.67% {
+    transform: rotateY(1263.9deg);
+  }
+  88.33% {
+    transform: rotateY(1265.7deg);
+  }
+  90.0% {
+    transform: rotateY(1266.7deg);
+  }
+  91.67% {
+    transform: rotateY(1267.0deg);
+  }
+  93.33% {
+    transform: rotateY(1266.6deg);
+  }
+  95.0% {
+    transform: rotateY(1265.5deg);
+  }
+  96.67% {
+    transform: rotateY(1264.0deg);
+  }
+  98.33% {
+    transform: rotateY(1262.1deg);
+  }
+  100.0% {
+    transform: rotateY(1260.0deg);
+  }
+}
+
+.eclat__face {
+  border-radius: 8% / 5.7%;
+}
+
+.eclat__face--back,
+.eclat__face--back2 {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+/* on montre nous-mêmes le côté tourné vers nous (backface-visibility ne suffit pas avec le flou et la vidéo) */
+.eclat__face--back {
+  animation: eclat-back1 3.6s 0.05s linear both;
+}
+
+/* la face mystère, au revers du dos ; elle laisse la place à la vraie face au dernier passage de profil (58,5 %) */
+.eclat__face--back2 {
+  transform: rotateY(180deg) translateZ(0.5px);
+  animation: eclat-back2 3.6s 0.05s linear both;
+}
+
+/* la face, au revers : elle n'apparaît qu'au dernier passage de profil (on échange nous-mêmes, Safari ignorant
+   souvent backface-visibility avec la vidéo des Animées) */
+.eclat__face--front {
+  position: relative;
+  transform: rotateY(180deg);
+  animation: eclat-front 3.6s 0.05s linear both;
+}
+
+@keyframes eclat-back1 {
+  0.00%,
+  2.39% {
+    opacity: 1;
+  }
+  2.44%,
+  7.67% {
+    opacity: 0;
+  }
+  7.72%,
+  13.64% {
+    opacity: 1;
+  }
+  13.69%,
+  20.58% {
+    opacity: 0;
+  }
+  20.63%,
+  29.00% {
+    opacity: 1;
+  }
+  29.05%,
+  40.11% {
+    opacity: 0;
+  }
+  40.16%,
+  58.46% {
+    opacity: 1;
+  }
+  58.51%,
+  100.00% {
+    opacity: 0;
+  }
+}
+
+@keyframes eclat-back2 {
+  0.00%,
+  2.39% {
+    opacity: 0;
+  }
+  2.44%,
+  7.67% {
+    opacity: 1;
+  }
+  7.72%,
+  13.64% {
+    opacity: 0;
+  }
+  13.69%,
+  20.58% {
+    opacity: 1;
+  }
+  20.63%,
+  29.00% {
+    opacity: 0;
+  }
+  29.05%,
+  40.11% {
+    opacity: 1;
+  }
+  40.16%,
+  100.00% {
+    opacity: 0;
+  }
+}
+
+@keyframes eclat-front {
+  0.00%,
+  58.46% {
+    opacity: 0;
+  }
+  58.51%,
+  100.00% {
+    opacity: 1;
+  }
+}
+
+/* la face mystère : la carte en noir et blanc, sans son nom ni son numéro */
+.eclat__mystery {
+  position: relative;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--deep);
+}
+
+.eclat__blur {
+  filter: grayscale(1) contrast(1.35) brightness(0.2);
+  animation: eclat-unveil 3.6s 0.05s linear both;
+}
+
+/* noir et blanc, d'abord presque noir, puis de plus en plus lisible à chaque passage */
+@keyframes eclat-unveil {
+  0% {
+    filter: grayscale(1) contrast(1.4) brightness(0.15);
+  }
+  58% {
+    filter: grayscale(1) contrast(1.3) brightness(0.9);
+  }
+  100% {
+    filter: grayscale(1) contrast(1.3) brightness(0.9);
+  }
+}
+
+
+
+.eclat__edge {
+  position: absolute;
+  top: 1.2%;
+  bottom: 1.2%;
+  width: 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b525c, #1d2126 50%, #3a4048);
+}
+
+.eclat__edge--left {
+  left: -3.5px;
+  transform: rotateY(90deg);
+}
+
+.eclat__edge--right {
+  right: -3.5px;
+  transform: rotateY(90deg);
+}
+
+.eclat__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 60%, rgba(255, 255, 255, 0.15));
+  animation: eclat-shade 3.6s 0.05s linear both;
+}
+
+@keyframes eclat-shade {
+  0.0% {
+    opacity: 0.00;
+  }
+  1.67% {
+    opacity: 0.53;
+  }
+  3.33% {
+    opacity: 0.51;
+  }
+  5.0% {
+    opacity: 0.00;
+  }
+  6.67% {
+    opacity: 0.49;
+  }
+  8.33% {
+    opacity: 0.57;
+  }
+  10.0% {
+    opacity: 0.19;
+  }
+  11.67% {
+    opacity: 0.31;
+  }
+  13.33% {
+    opacity: 0.59;
+  }
+  15.0% {
+    opacity: 0.48;
+  }
+  16.67% {
+    opacity: 0.10;
+  }
+  18.33% {
+    opacity: 0.33;
+  }
+  20.0% {
+    opacity: 0.58;
+  }
+  21.67% {
+    opacity: 0.55;
+  }
+  23.33% {
+    opacity: 0.28;
+  }
+  25.0% {
+    opacity: 0.09;
+  }
+  26.67% {
+    opacity: 0.41;
+  }
+  28.33% {
+    opacity: 0.58;
+  }
+  30.0% {
+    opacity: 0.57;
+  }
+  31.67% {
+    opacity: 0.40;
+  }
+  33.33% {
+    opacity: 0.14;
+  }
+  35.0% {
+    opacity: 0.14;
+  }
+  36.67% {
+    opacity: 0.38;
+  }
+  38.33% {
+    opacity: 0.54;
+  }
+  40.0% {
+    opacity: 0.60;
+  }
+  41.67% {
+    opacity: 0.56;
+  }
+  43.33% {
+    opacity: 0.45;
+  }
+  45.0% {
+    opacity: 0.30;
+  }
+  46.67% {
+    opacity: 0.12;
+  }
+  48.33% {
+    opacity: 0.06;
+  }
+  50.0% {
+    opacity: 0.23;
+  }
+  51.67% {
+    opacity: 0.37;
+  }
+  53.33% {
+    opacity: 0.47;
+  }
+  55.0% {
+    opacity: 0.54;
+  }
+  56.67% {
+    opacity: 0.59;
+  }
+  58.33% {
+    opacity: 0.60;
+  }
+  60.0% {
+    opacity: 0.59;
+  }
+  61.67% {
+    opacity: 0.57;
+  }
+  63.33% {
+    opacity: 0.53;
+  }
+  65.0% {
+    opacity: 0.49;
+  }
+  66.67% {
+    opacity: 0.44;
+  }
+  68.33% {
+    opacity: 0.39;
+  }
+  70.0% {
+    opacity: 0.34;
+  }
+  71.67% {
+    opacity: 0.29;
+  }
+  73.33% {
+    opacity: 0.24;
+  }
+  75.0% {
+    opacity: 0.20;
+  }
+  76.67% {
+    opacity: 0.17;
+  }
+  78.33% {
+    opacity: 0.13;
+  }
+  80.0% {
+    opacity: 0.11;
+  }
+  81.67% {
+    opacity: 0.06;
+  }
+  83.33% {
+    opacity: 0.02;
+  }
+  85.0% {
+    opacity: 0.01;
+  }
+  86.67% {
+    opacity: 0.04;
+  }
+  88.33% {
+    opacity: 0.06;
+  }
+  90.0% {
+    opacity: 0.07;
+  }
+  91.67% {
+    opacity: 0.07;
+  }
+  93.33% {
+    opacity: 0.07;
+  }
+  95.0% {
+    opacity: 0.06;
+  }
+  96.67% {
+    opacity: 0.04;
+  }
+  98.33% {
+    opacity: 0.02;
+  }
+  100.0% {
+    opacity: 0.00;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eclat .snowfall,
+  .eclat__rays {
+    display: none;
+  }
+  .eclat__night,
+  .eclat__flash {
+    animation: none;
+  }
+  .eclat__glow {
+    animation: none;
+    opacity: 0.55;
+  }
+  .eclat__spin,
+  .eclat__face--back,
+  .eclat__face--back2,
+  .eclat__face--front,
+  .eclat__shade {
+    animation: none;
+  }
+  .eclat__spin {
+    transform: rotateY(180deg);
+  }
+  .eclat__face--back,
+  .eclat__face--back2,
+  .eclat__shade {
+    opacity: 0;
+  }
 }

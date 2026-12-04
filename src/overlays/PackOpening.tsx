@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } 
 import { useGame, formatBalles } from '../store/game';
 import { useUi } from '../store/ui';
 import { ATHLETES_BY_ID } from '../data/athletes';
-import { SPORTS } from '../data/sports';
-import { collectionNumber, isIcon, quickSellValue, rarityOf } from '../engine/cards';
+import { isIcon, quickSellValue, rarityOf } from '../engine/cards';
 import type { CardFace } from '../engine/types';
 import { Card } from '../components/Card';
 import { ALL_PACK_SCENES, PackArt, boosterButton, packScene } from '../components/PackArt';
@@ -17,20 +16,18 @@ import { MEXICO_SCENES, MexicoBackdrop, type MexicoScene } from '../components/M
 import { HERO_SCENE, SCREEN_SCENES } from '../art/scenes';
 import { NOUVEAUX } from '../art/arenes';
 import { Logo } from '../components/Logo';
-import { Flag, countryName } from '../components/Flag';
 import { CardStats } from '../components/CardStats';
-import { SportIcon } from '../components/SportIcon';
-import { RevealFx, type RevealTheme } from '../components/RevealFx';
+import type { RevealTheme } from '../components/RevealFx';
 import type { NatureShape } from '../components/natureShapes';
 import { Confetti, type ConfettiHandle } from '../components/Confetti';
 import { sfx } from '../audio/sfx';
-import { usePhoto } from '../photos';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { watchScene } from '../fluidite';
+import { Snowfall } from '../components/Snowfall';
 
 // pack : le sachet attend ; charging : il se charge et tremble ; tearing : il se déchire et les cartes sortent
-type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'walkout' | 'summary';
+type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'summary';
 
 /** Paysages possibles derrière une ouverture : tous ceux des boosters, des familles, des écrans et des nouveaux terrains de duel. */
 const BACKDROPS: SceneDef[] = [...ALL_PACK_SCENES, HERO_SCENE, ...Object.values(SCREEN_SCENES), ...NOUVEAUX.map((n) => n.scene)];
@@ -109,6 +106,98 @@ export function isSpecial(card: CardFace): boolean {
  */
 const MYSTERY_LIGHT = '#f6e3b0';
 
+/** Durée de l'éclat (ms) : la lumière monte, la carte tourne et se pose, puis la lumière retombe. */
+const ECLAT_MS = 5000;
+
+/**
+ * Révélation d'une carte rare : sur la nuit bleue de l'accueil où tombe la neige, une lueur douce de la couleur de la
+ * carte (verte pour une Prime du Mexique, rouge pour une Animée, or pour une Légendaire…) s'allume derrière elle, et au
+ * milieu la carte tourne en 3D sur elle-même, ralentit et se pose face à nous. Un toucher passe.
+ */
+function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone: () => void }) {
+  const confetti = useRef<ConfettiHandle>(null);
+  const done = useRef(onDone);
+  done.current = onDone;
+  // la carte se pose : explosion, fanfare, et feuilles, étoiles ou pétales de sa couleur projetés dans tous les sens.
+  // Déclenché par la fin d'une animation CSS (et non un minuteur) pour tomber pile avec l'éclair et les rayons.
+  const explode = () => {
+    sfx.burst();
+    sfx.fanfare();
+    confetti.current?.burst(eclatConfetti(card), 180, SHOWER[themeOf(card)], true);
+  };
+  useEffect(() => {
+    const end = window.setTimeout(() => done.current(), ECLAT_MS);
+    return () => window.clearTimeout(end);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <div
+      className="eclat"
+      style={{ ['--glow' as string]: eclatColor(card) }}
+      aria-hidden="true"
+      onClick={(event) => {
+        event.stopPropagation();
+        done.current();
+      }}
+    >
+      {/* la nuit de l'accueil, sa neige, et derrière la carte une lueur douce de sa couleur */}
+      <i className="eclat__night" />
+      <Snowfall />
+      <i className="eclat__glow" />
+      <i className="eclat__rays" />
+      <i className="eclat__flash" />
+      <i className="eclat__cue" onAnimationEnd={explode} />
+      <div className="eclat__stage">
+        <div className="eclat__spin">
+          {/* tranches de la carte : quand elle passe de profil, on voit son épaisseur */}
+          <i className="eclat__edge eclat__edge--left" />
+          <i className="eclat__edge eclat__edge--right" />
+          {/* d'un côté le dos, de l'autre la carte en noir et blanc, qui s'éclaire à chaque tour ; la vraie face, en couleurs, n'arrive qu'au dernier tour */}
+          <div className="eclat__face eclat__face--back">
+            <BackOf serie={serie} />
+            <i className="eclat__shade" />
+          </div>
+          <div className="eclat__face eclat__face--back2">
+            <div className="eclat__mystery">
+              <div className="eclat__blur">
+                <Card card={card} size="xl" />
+              </div>
+            </div>
+            <i className="eclat__shade" />
+          </div>
+          <div className="eclat__face eclat__face--front">
+            <Card card={card} size="xl" />
+            <i className="eclat__shade" />
+          </div>
+        </div>
+      </div>
+      <Confetti ref={confetti} />
+    </div>
+  );
+}
+
+/** Ordre des cartes spéciales pour choisir la lueur quand plusieurs sont révélées d'un coup. */
+function specialRank(card: CardFace): number {
+  if (card.variant === 'anime') return 7;
+  if (card.variant === 'prime') return 6;
+  if (isIcon(ATHLETES_BY_ID[card.athleteId])) return 5;
+  return tierOf(card);
+}
+
+/** Couleur de la lumière de l'éclat sur la nuit bleue : comme le halo de la carte, mais plus franche pour qu'on la
+ * reconnaisse d'un coup d'œil (violet pour une Épique, bleu pour une Prime de l'Hiver). */
+function eclatColor(card: CardFace): string {
+  if (card.variant === 'prime' && serieOf(ATHLETES_BY_ID[card.athleteId]) === 3) return '#4f9dff';
+  if (card.variant === 'base' && !isIcon(ATHLETES_BY_ID[card.athleteId]) && tierOf(card) === 3) return '#9a5cff';
+  return glowOf(card);
+}
+
+/** Confettis de l'explosion : ceux de la carte, en bleu glacier pour une Prime de l'Hiver. */
+function eclatConfetti(card: CardFace): string[] {
+  if (card.variant === 'prime' && serieOf(ATHLETES_BY_ID[card.athleteId]) === 3) return ['#4f9dff', '#9fd0ff', '#d6ecff', '#ffffff', '#2f6fd0'];
+  return confettiColors(card);
+}
+
 export function glowOf(card: CardFace): string {
   // Prime : nacre rose (Série 1), verte (Mexique) ou bleue (Hiver), comme le halo de la carte
   if (card.variant === 'prime') {
@@ -143,30 +232,6 @@ export function themeOf(card: CardFace): RevealTheme {
 
 /** Ce qui retombe à la révélation : des feuilles (lilas pour une Épique, d'or pour une Légendaire), des étoiles, des pétales. */
 export const SHOWER: Record<RevealTheme, NatureShape> = { lucioles: 'feuille', feuilles: 'feuille', etoiles: 'etoile', petales: 'petale' };
-
-// Rameau de feuilles qui encadre le nom de la rareté (la feuille du logo, en guirlande) : position, angle, taille.
-const SPRIG_LEAVES: Array<[x: number, y: number, angle: number, scale: number]> = [
-  [55, 15.4, 218, 1.05],
-  [48, 15.8, 142, 1.1],
-  [39, 16, 214, 1.25],
-  [31, 15.8, 146, 1.25],
-  [22, 15, 212, 1.15],
-  [14, 13.8, 150, 1.05],
-  [6, 12.2, 186, 1],
-];
-
-function Sprig({ side }: { side: 'left' | 'right' }) {
-  return (
-    <svg className={`walkout__sprig walkout__sprig--${side}`} viewBox="0 0 64 28" aria-hidden="true">
-      <path className="walkout__sprig-stem" d="M63,15 C47,16.2 27,17 5,12" />
-      {SPRIG_LEAVES.map(([x, y, angle, scale], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
-          <path className="walkout__sprig-leaf" d="M0,0 C3,-4.6 8,-4.4 11,0 C8,4.4 3,4.6 0,0Z" style={{ ['--i' as string]: i }} />
-        </g>
-      ))}
-    </svg>
-  );
-}
 
 // Particules de lumière qui flottent dans la scène (positions fixes, pour un rendu stable).
 const DUST = Array.from({ length: 16 }, (_, i) => ({
@@ -237,168 +302,6 @@ function BackOf({ serie, mixed = false }: { serie: number; mixed?: boolean }) {
   return serie === 2 ? <CardBackMexique /> : <CardBack label={mixed ? null : 'Série 1'} />;
 }
 
-function Walkout({ card, serie, onDone }: { card: CardFace; serie: number; onDone: () => void }) {
-  const athlete = ATHLETES_BY_ID[card.athleteId];
-  const rarity = rarityOf(athlete);
-  const [step, setStep] = useState(0);
-  const confetti = useRef<ConfettiHandle>(null);
-  const prime = card.variant === 'prime';
-  const anime = card.variant === 'anime';
-  const icon = isIcon(athlete);
-  const title = prime ? 'PRIME' : anime ? 'ANIMÉE' : icon ? 'ICÔNE' : rarity.name.toUpperCase();
-  const photo = usePhoto(athlete);
-  const silhouette = photo.src && photo.cutout ? photo.src : null;
-  // étapes : 0 drapeau, 1 famille, 2 note, (2.5 silhouette si photo détourée), 3 carte
-  const [shadow, setShadow] = useState(false);
-  const theme = themeOf(card);
-  const fxColors = useMemo(() => [glowOf(card), ...confettiColors(card)], [card]);
-  // téléphone : la carte seule, bien centrée ; la fiche s'ouvre à la demande
-  const phone = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 760px)').matches;
-  const [showStats, setShowStats] = useState(false);
-
-  useEffect(() => {
-    if (step >= 3) return;
-    if (step === 0) sfx.drumroll(silhouette ? 3.6 : 2.6);
-    const id = window.setTimeout(
-      () => {
-        if (step === 2 && silhouette && !shadow) {
-          setShadow(true);
-          return;
-        }
-        setStep((s) => s + 1);
-      },
-      step === 0 ? 1100 : 950,
-    );
-    return () => window.clearTimeout(id);
-  }, [step, silhouette, shadow]);
-
-  useEffect(() => {
-    if (!shadow) return;
-    sfx.burst();
-    const id = window.setTimeout(() => setStep(3), 1100);
-    return () => window.clearTimeout(id);
-  }, [shadow]);
-
-  useEffect(() => {
-    if (step === 3) {
-      sfx.fanfare();
-      confetti.current?.burst(confettiColors(card), rarity.order === 4 || prime || icon ? 70 : 44, SHOWER[themeOf(card)]);
-    } else if (step > 0) {
-      sfx.pulse();
-    }
-  }, [step, card, prime, icon, rarity.order]);
-
-  const skip = useCallback(() => {
-    if (step < 3) setStep(3);
-    else onDone();
-  }, [step, onDone]);
-
-  return (
-    <div
-      className={`walkout walkout--${prime || anime ? 'prime' : rarity.id}${anime ? ' walkout--anime' : ''} walkout--step-${step}`}
-      style={{ ['--beam' as string]: glowOf(card) }}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Révélation ${title}`}
-      onClick={skip}
-    >
-      {/* le paysage de la famille apparaît quand la famille est dévoilée, sous un ciel de la couleur de la rareté */}
-      <Landscape className="walkout__scene" scene={packScene('sport', athlete.sport)} seed={`Pack ${SPORTS[athlete.sport].name}`} />
-      <div className="walkout__sky" aria-hidden="true" />
-      {/* rayons et soleil cerclé d'anneaux, comme sur les boosters : il se lève quand la carte apparaît */}
-      <div className="walkout__rays" aria-hidden="true" />
-      <div className="walkout__sun" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      {/* étincelles aspirées vers un cœur d'énergie, puis gerbe et ambiance de la rareté (lucioles, feuilles d'or, étoiles, pétales) */}
-      <RevealFx phase={step === 3 ? 'burst' : 'charge'} colors={fxColors} intensity={rarity.order === 4 || prime || icon ? 1.5 : 1} theme={theme} />
-      <div className="walkout__floor" aria-hidden="true" />
-      {/* à chaque indice, une onde ; à la révélation, un flash blanc et une onde de choc */}
-      <div className="walkout__wave" key={`wave-${step}-${shadow}`} aria-hidden="true" />
-      {step === 3 && <div className="walkout__flash" aria-hidden="true" />}
-      {step === 3 && <div className="walkout__streak" aria-hidden="true" />}
-      {step < 3 && (
-        <div className="walkout__clue" key={`${step}-${shadow}`}>
-          {step === 0 && (
-            <>
-              <Flag code={athlete.country} className="walkout__flag" />
-              <span className="walkout__label">{countryName(athlete.country)}</span>
-            </>
-          )}
-          {step === 1 && (
-            <>
-              <SportIcon sport={athlete.sport} className="walkout__sport" />
-              <span className="walkout__label">{SPORTS[athlete.sport].name}</span>
-            </>
-          )}
-          {step === 2 && !shadow && (
-            <>
-              <span className="walkout__ovr">{collectionNumber(athlete)}</span>
-              <span className="walkout__label">{isIcon(athlete) ? 'Icône' : athlete.role}</span>
-            </>
-          )}
-          {step === 2 && shadow && silhouette && <img className="walkout__silhouette" src={silhouette} alt="" />}
-        </div>
-      )}
-      {step === 3 && (
-        <div className="walkout__reveal">
-          <div className="walkout__crest">
-            <Sprig side="left" />
-            <p className="walkout__title" data-text={title}>
-              {title}
-            </p>
-            <Sprig side="right" />
-          </div>
-          <div className="walkout__body">
-            <div className="walkout__hero">
-              <div className="walkout__aura" aria-hidden="true" />
-              <Card card={card} size="xl" tilt className="walkout__card" />
-            </div>
-            {/* lire la fiche ne ferme pas la révélation ; sur téléphone, elle s'ouvre à la demande */}
-            {(showStats || !phone) && (
-              <div className="walkout__stats" onClick={(event) => event.stopPropagation()}>
-                <CardStats card={card} />
-              </div>
-            )}
-          </div>
-          <div className="walkout__actions">
-            <button type="button" className={`btn btn--primary ${boosterButton(serie)}`} onClick={onDone}>
-              Continuer
-            </button>
-            {phone && !showStats && (
-              <button
-                type="button"
-                className="btn btn--ghost"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setShowStats(true);
-                }}
-              >
-                Voir la fiche
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      {step < 3 && (
-        <button
-          type="button"
-          className="walkout__skip"
-          onClick={(event) => {
-            event.stopPropagation();
-            setStep(3);
-          }}
-        >
-          Passer
-        </button>
-      )}
-      <Confetti ref={confetti} />
-    </div>
-  );
-}
-
 export function PackOpening() {
   const opening = useGame((s) => s.opening);
   const close = useGame((s) => s.closeOpening);
@@ -415,7 +318,8 @@ export function PackOpening() {
   // carte affichée en grand (une seule à la fois) et sortie en cours vers la suivante
   const [current, setCurrent] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const [walkoutIndex, setWalkoutIndex] = useState<number | null>(null);
+  // carte rare retournée : une lueur de sa couleur éblouit tout l'écran
+  const [eclat, setEclat] = useState<{ card: CardFace; id: number } | null>(null);
   const [soldDupes, setSoldDupes] = useState(false);
   // récapitulatif : carte dont la fiche express est affichée (par défaut la meilleure, la dernière)
   const [focus, setFocus] = useState<number | null>(null);
@@ -439,7 +343,7 @@ export function PackOpening() {
       setRevealed(0);
       setCurrent(0);
       setLeaving(false);
-      setWalkoutIndex(null);
+      setEclat(null);
       setSoldDupes(false);
       setFocus(null);
       setRip(0);
@@ -452,18 +356,21 @@ export function PackOpening() {
   // un fond différent à chaque ouverture
   const backdrop = useMemo(() => (opening ? pickBackdrop(opening.serie ?? 1) : null), [opening]);
 
+  /** Carte rare : tout l'écran s'illumine de sa couleur et elle tourne en 3D au milieu (la carte du plateau se
+   *  retourne dessous, on la retrouve quand la lumière retombe). */
+  const eclatFor = useCallback((card: CardFace) => {
+    sfx.whoosh();
+    setEclat({ card, id: Date.now() });
+  }, []);
+
   const revealNext = useCallback(() => {
     if (!opening || revealed >= cards.length) return;
     const card = cards[revealed];
-    if (isSpecial(card)) {
-      setWalkoutIndex(revealed);
-      setStage('walkout');
-      return;
-    }
     sfx.flip();
     window.setTimeout(() => sfx.reveal(tierOf(card)), 250);
+    if (isSpecial(card)) eclatFor(card);
     setRevealed((r) => r + 1);
-  }, [opening, revealed, cards]);
+  }, [opening, revealed, cards, eclatFor]);
 
   // un clic : retourne la carte affichée ; clic suivant : elle sort et la suivante entre
   const advance = useCallback(() => {
@@ -485,28 +392,17 @@ export function PackOpening() {
   }, [stage, leaving, cards.length, revealed, current, revealNext]);
 
   const revealAll = useCallback(() => {
-    // révèle tout jusqu'à la prochaine carte spéciale (qui a droit à sa mise en scène)
-    let next = revealed;
-    while (next < cards.length && !isSpecial(cards[next])) next += 1;
-    if (next > revealed) {
-      sfx.flip();
-      sfx.reveal(tierOf(cards[next - 1]));
-      setRevealed(next);
-      setCurrent(next - 1);
-    }
-    if (next < cards.length) {
-      window.setTimeout(
-        () => {
-          setCurrent(next);
-          setWalkoutIndex(next);
-          setStage('walkout');
-        },
-        next > revealed ? 600 : 0,
-      );
-    } else {
-      window.setTimeout(() => setStage('summary'), 900);
-    }
-  }, [revealed, cards]);
+    if (revealed >= cards.length) return;
+    sfx.flip();
+    const rest = cards.slice(revealed);
+    sfx.reveal(Math.max(...rest.map(tierOf)));
+    // la lueur de la plus belle carte révélée d'un coup (Animée ou Prime d'abord, sinon la plus rare)
+    const best = rest.filter(isSpecial).sort((a, b) => specialRank(b) - specialRank(a))[0];
+    if (best) eclatFor(best);
+    setRevealed(cards.length);
+    setCurrent(cards.length - 1);
+    window.setTimeout(() => setStage('summary'), best ? 5300 : 900);
+  }, [revealed, cards, eclatFor]);
 
   useEffect(() => {
     if (!opening) return;
@@ -709,7 +605,7 @@ export function PackOpening() {
         </div>
       )}
 
-      {(stage === 'cards' || stage === 'walkout') && cards[current] && (
+      {stage === 'cards' && cards[current] && (
         <div className="opening__cards opening__cards--single">
           <p className="opening__progress">
             {opening.packName} · carte {current + 1} sur {cards.length}
@@ -796,18 +692,7 @@ export function PackOpening() {
         </div>
       )}
 
-      {stage === 'walkout' && walkoutIndex !== null && (
-        <Walkout
-          card={cards[walkoutIndex]}
-          serie={serie}
-          onDone={() => {
-            setRevealed(walkoutIndex + 1);
-            setCurrent(walkoutIndex);
-            setWalkoutIndex(null);
-            setStage('cards');
-          }}
-        />
-      )}
+      {eclat && <Eclat key={eclat.id} card={eclat.card} serie={serie} onDone={() => setEclat(null)} />}
 
       {stage === 'summary' && (
         <div className="opening__summary" role="dialog" aria-modal="true" aria-labelledby="summary-heading">
