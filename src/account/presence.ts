@@ -29,11 +29,13 @@ function randomId(): string {
 }
 
 /**
- * Ce navigateur compte-t-il comme un visiteur ? Pas le jeu lancé en développement (npm run dev, tests et captures sur
+ * Ce navigateur compte-t-il comme un visiteur ? Ni un navigateur automatique, ni le jeu lancé en développement (npm run dev, tests et captures sur
  * ce poste) : chaque test ouvre un navigateur neuf, qui compterait comme un nouveau joueur du jour.
  */
 function countsAsVisitor(): boolean {
   if (import.meta.env.DEV) return false;
+  // navigateur piloté par un programme (vérifications automatiques du site en ligne) : pas un joueur
+  if (navigator.webdriver) return false;
   const host = window.location.hostname;
   return host !== 'localhost' && host !== '127.0.0.1' && host !== '';
 }
