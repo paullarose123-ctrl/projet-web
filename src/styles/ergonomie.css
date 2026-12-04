@@ -804,3 +804,329 @@
     top: calc(env(safe-area-inset-top, 0px) + 54px);
   }
 }
+
+/* ───────────── Marché : actu en pastilles, filtres sur deux lignes, annonces en tuiles ───────────── */
+.news-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.news-chips__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.news-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.news-chip .is-up {
+  color: var(--good);
+}
+
+.news-chip .is-down {
+  color: var(--bad);
+}
+
+.filters.filters--market {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  margin-bottom: 16px;
+}
+
+.filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.filters__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips--inline {
+  margin: 0;
+}
+
+.field--price input {
+  width: 110px;
+}
+
+.listings.listings--tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+}
+
+.listings--tiles .listing.listing--tile {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 14px;
+  padding: 14px;
+}
+
+.listing--tile .listing__name {
+  font-size: 1.02rem;
+}
+
+.listing--tile .listing__meta {
+  font-size: 0.8rem;
+}
+
+.listing__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.listing__tags .new-tag {
+  margin-left: 0;
+}
+
+.listing__seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.listing__seller .listing__time {
+  font-size: 0.85rem;
+}
+
+.listing__foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.listing__price {
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #f3dc9a;
+}
+
+.listing__price small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+}
+
+.listing--tile .listing__actions {
+  grid-column: auto;
+}
+
+.own-tag,
+.price-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.price-tag--good {
+  border-color: rgba(143, 212, 126, 0.4);
+  background: rgba(143, 212, 126, 0.1);
+  color: var(--good);
+}
+
+.price-tag--bad {
+  border-color: rgba(232, 134, 107, 0.4);
+  background: rgba(232, 134, 107, 0.1);
+  color: var(--bad);
+}
+
+.filters--market .field--grow {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.filters--market .chips--inline {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 759px) {
+  .filters--market .chips--inline,
+  .filters--market .filters__more {
+    flex: 1 1 100%;
+  }
+
+  .filters--market .filters__more .field {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+
+  .filters--market .filters__more select,
+  .filters--market .filters__more input {
+    width: 100%;
+  }
+}
+
+/* ───────────── Duel : arène en deux colonnes, ligue et règles dans leurs onglets ───────────── */
+.duel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.duel-pills span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(14, 23, 18, 0.5);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.duel-pills .is-hot {
+  border-color: rgba(255, 169, 90, 0.45);
+  color: #ffc58f;
+}
+
+.arena {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .arena {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+.arena__main,
+.arena__side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.arena__launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.arena__launch h2 {
+  margin: 0 0 4px;
+}
+
+.arena__launch p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.arena__league {
+  display: grid;
+  gap: 8px;
+}
+
+.arena__league .eyebrow {
+  margin: 0;
+}
+
+.arena__league-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arena__league-head > div {
+  display: grid;
+}
+
+.arena__badge {
+  width: 52px;
+  height: 52px;
+}
+
+.arena__streak {
+  color: #ffc58f;
+  font-weight: 700;
+}
+
+.arena__memo h2 {
+  margin: 0 0 8px;
+}
+
+.arena__memo ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.arena__memo b {
+  color: var(--text);
+}
+
+.arena__main .summary__head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arena__main .summary__head .btn-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 759px) {
+  .arena__main .summary__head .btn-row {
+    flex: 1 1 100%;
+  }
+
+  .arena__main .summary__head .btn-row .btn {
+    flex: 1 1 auto;
+    min-width: max-content;
+  }
+}

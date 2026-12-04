@@ -18,15 +18,18 @@ import type { OnlineListing } from '../account/market';
 import type { CardFace } from '../engine/types';
 import type { MarketFilters } from '../store/ui';
 import { SaisonHead } from '../components/Saison';
+import { releasedSeries, serieOf } from '../engine/series';
 
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /** La carte correspond-elle aux filtres de recherche du marché ? */
-function matchesFilters(card: CardFace, price: number, filters: MarketFilters, q: string): boolean {
+function matchesFilters(card: CardFace, price: number, filters: MarketFilters, q: string, discovered: Record<string, unknown> = {}): boolean {
   const athlete = ATHLETES_BY_ID[card.athleteId];
   if (!athlete) return false;
+  if (filters.missing && discovered[card.athleteId]) return false;
+  if (filters.serie && serieOf(athlete) !== filters.serie) return false;
   if (filters.sport && athlete.sport !== filters.sport) return false;
   if (filters.rarity && rarityOf(athlete).id !== filters.rarity) return false;
   if (filters.prime && card.variant !== 'prime') return false;
@@ -34,6 +37,19 @@ function matchesFilters(card: CardFace, price: number, filters: MarketFilters, q
   if (filters.maxPrice && price > filters.maxPrice) return false;
   if (q && !normalize(`${displayName(athlete)} ${athlete.nick ?? ''} ${athlete.latin ?? ''}`).includes(q)) return false;
   return true;
+}
+
+/** Le prix demandé comparé à la cote : « −14 % sous la cote », « +5 % au-dessus » ou « Prix du marché ». */
+function PriceTag({ price, cote }: { price: number; cote: number }) {
+  const diff = Math.round(((price - cote) / Math.max(1, cote)) * 100);
+  if (diff <= -3) return <span className="price-tag price-tag--good">−{Math.abs(diff)} % sous la cote</span>;
+  if (diff >= 3) return <span className="price-tag price-tag--bad">+{diff} % au-dessus</span>;
+  return <span className="price-tag">Prix du marché</span>;
+}
+
+/** Possédée ou nouvelle pour le joueur. */
+function OwnTag({ discovered }: { discovered: boolean }) {
+  return discovered ? <span className="own-tag">Possédée</span> : <span className="new-tag">Nouvelle !</span>;
 }
 
 /** Une annonce d'un vrai joueur : prix fixe, achat immédiat. */
@@ -51,50 +67,53 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
   if (!athlete) return null;
   const price = marketPrice(listing.card, now, news);
   const left = listing.expiresAt - now;
-  const deal = listing.price < price * 0.97;
   const rarity = rarityOf(athlete);
   return (
-    <li className="listing listing--online">
+    <li className="listing listing--online listing--tile">
       <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
-          {!discovered && <span className="new-tag">Nouveau</span>}
           {listing.card.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime</span>}
           {listing.card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
-          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> N° {collectionNumber(athlete)} ·{' '}
+          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> N° {collectionNumber(athlete)} · Série {serieOf(athlete)}
+        </p>
+        <p className="listing__tags">
+          <OwnTag discovered={discovered} />
+          {!mine && <PriceTag price={listing.price} cote={price} />}
+        </p>
+        <p className="listing__seller">
           <span className="player-tag">{mine ? 'Toi' : listing.seller}</span>
-        </p>
-        <p className="listing__market">
-          Cote <Balles value={price} />
-          {deal && !mine && <span className="deal">Bonne affaire</span>}
+          <span className={`listing__time${left < 10 * 60_000 ? ' is-urgent' : ''}`}>{left > 0 ? formatDuration(left) : 'Terminée'}</span>
         </p>
       </div>
-      <div className="listing__prices">
-        <span className={`listing__time${left < 10 * 60_000 ? ' is-urgent' : ''}`}>{left > 0 ? formatDuration(left) : 'Terminée'}</span>
-        <span className="listing__bid">
-          Prix <Balles value={listing.price} />
-        </span>
-      </div>
-      <div className="listing__actions">
-        {mine ? (
-          <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => cancel(listing)}>
-            {busy ? 'Retrait…' : 'Retirer'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="btn btn--primary btn--sm"
-            disabled={busy || !connected || balles < listing.price}
-            title={connected ? undefined : 'Connecte-toi pour acheter aux autres joueurs'}
-            onClick={() => buy(listing)}
-          >
-            {busy ? 'Achat…' : <>Acheter <Balles value={listing.price} /></>}
-          </button>
-        )}
+      <div className="listing__foot">
+        <div className="listing__price">
+          <Balles value={listing.price} />
+          <small>
+            Cote : <Balles value={price} />
+          </small>
+        </div>
+        <div className="listing__actions">
+          {mine ? (
+            <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => cancel(listing)}>
+              {busy ? 'Retrait…' : 'Retirer'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              disabled={busy || !connected || balles < listing.price}
+              title={connected ? undefined : 'Connecte-toi pour acheter aux autres joueurs'}
+              onClick={() => buy(listing)}
+            >
+              {busy ? 'Achat…' : !connected ? 'Connecte-toi' : balles < listing.price ? 'Crédits insuffisants' : 'Acheter'}
+            </button>
+          )}
+        </div>
       </div>
     </li>
   );
@@ -107,11 +126,12 @@ function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }
   const error = useOnline((s) => s.error);
   const me = useAccount((s) => s.session?.userId);
   const setTab = useUi((s) => s.setTab);
+  const discovered = useGame((s) => s.discovered);
   const q = normalize(filters.query.trim());
   const results = active
     // ses propres annonces sont dans « Mes ventes », sauf les ventes du jeu (vente flash AnimalCards, déjà réglées pour le
     // vendeur), visibles par tous, même par le compte qui les a déposées
-    .filter((l) => (l.sellerId !== me || l.sellerDone) && l.expiresAt > now && matchesFilters(l.card, l.price, filters, q))
+    .filter((l) => (l.sellerId !== me || l.sellerDone) && l.expiresAt > now && matchesFilters(l.card, l.price, filters, q, discovered))
     .sort((a, b) => (filters.sort === 'price-asc' ? a.price - b.price : filters.sort === 'price-desc' ? b.price - a.price : b.createdAt - a.createdAt));
   return (
     <section className="market-section" aria-labelledby="online-title">
@@ -133,7 +153,7 @@ function OnlineSection({ filters, now }: { filters: MarketFilters; now: number }
       ) : results.length === 0 ? (
         <p className="muted">{active.length ? 'Aucune annonce de joueur ne correspond à ta recherche.' : 'Aucun joueur ne vend de carte pour l’instant. Sois le premier : ouvre une de tes cartes et choisis « Mettre en vente ».'}</p>
       ) : (
-        <ul className="listings">
+        <ul className="listings listings--tiles">
           {results.slice(0, 60).map((listing) => (
             <OnlineRow key={listing.id} listing={listing} now={now} mine={listing.sellerId === me} />
           ))}
@@ -159,92 +179,131 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
   const [amount, setAmount] = useState(minBid);
   const price = marketPrice(listing.card, now, news);
   const left = listing.expiresAt - now;
-  const deal = listing.buyNow < price * 0.97;
   const rarity = rarityOf(athlete);
 
   return (
-    <li className={`listing${listing.bidder === 'me' ? ' is-leading' : ''}`}>
+    <li className={`listing listing--tile${listing.bidder === 'me' ? ' is-leading' : ''}`}>
       <Card card={listing.card} size="xs" onClick={() => openDetail({ card: listing.card, listingId: listing.id })} />
       <div className="listing__info">
         <p className="listing__name">
           <b>{displayName(athlete)}</b>
-          {!discovered && <span className="new-tag">Nouveau</span>}
           {listing.card.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime</span>}
           {listing.card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
-          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> N° {collectionNumber(athlete)} · {SPORTS[athlete.sport].name} ·{' '}
-          {listing.seller}
+          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> N° {collectionNumber(athlete)} · Série {serieOf(athlete)} · {SPORTS[athlete.sport].name}
         </p>
-        <p className="listing__market">
-          Cote <Balles value={price} />
-          {deal && <span className="deal">Bonne affaire</span>}
+        <p className="listing__tags">
+          <OwnTag discovered={discovered} />
+          <PriceTag price={listing.buyNow} cote={price} />
+        </p>
+        <p className="listing__seller">
+          <span>{listing.seller}</span>
+          <span className={`listing__time${left < 60_000 ? ' is-urgent' : ''}`}>{formatDuration(left)}</span>
+          <span className="listing__bid">
+            {listing.currentBid === null ? 'Départ' : listing.bidder === 'me' ? 'Ton enchère' : 'Enchère'} <Balles value={listing.currentBid ?? listing.startPrice} />
+          </span>
         </p>
       </div>
-      <div className="listing__prices">
-        <span className={`listing__time${left < 60_000 ? ' is-urgent' : ''}`}>{formatDuration(left)}</span>
-        <span className="listing__bid">
-          {listing.currentBid === null ? 'Départ' : listing.bidder === 'me' ? 'Ton enchère' : 'Enchère'} <Balles value={listing.currentBid ?? listing.startPrice} />
-        </span>
-      </div>
-      <div className="listing__actions">
-        <button type="button" className="btn btn--primary btn--sm" disabled={balles < listing.buyNow} onClick={() => buy(listing.id)}>
-          Acheter <Balles value={listing.buyNow} />
-        </button>
-        {!bidding ? (
-          <button
-            type="button"
-            className="btn btn--ghost btn--sm"
-            onClick={() => {
-              setAmount(minBid);
-              setBidding(true);
-            }}
-          >
-            Enchérir
+      <div className="listing__foot">
+        <div className="listing__price">
+          <Balles value={listing.buyNow} />
+          <small>
+            Cote : <Balles value={price} />
+          </small>
+        </div>
+        <div className="listing__actions">
+          {!bidding ? (
+            <>
+              <button type="button" className="btn btn--primary btn--sm" disabled={balles < listing.buyNow} onClick={() => buy(listing.id)}>
+                {balles < listing.buyNow ? 'Crédits insuffisants' : 'Acheter'}
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => {
+                  setAmount(minBid);
+                  setBidding(true);
+                }}
+              >
+                Enchérir
+              </button>
+            </>
+          ) : (
+            <form
+              className="bid-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (bid(listing.id, Math.max(amount, minBid))) setBidding(false);
+              }}
+            >
+              <label className="visually-hidden" htmlFor={`bid-${listing.id}`}>
+                Montant de l’enchère
+              </label>
+              <input id={`bid-${listing.id}`} type="number" inputMode="numeric" min={minBid} step={50} value={amount} onChange={(e) => setAmount(Number(e.target.value))} autoFocus />
+              <button type="submit" className="btn btn--gold btn--sm">
+                OK
+              </button>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setBidding(false)} aria-label="Annuler l’enchère">
+                ×
+              </button>
+            </form>
+          )}
+          <button type="button" className={`icon-btn icon-btn--sm${watched ? ' is-on' : ''}`} onClick={() => watch(listing.id)} aria-pressed={watched} aria-label={watched ? 'Ne plus suivre' : 'Suivre cette annonce'}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12,20 L4.5,12.5 A4.5,4.5 0 0 1 12,6.5 A4.5,4.5 0 0 1 19.5,12.5 Z" />
+            </svg>
           </button>
-        ) : (
-          <form
-            className="bid-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (bid(listing.id, Math.max(amount, minBid))) setBidding(false);
-            }}
-          >
-            <label className="visually-hidden" htmlFor={`bid-${listing.id}`}>
-              Montant de l’enchère
-            </label>
-            <input id={`bid-${listing.id}`} type="number" inputMode="numeric" min={minBid} step={50} value={amount} onChange={(e) => setAmount(Number(e.target.value))} autoFocus />
-            <button type="submit" className="btn btn--gold btn--sm">
-              OK
-            </button>
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setBidding(false)} aria-label="Annuler l’enchère">
-              ×
-            </button>
-          </form>
-        )}
-        <button type="button" className={`icon-btn icon-btn--sm${watched ? ' is-on' : ''}`} onClick={() => watch(listing.id)} aria-pressed={watched} aria-label={watched ? 'Ne plus suivre' : 'Suivre cette annonce'}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12,20 L4.5,12.5 A4.5,4.5 0 0 1 12,6.5 A4.5,4.5 0 0 1 19.5,12.5 Z" />
-          </svg>
-        </button>
+        </div>
       </div>
     </li>
+  );
+}
+
+/** L'actu du marché en petites pastilles : l'espèce ou la famille concernée et sa variation. */
+function NewsChips({ now }: { now: number }) {
+  const news = useGame((s) => s.market.news);
+  const items = news.filter((item) => now - item.at < item.duration).slice(0, 5);
+  if (!items.length) return null;
+  const label = (item: (typeof news)[number]) =>
+    item.athleteId ? (ATHLETES_BY_ID[item.athleteId] ? displayName(ATHLETES_BY_ID[item.athleteId]) : item.text) : item.sport ? SPORTS[item.sport].name : item.icons ? 'Icônes' : item.text;
+  return (
+    <div className="news-chips" aria-label="Actu du marché">
+      <span className="news-chips__label">
+        <span className="live-dot" aria-hidden="true" /> Actu
+      </span>
+      {items.map((item) => (
+        <span key={item.id} className="news-chip" title={item.text}>
+          {label(item)}{' '}
+          <b className={item.factor >= 1 ? 'is-up' : 'is-down'}>
+            {item.factor >= 1 ? '+' : '−'}
+            {Math.round(Math.abs(item.factor - 1) * 100)} %
+          </b>
+        </span>
+      ))}
+    </div>
   );
 }
 
 function BuyTab() {
   const listings = useGame((s) => s.market.listings);
   const news = useGame((s) => s.market.news);
+  const discovered = useGame((s) => s.discovered);
   const filters = useUi((s) => s.marketFilters);
   const setFilters = useUi((s) => s.setMarketFilters);
   const now = useNow(1000);
+  const released = releasedSeries(now);
 
   const results = useMemo(() => {
     const q = normalize(filters.query.trim());
-    const list = listings.filter((listing) => matchesFilters(listing.card, listing.buyNow, filters, q) && listing.expiresAt > now);
+    const list = listings.filter((listing) => matchesFilters(listing.card, listing.buyNow, filters, q, discovered) && listing.expiresAt > now);
+    // meilleure affaire : le prix le plus bas par rapport à la cote
+    const ratio = (l: Listing) => l.buyNow / Math.max(1, marketPrice(l.card, now, news));
     return list.sort((a, b) => {
       switch (filters.sort) {
+        case 'deal':
+          return ratio(a) - ratio(b);
         case 'price-asc':
           return a.buyNow - b.buyNow;
         case 'price-desc':
@@ -255,72 +314,92 @@ function BuyTab() {
           return a.expiresAt - b.expiresAt;
       }
     });
-  }, [listings, filters, now]);
+  }, [listings, filters, now, news, discovered]);
 
   return (
     <>
-      <div className="filters" role="search">
-        <label className="field field--grow">
-          <span className="visually-hidden">Rechercher un animal</span>
-          <input id="market-search" type="search" placeholder="Rechercher un animal (ex. Guépard)" value={filters.query} onChange={(e) => setFilters({ query: e.target.value })} />
-        </label>
-        <label className="field">
-          <span className="visually-hidden">Famille</span>
-          <select id="market-sport" value={filters.sport} onChange={(e) => setFilters({ sport: e.target.value as SportId | '' })}>
-            <option value="">Toutes les familles</option>
-            {SPORT_ORDER.map((id) => (
-              <option key={id} value={id}>
-                {SPORTS[id].name}
-              </option>
+      <NewsChips now={now} />
+      <div className="filters filters--market" role="search">
+        <div className="filters__row">
+          <label className="field field--grow">
+            <span className="visually-hidden">Rechercher un animal</span>
+            <input id="market-search" type="search" placeholder="Rechercher une espèce (ex. Guépard)" value={filters.query} onChange={(e) => setFilters({ query: e.target.value })} />
+          </label>
+          <button type="button" className={`chip-filter${filters.missing ? ' is-active' : ''}`} aria-pressed={filters.missing} onClick={() => setFilters({ missing: !filters.missing })}>
+            Manquantes uniquement
+          </button>
+          <label className="field">
+            <span className="visually-hidden">Trier</span>
+            <select id="market-sort" value={filters.sort} onChange={(e) => setFilters({ sort: e.target.value as typeof filters.sort })}>
+              <option value="ending">Tri : fin la plus proche</option>
+              <option value="deal">Tri : meilleure affaire</option>
+              <option value="price-asc">Tri : prix croissant</option>
+              <option value="price-desc">Tri : prix décroissant</option>
+              <option value="number">Tri : n° de collection</option>
+            </select>
+          </label>
+        </div>
+        <div className="filters__row">
+          <div className="chips chips--inline" role="group" aria-label="Série">
+            <button type="button" className={`chip-filter${filters.serie === 0 ? ' is-active' : ''}`} aria-pressed={filters.serie === 0} onClick={() => setFilters({ serie: 0 })}>
+              Toutes
+            </button>
+            {released.map((def) => (
+              <button
+                key={def.number}
+                type="button"
+                className={`chip-filter${filters.serie === def.number ? ' is-active' : ''}`}
+                aria-pressed={filters.serie === def.number}
+                onClick={() => setFilters({ serie: def.number })}
+              >
+                Série {def.number} · {def.name}
+              </button>
             ))}
-          </select>
-        </label>
-        <label className="field">
-          <span className="visually-hidden">Rareté</span>
-          <select id="market-rarity" value={filters.rarity} onChange={(e) => setFilters({ rarity: e.target.value as RarityId | '' })}>
-            <option value="">Toutes les raretés</option>
-            {RARITY_TIERS.map((id) => (
-              <option key={id} value={id}>
-                {RARITIES[id].name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span className="visually-hidden">Prix maximum</span>
-          <input
-            id="market-max"
-            type="number"
-            inputMode="numeric"
-            placeholder="Prix max"
-            value={filters.maxPrice ?? ''}
-            onChange={(e) => setFilters({ maxPrice: e.target.value ? Number(e.target.value) : null })}
-          />
-        </label>
-        <label className="field">
-          <span className="visually-hidden">Trier</span>
-          <select id="market-sort" value={filters.sort} onChange={(e) => setFilters({ sort: e.target.value as typeof filters.sort })}>
-            <option value="ending">Fin la plus proche</option>
-            <option value="price-asc">Prix croissant</option>
-            <option value="price-desc">Prix décroissant</option>
-            <option value="number">N° de collection</option>
-          </select>
-        </label>
-        <label className="toggle">
-          <input id="market-prime" type="checkbox" checked={filters.prime} onChange={(e) => setFilters({ prime: e.target.checked })} />
-          <span>Prime</span>
-        </label>
-        <label className="toggle">
-          <input id="market-icons" type="checkbox" checked={filters.icons} onChange={(e) => setFilters({ icons: e.target.checked })} />
-          <span>Icônes</span>
-        </label>
-      </div>
-      <div className="market-news" aria-label="Tendances du marché">
-        {news.slice(0, 3).map((item) => (
-          <span key={item.id} className={item.factor >= 1 ? 'is-up' : 'is-down'}>
-            {item.factor >= 1 ? '▲' : '▼'} {item.text} <time>{timeAgo(item.at, now)}</time>
-          </span>
-        ))}
+          </div>
+          <div className="filters__more">
+            <label className="field">
+              <span className="visually-hidden">Rareté</span>
+              <select id="market-rarity" value={filters.rarity} onChange={(e) => setFilters({ rarity: e.target.value as RarityId | '' })}>
+                <option value="">Toutes raretés</option>
+                {RARITY_TIERS.map((id) => (
+                  <option key={id} value={id}>
+                    {RARITIES[id].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span className="visually-hidden">Famille</span>
+              <select id="market-sport" value={filters.sport} onChange={(e) => setFilters({ sport: e.target.value as SportId | '' })}>
+                <option value="">Toutes familles</option>
+                {SPORT_ORDER.map((id) => (
+                  <option key={id} value={id}>
+                    {SPORTS[id].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field field--price">
+              <span className="visually-hidden">Prix maximum</span>
+              <input
+                id="market-max"
+                type="number"
+                inputMode="numeric"
+                placeholder="Prix max"
+                value={filters.maxPrice ?? ''}
+                onChange={(e) => setFilters({ maxPrice: e.target.value ? Number(e.target.value) : null })}
+              />
+            </label>
+            <label className="toggle">
+              <input id="market-prime" type="checkbox" checked={filters.prime} onChange={(e) => setFilters({ prime: e.target.checked })} />
+              <span>Prime</span>
+            </label>
+            <label className="toggle">
+              <input id="market-icons" type="checkbox" checked={filters.icons} onChange={(e) => setFilters({ icons: e.target.checked })} />
+              <span>Icônes</span>
+            </label>
+          </div>
+        </div>
       </div>
       {accountsEnabled() && <OnlineSection filters={filters} now={now} />}
       <h2 className="market-section__title">
@@ -335,7 +414,7 @@ function BuyTab() {
           </button>
         </div>
       ) : (
-        <ul className="listings">
+        <ul className="listings listings--tiles">
           {results.slice(0, 60).map((listing) => (
             <ListingRow key={listing.id} listing={listing} now={now} />
           ))}
@@ -491,7 +570,7 @@ function WatchTab() {
     );
   }
   return (
-    <ul className="listings">
+    <ul className="listings listings--tiles">
       {watched.map((listing) => (
         <ListingRow key={listing.id} listing={listing} now={now} />
       ))}
@@ -504,25 +583,29 @@ export function MarketScreen() {
   const setTab = useUi((s) => s.setMarketTab);
   const myCount = useGame((s) => s.market.myListings.length);
   const watchCount = useGame((s) => s.watchlist.length);
+  const listingCount = useGame((s) => s.market.listings.length);
+  const onlineCount = useOnline((s) => s.active.length);
   return (
     <div className="screen">
       <header className="screen__head screen__head--art">
         <Landscape className="screen__art" scene={SCREEN_SCENES.mercato} seed="marché" />
         <SaisonHead seed="marché" />
         <div>
-          <p className="eyebrow">Bourse d’échange</p>
-          <h1>Marché</h1>
-          <p className="muted">Achète et vends tes cartes aux autres joueurs, en direct, ou aux collectionneurs du jeu.</p>
+          <p className="eyebrow">Échanges entre joueurs</p>
+          <h1>Le Marché</h1>
+          <p className="muted">
+            <b>{listingCount + onlineCount}</b> annonces actives · Taxe de vente {Math.round(MARKET_TAX * 100)} %
+          </p>
         </div>
         <div className="segmented" role="tablist" aria-label="Sections du marché">
           <button type="button" role="tab" aria-selected={tab === 'buy'} className={tab === 'buy' ? 'is-active' : ''} onClick={() => setTab('buy')}>
             Acheter
           </button>
           <button type="button" role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'is-active' : ''} onClick={() => setTab('mine')}>
-            Mes ventes{myCount ? ` (${myCount})` : ''}
+            Mes ventes{myCount > 0 && <span className="tab-count">{myCount}</span>}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'watch'} className={tab === 'watch' ? 'is-active' : ''} onClick={() => setTab('watch')}>
-            Suivies{watchCount ? ` (${watchCount})` : ''}
+            Suivies{watchCount > 0 && <span className="tab-count">{watchCount}</span>}
           </button>
         </div>
       </header>
