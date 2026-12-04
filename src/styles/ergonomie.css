@@ -1067,17 +1067,20 @@
   }
 }
 
-/* ───────────── Duel : le bouton Abandonner, bien visible ───────────── */
-.btn.btn--abandon {
-  border: 1px solid rgba(232, 134, 107, 0.7);
-  background: rgba(232, 134, 107, 0.16);
-  color: #ffb9a3;
+/* ───────────── Duel : le bouton Abandonner, rouge plein et cerclé de blanc : visible sur tous les terrains ───────────── */
+.btn.btn--abandon,
+.board__aside .btn.btn--abandon {
+  border: 2px solid #ffffff;
+  border-radius: 99px;
+  background: #c62828;
+  color: #ffffff;
   font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .btn.btn--abandon:hover:not(:disabled) {
-  background: rgba(232, 134, 107, 0.28);
-  color: #ffd6c9;
+  background: #e53935;
+  color: #ffffff;
 }
 
 /* ───────────── Pioche miracle : l'énergie en pattes du logo (à la place des feuilles) ───────────── */
@@ -1135,4 +1138,9 @@
 /* « Voir mes badges » descend jusqu'ici : sous la barre du haut, pas derrière */
 #mes-badges {
   scroll-margin-top: 84px;
+}
+
+/* ───────────── Duel : la réponse (« Oui », « 220 kg »…) au-dessus du bandeau des mesures, plus sur le nom ───────────── */
+.socle .socle__value {
+  bottom: 27%;
 }

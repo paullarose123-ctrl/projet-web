@@ -102,6 +102,7 @@ export function WinterScene({
   seed,
   moon = [0.5, 0.36],
   moonSize = 1,
+  aurora = true,
 }: {
   w: number;
   h: number;
@@ -110,6 +111,8 @@ export function WinterScene({
   moon?: [number, number];
   /** taille de la lune (1 : celle du booster et des cartes) */
   moonSize?: number;
+  /** l'aurore boréale dans le ciel (retirée du booster et du dos des cartes : trop chargée) */
+  aurora?: boolean;
 }) {
   const key = `${seed}:${w}x${h}`;
   let art = cache.get(key);
@@ -155,11 +158,13 @@ export function WinterScene({
         <path key={i} d={d} fill="#ffffff" opacity={[0.8, 0.5, 0.3][i]} />
       ))}
       {/* aurore boréale */}
-      <g filter={`url(#${id}-blur)`}>
-        {art.aurora.map((d, i) => (
-          <path key={i} d={d} fill={`url(#${id}-aurora)`} opacity={[0.75, 0.55, 0.45][i]} />
-        ))}
-      </g>
+      {aurora && (
+        <g filter={`url(#${id}-blur)`}>
+          {art.aurora.map((d, i) => (
+            <path key={i} d={d} fill={`url(#${id}-aurora)`} opacity={[0.75, 0.55, 0.45][i]} />
+          ))}
+        </g>
+      )}
       {/* pleine lune */}
       <g transform={moonSize === 1 ? undefined : `translate(${f(mx)} ${f(my)}) scale(${moonSize}) translate(${f(-mx)} ${f(-my)})`}>
         <circle cx={mx} cy={my} r={48 * k} fill={`url(#${id}-glow)`} />
