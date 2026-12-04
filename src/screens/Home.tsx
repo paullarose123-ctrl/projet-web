@@ -1,9 +1,9 @@
 import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
-import { useMemo, type CSSProperties, type PointerEvent } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { CardFace } from '../engine/types';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
 import { useUi } from '../store/ui';
-import { useNow, formatDuration, timeAgo } from '../hooks/useNow';
+import { useNow, formatDuration } from '../hooks/useNow';
 import { RARITIES, RARITY_TIERS, rarityOf } from '../engine/cards';
 import { freePackChoices } from '../engine/packs';
 import { PackArt, boosterButton } from '../components/PackArt';
@@ -25,9 +25,8 @@ import { OnlinePlayers } from '../components/OnlinePlayers';
 import { SaisonBanner, SaisonHead, useSeason } from '../components/Saison';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dailyProgress, nextMidnight } from '../engine/daily';
 
-// Ce qu'on peut décrocher : un guépard en version Prime, le roi des animaux, un orang-outan Épique (éventail fixe) ;
-// une fois la Série 2 sortie, deux de ses cartes phares encadrent le lion : le condor de Californie et le jaguar ;
-// une fois la Série 3 sortie, l'ours polaire de l'hiver en Prime au centre, entouré des vedettes du froid et du jaguar.
+// Les cartes à décrocher, en petit éventail en haut à droite du cadre des boosters : avec l'Hiver, l'ours polaire
+// Prime au centre, entouré du lion, du jaguar Prime, du guépard Prime et de l'orang-outan.
 const SHOWCASE: CardFace[] = [
   { athleteId: 'guepard', variant: 'prime' },
   { athleteId: 'lion', variant: 'base' },
@@ -42,7 +41,6 @@ const SHOWCASE_MEXIQUE: CardFace[] = [
   { athleteId: 'orang-outan', variant: 'base' },
 ];
 
-/** Avec l'Hiver : les trois séries mêlées autour de l'ours polaire Prime, en vedette au centre. */
 const SHOWCASE_HIVER: CardFace[] = [
   { athleteId: 'lion', variant: 'base' },
   { athleteId: 'mx-jaguar', variant: 'prime' },
@@ -51,59 +49,70 @@ const SHOWCASE_HIVER: CardFace[] = [
   { athleteId: 'orang-outan', variant: 'base' },
 ];
 
-function Showcase() {
+function MiniShowcase() {
   const openDetail = useUi((s) => s.openDetail);
   const cards = isReleased(3) ? SHOWCASE_HIVER : isReleased(2) ? SHOWCASE_MEXIQUE : SHOWCASE;
   return (
-    <figure className="showcase">
-      <div className={`showcase__fan${cards.length > 3 ? ' showcase__fan--five' : ''}`}>
-        {cards.map((card) => (
-          <div key={card.athleteId} className="showcase__slot">
-            <Card card={card} size="sm" tilt onClick={() => openDetail({ card })} />
+    <figure className="mini-showcase">
+      <div className="mini-showcase__fan" style={{ ['--n' as string]: cards.length } as CSSProperties}>
+        {cards.map((card, i) => (
+          <div key={card.athleteId} className="mini-showcase__slot" style={{ ['--i' as string]: i - (cards.length - 1) / 2 } as CSSProperties}>
+            <Card card={card} size="xs" style={{ ['--card-w' as string]: 'var(--mini-w)' }} onClick={() => openDetail({ card })} />
           </div>
         ))}
       </div>
-      <figcaption>À décrocher : versions Prime, légendaires et épiques</figcaption>
+      <figcaption>À décrocher</figcaption>
     </figure>
   );
 }
 
-/** Invitation à créer un compte, tant que le joueur joue en invité : tout en haut de l'accueil, en rouge, pour tous. */
+/** Combien de temps l'invitation à créer un compte reste masquée après un clic sur sa croix : un jour. */
+const INVITE_HIDE_MS = 24 * 3_600_000;
+const INVITE_KEY = 'animalcards-invite-masquee';
+
+function inviteHidden(): boolean {
+  try {
+    const at = Number(window.localStorage.getItem(INVITE_KEY) ?? 0);
+    return Date.now() - at < INVITE_HIDE_MS;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Invitation à créer un compte, tant que le joueur joue en invité : juste sous les boosters, en rouge mais sur une seule
+ * bande. La croix la masque pour la journée ; elle revient le lendemain tant que le compte n'est pas créé.
+ */
 function AccountInvite() {
   const guest = useAccount((s) => !s.session);
   const packsOpened = useGame((s) => s.stats.packsOpened);
   const setTab = useUi((s) => s.setTab);
-  if (!guest || !accountsEnabled()) return null;
+  const [hidden, setHidden] = useState(inviteHidden);
+  if (!guest || !accountsEnabled() || hidden) return null;
+  const hide = () => {
+    try {
+      window.localStorage.setItem(INVITE_KEY, String(Date.now()));
+    } catch {
+      /* rien */
+    }
+    setHidden(true);
+  };
   return (
-    <section className="panel invite invite--alert" aria-labelledby="invite-title">
+    <section className="panel invite invite--alert invite--compact" aria-labelledby="invite-title">
       <div>
-        <h2 id="invite-title">{packsOpened > 0 ? 'Tes cartes ne sont pas encore sauvegardées !' : 'Crée ton compte pour garder tes cartes !'}</h2>
-        <p className="muted">
-          {packsOpened > 0
-            ? 'Crée un compte avec un pseudo et un mot de passe : ta progression sera sauvegardée et tu la retrouveras partout.'
-            : 'Sans compte, tes cartes peuvent disparaître. Un pseudo, un mot de passe, et ta progression est sauvegardée : tu la retrouves sur n’importe quel appareil.'}
-        </p>
+        <h2 id="invite-title">{packsOpened > 0 ? 'Tes cartes ne sont pas encore sauvegardées' : 'Garde ta collection pour toujours'}</h2>
+        <p className="muted">Un pseudo et un mot de passe suffisent pour sauvegarder tes cartes sur tous tes appareils.</p>
       </div>
-      <button type="button" className="btn btn--danger" onClick={() => setTab('profil')}>
-        Créer mon compte
-      </button>
+      <div className="invite__actions">
+        <button type="button" className="btn btn--danger" onClick={() => setTab('profil')}>
+          Créer mon compte
+        </button>
+        <button type="button" className="invite__close" onClick={hide} aria-label="Masquer jusqu’à demain">
+          ×
+        </button>
+      </div>
     </section>
   );
-}
-
-/** Le booster de l'accueil s'incline en 3D vers la souris. */
-function tiltHero(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== 'mouse') return;
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width - 0.5;
-  const y = (event.clientY - rect.top) / rect.height - 0.5;
-  event.currentTarget.style.setProperty('--hx', `${(-y * 18).toFixed(2)}deg`);
-  event.currentTarget.style.setProperty('--hy', `${(x * 30).toFixed(2)}deg`);
-}
-
-function untiltHero(event: PointerEvent<HTMLElement>) {
-  event.currentTarget.style.setProperty('--hx', '0deg');
-  event.currentTarget.style.setProperty('--hy', '0deg');
 }
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -118,6 +127,18 @@ function serieContents(serie: SerieDef): string {
   if (!icons) return `${species} espèces et ${habitats} Habitats`;
   return `${species} espèces, ${habitats} Habitats et ${icons} Icônes`;
 }
+
+/** La même chose en court, pour les tuiles des séries : « 424 espèces · 26 Habitats · 25 Icônes ». */
+function serieContentsShort(serie: SerieDef): string {
+  const cards = cardsOfSerie(serie.number);
+  const species = cards.filter((a) => !a.habitat).length;
+  const habitats = cards.filter((a) => a.habitat).length;
+  const icons = cards.filter((a) => a.retired && !a.habitat).length;
+  return [`${species} espèces`, `${habitats} Habitats`, ...(icons ? [`${icons} Icônes`] : [])].join(' · ');
+}
+
+/** Une série est « Nouveau » pendant les 45 jours qui suivent sa sortie. */
+const NEW_FOR_MS = 45 * 86_400_000;
 
 /**
  * Extensions : avant la sortie d'une série, son compte à rebours ; une fois sortie, son annonce (ses boosters et une
@@ -238,6 +259,10 @@ function Countdown({ current, next, now }: { current: SerieDef; next: SerieDef; 
   );
 }
 
+/**
+ * Les boosters gratuits : le compteur en haut, puis une tuile par série sortie, chacune avec son sachet, ce qu'elle
+ * contient et son propre bouton « Ouvrir ». La réserve de boosters est commune à toutes les séries.
+ */
 function FreePackHero() {
   const season = useSeason();
   const freePacks = useGame((s) => s.freePacks);
@@ -246,120 +271,120 @@ function FreePackHero() {
   const now = useNow(1000);
   const full = freePacks >= MAX_FREE_PACKS;
   const progress = full ? 1 : 1 - Math.max(0, nextFreePackAt - now) / FREE_PACK_INTERVAL;
-  // un booster par série sortie, côte à côte ; la réserve est la même pour les deux
   const choices = freePackChoices(now);
-  const duo = choices.length > 1;
-  const trio = choices.length > 2;
   const open = (serie: number) => {
     sfx.whoosh();
     openFreePack(serie);
   };
+  const status = full
+    ? 'Stock plein : ouvre un booster pour relancer le compteur'
+    : freePacks > 0
+      ? `Prochain booster dans ${formatDuration(nextFreePackAt - now)}`
+      : 'Stock vide : un booster revient toutes les heures';
 
   return (
-    <section
-      className={`hero${season === 'halloween' ? '' : ' hero--bleu'}${duo ? ' hero--duo' : ''}${trio ? ' hero--trio' : ''}`}
-      aria-labelledby="hero-title"
-      onPointerMove={tiltHero}
-      onPointerLeave={untiltHero}
-    >
+    <section className={`hero hero--series${season === 'halloween' ? '' : ' hero--bleu'}`} aria-labelledby="hero-title">
       {/* le paysage peint ne reste qu'à Halloween ; le reste de l'année, le fond bleu des autres annonces de l'accueil */}
       {season === 'halloween' && <Landscape className="hero__art" scene={HERO_SCENE_HALLOWEEN} seed="accueil" />}
       <SaisonHead seed="accueil" pendants={false} />
-      <div className="hero__pack">
-        <div className="hero__boosters">
-          {choices.map((pack) => {
-            const serie = serieDef(pack.serie ?? 1);
-            return (
+      <div className="series-hero__head">
+        <div className="series-hero__title">
+          <p className="eyebrow">Boosters gratuits</p>
+          <h1 id="hero-title">
+            {freePacks > 0 ? (
+              <>
+                {freePacks} booster{freePacks > 1 ? 's' : ''} t’attend{freePacks > 1 ? 'ent' : ''}
+              </>
+            ) : (
+              <>Prochain booster dans {formatDuration(nextFreePackAt - now)}</>
+            )}
+          </h1>
+          <p className="hero__sub">
+            Un nouveau booster toutes les heures, jusqu’à {MAX_FREE_PACKS} d’avance. Plus une espèce est célèbre, plus sa carte est rare.
+          </p>
+        </div>
+        <MiniShowcase />
+        <div className={`series-hero__status${full ? ' is-full' : freePacks > 0 ? '' : ' is-empty'}`} role="status">
+          <span className="series-hero__dot" aria-hidden="true" />
+          <span>{status}</span>
+          <span className="hero__pips" role="img" aria-label={`${freePacks} booster${freePacks > 1 ? 's' : ''} sur ${MAX_FREE_PACKS}`}>
+            {Array.from({ length: MAX_FREE_PACKS }, (_, i) => (
+              <i
+                key={i}
+                className={i < freePacks ? 'is-full' : i === freePacks ? 'is-next' : ''}
+                style={i === freePacks ? ({ ['--fill' as string]: `${Math.round(progress * 100)}%` } as CSSProperties) : undefined}
+              />
+            ))}
+          </span>
+        </div>
+      </div>
+      <div className={`series-grid series-grid--${choices.length}`}>
+        {choices.map((pack) => {
+          const serie = serieDef(pack.serie ?? 1);
+          // « Nouveau » : la dernière série sortie, pendant ses premières semaines
+          const fresh = choices.length > 1 && serie.number === currentSerie(now).number && now - serie.release.getTime() < NEW_FOR_MS;
+          return (
+            <article key={pack.id} className={`serie-tile serie-tile--s${serie.number}`}>
               <button
-                key={pack.id}
                 type="button"
-                className={`hero__booster hero__booster--s${serie.number}`}
+                className="serie-tile__pack"
                 disabled={freePacks <= 0}
                 aria-label={`Ouvrir un booster Série ${serie.number} · ${serie.name}`}
                 onClick={() => open(serie.number)}
               >
-                <span className="hero__tilt">
-                  <PackArt tone={pack.tone} name={pack.name} title={serie.name} size={pack.size} className={freePacks > 0 ? 'is-ready' : ''} />
-                </span>
+                <PackArt tone={pack.tone} name={pack.name} title={serie.name} size={pack.size} className={freePacks > 0 ? 'is-ready' : ''} />
               </button>
-            );
-          })}
-        </div>
-        {/* les boosters en réserve : des sachets empilés derrière, et une pastille par booster dessous */}
-        {!duo && freePacks > 1 && <span className="hero__ghost hero__ghost--1" aria-hidden="true" />}
-        {!duo && freePacks > 2 && <span className="hero__ghost hero__ghost--2" aria-hidden="true" />}
-        <div className="hero__pips" role="img" aria-label={`${freePacks} booster${freePacks > 1 ? 's' : ''} sur ${MAX_FREE_PACKS}`}>
-          {Array.from({ length: MAX_FREE_PACKS }, (_, i) => (
-            <i
-              key={i}
-              className={i < freePacks ? 'is-full' : i === freePacks ? 'is-next' : ''}
-              style={i === freePacks ? ({ ['--fill' as string]: `${Math.round(progress * 100)}%` } as CSSProperties) : undefined}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="hero__text">
-        <p className="eyebrow">{duo ? `Boosters gratuits · ${trio ? 'trois' : 'deux'} séries` : `Série 1 · ${serieDef(1).name} · booster gratuit`}</p>
-        <h1 id="hero-title">
-          {freePacks > 0 ? (
-            <>
-              {freePacks} booster{freePacks > 1 ? 's' : ''} t’attend{freePacks > 1 ? 'ent' : ''}
-            </>
-          ) : (
-            <>Prochain booster dans {formatDuration(nextFreePackAt - now)}</>
-          )}
-        </h1>
-        <p className="hero__sub">
-          Un nouveau booster toutes les heures, jusqu’à {MAX_FREE_PACKS} d’avance
-          {duo ? ', à ouvrir dans la série de ton choix' : ''}. Plus une espèce est célèbre, plus sa carte est rare.
-        </p>
-        <div className="hero__timer" aria-label={full ? 'Boosters au maximum' : `Prochain booster dans ${formatDuration(nextFreePackAt - now)}`}>
-          <div className="meter">
-            <div className="meter__fill" style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
-          <span>{full ? `Tu as tes ${MAX_FREE_PACKS} boosters : ouvre-en un pour relancer le compteur` : `+1 dans ${formatDuration(nextFreePackAt - now)}`}</span>
-        </div>
-        <div className="hero__actions">
-          {choices.map((pack) => {
-            const serie = serieDef(pack.serie ?? 1);
-            return (
+              {fresh && <b className="serie-tile__new">Nouveau</b>}
+              <div className="serie-tile__text">
+                <span className="serie-tile__kicker">Série {serie.number}</span>
+                <h2>{serie.name}</h2>
+                <p>{serieContentsShort(serie)}</p>
+              </div>
               <button
-                key={pack.id}
                 type="button"
-                className={`btn btn--primary hero__open--s${serie.number} ${trio ? '' : duo ? 'btn--lg' : 'btn--xl'} ${boosterButton(pack.serie)}`}
+                className={`btn btn--primary serie-tile__open ${boosterButton(serie.number)}`}
                 disabled={freePacks <= 0}
-                aria-label={`Ouvrir un booster Série ${serie.number} · ${serie.name}`}
                 onClick={() => open(serie.number)}
               >
-                {trio ? `Série ${serie.number}` : duo ? `Ouvrir · Série ${serie.number}` : 'Ouvrir un booster'}
+                Ouvrir · Série {serie.number}
               </button>
-            );
-          })}
-        </div>
+            </article>
+          );
+        })}
       </div>
-      <Showcase />
     </section>
   );
 }
 
+/** Ta collection, en un coup d'œil : cartes découvertes, espèces et Habitats, puis une pastille par rareté. */
 function CollectionSummary() {
   const discovered = useGame((s) => s.discovered);
-  const bestPull = useGame((s) => s.stats.bestPull);
-  const collection = useGame((s) => s.collection);
-  const openDetail = useUi((s) => s.openDetail);
   const setTab = useUi((s) => s.setTab);
 
-  const perRarity = useMemo(() => {
+  const stats = useMemo(() => {
     const totals = Object.fromEntries(RARITY_TIERS.map((id) => [id, { owned: 0, total: 0 }])) as Record<string, { owned: number; total: number }>;
+    let species = 0;
+    let speciesOwned = 0;
+    let habitats = 0;
+    let habitatsOwned = 0;
     for (const athlete of releasedAthletes()) {
       const entry = totals[rarityOf(athlete).id];
+      const have = !!discovered[athlete.id];
       entry.total += 1;
-      if (discovered[athlete.id]) entry.owned += 1;
+      if (have) entry.owned += 1;
+      if (athlete.habitat) {
+        habitats += 1;
+        if (have) habitatsOwned += 1;
+      } else {
+        species += 1;
+        if (have) speciesOwned += 1;
+      }
     }
-    return totals;
+    return { totals, species, speciesOwned, habitats, habitatsOwned };
   }, [discovered]);
 
-  const owned = Object.keys(discovered).length;
+  const owned = stats.speciesOwned + stats.habitatsOwned;
+  const total = stats.species + stats.habitats;
   return (
     <section className="panel summary cv" aria-labelledby="summary-title">
       <div className="summary__head">
@@ -368,42 +393,58 @@ function CollectionSummary() {
           Voir l’album
         </button>
       </div>
-      <div className="summary__body">
-        {bestPull ? (
-          <div className="summary__best">
-            <Card card={bestPull} size="sm" onClick={() => openDetail({ card: bestPull })} />
-            <span className="summary__best-label">Meilleure trouvaille</span>
-          </div>
-        ) : (
-          <p className="muted">Ouvre ton premier booster pour commencer ta collection.</p>
-        )}
-        <div className="summary__stats">
-          <div className="bigstat">
-            <b>
-              {owned}
-              <small> / {releasedAthletes().length}</small>
-            </b>
-            <span>espèces découvertes · {collection.length} cartes</span>
-          </div>
-          <ul className="rarity-list">
-            {RARITY_TIERS.slice()
-              .reverse()
-              .map((id) => (
-                <li key={id} className={`rarity-row rarity-row--${id}`}>
-                  <span className="rarity-dot" />
-                  <span className="rarity-row__name">{RARITIES[id].name}</span>
-                  <span className="rarity-row__count">
-                    {perRarity[id].owned}/{perRarity[id].total}
-                  </span>
-                  <span className="meter meter--thin">
-                    <span className="meter__fill" style={{ width: `${(perRarity[id].owned / perRarity[id].total) * 100}%` }} />
-                  </span>
-                </li>
-              ))}
-          </ul>
-        </div>
+      <div className="summary__box">
+        <p className="summary__big">
+          <b>{owned}</b> / {total} cartes découvertes
+        </p>
+        <p className="summary__detail">
+          <b>{stats.speciesOwned}</b> / {stats.species} espèces · <b>{stats.habitatsOwned}</b> / {stats.habitats} habitats
+        </p>
+        <span className="meter meter--thin">
+          <span className="meter__fill" style={{ width: `${(owned / Math.max(1, total)) * 100}%` }} />
+        </span>
       </div>
+      <ul className="summary__rarities">
+        {RARITY_TIERS.slice()
+          .reverse()
+          .map((id) => (
+            <li key={id} className={`rarity-row--${id}`}>
+              <span className="rarity-dot" />
+              <span className="summary__rarity-name">{RARITIES[id].name}</span>
+              <span className="summary__rarity-count">
+                {stats.totals[id].owned}/{stats.totals[id].total}
+              </span>
+            </li>
+          ))}
+      </ul>
     </section>
+  );
+}
+
+/** Une ligne d'objectif : son titre, sa barre, sa progression et sa récompense (ou le bouton pour la récupérer). */
+function ObjectiveRow({ title, done, total, reward, claimed, onClaim }: { title: string; done: number; total: number; reward: number; claimed?: boolean; onClaim: () => void }) {
+  const complete = done >= total;
+  return (
+    <li className={`objective${complete ? ' is-complete' : ''}${claimed ? ' is-claimed' : ''}`}>
+      <div className="objective__text">
+        <span>{title}</span>
+        <span className="meter meter--thin">
+          <span className="meter__fill" style={{ width: `${Math.min(1, done / total) * 100}%` }} />
+        </span>
+      </div>
+      <span className="objective__progress">
+        {Math.min(done, total)}/{total}
+      </span>
+      {claimed ? (
+        <span className="objective__reward objective__reward--done">Récupéré</span>
+      ) : complete ? (
+        <button type="button" className="btn btn--gold btn--sm" onClick={onClaim}>
+          Récupérer <Balles value={reward} />
+        </button>
+      ) : (
+        <Balles value={reward} className="objective__reward" />
+      )}
+    </li>
   );
 }
 
@@ -419,121 +460,79 @@ function DailyObjectives() {
   const daily = dailyFor(stored, now);
   const list = dailyObjectives(daily.day, isReleased(2, now), isReleased(3, now));
   const allClaimed = list.every((o) => daily.claimed.includes(o.id));
+  const claimedCount = list.filter((o) => daily.claimed.includes(o.id)).length;
   return (
-    <section className="panel daily cv" aria-labelledby="daily-title">
-      <div className="daily__head">
-        <h2 id="daily-title">Objectifs du jour</h2>
-        <span className="daily__timer">Nouveaux défis dans {formatDuration(nextMidnight(now) - now)}</span>
-      </div>
-      <ul className="objectives">
-        {list.map((objective) => {
-          const [done, total] = dailyProgress(objective, daily);
-          const complete = done >= total;
-          const claimed = daily.claimed.includes(objective.id);
-          return (
-            <li key={objective.id} className={`objective${complete ? ' is-complete' : ''}${claimed ? ' is-claimed' : ''}`}>
-              <div className="objective__text">
-                <span>{objective.title}</span>
-                <span className="meter meter--thin">
-                  <span className="meter__fill" style={{ width: `${(done / total) * 100}%` }} />
-                </span>
-              </div>
-              <span className="objective__progress">
-                {done}/{total}
-              </span>
-              {claimed ? (
-                <span className="objective__reward objective__reward--done">Récupéré</span>
-              ) : complete ? (
-                <button type="button" className="btn btn--gold btn--sm" onClick={() => claim(objective.id)}>
-                  Récupérer <Balles value={objective.reward} />
-                </button>
-              ) : (
-                <Balles value={objective.reward} className="objective__reward" />
-              )}
-            </li>
-          );
-        })}
-      </ul>
+    <>
       <div className={`daily__bonus${daily.bonus ? ' is-claimed' : ''}`}>
-        <span>{daily.bonus ? 'Bonus du jour récupéré, à demain !' : 'Les trois objectifs réussis : bonus du jour'}</span>
+        <span>{daily.bonus ? 'Bonus du jour récupéré, à demain !' : `Les ${list.length} objectifs réussis : bonus du jour`}</span>
         {!daily.bonus &&
           (allClaimed ? (
             <button type="button" className="btn btn--gold btn--sm" onClick={claimBonus}>
               Bonus <Balles value={DAILY_BONUS} />
             </button>
           ) : (
-            <Balles value={DAILY_BONUS} className="objective__reward" />
+            <span className="daily__bonus-side">
+              <Balles value={DAILY_BONUS} className="objective__reward" />
+              <small>
+                {claimedCount}/{list.length}
+              </small>
+            </span>
           ))}
       </div>
-    </section>
-  );
-}
-
-function Objectives() {
-  const state = useGame();
-  const claim = useGame((s) => s.claimObjective);
-  const list = OBJECTIVES.filter((o) => !state.claimed.includes(o.id)).slice(0, 5);
-  return (
-    <section className="panel cv" aria-labelledby="obj-title">
-      <h2 id="obj-title">Objectifs</h2>
-      {list.length === 0 && <p className="muted">Tous les objectifs sont remplis. Chapeau.</p>}
       <ul className="objectives">
         {list.map((objective) => {
-          const [done, total] = objective.progress(state);
-          const complete = done >= total;
+          const [done, total] = dailyProgress(objective, daily);
           return (
-            <li key={objective.id} className={`objective${complete ? ' is-complete' : ''}`}>
-              <div className="objective__text">
-                <span>{objective.title}</span>
-                <span className="meter meter--thin">
-                  <span className="meter__fill" style={{ width: `${(done / total) * 100}%` }} />
-                </span>
-              </div>
-              <span className="objective__progress">
-                {done}/{total}
-              </span>
-              {complete ? (
-                <button type="button" className="btn btn--gold btn--sm" onClick={() => claim(objective.id)}>
-                  Récupérer <Balles value={objective.reward} />
-                </button>
-              ) : (
-                <Balles value={objective.reward} className="objective__reward" />
-              )}
-            </li>
+            <ObjectiveRow
+              key={objective.id}
+              title={objective.title}
+              done={done}
+              total={total}
+              reward={objective.reward}
+              claimed={daily.claimed.includes(objective.id)}
+              onClaim={() => claim(objective.id)}
+            />
           );
         })}
       </ul>
-    </section>
+    </>
   );
 }
 
-function MarketNewsPanel() {
-  const news = useGame((s) => s.market.news);
-  const setTab = useUi((s) => s.setTab);
-  const now = useNow(15_000);
+function GeneralObjectives() {
+  const state = useGame();
+  const claim = useGame((s) => s.claimObjective);
+  const list = OBJECTIVES.filter((o) => !state.claimed.includes(o.id)).slice(0, 5);
+  if (list.length === 0) return <p className="muted">Tous les objectifs sont remplis. Chapeau.</p>;
   return (
-    <section className="panel cv" aria-labelledby="news-title">
-      <div className="summary__head">
-        <h2 id="news-title">Actu du marché</h2>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setTab('mercato')}>
-          Ouvrir le marché
-        </button>
+    <ul className="objectives">
+      {list.map((objective) => {
+        const [done, total] = objective.progress(state);
+        return <ObjectiveRow key={objective.id} title={objective.title} done={done} total={total} reward={objective.reward} onClaim={() => claim(objective.id)} />;
+      })}
+    </ul>
+  );
+}
+
+/** Les objectifs du jour et les objectifs généraux, dans un seul cadre à deux onglets. */
+function Objectives() {
+  const [view, setView] = useState<'jour' | 'general'>('jour');
+  const now = useNow(1000);
+  const generalReady = useGame((s) => OBJECTIVES.some((o) => !s.claimed.includes(o.id) && o.progress(s)[0] >= o.progress(s)[1]));
+  return (
+    <section className="panel objectives-panel cv" aria-labelledby="obj-title">
+      <div className="objectives-panel__head">
+        <h2 id="obj-title">Objectifs</h2>
+        <div className="segmented segmented--sm" role="tablist" aria-label="Objectifs">
+          <button type="button" role="tab" aria-selected={view === 'jour'} className={view === 'jour' ? 'is-active' : ''} onClick={() => setView('jour')}>
+            Du jour · {formatDuration(nextMidnight(now) - now)}
+          </button>
+          <button type="button" role="tab" aria-selected={view === 'general'} className={view === 'general' ? 'is-active' : ''} onClick={() => setView('general')}>
+            Généraux{generalReady && <i className="tab-dot" aria-label="(une récompense à récupérer)" />}
+          </button>
+        </div>
       </div>
-      {news.length === 0 ? (
-        <p className="muted">Le marché s’éveille. Les premières tendances arrivent dans quelques minutes.</p>
-      ) : (
-        <ul className="news">
-          {news.slice(0, 5).map((item) => (
-            <li key={item.id} className={item.factor >= 1 ? 'is-up' : 'is-down'}>
-              <span className="news__arrow" aria-hidden="true">
-                {item.factor >= 1 ? '▲' : '▼'}
-              </span>
-              <span className="news__text">{item.text}</span>
-              <time className="news__time">{timeAgo(item.at, now)}</time>
-            </li>
-          ))}
-        </ul>
-      )}
+      {view === 'jour' ? <DailyObjectives /> : <GeneralObjectives />}
     </section>
   );
 }
@@ -558,24 +557,23 @@ function RecentPulls() {
 export function HomeScreen() {
   return (
     <div className="screen screen--home">
-      {/* sans compte : l'invitation à créer un compte passe avant tout le reste, en rouge */}
-      <AccountInvite />
       <FreePackHero />
+      {/* juste après les boosters : les objectifs et le résumé de la collection */}
+      <div className="grid-2 grid-2--even">
+        <Objectives />
+        <CollectionSummary />
+      </div>
+      {/* sans compte : l'invitation à créer un compte (masquable pour la journée) */}
+      <AccountInvite />
       {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
       <AnimeesAnnonce look="eventail" />
-      {/* du 1er au 24 décembre, le calendrier de l'Avent juste sous les boosters gratuits */}
+      {/* du 1er au 24 décembre, le calendrier de l'Avent */}
       <AdventCalendar />
       <PiocheMiracle />
       <SaisonBanner />
-      <OnlinePlayers />
       <ExpansionBanner />
-      <DailyObjectives />
-      <div className="grid-2">
-        <CollectionSummary />
-        <Objectives />
-      </div>
+      <OnlinePlayers />
       <RecentPulls />
-      <MarketNewsPanel />
       <p className="footnote">
         Mesures, populations et anecdotes réelles (estimations arrondies). {releasedAthletes().filter((a) => !a.habitat).length} espèces, dont{' '}
         {releasedAthletes().filter((a) => a.retired).length} Icônes (espèces disparues), et {releasedAthletes().filter((a) => a.habitat).length} cartes Habitat. Photos libres de Wikimedia Commons, iNaturalist, Unsplash et Pixabay, auteurs crédités dans la fiche de chaque carte ; pour une Icône sans photo d’elle-même, un animal vivant de la même espèce.

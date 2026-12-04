@@ -19,7 +19,11 @@ export interface MarketFilters {
   prime: boolean;
   icons: boolean;
   maxPrice: number | null;
-  sort: 'ending' | 'price-asc' | 'price-desc' | 'number';
+  /** seulement les espèces pas encore découvertes */
+  missing: boolean;
+  /** 0 : toutes les séries */
+  serie: number;
+  sort: 'ending' | 'deal' | 'price-asc' | 'price-desc' | 'number';
 }
 
 interface UiState {
@@ -47,7 +51,7 @@ function tabFromHash(): Tab {
   }
 }
 
-export const DEFAULT_FILTERS: MarketFilters = { query: '', sport: '', rarity: '', prime: false, icons: false, maxPrice: null, sort: 'ending' };
+export const DEFAULT_FILTERS: MarketFilters = { query: '', sport: '', rarity: '', prime: false, icons: false, maxPrice: null, missing: false, serie: 0, sort: 'ending' };
 
 export const useUi = create<UiState>()((set) => ({
   tab: tabFromHash(),

@@ -155,7 +155,7 @@ function SeasonInfo({ division }: { division: number }) {
   );
 }
 
-function TeamBuilder() {
+function TeamBuilder({ view }: { view: 'arene' | 'ligue' | 'regles' }) {
   const collection = useGame((s) => s.collection);
   const team = useGame((s) => s.team);
   const setTeamSlot = useGame((s) => s.setTeamSlot);
@@ -169,13 +169,17 @@ function TeamBuilder() {
   const openDetail = useUi((s) => s.openDetail);
   const [picking, setPicking] = useState(false);
   const ladder = useRef<HTMLOListElement>(null);
+  const launch = () => {
+    sfx.whoosh();
+    startMatch();
+  };
 
   // sur un petit écran, l'échelle défile : on la centre sur le blason de la division actuelle
   useEffect(() => {
     const list = ladder.current;
     const current = list?.querySelector<HTMLElement>('.is-current');
     if (list && current) list.scrollLeft = current.offsetLeft - list.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
-  }, [division]);
+  }, [division, view]);
 
   const slots: Array<OwnedCard | null> = Array.from({ length: TEAM_SIZE }, (_, i) => {
     const card = collection.find((c) => c.uid === team[i]);
@@ -183,8 +187,10 @@ function TeamBuilder() {
   });
   const filled = slots.filter((s): s is OwnedCard => !!s);
 
+  const missingCount = TEAM_SIZE - filled.length;
   return (
     <>
+      {view === 'ligue' && (
       <section className={`panel division division--${divisionInfo(division).tier}`}>
         <div className="division__emblem" aria-hidden="true">
           <DivisionBadge number={division} state="current" className="division__badge" />
@@ -250,10 +256,29 @@ function TeamBuilder() {
           ))}
         </ol>
       </section>
+      )}
 
+      {view === 'arene' && (
+      <div className="arena">
+      <div className="arena__main">
+      <section className="panel arena__launch">
+        <div>
+          <h2>Prêt pour l’arène ?</h2>
+          <p className="muted small">
+            Division {divisionName(division)} · victoire <Balles value={rewardFor('win', division)} />, nul <Balles value={rewardFor('draw', division)} />
+          </p>
+        </div>
+        <button type="button" className="btn btn--primary btn--lg" disabled={missingCount > 0} onClick={launch}>
+          {missingCount > 0 ? `Choisis ${missingCount} anima${missingCount > 1 ? 'ux' : 'l'} de plus` : 'Lancer le duel'}
+        </button>
+      </section>
       <section className="panel">
         <div className="summary__head">
-          <h2>Mon équipe</h2>
+          <h2>
+            Mon équipe <small className="muted">
+              {filled.length}/{TEAM_SIZE}
+            </small>
+          </h2>
           <div className="btn-row">
             <button type="button" className="btn btn--ghost btn--sm" onClick={clearTeam} disabled={!filled.length}>
               Vider l’équipe
@@ -294,23 +319,62 @@ function TeamBuilder() {
             </div>
           ))}
         </div>
-        <button
-          type="button"
-          className="btn btn--primary btn--xl"
-          disabled={filled.length < TEAM_SIZE}
-          onClick={() => {
-            sfx.whoosh();
-            startMatch();
-          }}
-        >
-          {filled.length < TEAM_SIZE ? `Choisis ${TEAM_SIZE - filled.length} anima${TEAM_SIZE - filled.length > 1 ? 'ux' : 'l'} de plus` : 'Lancer le duel'}
-        </button>
       </section>
+      </div>
+      <aside className="arena__side">
+        <section className="panel arena__league">
+          <p className="eyebrow">Ta ligue</p>
+          <div className="arena__league-head">
+            <DivisionBadge number={division} state="current" className="arena__badge" />
+            <div>
+              <b>Division {divisionName(division)}</b>
+              <span className="muted small">
+                Rang {DIVISION_COUNT + 1 - division}/{DIVISION_COUNT}
+              </span>
+            </div>
+          </div>
+          {division > TOP_DIVISION ? (
+            <>
+              <span className="small">
+                {points}/{pointsToPromote(division)} points pour monter
+              </span>
+              <span className="meter meter--thin">
+                <span className="meter__fill" style={{ width: `${(points / pointsToPromote(division)) * 100}%` }} />
+              </span>
+            </>
+          ) : (
+            <span className="small">
+              Au sommet : <b>{points} étoile{points > 1 ? 's' : ''}</b>
+            </span>
+          )}
+          {winStreak > 0 && (
+            <span className="small arena__streak">
+              Série de {winStreak} victoire{winStreak > 1 ? 's' : ''}
+              {winStreak >= STREAK_FROM ? ' : +25 % de graines' : ''}
+            </span>
+          )}
+        </section>
+        <section className="panel arena__memo">
+          <h2>Rappel</h2>
+          <ul>
+            <li>
+              <b>{ROUNDS} manches</b>, une question tirée au sort à chaque fois : un record ou une question oui/non.
+            </li>
+            <li>
+              <b>Mesures cachées</b> : tu choisis l’animal à envoyer avec ta culture générale.
+            </li>
+            <li>
+              <b>Chaque animal joue une fois</b>. Pour une question oui/non, oui bat non.
+            </li>
+          </ul>
+        </section>
+      </aside>
+      </div>
+      )}
 
-      <details className="panel rules">
-        <summary>
-          <h2>Règles du duel de records</h2>
-        </summary>
+      {view === 'regles' && (
+      <section className="panel rules">
+        <h2>Règles du duel de records</h2>
         <p>
           Un duel se joue en {ROUNDS} manches. Chaque manche est une question tirée au sort, découverte au moment de la jouer : un record (le plus lourd, le
           plus menacé…) ou une question oui/non (« Pond des œufs ? », « Sait voler ? », « Plus lourd qu’un humain ? »). Les {RECORD_ORDER.length} questions sont rangées en{' '}
@@ -327,7 +391,8 @@ function TeamBuilder() {
             </li>
           ))}
         </ul>
-      </details>
+      </section>
+      )}
 
       {picking && (
         <Picker
@@ -518,6 +583,10 @@ function DuelView({ match }: { match: DuelState }) {
 
 export function MatchScreen() {
   const match = useGame((s) => s.match);
+  const division = useGame((s) => s.division);
+  const points = useGame((s) => s.divisionPoints);
+  const winStreak = useGame((s) => s.winStreak);
+  const [view, setView] = useState<'arene' | 'ligue' | 'regles'>('arene');
   return (
     <div className="screen">
       {/* pendant un duel, le terrain prend toute la place */}
@@ -526,13 +595,36 @@ export function MatchScreen() {
         <Landscape className="screen__art" scene={SCREEN_SCENES.matchs} seed="arène" />
         <SaisonHead seed="arène" />
         <div>
-          <p className="eyebrow">Duel de records</p>
-          <h1>Composer mon équipe</h1>
-          <p className="muted">5 animaux, 5 questions : le plus lourd, le plus petit, vient d’Afrique… Les mesures sont cachées : c’est ta culture générale qui compte.</p>
+          <p className="eyebrow">Arène · {ROUNDS} manches</p>
+          <h1>Duel de records</h1>
+          <p className="muted">Affronte un joueur en {ROUNDS} manches : à chaque question, envoie le bon animal. Les mesures sont cachées.</p>
+          <p className="duel-pills">
+            <span>
+              Division {shortDivisionName(division)} · {points} pt{points > 1 ? 's' : ''}
+            </span>
+            {winStreak > 0 && (
+              <span className="is-hot">
+                {winStreak} victoire{winStreak > 1 ? 's' : ''} d’affilée
+              </span>
+            )}
+          </p>
+        </div>
+        <div className="segmented" role="tablist" aria-label="Sections du duel">
+          {(
+            [
+              ['arene', 'Arène'],
+              ['ligue', 'Ligue & saison'],
+              ['regles', 'Règles'],
+            ] as const
+          ).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={view === id} className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>
+              {label}
+            </button>
+          ))}
         </div>
       </header>
       )}
-      {match ? <DuelView key={match.id} match={match} /> : <TeamBuilder />}
+      {match ? <DuelView key={match.id} match={match} /> : <TeamBuilder view={view} />}
     </div>
   );
 }

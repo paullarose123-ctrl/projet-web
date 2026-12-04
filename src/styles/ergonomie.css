@@ -1,0 +1,1095 @@
+/* Refonte ergonomique (maquette de décembre 2026) : un accueil qui va droit aux boosters, une tuile et un bouton par
+   série, les objectifs du jour et généraux dans un seul cadre à onglets, un résumé de collection compact ; et une
+   collection avec sa progression, des filtres en pastilles et une barre de recherche qui reste à portée de main. */
+
+/* ───────────── Accueil : les boosters gratuits par série ───────────── */
+.hero.hero--series {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.series-hero__head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title show'
+    'status show';
+  align-items: end;
+  gap: 12px 20px;
+}
+
+.series-hero__head .series-hero__title {
+  grid-area: title;
+}
+
+.series-hero__head .series-hero__status {
+  grid-area: status;
+  justify-self: start;
+}
+
+/* les cartes à décrocher : un petit éventail de cinq, en haut à droite */
+.mini-showcase {
+  grid-area: show;
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.mini-showcase__fan {
+  display: flex;
+  padding: 6px 4px 14px;
+}
+
+.mini-showcase__slot {
+  --mini-w: 66px;
+  position: relative;
+  transform: rotate(calc(var(--i) * 8deg)) translateY(calc(var(--i) * var(--i) * 5px));
+  transition: transform 0.25s ease;
+}
+
+.mini-showcase__slot + .mini-showcase__slot {
+  margin-left: -28px;
+}
+
+.mini-showcase__slot:nth-child(3) {
+  z-index: 2;
+}
+
+.mini-showcase__slot:nth-child(2),
+.mini-showcase__slot:nth-child(4) {
+  z-index: 1;
+}
+
+.mini-showcase__slot:hover {
+  z-index: 3;
+  transform: translateY(-6px) scale(1.08);
+}
+
+.mini-showcase figcaption {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+@media (max-width: 759px) {
+  .series-hero__head {
+    grid-template-areas:
+      'title show'
+      'status status';
+    gap: 12px 8px;
+  }
+
+  .mini-showcase__slot {
+    --mini-w: 40px;
+  }
+
+  .mini-showcase__slot + .mini-showcase__slot {
+    margin-left: -22px;
+  }
+
+  .mini-showcase__fan {
+    padding: 2px 0 14px;
+  }
+
+  .mini-showcase figcaption {
+    font-size: 0.65rem;
+  }
+}
+
+.series-hero__title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hero.hero--series h1 {
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+}
+
+.series-hero__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 236, 0.14);
+  background: rgba(255, 248, 236, 0.05);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.series-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #86bccb;
+  box-shadow: 0 0 8px #86bccb;
+}
+
+.series-hero__status.is-full .series-hero__dot {
+  background: #8fd47e;
+  box-shadow: 0 0 8px #8fd47e;
+}
+
+.series-hero__status.is-empty .series-hero__dot {
+  background: var(--honey);
+  box-shadow: 0 0 8px var(--honey);
+}
+
+.series-hero__status .hero__pips {
+  margin: 0;
+}
+
+.series-hero__status .hero__pips i {
+  width: 14px;
+}
+
+.series-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 760px) {
+  .series-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .series-grid--3,
+  .series-grid--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.serie-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 14px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 248, 236, 0.12);
+  background: rgba(255, 248, 236, 0.04);
+  text-align: center;
+}
+
+/* le sachet en grand : c'est lui qu'on vient ouvrir */
+.serie-tile__pack {
+  width: min(150px, 70%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.serie-tile__pack:hover:not(:disabled) {
+  transform: translateY(-4px) rotate(-2deg);
+}
+
+.serie-tile__pack:disabled {
+  cursor: default;
+  filter: saturate(0.6) brightness(0.8);
+}
+
+.serie-tile__text {
+  min-width: 0;
+}
+
+.serie-tile__kicker {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.serie-tile__new {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 212, 126, 0.45);
+  background: rgba(143, 212, 126, 0.12);
+  color: #b6e8a8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.serie-tile h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.serie-tile p {
+  margin: 2px 0 0;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.serie-tile__open {
+  width: 100%;
+}
+
+/* sur téléphone : le sachet à gauche, assez grand ; le texte et le bouton à sa droite */
+@media (max-width: 759px) {
+  .serie-tile {
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'pack text'
+      'pack open';
+    justify-items: stretch;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 12px;
+    text-align: left;
+  }
+
+  .serie-tile__pack {
+    grid-area: pack;
+    width: 96px;
+  }
+
+  .serie-tile__text {
+    grid-area: text;
+    align-self: end;
+  }
+
+  .serie-tile__open {
+    grid-area: open;
+    align-self: start;
+    min-height: 40px;
+    font-size: 0.95rem;
+  }
+
+  .series-hero__status {
+    border-radius: 14px;
+  }
+}
+
+/* ───────────── Accueil : calendrier de l'Avent, version simple ───────────── */
+.avent-simple__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.avent-simple__head h2 {
+  margin: 0 0 2px;
+}
+
+.avent-simple__head p {
+  margin: 0;
+}
+
+.avent-simple__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 759px) {
+  .avent-simple__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.avent-simple__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avent-simple__title svg {
+  width: 22px;
+  height: 22px;
+  fill: #f3dc9a;
+  filter: drop-shadow(0 0 6px rgba(243, 220, 154, 0.5));
+}
+
+/* chaque case est un petit paquet cadeau : papier bleu nuit, ruban doré en croix, numéro au centre */
+.avent-case {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 12px;
+  border: 1px solid rgba(188, 226, 247, 0.16);
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(0deg, transparent calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(160deg, #1d3a5c, #12233a 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 10px rgba(3, 10, 20, 0.35);
+  color: #eaf4ff;
+  font-family: var(--font-card);
+  font-weight: 700;
+  font-size: clamp(0.85rem, 27cqw, 1.45rem);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* le numéro posé sur le nœud du ruban */
+.avent-case b {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 60cqw;
+  height: 60cqw;
+  border-radius: 50%;
+  font-size: 24cqw;
+  background: #12233a;
+  box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.35);
+  line-height: 1;
+}
+
+.avent-case:disabled {
+  cursor: default;
+}
+
+.avent-case--later {
+  opacity: 0.7;
+}
+
+.avent-case--missed {
+  opacity: 0.32;
+  filter: grayscale(0.6);
+}
+
+/* ouverte : le papier est défait, le cadeau apparaît, la date reste en petit */
+.avent-case--open {
+  border-color: rgba(169, 207, 126, 0.4);
+  background: radial-gradient(circle at 50% 40%, rgba(169, 207, 126, 0.22), rgba(169, 207, 126, 0.05) 70%), #13241f;
+}
+
+.avent-case .nichoir__gift {
+  width: 50cqw;
+  height: 50cqw;
+}
+
+.avent-case .nichoir__gift--card {
+  width: 36cqw;
+  height: 50cqw;
+}
+
+.avent-case__day {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  color: var(--accent-text);
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+/* la case du jour : ruban et numéro dorés, une lueur qui respire doucement */
+.avent-case--today {
+  border-color: #f3dc9a;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 3px), #f3dc9a calc(50% - 3px), #f3dc9a calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(0deg, transparent calc(50% - 3px), #f3dc9a calc(50% - 3px), #f3dc9a calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(160deg, #c2415a, #8e2238 75%);
+  cursor: pointer;
+  animation: avent-glow 2.4s ease-in-out infinite;
+}
+
+.avent-case--today b {
+  background: #fff3c4;
+  color: #8e2238;
+  box-shadow: 0 0 0 2px #f3dc9a, 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.avent-case--today:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.avent-case__today {
+  position: absolute;
+  bottom: 3px;
+  inset-inline: 0;
+  z-index: 1;
+  color: #fff3c4;
+  font-family: var(--font-body);
+  font-size: clamp(0.5rem, 13cqw, 0.66rem);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes avent-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.3), 0 0 12px rgba(243, 220, 154, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.55), 0 0 22px rgba(243, 220, 154, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avent-case--today {
+    animation: none;
+  }
+}
+
+/* le 24 : une grande étoile dorée derrière le numéro */
+.avent-case__star {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  fill: rgba(243, 220, 154, 0.85);
+  filter: drop-shadow(0 0 6px rgba(243, 220, 154, 0.5));
+}
+
+.avent-case--eve b {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  color: #3a2a06;
+  font-size: 0.8em;
+}
+
+/* ───────────── Accueil : invitation à créer un compte, compacte et masquable ───────────── */
+.invite--compact {
+  padding: 14px 16px;
+}
+
+.invite--compact h2 {
+  font-size: 1.15rem;
+}
+
+.invite--compact p {
+  font-size: 0.9rem;
+}
+
+.invite__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invite__close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.invite__close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ───────────── Accueil : objectifs à onglets ───────────── */
+.grid-2--even {
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .grid-2--even {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.objectives-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.objectives-panel__head h2 {
+  margin: 0;
+}
+
+.segmented--sm button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+.tab-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--honey);
+  vertical-align: middle;
+}
+
+.objectives-panel .daily__bonus {
+  margin: 0 0 12px;
+}
+
+.daily__bonus-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily__bonus-side small {
+  color: var(--accent-text);
+  font-size: 0.85rem;
+}
+
+/* ───────────── Accueil : résumé de collection ───────────── */
+.summary__box {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 248, 236, 0.03);
+}
+
+.summary__big {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.summary__big b {
+  margin-right: 4px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.summary__detail {
+  margin: 0 0 6px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.summary__detail b {
+  color: var(--text);
+}
+
+.summary__rarities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary__rarities li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  font-size: 0.82rem;
+}
+
+.summary__rarity-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.summary__rarity-count {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────── Collection : progression, pastilles de filtres, barre de recherche ───────────── */
+.coll-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 560px;
+}
+
+.coll-progress__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.coll-progress__line b {
+  margin-right: 4px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.coll-progress__pct {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--honey) 22%, transparent);
+  color: #f3dc9a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.chip-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: var(--font-data);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip-filter small {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-filter:hover {
+  color: var(--text);
+}
+
+.chip-filter.is-active {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.chip-filter.is-active small {
+  color: var(--bg-4);
+}
+
+/* la recherche et les filtres restent collés sous la barre du haut pendant qu'on fait défiler les cartes */
+.filters.filters--sticky {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 58px);
+  z-index: 20;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(14, 23, 18, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dupes-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+}
+
+.dupes-panel h2 {
+  margin: 0 0 4px;
+}
+
+.dupes-panel p {
+  margin: 0;
+}
+
+.dupes-panel__value {
+  color: #f3dc9a;
+  font-weight: 700;
+}
+
+.album-own {
+  margin: 0 0 12px;
+}
+
+/* une carte pas encore découverte s'ouvre aussi : sa fiche dit comment l'obtenir */
+.card-cell--missing {
+  cursor: pointer;
+}
+
+.detail__missing-actions {
+  margin: 0 0 14px;
+}
+
+.detail__missing {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-2);
+  color: var(--text-dim);
+}
+
+/* sur téléphone : les pastilles défilent sur une ligne au lieu de s'empiler */
+@media (max-width: 759px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -4px;
+    padding: 0 4px 2px;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-phone {
+    display: none;
+  }
+
+  .filters.filters--sticky {
+    top: calc(env(safe-area-inset-top, 0px) + 54px);
+  }
+}
+
+/* ───────────── Marché : filtres sur deux lignes, annonces en tuiles ───────────── */
+.filters.filters--market {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  margin-bottom: 16px;
+}
+
+.filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.filters__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips--inline {
+  margin: 0;
+}
+
+.field--price input {
+  width: 110px;
+}
+
+.listings.listings--tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+}
+
+.listings--tiles .listing.listing--tile {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 14px;
+  padding: 14px;
+}
+
+.listing--tile .listing__name {
+  font-size: 1.02rem;
+}
+
+.listing--tile .listing__meta {
+  font-size: 0.8rem;
+}
+
+.listing__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.listing__tags .new-tag {
+  margin-left: 0;
+}
+
+.listing__seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.listing__seller .listing__time {
+  font-size: 0.85rem;
+}
+
+.listing__foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.listing__price {
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: #f3dc9a;
+}
+
+.listing__price small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+}
+
+.listing--tile .listing__actions {
+  grid-column: auto;
+}
+
+.own-tag,
+.price-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.price-tag--good {
+  border-color: rgba(143, 212, 126, 0.4);
+  background: rgba(143, 212, 126, 0.1);
+  color: var(--good);
+}
+
+.price-tag--bad {
+  border-color: rgba(232, 134, 107, 0.4);
+  background: rgba(232, 134, 107, 0.1);
+  color: var(--bad);
+}
+
+.filters--market .field--grow {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.filters--market .chips--inline {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 759px) {
+  .filters--market .chips--inline,
+  .filters--market .filters__more {
+    flex: 1 1 100%;
+  }
+
+  .filters--market .filters__more .field {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+
+  .filters--market .filters__more select,
+  .filters--market .filters__more input {
+    width: 100%;
+  }
+}
+
+/* ───────────── Duel : arène en deux colonnes, ligue et règles dans leurs onglets ───────────── */
+.duel-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.duel-pills span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(14, 23, 18, 0.5);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.duel-pills .is-hot {
+  border-color: rgba(255, 169, 90, 0.45);
+  color: #ffc58f;
+}
+
+.arena {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .arena {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+.arena__main,
+.arena__side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.arena__launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.arena__launch h2 {
+  margin: 0 0 4px;
+}
+
+.arena__launch p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.arena__league {
+  display: grid;
+  gap: 8px;
+}
+
+.arena__league .eyebrow {
+  margin: 0;
+}
+
+.arena__league-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arena__league-head > div {
+  display: grid;
+}
+
+.arena__badge {
+  width: 52px;
+  height: 52px;
+}
+
+.arena__streak {
+  color: #ffc58f;
+  font-weight: 700;
+}
+
+.arena__memo h2 {
+  margin: 0 0 8px;
+}
+
+.arena__memo ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.arena__memo b {
+  color: var(--text);
+}
+
+.arena__main .summary__head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arena__main .summary__head .btn-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 759px) {
+  .arena__main .summary__head .btn-row {
+    flex: 1 1 100%;
+  }
+
+  .arena__main .summary__head .btn-row .btn {
+    flex: 1 1 auto;
+    min-width: max-content;
+  }
+}
