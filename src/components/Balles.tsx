@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import { PawShape } from './Logo';
 
 // La monnaie du jeu : les « crédits » (le composant garde son nom d'AthletiCards).
-// Une pièce couleur miel frappée d'une empreinte de patte.
+// Une pièce couleur miel frappée de la patte du logo.
 export function BallIcon({ className = '' }: { className?: string }) {
   return (
     <svg className={`ball-icon ${className}`} viewBox="0 0 20 20" aria-hidden="true">
       <circle cx={10} cy={10} r={9} fill="#d9a441" />
       <circle cx={10} cy={10} r={9} fill="url(#ball-shade)" />
       <circle cx={10} cy={10} r={7.4} fill="none" stroke="#fff3d1" strokeOpacity={0.45} strokeWidth={0.7} />
-      {/* empreinte de patte frappée sur la pièce */}
-      <g fill="#fff6dc">
-        <ellipse cx={10} cy={12.2} rx={3.1} ry={2.6} />
-        <ellipse cx={6.3} cy={8.6} rx={1.25} ry={1.6} transform="rotate(-20 6.3 8.6)" />
-        <ellipse cx={8.6} cy={6.6} rx={1.25} ry={1.65} transform="rotate(-6 8.6 6.6)" />
-        <ellipse cx={11.4} cy={6.6} rx={1.25} ry={1.65} transform="rotate(6 11.4 6.6)" />
-        <ellipse cx={13.7} cy={8.6} rx={1.25} ry={1.6} transform="rotate(20 13.7 8.6)" />
+      {/* la patte du logo (trois doigts), frappée sur la pièce */}
+      <g transform="translate(10 10.2) scale(0.115) translate(-50 -50)">
+        <PawShape fill="#fff6dc" />
       </g>
       <defs>
         <radialGradient id="ball-shade" cx="0.35" cy="0.3" r="0.8">

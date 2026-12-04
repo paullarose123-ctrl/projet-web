@@ -1079,3 +1079,64 @@
   background: rgba(232, 134, 107, 0.28);
   color: #ffd6c9;
 }
+
+/* ───────────── Pioche miracle : l'énergie en pattes du logo (à la place des feuilles) ───────────── */
+.pm-spark {
+  width: 15px;
+  height: 15px;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cg%20transform='translate%2850%2050%29%20scale%28.98%29%20translate%28-50%20-57%29'%3E%3Cellipse%20cx='21.5'%20cy='37.5'%20rx='10'%20ry='12.6'%20transform='rotate%28-28%2021.5%2037.5%29'/%3E%3Cellipse%20cx='50'%20cy='23.5'%20rx='11'%20ry='13.6'/%3E%3Cellipse%20cx='78.5'%20cy='37.5'%20rx='10'%20ry='12.6'%20transform='rotate%2828%2078.5%2037.5%29'/%3E%3Cpath%20d='M50%2054%20C68%2054%2082%2065%2082%2077%20C82%2088%2070%2091%2050%2091%20C30%2091%2018%2088%2018%2077%20C18%2065%2032%2054%2050%2054Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cg%20transform='translate%2850%2050%29%20scale%28.98%29%20translate%28-50%20-57%29'%3E%3Cellipse%20cx='21.5'%20cy='37.5'%20rx='10'%20ry='12.6'%20transform='rotate%28-28%2021.5%2037.5%29'/%3E%3Cellipse%20cx='50'%20cy='23.5'%20rx='11'%20ry='13.6'/%3E%3Cellipse%20cx='78.5'%20cy='37.5'%20rx='10'%20ry='12.6'%20transform='rotate%2828%2078.5%2037.5%29'/%3E%3Cpath%20d='M50%2054%20C68%2054%2082%2065%2082%2077%20C82%2088%2070%2091%2050%2091%20C30%2091%2018%2088%2018%2077%20C18%2065%2032%2054%2050%2054Z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.pm-spark.is-off {
+  background: var(--line-2);
+  box-shadow: none;
+}
+
+.pm-cost .pm-spark {
+  width: 13px;
+  height: 13px;
+  border-radius: 0;
+}
+
+/* ───────────── Accueil : « Voir mes badges » à côté de « Voir l'album » ───────────── */
+.summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ───────────── Accueil : sources et droits, bien lisibles ───────────── */
+.home-notes {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: rgba(236, 241, 247, 0.96);
+  box-shadow: 0 8px 24px rgba(3, 10, 6, 0.25);
+}
+
+.home-notes .footnote {
+  margin: 0;
+  max-width: none;
+  color: #111418;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* sur téléphone, la barre d'onglets du bas ne doit pas cacher la fin du texte */
+@media (max-width: 759px) {
+  .home-notes {
+    margin-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* « Voir mes badges » descend jusqu'ici : sous la barre du haut, pas derrière */
+#mes-badges {
+  scroll-margin-top: 84px;
+}

@@ -287,7 +287,7 @@ function Badges() {
   const countries = releasedSeries().filter((def) => def.number > 1);
   const earned = SPORT_ORDER.filter((sport) => badges[sport]).length + countries.filter((def) => badges[serieBadge(def.number)]).length;
   return (
-    <section className="panel">
+    <section className="panel" id="mes-badges">
       <h2>
         Mes badges <small>· {earned}/{SPORT_ORDER.length + countries.length}</small>
       </h2>

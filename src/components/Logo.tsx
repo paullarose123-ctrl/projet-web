@@ -11,7 +11,8 @@ interface LogoProps {
 
 const PAD = 'M50 54 C68 54 82 65 82 77 C82 88 70 91 50 91 C30 91 18 88 18 77 C18 65 32 54 50 54Z';
 
-function PawShape({ fill }: { fill: string }) {
+/** La patte du logo (trois doigts et un coussinet), dans un carré de 100 × 100. */
+export function PawShape({ fill }: { fill: string }) {
   return (
     <g transform="translate(50 50) scale(.98) translate(-50 -57)" fill={fill}>
       <ellipse cx={21.5} cy={37.5} rx={10} ry={12.6} transform="rotate(-28 21.5 37.5)" />
