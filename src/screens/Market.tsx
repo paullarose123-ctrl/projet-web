@@ -261,31 +261,6 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
   );
 }
 
-/** L'actu du marché en petites pastilles : l'espèce ou la famille concernée et sa variation. */
-function NewsChips({ now }: { now: number }) {
-  const news = useGame((s) => s.market.news);
-  const items = news.filter((item) => now - item.at < item.duration).slice(0, 5);
-  if (!items.length) return null;
-  const label = (item: (typeof news)[number]) =>
-    item.athleteId ? (ATHLETES_BY_ID[item.athleteId] ? displayName(ATHLETES_BY_ID[item.athleteId]) : item.text) : item.sport ? SPORTS[item.sport].name : item.icons ? 'Icônes' : item.text;
-  return (
-    <div className="news-chips" aria-label="Actu du marché">
-      <span className="news-chips__label">
-        <span className="live-dot" aria-hidden="true" /> Actu
-      </span>
-      {items.map((item) => (
-        <span key={item.id} className="news-chip" title={item.text}>
-          {label(item)}{' '}
-          <b className={item.factor >= 1 ? 'is-up' : 'is-down'}>
-            {item.factor >= 1 ? '+' : '−'}
-            {Math.round(Math.abs(item.factor - 1) * 100)} %
-          </b>
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function BuyTab() {
   const listings = useGame((s) => s.market.listings);
   const news = useGame((s) => s.market.news);
@@ -318,7 +293,6 @@ function BuyTab() {
 
   return (
     <>
-      <NewsChips now={now} />
       <div className="filters filters--market" role="search">
         <div className="filters__row">
           <label className="field field--grow">

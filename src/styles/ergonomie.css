@@ -805,44 +805,7 @@
   }
 }
 
-/* ───────────── Marché : actu en pastilles, filtres sur deux lignes, annonces en tuiles ───────────── */
-.news-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-}
-
-.news-chips__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.news-chip {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--bg-2);
-  font-size: 0.82rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.news-chip .is-up {
-  color: var(--good);
-}
-
-.news-chip .is-down {
-  color: var(--bad);
-}
-
+/* ───────────── Marché : filtres sur deux lignes, annonces en tuiles ───────────── */
 .filters.filters--market {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
