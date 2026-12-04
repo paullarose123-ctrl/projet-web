@@ -123,7 +123,7 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
   const explode = () => {
     sfx.burst();
     sfx.fanfare();
-    confetti.current?.burst(confettiColors(card), 180, SHOWER[themeOf(card)], true);
+    confetti.current?.burst(eclatConfetti(card), 180, SHOWER[themeOf(card)], true);
   };
   useEffect(() => {
     const end = window.setTimeout(() => done.current(), ECLAT_MS);
@@ -133,7 +133,7 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
   return (
     <div
       className="eclat"
-      style={{ ['--glow' as string]: glowOf(card) }}
+      style={{ ['--glow' as string]: eclatColor(card) }}
       aria-hidden="true"
       onClick={(event) => {
         event.stopPropagation();
@@ -182,6 +182,20 @@ function specialRank(card: CardFace): number {
   if (card.variant === 'prime') return 6;
   if (isIcon(ATHLETES_BY_ID[card.athleteId])) return 5;
   return tierOf(card);
+}
+
+/** Couleur de la lumière de l'éclat sur la nuit bleue : comme le halo de la carte, mais plus franche pour qu'on la
+ * reconnaisse d'un coup d'œil (violet pour une Épique, bleu pour une Prime de l'Hiver). */
+function eclatColor(card: CardFace): string {
+  if (card.variant === 'prime' && serieOf(ATHLETES_BY_ID[card.athleteId]) === 3) return '#4f9dff';
+  if (card.variant === 'base' && !isIcon(ATHLETES_BY_ID[card.athleteId]) && tierOf(card) === 3) return '#9a5cff';
+  return glowOf(card);
+}
+
+/** Confettis de l'explosion : ceux de la carte, en bleu glacier pour une Prime de l'Hiver. */
+function eclatConfetti(card: CardFace): string[] {
+  if (card.variant === 'prime' && serieOf(ATHLETES_BY_ID[card.athleteId]) === 3) return ['#4f9dff', '#9fd0ff', '#d6ecff', '#ffffff', '#2f6fd0'];
+  return confettiColors(card);
 }
 
 export function glowOf(card: CardFace): string {
