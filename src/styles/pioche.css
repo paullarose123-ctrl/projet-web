@@ -600,7 +600,16 @@
   }
 }
 
-.pm-overlay--choose .pm-card__hit:hover .pm-card__bob,
+/* survol à la souris seulement : sur téléphone, le doigt qui vient de toucher « Piocher » laissait la carte du dessous
+   allumée (survol collant) */
+@media (hover: hover) and (pointer: fine) {
+  .pm-overlay--choose .pm-card__hit:hover .pm-card__bob {
+    animation: none;
+    transform: translateY(-14px) scale(1.07) rotateX(8deg);
+    filter: drop-shadow(0 0 16px rgba(255, 214, 107, 0.9));
+  }
+}
+
 .pm-overlay--choose .pm-card__hit:focus-visible .pm-card__bob {
   animation: none;
   transform: translateY(-14px) scale(1.07) rotateX(8deg);
