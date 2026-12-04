@@ -518,7 +518,12 @@ export function CollectionScreen() {
           </button>
         </div>
       </header>
-      {view === 'club' ? <Club /> : view === 'album' ? <Album /> : <WorldMap />}
+      {view === 'carte' ? (
+        <WorldMap />
+      ) : (
+        // un seul grand bloc pour tout l'Album ou Mes cartes : séries, familles, filtres et cartes
+        <section className="panel coll-panel">{view === 'club' ? <Club /> : <Album />}</section>
+      )}
     </div>
   );
 }

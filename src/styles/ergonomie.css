@@ -1144,3 +1144,16 @@
 .socle .socle__value {
   bottom: 27%;
 }
+
+/* Collection (Album et Mes cartes) : tout le contenu dans un seul grand bloc, plus directement sur le décor */
+.coll-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .coll-panel {
+    padding: 14px 10px;
+  }
+}
