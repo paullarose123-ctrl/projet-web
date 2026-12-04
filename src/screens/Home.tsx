@@ -1,5 +1,6 @@
 import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
 import { useMemo, useState, type CSSProperties } from 'react';
+import type { CardFace } from '../engine/types';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
 import { useUi } from '../store/ui';
 import { useNow, formatDuration, timeAgo } from '../hooks/useNow';
@@ -23,6 +24,47 @@ import { accountsEnabled } from '../account/supabase';
 import { OnlinePlayers } from '../components/OnlinePlayers';
 import { SaisonBanner, SaisonHead, useSeason } from '../components/Saison';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dailyProgress, nextMidnight } from '../engine/daily';
+
+// Les cartes à décrocher, en petit éventail en haut à droite du cadre des boosters : avec l'Hiver, l'ours polaire
+// Prime au centre, entouré du lion, du jaguar Prime, du guépard Prime et de l'orang-outan.
+const SHOWCASE: CardFace[] = [
+  { athleteId: 'guepard', variant: 'prime' },
+  { athleteId: 'lion', variant: 'base' },
+  { athleteId: 'orang-outan', variant: 'base' },
+];
+
+const SHOWCASE_MEXIQUE: CardFace[] = [
+  { athleteId: 'guepard', variant: 'prime' },
+  { athleteId: 'condor-de-californie', variant: 'base' },
+  { athleteId: 'lion', variant: 'base' },
+  { athleteId: 'mx-jaguar', variant: 'prime' },
+  { athleteId: 'orang-outan', variant: 'base' },
+];
+
+const SHOWCASE_HIVER: CardFace[] = [
+  { athleteId: 'lion', variant: 'base' },
+  { athleteId: 'mx-jaguar', variant: 'prime' },
+  { athleteId: 'hv-ours-polaire', variant: 'prime' },
+  { athleteId: 'guepard', variant: 'prime' },
+  { athleteId: 'orang-outan', variant: 'base' },
+];
+
+function MiniShowcase() {
+  const openDetail = useUi((s) => s.openDetail);
+  const cards = isReleased(3) ? SHOWCASE_HIVER : isReleased(2) ? SHOWCASE_MEXIQUE : SHOWCASE;
+  return (
+    <figure className="mini-showcase">
+      <div className="mini-showcase__fan" style={{ ['--n' as string]: cards.length } as CSSProperties}>
+        {cards.map((card, i) => (
+          <div key={card.athleteId} className="mini-showcase__slot" style={{ ['--i' as string]: i - (cards.length - 1) / 2 } as CSSProperties}>
+            <Card card={card} size="xs" style={{ ['--card-w' as string]: 'var(--mini-w)' }} onClick={() => openDetail({ card })} />
+          </div>
+        ))}
+      </div>
+      <figcaption>À décrocher</figcaption>
+    </figure>
+  );
+}
 
 /** Combien de temps l'invitation à créer un compte reste masquée après un clic sur sa croix : un jour. */
 const INVITE_HIDE_MS = 24 * 3_600_000;
@@ -261,6 +303,7 @@ function FreePackHero() {
             Un nouveau booster toutes les heures, jusqu’à {MAX_FREE_PACKS} d’avance. Plus une espèce est célèbre, plus sa carte est rare.
           </p>
         </div>
+        <MiniShowcase />
         <div className={`series-hero__status${full ? ' is-full' : freePacks > 0 ? '' : ' is-empty'}`} role="status">
           <span className="series-hero__dot" aria-hidden="true" />
           <span>{status}</span>
