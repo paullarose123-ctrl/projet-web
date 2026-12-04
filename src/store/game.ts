@@ -1199,10 +1199,17 @@ export const useGame = create<GameState>()(
             set((s) => ({ balles: s.balles + reward.amount }));
             pushToast('gold', `${label} : +${formatBalles(reward.amount)}`);
           } else if (reward.kind === 'boosters') {
+            // ceux qui tiennent dans la réserve y vont ; les autres ne sont pas changés en crédits : ils s'ouvrent tout de suite
             const packs = addFreePacks(get().freePacks, reward.count);
-            set((s) => ({ freePacks: packs.freePacks, balles: s.balles + packs.credits }));
-            pushToast('gold', `${label} : ${reward.count} boosters gratuits`);
-            if (packs.overflow) pushToast('info', overflowText(packs.overflow, packs.credits));
+            set({ freePacks: packs.freePacks });
+            if (packs.overflow) {
+              const pack = freePackOf(3, now);
+              const faces = Array.from({ length: packs.overflow }, () => drawPack(pack)).flat();
+              if (packs.overflow < reward.count) pushToast('gold', `${label} : ${reward.count - packs.overflow} booster${reward.count - packs.overflow > 1 ? 's' : ''} gratuit${reward.count - packs.overflow > 1 ? 's' : ''} dans ta réserve`);
+              addCards(faces, packs.overflow > 1 ? { ...pack, name: `${packs.overflow} boosters gratuits` } : pack);
+            } else {
+              pushToast('gold', `${label} : ${reward.count} boosters gratuits`);
+            }
           } else if (reward.kind === 'energie') {
             const pioche = rechargePioche(get().pioche ?? emptyPioche(now), now);
             if (pioche.energy >= PIOCHE_MAX) {

@@ -59,13 +59,15 @@ describe('Noël et calendrier de l’Avent', () => {
     expect(useGame.getState().openAvent(2)).toBe(null);
     expect(useGame.getState().openAvent(3)).toBe(null);
 
-    // 4 décembre : des boosters gratuits (au-delà de la limite, des crédits)
+    // 4 décembre : des boosters gratuits (au-delà de la limite, ils s'ouvrent tout de suite, sans crédits)
     vi.setSystemTime(at(11, 4));
     useGame.setState({ freePacks: MAX_FREE_PACKS - 1 });
     const balles = useGame.getState().balles;
     useGame.getState().openAvent(4);
     expect(useGame.getState().freePacks).toBe(MAX_FREE_PACKS);
-    expect(useGame.getState().balles).toBeGreaterThan(balles);
+    expect(useGame.getState().balles).toBe(balles);
+    expect(useGame.getState().opening?.cards).toHaveLength(5);
+    useGame.getState().closeOpening();
 
     // 5 décembre : l'énergie miracle remplie, ou des crédits si elle l'était déjà
     vi.setSystemTime(at(11, 5));
