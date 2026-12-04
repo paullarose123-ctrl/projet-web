@@ -1,0 +1,526 @@
+/* Refonte ergonomique (maquette de décembre 2026) : un accueil qui va droit aux boosters, une tuile et un bouton par
+   série, les objectifs du jour et généraux dans un seul cadre à onglets, un résumé de collection compact ; et une
+   collection avec sa progression, des filtres en pastilles et une barre de recherche qui reste à portée de main. */
+
+/* ───────────── Accueil : les boosters gratuits par série ───────────── */
+.hero.hero--series {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.series-hero__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.series-hero__title {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hero.hero--series h1 {
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+}
+
+.series-hero__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 248, 236, 0.14);
+  background: rgba(255, 248, 236, 0.05);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.series-hero__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #86bccb;
+  box-shadow: 0 0 8px #86bccb;
+}
+
+.series-hero__status.is-full .series-hero__dot {
+  background: #8fd47e;
+  box-shadow: 0 0 8px #8fd47e;
+}
+
+.series-hero__status.is-empty .series-hero__dot {
+  background: var(--honey);
+  box-shadow: 0 0 8px var(--honey);
+}
+
+.series-hero__status .hero__pips {
+  margin: 0;
+}
+
+.series-hero__status .hero__pips i {
+  width: 14px;
+}
+
+.series-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 760px) {
+  .series-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .series-grid--3,
+  .series-grid--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.serie-tile {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-areas:
+    'pack text'
+    'open open';
+  gap: 12px 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 248, 236, 0.12);
+  background: rgba(255, 248, 236, 0.04);
+}
+
+.serie-tile__pack {
+  grid-area: pack;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.serie-tile__pack:hover:not(:disabled) {
+  transform: translateY(-3px) rotate(-2deg);
+}
+
+.serie-tile__pack:disabled {
+  cursor: default;
+  filter: saturate(0.6) brightness(0.8);
+}
+
+.serie-tile__text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.serie-tile__kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.serie-tile__new {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 212, 126, 0.45);
+  background: rgba(143, 212, 126, 0.12);
+  color: #b6e8a8;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.serie-tile h2 {
+  margin: 2px 0 2px;
+  font-size: 1.25rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.serie-tile p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.serie-tile__open {
+  grid-area: open;
+  width: 100%;
+}
+
+/* sur téléphone : le sachet à gauche, le texte et le bouton empilés à sa droite */
+@media (max-width: 759px) {
+  .serie-tile {
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-areas:
+      'pack text'
+      'pack open';
+    gap: 8px 12px;
+    padding: 10px 12px;
+  }
+
+  .serie-tile__pack {
+    width: 56px;
+  }
+
+  .serie-tile__open {
+    min-height: 40px;
+    font-size: 0.95rem;
+  }
+
+  .serie-tile h2 {
+    font-size: 1.1rem;
+  }
+
+  .serie-tile p {
+    font-size: 0.8rem;
+  }
+
+  .series-hero__status {
+    border-radius: 14px;
+  }
+}
+
+/* ───────────── Accueil : invitation à créer un compte, compacte et masquable ───────────── */
+.invite--compact {
+  padding: 14px 16px;
+}
+
+.invite--compact h2 {
+  font-size: 1.15rem;
+}
+
+.invite--compact p {
+  font-size: 0.9rem;
+}
+
+.invite__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invite__close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.invite__close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ───────────── Accueil : objectifs à onglets ───────────── */
+.grid-2--even {
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .grid-2--even {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.objectives-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.objectives-panel__head h2 {
+  margin: 0;
+}
+
+.segmented--sm button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.85rem;
+}
+
+.tab-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--honey);
+  vertical-align: middle;
+}
+
+.objectives-panel .daily__bonus {
+  margin: 0 0 12px;
+}
+
+.daily__bonus-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily__bonus-side small {
+  color: var(--accent-text);
+  font-size: 0.85rem;
+}
+
+/* ───────────── Accueil : résumé de collection ───────────── */
+.summary__box {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 248, 236, 0.03);
+}
+
+.summary__big {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+.summary__big b {
+  margin-right: 4px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.summary__detail {
+  margin: 0 0 6px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.summary__detail b {
+  color: var(--text);
+}
+
+.summary__rarities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary__rarities li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  font-size: 0.82rem;
+}
+
+.summary__rarity-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.summary__rarity-count {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────── Collection : progression, pastilles de filtres, barre de recherche ───────────── */
+.coll-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 560px;
+}
+
+.coll-progress__line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.coll-progress__line b {
+  margin-right: 4px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.coll-progress__pct {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--honey) 22%, transparent);
+  color: #f3dc9a;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.chip-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: var(--font-data);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip-filter small {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-filter:hover {
+  color: var(--text);
+}
+
+.chip-filter.is-active {
+  border-color: transparent;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.chip-filter.is-active small {
+  color: var(--bg-4);
+}
+
+/* la recherche et les filtres restent collés sous la barre du haut pendant qu'on fait défiler les cartes */
+.filters.filters--sticky {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 58px);
+  z-index: 20;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(14, 23, 18, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dupes-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+}
+
+.dupes-panel h2 {
+  margin: 0 0 4px;
+}
+
+.dupes-panel p {
+  margin: 0;
+}
+
+.dupes-panel__value {
+  color: #f3dc9a;
+  font-weight: 700;
+}
+
+.album-own {
+  margin: 0 0 12px;
+}
+
+/* une carte pas encore découverte s'ouvre aussi : sa fiche dit comment l'obtenir */
+.card-cell--missing {
+  cursor: pointer;
+}
+
+.detail__missing-actions {
+  margin: 0 0 14px;
+}
+
+.detail__missing {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-2);
+  color: var(--text-dim);
+}
+
+/* sur téléphone : les pastilles défilent sur une ligne au lieu de s'empiler */
+@media (max-width: 759px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -4px;
+    padding: 0 4px 2px;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-phone {
+    display: none;
+  }
+
+  .filters.filters--sticky {
+    top: calc(env(safe-area-inset-top, 0px) + 54px);
+  }
+}

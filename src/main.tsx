@@ -7,6 +7,7 @@ import './styles/app.css';
 import './styles/motion.css';
 import './styles/pioche.css';
 import './styles/annonce.css';
+import './styles/ergonomie.css';
 import { App } from './App';
 import { startFluidite } from './fluidite';
 import { useGame } from './store/game';

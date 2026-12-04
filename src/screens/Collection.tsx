@@ -41,6 +41,31 @@ function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
+/**
+ * Doublons vendables : on garde toujours un exemplaire (celui de la réserve, sinon le plus ancien), les cartes
+ * verrouillées, celles de l'équipe et celles installées dans la réserve.
+ */
+function useExtraCopies(): OwnedCard[] {
+  const collection = useGame((s) => s.collection);
+  const team = useGame((s) => s.team);
+  const reserve = useGame((s) => s.reserve);
+  return useMemo(() => {
+    const reserved = busyUids(reserve);
+    const byKey = new Map<string, OwnedCard[]>();
+    for (const card of collection) {
+      const key = `${card.athleteId}:${card.variant}`;
+      byKey.set(key, [...(byKey.get(key) ?? []), card]);
+    }
+    const extras: OwnedCard[] = [];
+    for (const cards of byKey.values()) {
+      const sorted = cards.slice().sort((a, b) => a.obtainedAt - b.obtainedAt);
+      const keep = sorted.find((c) => reserved.has(c.uid)) ?? sorted[0];
+      for (const card of sorted) if (card !== keep && !card.locked && !team.includes(card.uid) && !reserved.has(card.uid)) extras.push(card);
+    }
+    return extras;
+  }, [collection, team, reserve]);
+}
+
 function Club() {
   const collection = useGame((s) => s.collection);
   const team = useGame((s) => s.team);
@@ -91,23 +116,21 @@ function Club() {
     return list;
   }, [collection, query, sport, rarity, serie, sort, dupesOnly]);
 
-  // doublons vendables : on garde toujours un exemplaire (celui de la réserve, sinon le plus ancien), les cartes
-  // verrouillées, celles de l'équipe et celles installées dans la réserve
-  const extraCopies = useMemo(() => {
-    const byKey = new Map<string, OwnedCard[]>();
-    for (const card of collection) {
-      const key = `${card.athleteId}:${card.variant}`;
-      byKey.set(key, [...(byKey.get(key) ?? []), card]);
-    }
-    const extras: OwnedCard[] = [];
-    for (const cards of byKey.values()) {
-      const sorted = cards.slice().sort((a, b) => a.obtainedAt - b.obtainedAt);
-      const keep = sorted.find((c) => reserved.has(c.uid)) ?? sorted[0];
-      for (const card of sorted) if (card !== keep && !card.locked && !team.includes(card.uid) && !reserved.has(card.uid)) extras.push(card);
-    }
-    return extras;
-  }, [collection, team, reserved]);
+  const extraCopies = useExtraCopies();
   const extrasValue = extraCopies.reduce((sum, c) => sum + quickSellValue(ATHLETES_BY_ID[c.athleteId], c.variant), 0);
+
+  // pastilles de filtres : pour chaque série et chaque rareté, les espèces découvertes sur le total
+  const discovered = useGame((s) => s.discovered);
+  const rarityCounts = useMemo(() => {
+    const counts = Object.fromEntries(RARITY_TIERS.map((id) => [id, [0, 0]])) as Record<RarityId, [number, number]>;
+    for (const athlete of releasedAthletes()) {
+      if (serie && serieOf(athlete) !== serie) continue;
+      const entry = counts[rarityOf(athlete).id];
+      entry[1] += 1;
+      if (discovered[athlete.id]) entry[0] += 1;
+    }
+    return counts;
+  }, [discovered, serie]);
 
   if (!collection.length) {
     return (
@@ -120,10 +143,92 @@ function Club() {
 
   return (
     <>
-      <div className="filters" role="search">
+      {extraCopies.length > 0 && (
+        <section className="panel dupes-panel" aria-labelledby="dupes-title">
+          <div>
+            <h2 id="dupes-title">
+              {extraCopies.length} doublon{extraCopies.length > 1 ? 's' : ''} vendable{extraCopies.length > 1 ? 's' : ''}
+            </h2>
+            <p className="muted">
+              Un exemplaire de chaque carte est toujours conservé dans ton album. Valeur au comptoir :{' '}
+              <span className="dupes-panel__value">+{formatBalles(extrasValue)}</span>
+            </p>
+          </div>
+          {!confirmDupes ? (
+            <button type="button" className="btn btn--gold" onClick={() => setConfirmDupes(true)}>
+              Tout vendre (+{formatBalles(extrasValue)})
+            </button>
+          ) : (
+            <span className="btn-row">
+              <button
+                type="button"
+                className="btn btn--gold"
+                onClick={() => {
+                  quickSell(extraCopies.map((c) => c.uid));
+                  setConfirmDupes(false);
+                }}
+              >
+                Confirmer la vente
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => setConfirmDupes(false)}>
+                Annuler
+              </button>
+            </span>
+          )}
+        </section>
+      )}
+
+      {released.length > 1 && (
+        <div className="chips" role="group" aria-label="Série">
+          <button type="button" className={`chip-filter${serie === 0 ? ' is-active' : ''}`} aria-pressed={serie === 0} onClick={() => setSerie(0)}>
+            Toutes les séries
+          </button>
+          {released.map((def) => {
+            const [done, total] = serieProgress(discovered, def.number);
+            return (
+              <button
+                key={def.number}
+                type="button"
+                className={`chip-filter${serie === def.number ? ' is-active' : ''}`}
+                aria-pressed={serie === def.number}
+                onClick={() => setSerie(def.number)}
+              >
+                Série {def.number} · {def.name}{' '}
+                <small>
+                  {done}/{total}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="chips" role="group" aria-label="Rareté">
+        <button type="button" className={`chip-filter${rarity === '' ? ' is-active' : ''}`} aria-pressed={rarity === ''} onClick={() => setRarity('')}>
+          Toutes
+        </button>
+        {RARITY_TIERS.slice()
+          .reverse()
+          .map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={`chip-filter rarity-row--${id}${rarity === id ? ' is-active' : ''}`}
+              aria-pressed={rarity === id}
+              onClick={() => setRarity(rarity === id ? '' : id)}
+            >
+              <span className="rarity-dot" />
+              {RARITIES[id].name}{' '}
+              <small>
+                {rarityCounts[id][0]}/{rarityCounts[id][1]}
+              </small>
+            </button>
+          ))}
+      </div>
+
+      <div className="filters filters--sticky" role="search">
         <label className="field field--grow">
           <span className="visually-hidden">Rechercher un animal</span>
-          <input id="club-search" type="search" placeholder="Rechercher un animal" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input id="club-search" type="search" placeholder="Rechercher une espèce" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <label className="field">
           <span className="visually-hidden">Famille</span>
@@ -136,73 +241,20 @@ function Club() {
             ))}
           </select>
         </label>
-        {released.length > 1 && (
-          <label className="field">
-            <span className="visually-hidden">Série</span>
-            <select id="club-serie" value={serie} onChange={(e) => setSerie(Number(e.target.value))}>
-              <option value={0}>Toutes les séries</option>
-              {released.map((def) => (
-                <option key={def.number} value={def.number}>
-                  Série {def.number} · {def.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="field">
-          <span className="visually-hidden">Rareté</span>
-          <select id="club-rarity" value={rarity} onChange={(e) => setRarity(e.target.value as RarityId | '')}>
-            <option value="">Toutes les raretés</option>
-            {RARITY_TIERS.map((id) => (
-              <option key={id} value={id}>
-                {RARITIES[id].name}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="field">
           <span className="visually-hidden">Trier</span>
           <select id="club-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="number">N° de collection</option>
-            <option value="rarity">Plus rares</option>
-            <option value="recent">Plus récentes</option>
-            <option value="name">Nom</option>
+            <option value="number">Tri : numéro</option>
+            <option value="rarity">Tri : plus rares</option>
+            <option value="recent">Tri : plus récentes</option>
+            <option value="name">Tri : nom</option>
           </select>
         </label>
         <label className="toggle">
           <input id="club-dupes" type="checkbox" checked={dupesOnly} onChange={(e) => setDupesOnly(e.target.checked)} />
-          <span>Doublons</span>
+          <span>Doublons seulement</span>
         </label>
       </div>
-
-      {extraCopies.length > 0 && (
-        <div className="dupes-bar">
-          <span>
-            {extraCopies.length} doublon{extraCopies.length > 1 ? 's' : ''} vendable{extraCopies.length > 1 ? 's' : ''} au comptoir (un exemplaire de chaque carte est conservé).
-          </span>
-          {!confirmDupes ? (
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmDupes(true)}>
-              Vendre les doublons
-            </button>
-          ) : (
-            <span className="btn-row">
-              <button
-                type="button"
-                className="btn btn--gold btn--sm"
-                onClick={() => {
-                  quickSell(extraCopies.map((c) => c.uid));
-                  setConfirmDupes(false);
-                }}
-              >
-                Confirmer : +{formatBalles(extrasValue)}
-              </button>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmDupes(false)}>
-                Annuler
-              </button>
-            </span>
-          )}
-        </div>
-      )}
 
       <p className="muted small">
         {groups.length} carte{groups.length > 1 ? 's' : ''} affichée{groups.length > 1 ? 's' : ''}
@@ -297,8 +349,10 @@ function Album() {
   const animees = useMemo(() => (serie === 1 ? cards.filter((a) => canBeAnimated(a)) : []), [serie, cards]);
   const animeesOwned = new Set(collection.filter((c) => c.variant === 'anime').map((c) => c.athleteId));
   const [limit, setLimit] = useState(PAGE);
+  // Toutes, Possédées ou Manquantes
+  const [own, setOwn] = useState<'all' | 'owned' | 'missing'>('all');
 
-  useEffect(() => setLimit(PAGE), [sport, serie]);
+  useEffect(() => setLimit(PAGE), [sport, serie, own]);
   // en changeant de série, on revient à sa première famille
   useEffect(
     () => setSport((s) => (s === 'habitats' || (s === 'animees' && animees.length) || families.includes(s as SportId) ? s : (families[0] ?? 'felins'))),
@@ -313,7 +367,9 @@ function Album() {
       ),
     [sport, cards, animees],
   );
-  const owned = athletes.filter((a) => (sport === 'animees' ? animeesOwned.has(a.id) : discovered[a.id])).length;
+  const has = (id: string) => (sport === 'animees' ? animeesOwned.has(id) : !!discovered[id]);
+  const owned = athletes.filter((a) => has(a.id)).length;
+  const shown = own === 'all' ? athletes : athletes.filter((a) => has(a.id) === (own === 'owned'));
   const habitats = cards.filter((a) => a.habitat);
   const [serieOwned, serieTotal] = serieProgress(discovered, serie);
 
@@ -388,31 +444,47 @@ function Album() {
           <span className="meter__fill" style={{ width: `${(owned / Math.max(1, athletes.length)) * 100}%` }} />
         </span>
       </div>
+      <div className="segmented segmented--sm album-own" role="tablist" aria-label="Cartes à afficher">
+        {(
+          [
+            ['all', 'Toutes'],
+            ['owned', `Possédées · ${owned}`],
+            ['missing', `Manquantes · ${athletes.length - owned}`],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={own === id} className={own === id ? 'is-active' : ''} onClick={() => setOwn(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="card-grid card-grid--album">
-        {athletes.slice(0, limit).map((athlete) => {
+        {shown.slice(0, limit).map((athlete) => {
           // onglet des Animées : la version Animée de l'espèce, à obtenir en plus de sa carte classique
           const anime = sport === 'animees';
           const have = anime ? animeesOwned.has(athlete.id) : !!discovered[athlete.id];
           const mine = collection.find((c) => c.athleteId === athlete.id && (!anime || c.variant === 'anime'));
           const card = mine ?? { athleteId: athlete.id, variant: anime ? ('anime' as const) : ('base' as const) };
           return (
-            <div key={athlete.id} className="card-cell">
-              {/* une carte pas encore découverte reste grisée, et sa fiche ne s'ouvre qu'une fois la carte obtenue */}
-              <Card card={card} size="xs" locked={!have} onClick={have ? () => openDetail({ card }) : undefined} />
+            <div key={athlete.id} className={`card-cell${have ? '' : ' card-cell--missing'}`}>
+              {/* une carte pas encore découverte reste grisée ; sa fiche dit comment l'obtenir (booster ou marché) */}
+              <Card card={card} size="xs" locked={!have} onClick={() => openDetail(have ? { card } : { card, unknown: true })} />
               {!have && <span className="album-name">{athlete.last}</span>}
             </div>
           );
         })}
       </div>
-      <MoreButton shown={limit} total={athletes.length} onMore={() => setLimit((l) => l + PAGE)} />
+      <MoreButton shown={limit} total={shown.length} onMore={() => setLimit((l) => l + PAGE)} />
     </>
   );
 }
 
 export function CollectionScreen() {
   const [view, setView] = useState<'club' | 'album' | 'carte'>('album');
-  const collection = useGame((s) => s.collection);
   const discovered = useGame((s) => s.discovered);
+  const extras = useExtraCopies().length;
+  const total = releasedAthletes().length;
+  const found = releasedAthletes().filter((a) => discovered[a.id]).length;
+  const pct = Math.round((found / Math.max(1, total)) * 100);
   return (
     <div className="screen">
       <header className="screen__head screen__head--art">
@@ -420,17 +492,26 @@ export function CollectionScreen() {
         <SaisonHead seed="collection" />
         <div>
           <p className="eyebrow">Collection</p>
-          <h1>{view === 'club' ? 'Mes cartes' : view === 'album' ? 'Album' : 'Carte du monde'}</h1>
-          <p className="muted">
-            {collection.length} carte{collection.length > 1 ? 's' : ''} · {Object.keys(discovered).length} découvertes sur {releasedAthletes().length}
-          </p>
+          <h1>Ma collection</h1>
+          <div className="coll-progress">
+            <p className="coll-progress__line">
+              <span>
+                <b>{found}</b>/ {total} cartes découvertes
+              </span>
+              <span className="coll-progress__pct">{pct} %</span>
+            </p>
+            <span className="meter">
+              <span className="meter__fill" style={{ width: `${pct}%` }} />
+            </span>
+          </div>
         </div>
         <div className="segmented" role="tablist" aria-label="Vue de la collection">
           <button type="button" role="tab" aria-selected={view === 'album'} className={view === 'album' ? 'is-active' : ''} onClick={() => setView('album')}>
             Album
           </button>
           <button type="button" role="tab" aria-selected={view === 'club'} className={view === 'club' ? 'is-active' : ''} onClick={() => setView('club')}>
-            Mes cartes
+            Mes cartes<span className="hide-phone"> · Doublons</span>
+            {extras > 0 && <span className="tab-count">{extras}</span>}
           </button>
           <button type="button" role="tab" aria-selected={view === 'carte'} className={view === 'carte' ? 'is-active' : ''} onClick={() => setView('carte')}>
             Carte du monde

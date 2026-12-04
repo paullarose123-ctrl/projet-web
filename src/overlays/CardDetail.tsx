@@ -9,6 +9,7 @@ import { mesuresOf } from '../data/mesures';
 import { populationOf } from '../data/populations';
 import { collectionNumber, displayName, extinctionLabel, quickSellValue, rarityOf } from '../engine/cards';
 import { canDuel } from '../engine/duel';
+import { isReleased, serieOf } from '../engine/series';
 import { MARKET_TAX, marketPrice, netAfterTax, nextMinBid, priceBounds, priceHistory, suggestedPrices } from '../engine/market';
 import type { CardFace, OwnedCard } from '../engine/types';
 import { Encyclopedie } from '../components/Encyclopedie';
@@ -307,6 +308,8 @@ export function CardDetail() {
   const close = useUi((s) => s.closeDetail);
   const searchMarketFor = useUi((s) => s.searchMarketFor);
   const collection = useGame((s) => s.collection);
+  const freePacks = useGame((s) => s.freePacks);
+  const openFreePack = useGame((s) => s.openFreePack);
   const reserve = useGame((s) => s.reserve);
   const discovered = useGame((s) => s.discovered);
   const news = useGame((s) => s.market.news);
@@ -407,6 +410,32 @@ export function CardDetail() {
             <Flag code={athlete.country} className="detail__flag" /> {habitat ? athlete.role : `${countryName(athlete.country)} · ${sport.name} · ${athlete.role}`}
             {athlete.died ? ` · ${extinctionLabel(athlete)}` : ''}
           </p>
+          {/* carte de l'album pas encore découverte : comment l'obtenir, tout de suite sous son nom */}
+          {detail.unknown && !owned && !detail.listingId && (
+            <>
+              <p className="detail__missing">
+                Carte pas encore découverte. Tu peux l’obtenir en ouvrant des boosters de la Série {serieOf(athlete)}, ou l’acheter à un autre joueur sur le marché.
+              </p>
+              <div className="btn-row detail__missing-actions">
+                {isReleased(serieOf(athlete)) && (
+                  <button
+                    type="button"
+                    className="btn btn--primary"
+                    disabled={freePacks <= 0}
+                    onClick={() => {
+                      close();
+                      openFreePack(serieOf(athlete));
+                    }}
+                  >
+                    {freePacks > 0 ? `Ouvrir un booster Série ${serieOf(athlete)}` : 'Plus de booster gratuit pour l’instant'}
+                  </button>
+                )}
+                <button type="button" className="btn btn--ghost" onClick={() => searchMarketFor(athlete.last)}>
+                  Chercher sur le marché
+                </button>
+              </div>
+            </>
+          )}
           {mesures && (
             <dl className="detail__mesures">
               {mesures.poids && (
@@ -560,7 +589,7 @@ export function CardDetail() {
             </div>
           )}
           {owned && selling && <SellPanel card={owned} onDone={() => setSelling(false)} />}
-          {!owned && !detail.listingId && (
+          {!owned && !detail.listingId && !detail.unknown && (
             <div className="btn-row">
               <button type="button" className="btn btn--primary" onClick={() => searchMarketFor(athlete.last)}>
                 Chercher sur le marché
