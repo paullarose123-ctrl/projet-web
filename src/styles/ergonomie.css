@@ -237,18 +237,57 @@
   }
 }
 
+.avent-simple__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avent-simple__title svg {
+  width: 22px;
+  height: 22px;
+  fill: #f3dc9a;
+  filter: drop-shadow(0 0 6px rgba(243, 220, 154, 0.5));
+}
+
+/* chaque case est un petit paquet cadeau : papier bleu nuit, ruban doré en croix, numéro au centre */
 .avent-case {
+  position: relative;
   display: grid;
   place-items: center;
+  align-content: center;
   width: 100%;
   aspect-ratio: 1;
   padding: 0;
-  border-radius: 10px;
-  border: 1px solid var(--line-2);
-  background: rgba(255, 248, 236, 0.03);
-  color: var(--text-dim);
-  font-family: var(--font-display);
-  font-size: 1.05rem;
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 12px;
+  border: 1px solid rgba(188, 226, 247, 0.16);
+  background:
+    linear-gradient(90deg, transparent calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(0deg, transparent calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% - 2px), rgba(243, 220, 154, 0.28) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(160deg, #1d3a5c, #12233a 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 10px rgba(3, 10, 20, 0.35);
+  color: #eaf4ff;
+  font-family: var(--font-card);
+  font-weight: 700;
+  font-size: clamp(0.85rem, 27cqw, 1.45rem);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* le numéro posé sur le nœud du ruban */
+.avent-case b {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 60cqw;
+  height: 60cqw;
+  border-radius: 50%;
+  font-size: 24cqw;
+  background: #12233a;
+  box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.35);
+  line-height: 1;
 }
 
 .avent-case:disabled {
@@ -256,43 +295,107 @@
 }
 
 .avent-case--later {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 .avent-case--missed {
-  opacity: 0.35;
-  border-style: dashed;
+  opacity: 0.32;
+  filter: grayscale(0.6);
 }
 
+/* ouverte : le papier est défait, le cadeau apparaît, la date reste en petit */
 .avent-case--open {
-  border-color: color-mix(in srgb, var(--accent-text) 45%, transparent);
-  background: color-mix(in srgb, var(--accent-text) 10%, transparent);
-}
-
-.avent-case {
-  container-type: inline-size;
+  border-color: rgba(169, 207, 126, 0.4);
+  background: radial-gradient(circle at 50% 40%, rgba(169, 207, 126, 0.22), rgba(169, 207, 126, 0.05) 70%), #13241f;
 }
 
 .avent-case .nichoir__gift {
-  width: 58cqw;
-  height: 58cqw;
+  width: 50cqw;
+  height: 50cqw;
 }
 
 .avent-case .nichoir__gift--card {
-  width: 40cqw;
-  height: 58cqw;
+  width: 36cqw;
+  height: 50cqw;
 }
 
+.avent-case__day {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  color: var(--accent-text);
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+/* la case du jour : ruban et numéro dorés, une lueur qui respire doucement */
 .avent-case--today {
   border-color: #f3dc9a;
-  background: color-mix(in srgb, #f3dc9a 18%, transparent);
-  color: #fff3c4;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 3px), #f3dc9a calc(50% - 3px), #f3dc9a calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(0deg, transparent calc(50% - 3px), #f3dc9a calc(50% - 3px), #f3dc9a calc(50% + 3px), transparent calc(50% + 3px)),
+    linear-gradient(160deg, #c2415a, #8e2238 75%);
   cursor: pointer;
-  box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.35);
+  animation: avent-glow 2.4s ease-in-out infinite;
+}
+
+.avent-case--today b {
+  background: #fff3c4;
+  color: #8e2238;
+  box-shadow: 0 0 0 2px #f3dc9a, 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .avent-case--today:hover:not(:disabled) {
-  background: color-mix(in srgb, #f3dc9a 28%, transparent);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.avent-case__today {
+  position: absolute;
+  bottom: 3px;
+  inset-inline: 0;
+  z-index: 1;
+  color: #fff3c4;
+  font-family: var(--font-body);
+  font-size: clamp(0.5rem, 13cqw, 0.66rem);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes avent-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.3), 0 0 12px rgba(243, 220, 154, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(243, 220, 154, 0.55), 0 0 22px rgba(243, 220, 154, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avent-case--today {
+    animation: none;
+  }
+}
+
+/* le 24 : une grande étoile dorée derrière le numéro */
+.avent-case__star {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  fill: rgba(243, 220, 154, 0.85);
+  filter: drop-shadow(0 0 6px rgba(243, 220, 154, 0.5));
+}
+
+.avent-case--eve b {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  color: #3a2a06;
+  font-size: 0.8em;
 }
 
 /* ───────────── Accueil : invitation à créer un compte, compacte et masquable ───────────── */

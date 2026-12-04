@@ -174,7 +174,12 @@ export function AdventCalendar() {
     <section className="panel avent-simple" aria-labelledby="avent-title">
       <div className="avent-simple__head">
         <div>
-          <h2 id="avent-title">Calendrier de l’Avent</h2>
+          <h2 id="avent-title" className="avent-simple__title">
+            <svg viewBox="-12 -12 24 24" aria-hidden="true">
+              <path d="M0-11L3.2-3.6L11-3.4L4.8 1.6L7 9.4L0 4.8L-7 9.4L-4.8 1.6L-11-3.4L-3.2-3.6Z" />
+            </svg>
+            Calendrier de l’Avent
+          </h2>
           <p className="muted small">
             {doneToday
               ? `${date} : ${shortTitle(entry)}. ${today < AVENT_DAYS ? 'Une autre case demain.' : 'Joyeux Noël !'}`
@@ -203,13 +208,28 @@ export function AdventCalendar() {
             <li key={day.day}>
               <button
                 type="button"
-                className={`avent-case avent-case--${state}`}
+                className={`avent-case avent-case--${state}${day.day === AVENT_DAYS ? ' avent-case--eve' : ''}`}
                 disabled={state !== 'today' || !!reveal}
                 onClick={() => open(day.day)}
                 aria-label={label}
                 title={label}
               >
-                {state === 'open' ? <SmallGift entry={day} /> : <b>{day.day}</b>}
+                {state === 'open' ? (
+                  <>
+                    <SmallGift entry={day} />
+                    <small className="avent-case__day">{day.day}</small>
+                  </>
+                ) : (
+                  <>
+                    {day.day === AVENT_DAYS && (
+                      <svg className="avent-case__star" viewBox="-12 -12 24 24" aria-hidden="true">
+                        <path d="M0-11L3.2-3.6L11-3.4L4.8 1.6L7 9.4L0 4.8L-7 9.4L-4.8 1.6L-11-3.4L-3.2-3.6Z" />
+                      </svg>
+                    )}
+                    <b>{day.day}</b>
+                    {state === 'today' && <small className="avent-case__today">Aujourd’hui</small>}
+                  </>
+                )}
               </button>
             </li>
           );
