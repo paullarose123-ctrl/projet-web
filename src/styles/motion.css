@@ -3861,7 +3861,7 @@ html.lite .view {
 
 /* ───────────── Carte rare : la lumière éblouit tout le fond, la carte tourne en 3D au milieu ─────────────
    Verte pour une Prime du Mexique, bleue pour une Prime de l'Hiver, rouge pour une Animée, or pour une Légendaire…
-   La lumière monte, la carte tourne trois tours et demi en ralentissant et se pose face à nous (vers 2 s), des
+   La lumière monte, la carte tourne trois tours et demi en ralentissant et se pose face à nous (vers 2,6 s), des
    anneaux et des éclats partent d'elle, puis tout retombe et l'on retrouve la carte sur le plateau. */
 .eclat {
   position: fixed;
@@ -3875,7 +3875,7 @@ html.lite .view {
   --rich: color-mix(in srgb, var(--glow) 40%, #000);
   --mid: color-mix(in srgb, var(--glow) 22%, #000);
   --deep: color-mix(in srgb, var(--glow) 9%, #000);
-  animation: eclat-life 3.6s linear forwards;
+  animation: eclat-life 5s linear forwards;
 }
 
 .eclat > i {
@@ -3908,7 +3908,7 @@ html.lite .view {
     var(--mid) 45%,
     var(--deep) 100%
   );
-  animation: eclat-bg 3.6s ease-in-out both;
+  animation: eclat-bg 5s ease-in-out both;
 }
 
 @keyframes eclat-bg {
@@ -3940,7 +3940,7 @@ html.lite .view {
   filter: blur(10px);
   mix-blend-mode: screen;
   opacity: 0;
-  animation: eclat-aurora 3.6s ease-in-out both;
+  animation: eclat-aurora 5s ease-in-out both;
 }
 
 .eclat__aurora--1 {
@@ -3997,7 +3997,7 @@ html.lite .view {
   background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 70%, #000) 0%, color-mix(in srgb, var(--glow) 40%, transparent) 30%, transparent 70%);
   mix-blend-mode: screen;
   opacity: 0;
-  animation: eclat-bloom 1.5s 1.8s ease-out both;
+  animation: eclat-bloom 1.5s 2.57s ease-out both;
 }
 
 @keyframes eclat-bloom {
@@ -4043,7 +4043,7 @@ html.lite .view {
   }
 }
 
-/* la carte, au milieu, qui tourne : deux tours et demi qui ralentissent. Une ombre fonce la carte quand elle passe
+/* la carte, au milieu, qui tourne : trois tours et demi qui ralentissent, pour le suspense. Une ombre fonce la carte quand elle passe
    de profil, pour qu'on lise bien la rotation. */
 .eclat__stage {
   position: relative;
@@ -4065,132 +4065,192 @@ html.lite .view {
 .eclat__spin {
   position: relative;
   transform-style: preserve-3d;
-  animation: eclat-spin 2.3s 0.05s linear both;
+  animation: eclat-spin 3.6s 0.05s linear both;
 }
 
 @keyframes eclat-spin {
   0.0% {
     transform: rotateY(0.0deg);
   }
-  2.5% {
-    transform: rotateY(65.8deg);
+  1.67% {
+    transform: rotateY(62.0deg);
+  }
+  3.33% {
+    transform: rotateY(121.8deg);
   }
   5.0% {
-    transform: rotateY(128.4deg);
+    transform: rotateY(179.7deg);
   }
-  7.5% {
-    transform: rotateY(187.7deg);
+  6.67% {
+    transform: rotateY(235.6deg);
+  }
+  8.33% {
+    transform: rotateY(289.5deg);
   }
   10.0% {
-    transform: rotateY(243.9deg);
+    transform: rotateY(341.5deg);
   }
-  12.5% {
-    transform: rotateY(297.1deg);
+  11.67% {
+    transform: rotateY(391.6deg);
+  }
+  13.33% {
+    transform: rotateY(439.8deg);
   }
   15.0% {
-    transform: rotateY(347.3deg);
+    transform: rotateY(486.2deg);
   }
-  17.5% {
-    transform: rotateY(394.6deg);
+  16.67% {
+    transform: rotateY(530.8deg);
+  }
+  18.33% {
+    transform: rotateY(573.7deg);
   }
   20.0% {
-    transform: rotateY(439.2deg);
+    transform: rotateY(614.9deg);
   }
-  22.5% {
-    transform: rotateY(481.1deg);
+  21.67% {
+    transform: rotateY(654.4deg);
+  }
+  23.33% {
+    transform: rotateY(692.2deg);
   }
   25.0% {
-    transform: rotateY(520.3deg);
+    transform: rotateY(728.4deg);
   }
-  27.5% {
-    transform: rotateY(557.0deg);
+  26.67% {
+    transform: rotateY(763.1deg);
+  }
+  28.33% {
+    transform: rotateY(796.2deg);
   }
   30.0% {
-    transform: rotateY(591.3deg);
+    transform: rotateY(827.8deg);
   }
-  32.5% {
-    transform: rotateY(623.2deg);
+  31.67% {
+    transform: rotateY(858.0deg);
+  }
+  33.33% {
+    transform: rotateY(886.7deg);
   }
   35.0% {
-    transform: rotateY(652.8deg);
+    transform: rotateY(914.0deg);
   }
-  37.5% {
-    transform: rotateY(680.3deg);
+  36.67% {
+    transform: rotateY(939.9deg);
+  }
+  38.33% {
+    transform: rotateY(964.5deg);
   }
   40.0% {
-    transform: rotateY(705.6deg);
+    transform: rotateY(987.8deg);
   }
-  42.5% {
-    transform: rotateY(728.9deg);
+  41.67% {
+    transform: rotateY(1009.9deg);
+  }
+  43.33% {
+    transform: rotateY(1030.7deg);
   }
   45.0% {
-    transform: rotateY(750.3deg);
+    transform: rotateY(1050.4deg);
   }
-  47.5% {
-    transform: rotateY(769.8deg);
+  46.67% {
+    transform: rotateY(1068.9deg);
+  }
+  48.33% {
+    transform: rotateY(1086.2deg);
   }
   50.0% {
-    transform: rotateY(787.5deg);
+    transform: rotateY(1102.5deg);
   }
-  52.5% {
-    transform: rotateY(803.5deg);
+  51.67% {
+    transform: rotateY(1117.7deg);
+  }
+  53.33% {
+    transform: rotateY(1131.9deg);
   }
   55.0% {
-    transform: rotateY(818.0deg);
+    transform: rotateY(1145.2deg);
   }
-  57.5% {
-    transform: rotateY(830.9deg);
+  56.67% {
+    transform: rotateY(1157.5deg);
+  }
+  58.33% {
+    transform: rotateY(1168.9deg);
   }
   60.0% {
-    transform: rotateY(842.4deg);
+    transform: rotateY(1179.4deg);
   }
-  62.5% {
-    transform: rotateY(852.5deg);
+  61.67% {
+    transform: rotateY(1189.0deg);
+  }
+  63.33% {
+    transform: rotateY(1197.9deg);
   }
   65.0% {
-    transform: rotateY(861.4deg);
+    transform: rotateY(1206.0deg);
   }
-  67.5% {
-    transform: rotateY(869.1deg);
+  66.67% {
+    transform: rotateY(1213.3deg);
+  }
+  68.33% {
+    transform: rotateY(1220.0deg);
   }
   70.0% {
-    transform: rotateY(875.7deg);
+    transform: rotateY(1226.0deg);
   }
-  72.5% {
-    transform: rotateY(881.3deg);
+  71.67% {
+    transform: rotateY(1231.3deg);
+  }
+  73.33% {
+    transform: rotateY(1236.1deg);
   }
   75.0% {
-    transform: rotateY(885.9deg);
+    transform: rotateY(1240.3deg);
   }
-  77.5% {
-    transform: rotateY(889.7deg);
+  76.67% {
+    transform: rotateY(1244.0deg);
+  }
+  78.33% {
+    transform: rotateY(1247.2deg);
   }
   80.0% {
-    transform: rotateY(892.8deg);
+    transform: rotateY(1249.9deg);
   }
-  82.5% {
-    transform: rotateY(898.2deg);
+  81.67% {
+    transform: rotateY(1254.3deg);
+  }
+  83.33% {
+    transform: rotateY(1258.2deg);
   }
   85.0% {
-    transform: rotateY(902.6deg);
+    transform: rotateY(1261.4deg);
   }
-  87.5% {
-    transform: rotateY(905.6deg);
+  86.67% {
+    transform: rotateY(1263.9deg);
+  }
+  88.33% {
+    transform: rotateY(1265.7deg);
   }
   90.0% {
-    transform: rotateY(907.1deg);
+    transform: rotateY(1266.7deg);
   }
-  92.5% {
-    transform: rotateY(907.0deg);
+  91.67% {
+    transform: rotateY(1267.0deg);
+  }
+  93.33% {
+    transform: rotateY(1266.6deg);
   }
   95.0% {
-    transform: rotateY(905.5deg);
+    transform: rotateY(1265.5deg);
   }
-  97.5% {
-    transform: rotateY(903.0deg);
+  96.67% {
+    transform: rotateY(1264.0deg);
+  }
+  98.33% {
+    transform: rotateY(1262.1deg);
   }
   100.0% {
-    transform: rotateY(900.0deg);
+    transform: rotateY(1260.0deg);
   }
 }
 
@@ -4208,13 +4268,13 @@ html.lite .view {
 
 /* on montre nous-mêmes le côté tourné vers nous (backface-visibility ne suffit pas avec le flou et la vidéo) */
 .eclat__face--back {
-  animation: eclat-back1 2.3s 0.05s linear both;
+  animation: eclat-back1 3.6s 0.05s linear both;
 }
 
-/* la face mystère, au revers du dos ; elle laisse la place à la vraie face au dernier passage de profil (53,6 %) */
+/* la face mystère, au revers du dos ; elle laisse la place à la vraie face au dernier passage de profil (58,5 %) */
 .eclat__face--back2 {
   transform: rotateY(180deg) translateZ(0.5px);
-  animation: eclat-back2 2.3s 0.05s linear both;
+  animation: eclat-back2 3.6s 0.05s linear both;
 }
 
 /* la face, au revers : elle n'apparaît qu'au dernier passage de profil (on échange nous-mêmes, Safari ignorant
@@ -4222,31 +4282,39 @@ html.lite .view {
 .eclat__face--front {
   position: relative;
   transform: rotateY(180deg);
-  animation: eclat-front 2.3s 0.05s linear both;
+  animation: eclat-front 3.6s 0.05s linear both;
 }
 
 @keyframes eclat-back1 {
   0.00%,
-  3.40% {
+  2.39% {
     opacity: 1;
   }
-  3.45%,
-  11.16% {
+  2.44%,
+  7.67% {
     opacity: 0;
   }
-  11.21%,
-  20.58% {
+  7.72%,
+  13.64% {
     opacity: 1;
+  }
+  13.69%,
+  20.58% {
+    opacity: 0;
   }
   20.63%,
-  33.01% {
-    opacity: 0;
-  }
-  33.06%,
-  53.53% {
+  29.00% {
     opacity: 1;
   }
-  53.58%,
+  29.05%,
+  40.11% {
+    opacity: 0;
+  }
+  40.16%,
+  58.46% {
+    opacity: 1;
+  }
+  58.51%,
   100.00% {
     opacity: 0;
   }
@@ -4254,22 +4322,30 @@ html.lite .view {
 
 @keyframes eclat-back2 {
   0.00%,
-  3.40% {
+  2.39% {
     opacity: 0;
   }
-  3.45%,
-  11.16% {
+  2.44%,
+  7.67% {
     opacity: 1;
   }
-  11.21%,
-  20.58% {
+  7.72%,
+  13.64% {
     opacity: 0;
+  }
+  13.69%,
+  20.58% {
+    opacity: 1;
   }
   20.63%,
-  33.01% {
+  29.00% {
+    opacity: 0;
+  }
+  29.05%,
+  40.11% {
     opacity: 1;
   }
-  33.06%,
+  40.16%,
   100.00% {
     opacity: 0;
   }
@@ -4277,16 +4353,16 @@ html.lite .view {
 
 @keyframes eclat-front {
   0.00%,
-  53.53% {
+  58.46% {
     opacity: 0;
   }
-  53.58%,
+  58.51%,
   100.00% {
     opacity: 1;
   }
 }
 
-/* la face mystère : la carte floutée et assombrie, un grand point d'interrogation par-dessus */
+/* la face mystère : la carte floutée, qu'on devine sans la reconnaître */
 .eclat__mystery {
   position: relative;
   border-radius: inherit;
@@ -4295,23 +4371,10 @@ html.lite .view {
 }
 
 .eclat__blur {
-  filter: blur(14px) brightness(0.5) saturate(0.7);
+  filter: blur(9px) brightness(0.8);
   transform: scale(1.08);
 }
 
-.eclat__mystery b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: min(165px, 38vw, 28vh);
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow:
-    0 0 24px var(--glow),
-    0 6px 0 rgba(0, 0, 0, 0.35);
-}
 
 .eclat__edge {
   position: absolute;
@@ -4340,129 +4403,189 @@ html.lite .view {
   border-radius: inherit;
   pointer-events: none;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.35) 60%, rgba(255, 255, 255, 0.15));
-  animation: eclat-shade 2.3s 0.05s linear both;
+  animation: eclat-shade 3.6s 0.05s linear both;
 }
 
 @keyframes eclat-shade {
   0.0% {
     opacity: 0.00;
   }
-  2.5% {
-    opacity: 0.55;
-  }
-  5.0% {
-    opacity: 0.47;
-  }
-  7.5% {
-    opacity: 0.08;
-  }
-  10.0% {
-    opacity: 0.54;
-  }
-  12.5% {
+  1.67% {
     opacity: 0.53;
   }
-  15.0% {
-    opacity: 0.13;
-  }
-  17.5% {
-    opacity: 0.34;
-  }
-  20.0% {
-    opacity: 0.59;
-  }
-  22.5% {
+  3.33% {
     opacity: 0.51;
   }
-  25.0% {
-    opacity: 0.20;
+  5.0% {
+    opacity: 0.00;
   }
-  27.5% {
-    opacity: 0.18;
+  6.67% {
+    opacity: 0.49;
   }
-  30.0% {
-    opacity: 0.47;
+  8.33% {
+    opacity: 0.57;
   }
-  32.5% {
-    opacity: 0.60;
+  10.0% {
+    opacity: 0.19;
   }
-  35.0% {
+  11.67% {
+    opacity: 0.31;
+  }
+  13.33% {
+    opacity: 0.59;
+  }
+  15.0% {
+    opacity: 0.48;
+  }
+  16.67% {
+    opacity: 0.10;
+  }
+  18.33% {
+    opacity: 0.33;
+  }
+  20.0% {
+    opacity: 0.58;
+  }
+  21.67% {
     opacity: 0.55;
   }
-  37.5% {
+  23.33% {
+    opacity: 0.28;
+  }
+  25.0% {
+    opacity: 0.09;
+  }
+  26.67% {
+    opacity: 0.41;
+  }
+  28.33% {
+    opacity: 0.58;
+  }
+  30.0% {
+    opacity: 0.57;
+  }
+  31.67% {
+    opacity: 0.40;
+  }
+  33.33% {
+    opacity: 0.14;
+  }
+  35.0% {
+    opacity: 0.14;
+  }
+  36.67% {
     opacity: 0.38;
   }
-  40.0% {
-    opacity: 0.15;
+  38.33% {
+    opacity: 0.54;
   }
-  42.5% {
-    opacity: 0.09;
+  40.0% {
+    opacity: 0.60;
+  }
+  41.67% {
+    opacity: 0.56;
+  }
+  43.33% {
+    opacity: 0.45;
   }
   45.0% {
     opacity: 0.30;
   }
-  47.5% {
-    opacity: 0.46;
+  46.67% {
+    opacity: 0.12;
+  }
+  48.33% {
+    opacity: 0.06;
   }
   50.0% {
-    opacity: 0.55;
+    opacity: 0.23;
   }
-  52.5% {
-    opacity: 0.60;
-  }
-  55.0% {
-    opacity: 0.59;
-  }
-  57.5% {
-    opacity: 0.56;
-  }
-  60.0% {
-    opacity: 0.51;
-  }
-  62.5% {
-    opacity: 0.44;
-  }
-  65.0% {
+  51.67% {
     opacity: 0.37;
   }
-  67.5% {
-    opacity: 0.31;
+  53.33% {
+    opacity: 0.47;
+  }
+  55.0% {
+    opacity: 0.54;
+  }
+  56.67% {
+    opacity: 0.59;
+  }
+  58.33% {
+    opacity: 0.60;
+  }
+  60.0% {
+    opacity: 0.59;
+  }
+  61.67% {
+    opacity: 0.57;
+  }
+  63.33% {
+    opacity: 0.53;
+  }
+  65.0% {
+    opacity: 0.49;
+  }
+  66.67% {
+    opacity: 0.44;
+  }
+  68.33% {
+    opacity: 0.39;
   }
   70.0% {
-    opacity: 0.25;
+    opacity: 0.34;
   }
-  72.5% {
-    opacity: 0.19;
+  71.67% {
+    opacity: 0.29;
+  }
+  73.33% {
+    opacity: 0.24;
   }
   75.0% {
-    opacity: 0.15;
+    opacity: 0.20;
   }
-  77.5% {
-    opacity: 0.11;
+  76.67% {
+    opacity: 0.17;
+  }
+  78.33% {
+    opacity: 0.13;
   }
   80.0% {
-    opacity: 0.08;
+    opacity: 0.11;
   }
-  82.5% {
+  81.67% {
+    opacity: 0.06;
+  }
+  83.33% {
     opacity: 0.02;
   }
   85.0% {
-    opacity: 0.03;
+    opacity: 0.01;
   }
-  87.5% {
+  86.67% {
+    opacity: 0.04;
+  }
+  88.33% {
     opacity: 0.06;
   }
   90.0% {
     opacity: 0.07;
   }
-  92.5% {
+  91.67% {
+    opacity: 0.07;
+  }
+  93.33% {
     opacity: 0.07;
   }
   95.0% {
     opacity: 0.06;
   }
-  97.5% {
-    opacity: 0.03;
+  96.67% {
+    opacity: 0.04;
+  }
+  98.33% {
+    opacity: 0.02;
   }
   100.0% {
     opacity: 0.00;

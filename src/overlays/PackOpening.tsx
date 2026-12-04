@@ -107,18 +107,18 @@ const MYSTERY_LIGHT = '#f6e3b0';
 
 /** Éclats en étoile autour de la carte : position (% de l'écran), retard (s), taille. */
 const ECLAT_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = [
-  [18, 24, 1.9, 1],
-  [80, 20, 2.05, 0.8],
-  [86, 64, 1.95, 1.2],
-  [14, 72, 2.15, 0.9],
-  [64, 88, 2.25, 0.7],
-  [36, 10, 2.3, 0.7],
-  [28, 50, 2.4, 0.8],
-  [74, 42, 2.5, 0.6],
+  [18, 24, 2.57, 1],
+  [80, 20, 2.72, 0.8],
+  [86, 64, 2.62, 1.2],
+  [14, 72, 2.82, 0.9],
+  [64, 88, 2.92, 0.7],
+  [36, 10, 2.97, 0.7],
+  [28, 50, 3.07, 0.8],
+  [74, 42, 3.17, 0.6],
 ];
 
 /** Durée de l'éclat (ms) : la lumière monte, la carte tourne et se pose, puis la lumière retombe. */
-const ECLAT_MS = 3600;
+const ECLAT_MS = 5000;
 
 /**
  * Révélation d'une carte rare : la lumière de sa couleur éblouit tout le fond (verte pour une Prime du Mexique,
@@ -129,7 +129,7 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
   const done = useRef(onDone);
   done.current = onDone;
   useEffect(() => {
-    const land = window.setTimeout(() => sfx.fanfare(), 1900);
+    const land = window.setTimeout(() => sfx.fanfare(), 2566);
     const end = window.setTimeout(() => done.current(), ECLAT_MS);
     return () => {
       window.clearTimeout(land);
@@ -160,7 +160,7 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
           {/* tranches de la carte : quand elle passe de profil, on voit son épaisseur */}
           <i className="eclat__edge eclat__edge--left" />
           <i className="eclat__edge eclat__edge--right" />
-          {/* d'un côté le dos, de l'autre la carte floutée sous un point d'interrogation ; la vraie face n'arrive qu'au dernier tour */}
+          {/* d'un côté le dos, de l'autre la carte floutée ; la vraie face n'arrive qu'au dernier tour */}
           <div className="eclat__face eclat__face--back">
             <BackOf serie={serie} />
             <i className="eclat__shade" />
@@ -170,7 +170,6 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
               <div className="eclat__blur">
                 <Card card={card} size="xl" />
               </div>
-              <b>?</b>
             </div>
             <i className="eclat__shade" />
           </div>
@@ -395,7 +394,7 @@ export function PackOpening() {
     if (best) eclatFor(best);
     setRevealed(cards.length);
     setCurrent(cards.length - 1);
-    window.setTimeout(() => setStage('summary'), best ? 3900 : 900);
+    window.setTimeout(() => setStage('summary'), best ? 5300 : 900);
   }, [revealed, cards, eclatFor]);
 
   useEffect(() => {
