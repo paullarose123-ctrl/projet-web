@@ -105,17 +105,13 @@ export function isSpecial(card: CardFace): boolean {
  */
 const MYSTERY_LIGHT = '#f6e3b0';
 
-/** Éclats en étoile autour de la carte : position (% de l'écran), retard (s), taille. */
-const ECLAT_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = [
-  [18, 24, 2.57, 1],
-  [80, 20, 2.72, 0.8],
-  [86, 64, 2.62, 1.2],
-  [14, 72, 2.82, 0.9],
-  [64, 88, 2.92, 0.7],
-  [36, 10, 2.97, 0.7],
-  [28, 50, 3.07, 0.8],
-  [74, 42, 3.17, 0.6],
-];
+/** Poussière d'étoiles qui scintille sur tout l'écran : position (% de l'écran), retard (s), taille. */
+const ECLAT_SPARKS: Array<[x: number, y: number, delay: number, size: number]> = Array.from({ length: 30 }, (_, i) => [
+  (i * 37 + 7) % 100,
+  (i * 61 + 13) % 100,
+  0.2 + ((i * 0.53) % 4.2),
+  0.35 + ((i * 7) % 6) / 8,
+]);
 
 /** Gerbe de particules à l'arrivée : angle (°), distance (part de l'écran), taille. */
 const ECLAT_BURST: Array<[angle: number, dist: number, size: number]> = Array.from({ length: 34 }, (_, i) => [
@@ -158,7 +154,10 @@ function Eclat({ card, serie, onDone }: { card: CardFace; serie: number; onDone:
       <i className="eclat__aurora eclat__aurora--1" />
       <i className="eclat__aurora eclat__aurora--2" />
       <i className="eclat__aurora eclat__aurora--3" />
-      <i className="eclat__bloom" />
+      <i className="eclat__aurora eclat__aurora--4" />
+      <i className="eclat__aurora eclat__aurora--5" />
+      {/* à l'arrivée de la carte, une grande vague de lumière balaie tout l'écran */}
+      <i className="eclat__sweep" />
       {ECLAT_SPARKS.map(([x, y, delay, size], i) => (
         <i key={i} className="eclat__spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${delay}s`, ['--s' as string]: size }} />
       ))}

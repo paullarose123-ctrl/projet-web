@@ -3902,12 +3902,8 @@ html.lite .view {
 /* tout le fond éclairé : cœur blanc derrière la carte, la couleur de la carte, plus profonde vers les bords */
 .eclat__bg {
   inset: 0;
-  background: radial-gradient(
-    ellipse 90% 80% at 50% 55%,
-    var(--rich) 0%,
-    var(--mid) 45%,
-    var(--deep) 100%
-  );
+  /* fond sans cercle : la couleur en bandes douces, plus claire au milieu de l'écran */
+  background: linear-gradient(170deg, var(--deep) 0%, var(--mid) 38%, var(--rich) 55%, var(--mid) 72%, var(--deep) 100%);
   animation: eclat-bg 5s ease-in-out both;
 }
 
@@ -3922,10 +3918,10 @@ html.lite .view {
     filter: brightness(1);
   }
   53% {
-    filter: brightness(1.7);
+    filter: brightness(1.5);
   }
-  72% {
-    filter: brightness(1.05);
+  64% {
+    filter: brightness(1);
   }
 }
 
@@ -3969,51 +3965,79 @@ html.lite .view {
   animation-delay: 0.3s;
 }
 
+.eclat__aurora--4 {
+  top: 8vh;
+  --tilt: 22deg;
+  --from: 20%;
+  --to: -18%;
+  animation-delay: 0.45s;
+}
+
+.eclat__aurora--5 {
+  top: 66vh;
+  --tilt: 16deg;
+  --from: -22%;
+  --to: 6%;
+  animation-delay: 0.2s;
+}
+
 @keyframes eclat-aurora {
   0% {
     opacity: 0;
+    filter: blur(10px) brightness(1);
     transform: translateX(var(--from)) rotate(var(--tilt)) skewX(18deg) scaleY(0.6);
   }
-  20% {
-    opacity: 0.85;
+  16% {
+    opacity: 0.9;
   }
-  50% {
-    transform: translateX(calc((var(--from) + var(--to)) / 2)) rotate(calc(var(--tilt) * -0.4)) skewX(-12deg) scaleY(1.1);
+  30% {
+    transform: translateX(calc(var(--from) * 0.4 + var(--to) * 0.6)) rotate(calc(var(--tilt) * -0.5)) skewX(-14deg) scaleY(1.15);
   }
-  80% {
-    opacity: 0.7;
+  48% {
+    filter: blur(10px) brightness(1);
+  }
+  /* la carte se pose : l'aurore s'embrase */
+  54% {
+    opacity: 1;
+    filter: blur(8px) brightness(1.7);
+    transform: translateX(var(--to)) rotate(var(--tilt)) skewX(12deg) scaleY(1.35);
+  }
+  66% {
+    opacity: 0.8;
+    filter: blur(10px) brightness(1);
   }
   100% {
     opacity: 0;
-    transform: translateX(var(--to)) rotate(var(--tilt)) skewX(10deg) scaleY(0.9);
+    filter: blur(10px) brightness(1);
+    transform: translateX(var(--from)) rotate(calc(var(--tilt) * 0.6)) skewX(-6deg) scaleY(0.9);
   }
 }
 
-/* quand la carte se pose, la lumière se gonfle autour d'elle et retombe */
-.eclat__bloom {
-  left: 50%;
-  top: 50%;
-  width: 120vmax;
-  height: 120vmax;
-  margin: -60vmax 0 0 -60vmax;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 70%, #000) 0%, color-mix(in srgb, var(--glow) 40%, transparent) 30%, transparent 70%);
+/* grande vague de lumière qui traverse l'écran en diagonale quand la carte se pose */
+.eclat__sweep {
+  top: -50vh;
+  bottom: -50vh;
+  left: -60vw;
+  width: 55vw;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 55%, transparent) 35%, color-mix(in srgb, var(--glow) 40%, #fff) 50%, color-mix(in srgb, var(--glow) 55%, transparent) 65%, transparent);
+  filter: blur(18px);
   mix-blend-mode: screen;
   opacity: 0;
-  animation: eclat-bloom 1.5s 2.57s ease-out both;
+  transform: rotate(18deg);
+  animation: eclat-sweep 1.4s 2.55s cubic-bezier(0.3, 0.1, 0.3, 1) both;
 }
 
-@keyframes eclat-bloom {
+@keyframes eclat-sweep {
   0% {
     opacity: 0;
-    transform: scale(0.3);
+    transform: rotate(18deg) translateX(0);
   }
-  20% {
-    opacity: 0.85;
+  15% {
+    opacity: 0.9;
   }
   100% {
     opacity: 0;
-    transform: scale(1.2);
+    transform: rotate(18deg) translateX(230vw);
   }
 }
 
@@ -4120,8 +4144,11 @@ html.lite .view {
 
 @keyframes eclat-burst {
   0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(calc(var(--card-w, 300px) * 0.55)) scale(1.4);
+  }
+  12% {
     opacity: 1;
-    transform: rotate(var(--a)) translateX(60px) scale(1.4);
   }
   70% {
     opacity: 0.9;
@@ -4481,7 +4508,6 @@ html.lite .view {
   width: 7px;
   border-radius: 3px;
   background: linear-gradient(180deg, #4b525c, #1d2126 50%, #3a4048);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 60%, transparent);
 }
 
 .eclat__edge--left {
@@ -4692,7 +4718,7 @@ html.lite .view {
 
 @media (prefers-reduced-motion: reduce) {
   .eclat__aurora,
-  .eclat__bloom,
+  .eclat__sweep,
   .eclat__burst,
   .eclat__spark {
     display: none;
