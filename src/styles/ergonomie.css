@@ -759,7 +759,7 @@
   width: 110px;
 }
 
-/* les annonces : une par ligne (carte · infos · prix et boutons sur PC), et seulement les premières à l'écran */
+/* les annonces : une par ligne (carte · infos · prix et boutons sur PC) */
 .listings.listings--tiles {
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
@@ -802,17 +802,6 @@
     justify-items: end;
     align-content: center;
   }
-}
-
-.listings-more {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-  margin: 12px auto 0;
-}
-
-.listings-more small {
-  color: var(--text-dim);
 }
 
 .listing__tags {

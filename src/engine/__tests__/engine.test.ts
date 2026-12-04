@@ -290,6 +290,14 @@ describe('badges de collection', () => {
 describe('marché des transferts', () => {
   const t0 = Date.UTC(2026, 8, 29, 12);
 
+  it('ramène un ancien marché trop rempli à la limite d’annonces', () => {
+    const rng = mulberry32(2);
+    const market = createMarket(t0, rng);
+    const crowded = { ...market, listings: [...market.listings, ...createMarket(t0, rng).listings, ...createMarket(t0, rng).listings] };
+    const { state } = advanceMarket(crowded, t0 + MINUTE, rng);
+    expect(state.listings.length).toBe(TARGET_LISTINGS);
+  });
+
   it('garde un marché rempli en permanence, même après une longue absence', () => {
     const rng = mulberry32(1);
     const market = createMarket(t0, rng);
