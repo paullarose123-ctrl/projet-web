@@ -1659,3 +1659,15 @@ body {
 .fj__qr .flyer__url {
   font-size: 32px;
 }
+
+/* nouveau logo (logo 4, palette Forêt) : patte lichen sur relief vert forêt, nom crème */
+.flyer--jeu .logo {
+  --logo-paw: #a9cf7e;
+  --logo-relief: #1f6b43;
+  color: #efe8d6;
+}
+
+/* « Orang-outan » : le nom entier, un peu plus petit, plutôt que coupé par des points de suspension */
+.flyer--jeu .flyer__card:last-child .card__name {
+  font-size: 1.5em !important;
+}

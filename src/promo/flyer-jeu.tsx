@@ -15,11 +15,18 @@ import { PackArtMexique } from '../components/PackArtMexique';
 import { Landscape } from '../components/PackScene';
 
 // Flyer à imprimer qui présente tout le jeu (A4, rendu par scripts/promo/flyer.mjs --url …/promo/flyer-jeu.html) :
-// le sous-bois du site, des cartes des trois séries en éventail, les trois boosters (la Série 3 · Hiver en
+// le nouveau logo (la patte en relief, palette Forêt), le sous-bois du site, des cartes des trois séries en éventail, les trois boosters (la Série 3 · Hiver en
 // nouveauté), ce qu'on fait dans le jeu et un QR code vers animalcards.fr (promo/qr-animalcards-hiver.svg,
 // ?utm_campaign=flyer-hiver pour compter les visites venues de ce flyer).
 
-const FAN = ['panda', 'mx-axolotl', 'lion', 'hv-ours-polaire', 'tigre'];
+// Les cinq cartes de l'accueil du jeu (SHOWCASE_HIVER dans screens/Home.tsx), dans le même ordre et les mêmes versions.
+const FAN: { id: string; variant: 'base' | 'prime' }[] = [
+  { id: 'lion', variant: 'base' },
+  { id: 'mx-jaguar', variant: 'prime' },
+  { id: 'hv-ours-polaire', variant: 'prime' },
+  { id: 'guepard', variant: 'prime' },
+  { id: 'orang-outan', variant: 'base' },
+];
 
 const ICONS: Record<string, ReactNode> = {
   booster: <path d="M7 3h10l-1 3 1 3-1 3 1 3-1 3 1 3H7l1-3-1-3 1-3-1-3 1-3Z M10 9h4 M10 13h4" />,
@@ -46,13 +53,13 @@ function FlyerJeu() {
         <Landscape className="flyer__scene" scene={SITE_SCENE} seed="sous-bois" maxWidth={800} />
       </div>
       <div className="flyer__logo">
-        <Logo />
+        <Logo withPaw />
       </div>
       <p className="flyer__kicker">Le jeu de cartes des animaux</p>
       <div className="flyer__fan">
-        {FAN.map((id, i) => (
+        {FAN.map(({ id, variant }, i) => (
           <div key={id} className="flyer__card" style={{ transform: `translateX(${(i - 2) * 108}px) translateY(${Math.abs(i - 2) * 18}px) rotate(${(i - 2) * 7}deg)`, zIndex: 10 - Math.abs(i - 2) }}>
-            <Card card={{ uid: id, athleteId: id, variant: 'base' }} size="md" />
+            <Card card={{ uid: id, athleteId: id, variant }} size="md" />
           </div>
         ))}
       </div>
