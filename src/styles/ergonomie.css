@@ -21,6 +21,19 @@
   justify-self: start;
 }
 
+/* sur PC, le compteur se range à droite du titre : plus de vide en haut à droite du cadre */
+@media (min-width: 1100px) {
+  .series-hero__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px 24px;
+  }
+
+  .series-hero__head .series-hero__status {
+    justify-self: end;
+  }
+}
+
 .series-hero__title {
   display: grid;
   gap: 6px;
