@@ -639,6 +639,21 @@
   opacity: 0.85;
 }
 
+/* sur téléphone, plus aucune lueur derrière les cartes : ni les rayons (leur centre tombait entre les deux rangées
+   de cartes, comme une petite lueur), ni le halo de la carte choisie, ni celui du focus */
+@media (max-width: 759px) {
+  .pm-stage__rays {
+    display: none;
+  }
+  .pm-overlay--choose .pm-card__hit:focus-visible .pm-card__bob,
+  .pm-card.is-chosen .pm-card__bob {
+    filter: none;
+  }
+  .pm-overlay--charge .pm-card.is-chosen .pm-card__bob {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pm-card__inner,
   .pm-card__bob {
