@@ -22,6 +22,8 @@ export interface PublicProfile {
   pseudo: string;
   /** espèce dont la photo sert de photo de profil (vide : l'initiale du pseudo) */
   avatar: string;
+  /** bannière du profil (vide : celle d'origine) */
+  banner: string;
   favorites: CardFace[];
   /** sa réserve, telle que ses amis la voient (null : pas encore partagée) */
   reserve: ReserveSnapshot | null;
@@ -176,7 +178,13 @@ export async function storeSave(session: Session, data: unknown, keepalive = fal
   return stamp;
 }
 
-export async function storeProfile(session: Session, favorites: CardFace[], avatar: string, reserve?: ReserveSnapshot): Promise<void> {
+/** Ce que les autres voient de l'allure du profil : la photo et la bannière. */
+export interface ProfileLook {
+  avatar: string;
+  banner: string;
+}
+
+export async function storeProfile(session: Session, favorites: CardFace[], look: ProfileLook, reserve?: ReserveSnapshot): Promise<void> {
   const send = (extra: Record<string, unknown>) =>
     call('/rest/v1/profiles?on_conflict=id', {
       method: 'POST',
@@ -184,14 +192,20 @@ export async function storeProfile(session: Session, favorites: CardFace[], avat
       prefer: 'resolution=merge-duplicates,return=minimal',
       body: { id: session.userId, pseudo: session.pseudo, favorites, updated_at: new Date().toISOString(), ...extra },
     });
-  try {
-    await send(reserve ? { avatar, reserve } : { avatar });
-  } catch {
-    // base créée avant la réserve ou la photo de profil (colonne absente) : le reste du profil part quand même
+  const { avatar, banner } = look;
+  // base créée avant la bannière, la réserve ou la photo de profil (colonne absente) : le reste du profil part quand même
+  const attempts: Array<Record<string, unknown>> = [
+    reserve ? { avatar, banner, reserve } : { avatar, banner },
+    ...(reserve ? [{ avatar, reserve }] : []),
+    { avatar },
+    {},
+  ];
+  for (let i = 0; i < attempts.length; i++) {
     try {
-      await send({ avatar });
-    } catch {
-      await send({});
+      await send(attempts[i]);
+      return;
+    } catch (error) {
+      if (i === attempts.length - 1) throw error;
     }
   }
 }
@@ -212,6 +226,7 @@ interface ProfileRow {
   pseudo: string;
   favorites: CardFace[];
   avatar?: string | null;
+  banner?: string | null;
   reserve?: ReserveSnapshot | null;
   updated_at: string;
 }
@@ -220,6 +235,7 @@ const toProfile = (row: ProfileRow): PublicProfile => ({
   id: row.id,
   pseudo: row.pseudo,
   avatar: row.avatar ?? '',
+  banner: row.banner ?? '',
   // une vitrine enregistrée avant le remplacement d'une espèce (ou d'une finition retirée) montre la carte d'aujourd'hui
   favorites: Array.isArray(row.favorites) ? row.favorites.map((f) => (f ? currentFace(f) : f)) : [],
   reserve: row.reserve && typeof row.reserve === 'object' && row.reserve.enclos ? row.reserve : null,

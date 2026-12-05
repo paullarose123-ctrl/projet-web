@@ -569,3 +569,8 @@ grant execute on function public.reserve_gift(uuid) to authenticated;
 grant execute on function public.reserve_gifts_claim() to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ───────────── Bannière du profil ─────────────
+-- Le décor choisi par le joueur derrière sa photo et son pseudo (identifiant de src/art/bannieres.ts ; vide : celui d'origine).
+-- Tant que cette colonne manque, le jeu envoie le profil sans elle : la bannière reste alors visible seulement par son joueur.
+alter table public.profiles add column if not exists banner text;

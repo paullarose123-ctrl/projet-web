@@ -16,6 +16,7 @@ import {
   signOut,
   signUp,
   storeProfile,
+  type ProfileLook,
   storeSave,
   type Friendship,
   type PublicProfile,
@@ -234,6 +235,12 @@ function reserveView() {
 }
 
 /** Les cartes de la vitrine, telles que les autres joueurs les verront. */
+/** La photo et la bannière du profil, telles que les amis les voient. */
+function profileLook(): ProfileLook {
+  const { avatar, banner } = useGame.getState();
+  return { avatar, banner };
+}
+
 function favoriteFaces(): CardFace[] {
   const { favorites, collection } = useGame.getState();
   return favorites
@@ -289,7 +296,7 @@ async function adopt(session: Session, fresh: boolean): Promise<void> {
       markSent(readSave());
       useAccount.setState({ status: 'saved', lastSavedAt: Date.parse(remote.updatedAt) || Date.now(), syncedAt: remote.updatedAt });
       useGame.getState().toast('success', `Bon retour ${session.pseudo} ! Ta progression est rechargée.`);
-      await storeProfile(session, favoriteFaces(), useGame.getState().avatar, reserveView()).catch(() => undefined);
+      await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
       void useAccount.getState().refreshFriends();
       return;
     }
@@ -297,7 +304,7 @@ async function adopt(session: Session, fresh: boolean): Promise<void> {
   markSent(null);
   useAccount.setState({ syncedAt: null });
   await upload();
-  await storeProfile(session, favoriteFaces(), useGame.getState().avatar, reserveView()).catch(() => undefined);
+  await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
   void useAccount.getState().refreshFriends();
   useGame.getState().toast('gold', fresh ? `Compte créé : bienvenue ${session.pseudo} ! Ta progression est sauvegardée.` : `Connecté : ta progression est sauvegardée dans ton compte.`);
 }
@@ -417,7 +424,7 @@ export const useAccount = create<AccountState>()(
       saveNow: async () => {
         const ok = await upload();
         const session = get().session;
-        if (ok && session) await storeProfile(session, favoriteFaces(), useGame.getState().avatar, reserveView()).catch(() => undefined);
+        if (ok && session) await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
         return ok;
       },
     }),
@@ -451,12 +458,13 @@ export function startAutoSave(): void {
   // réserve, quelques secondes après le dernier changement, et seulement si ce que voient les amis a changé)
   let favorites = useGame.getState().favorites;
   let avatar = useGame.getState().avatar;
+  let banner = useGame.getState().banner;
   let reserve = useGame.getState().reserve;
   let reserveSent = JSON.stringify(reserveView());
   let reserveTimer: number | undefined;
   const sendProfile = () => {
     const session = useAccount.getState().session;
-    if (session) void freshSession().then((s) => s && storeProfile(s, favoriteFaces(), useGame.getState().avatar, reserveView())).catch(() => undefined);
+    if (session) void freshSession().then((s) => s && storeProfile(s, favoriteFaces(), profileLook(), reserveView())).catch(() => undefined);
   };
   useGame.subscribe((state) => {
     if (state.reserve !== reserve) {
@@ -469,9 +477,10 @@ export function startAutoSave(): void {
         sendProfile();
       }, SAVE_EVERY);
     }
-    if (state.favorites === favorites && state.avatar === avatar) return;
+    if (state.favorites === favorites && state.avatar === avatar && state.banner === banner) return;
     favorites = state.favorites;
     avatar = state.avatar;
+    banner = state.banner;
     sendProfile();
   });
   const flush = () => {
