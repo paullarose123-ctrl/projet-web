@@ -670,6 +670,15 @@
   .pm-tile__card .card::after {
     content: none;
   }
+  /* ni reflet qui balaie le dos des cartes, ni reflet sur la face des cartes rares, ni éclair ni gerbe de lumière
+     à la révélation */
+  .pm-card__sheen,
+  .pm-card .card__glint,
+  .pm-tile__card .card__glint,
+  .pm-stage__burst,
+  .pm-stage .reveal-fx {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
