@@ -24,6 +24,7 @@ import { sfx } from '../audio/sfx';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { watchScene } from '../fluidite';
+import { setCovered } from '../components/CardVideo';
 import { Snowfall } from '../components/Snowfall';
 
 // pack : le sachet attend ; charging : il se charge et tremble ; tearing : il se déchire et les cartes sortent
@@ -335,6 +336,21 @@ export function PackOpening() {
   // la première ouverture sert aussi à juger la fluidité du téléphone (mode léger à la fermeture si elle saccade)
   const isOpen = !!opening;
   useEffect(() => (isOpen ? watchScene() : undefined), [isOpen]);
+
+  // une fois son fond opaque installé, l'ouverture cache tout le jeu : le téléphone ne dessine plus l'accueil, sa neige
+  // et ses vidéos derrière elle (de la mémoire en moins pour la carte qui tourne). Rien ne change à l'écran.
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => {
+      document.documentElement.classList.add('sous-ouverture');
+      setCovered('opening', true);
+    }, 600);
+    return () => {
+      window.clearTimeout(timer);
+      document.documentElement.classList.remove('sous-ouverture');
+      setCovered('opening', false);
+    };
+  }, [isOpen]);
 
   // nouvelle ouverture : on repart du sachet fermé
   useEffect(() => {

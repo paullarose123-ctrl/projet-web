@@ -4343,7 +4343,9 @@ body:has(.eclat) .snowfall:not(.eclat .snowfall) {
   overflow: hidden;
 }
 
-/* on montre nous-mêmes le côté tourné vers nous (backface-visibility ne suffit pas avec le flou et la vidéo) */
+/* on montre nous-mêmes le côté tourné vers nous (backface-visibility ne suffit pas avec le flou et la vidéo).
+   La face cachée est aussi rendue invisible (visibility) : le téléphone ne la dessine plus du tout, au lieu de peindre
+   trois cartes l'une sur l'autre (dont le noir et blanc qui change à chaque image) pendant toute la rotation. */
 .eclat__face--back {
   animation: eclat-back1 3.6s 0.05s linear both;
 }
@@ -4366,34 +4368,42 @@ body:has(.eclat) .snowfall:not(.eclat .snowfall) {
   0.00%,
   2.39% {
     opacity: 1;
+    visibility: visible;
   }
   2.44%,
   7.67% {
     opacity: 0;
+    visibility: hidden;
   }
   7.72%,
   13.64% {
     opacity: 1;
+    visibility: visible;
   }
   13.69%,
   20.58% {
     opacity: 0;
+    visibility: hidden;
   }
   20.63%,
   29.00% {
     opacity: 1;
+    visibility: visible;
   }
   29.05%,
   40.11% {
     opacity: 0;
+    visibility: hidden;
   }
   40.16%,
   58.46% {
     opacity: 1;
+    visibility: visible;
   }
   58.51%,
   100.00% {
     opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -4401,30 +4411,37 @@ body:has(.eclat) .snowfall:not(.eclat .snowfall) {
   0.00%,
   2.39% {
     opacity: 0;
+    visibility: hidden;
   }
   2.44%,
   7.67% {
     opacity: 1;
+    visibility: visible;
   }
   7.72%,
   13.64% {
     opacity: 0;
+    visibility: hidden;
   }
   13.69%,
   20.58% {
     opacity: 1;
+    visibility: visible;
   }
   20.63%,
   29.00% {
     opacity: 0;
+    visibility: hidden;
   }
   29.05%,
   40.11% {
     opacity: 1;
+    visibility: visible;
   }
   40.16%,
   100.00% {
     opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -4432,10 +4449,12 @@ body:has(.eclat) .snowfall:not(.eclat .snowfall) {
   0.00%,
   58.46% {
     opacity: 0;
+    visibility: hidden;
   }
   58.51%,
   100.00% {
     opacity: 1;
+    visibility: visible;
   }
 }
 
@@ -4710,4 +4729,23 @@ body:has(.eclat) .snowfall:not(.eclat .snowfall) {
   .eclat__shade {
     opacity: 0;
   }
+}
+
+/* ───────────── Pendant l'ouverture d'un booster (fond opaque) : le jeu du dessous n'est plus dessiné ─────────────
+   L'ouverture recouvre tout l'écran ; sans cela, le téléphone continuait de peindre l'accueil, la neige et les lucioles
+   derrière elle, et gardait tous ces calques en mémoire pendant que la carte rare tourne. Rien ne change à l'écran :
+   tout réapparaît à l'identique à la fermeture (voir PackOpening.tsx). */
+html.sous-ouverture .app > .backdrop,
+html.sous-ouverture .app > .snowfall,
+html.sous-ouverture .app > .fireflies,
+html.sous-ouverture .app > .topbar,
+html.sous-ouverture .app > .bottomnav,
+html.sous-ouverture .app > #contenu {
+  visibility: hidden;
+}
+
+html.sous-ouverture .app > .snowfall *,
+html.sous-ouverture .app > .fireflies *,
+html.sous-ouverture #contenu * {
+  animation-play-state: paused !important;
 }
