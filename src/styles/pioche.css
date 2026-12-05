@@ -541,6 +541,16 @@
   transform: rotateY(180deg);
 }
 
+/* face cachée, la face de la carte est vraiment masquée (à mi-retournement) : sur iPhone, le masquage 3D laissait
+   passer la lueur et les reflets des cartes rares (épique, légendaire, Prime…) derrière le dos */
+.pm-card__front {
+  transition: visibility 0s linear 0.25s;
+}
+
+.pm-card.is-down .pm-card__front {
+  visibility: hidden;
+}
+
 .pm-card__front,
 .pm-card__back {
   position: absolute;
@@ -637,6 +647,38 @@
 
 .pm-overlay--done .pm-card.is-other {
   opacity: 0.85;
+}
+
+/* sur téléphone, plus aucune lueur derrière les cartes : ni les rayons (leur centre tombait entre les deux rangées
+   de cartes, comme une petite lueur), ni le halo de la carte choisie, ni celui du focus */
+@media (max-width: 759px) {
+  .pm-stage__rays {
+    display: none;
+  }
+  .pm-overlay--choose .pm-card__hit:focus-visible .pm-card__bob,
+  .pm-card.is-chosen .pm-card__bob {
+    filter: none;
+  }
+  .pm-overlay--charge .pm-card.is-chosen .pm-card__bob {
+    animation: none;
+  }
+  /* ni la lueur des cartes rares (Prime, Reverse, Animée) ni leurs étincelles : face cachée, elles dépassaient
+     derrière le dos de la carte */
+  .pm-card .card::before,
+  .pm-card .card::after,
+  .pm-tile__card .card::before,
+  .pm-tile__card .card::after {
+    content: none;
+  }
+  /* ni reflet qui balaie le dos des cartes, ni reflet sur la face des cartes rares, ni éclair ni gerbe de lumière
+     à la révélation */
+  .pm-card__sheen,
+  .pm-card .card__glint,
+  .pm-tile__card .card__glint,
+  .pm-stage__burst,
+  .pm-stage .reveal-fx {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
