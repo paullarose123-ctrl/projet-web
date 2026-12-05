@@ -541,6 +541,16 @@
   transform: rotateY(180deg);
 }
 
+/* face cachée, la face de la carte est vraiment masquée (à mi-retournement) : sur iPhone, le masquage 3D laissait
+   passer la lueur et les reflets des cartes rares (épique, légendaire, Prime…) derrière le dos */
+.pm-card__front {
+  transition: visibility 0s linear 0.25s;
+}
+
+.pm-card.is-down .pm-card__front {
+  visibility: hidden;
+}
+
 .pm-card__front,
 .pm-card__back {
   position: absolute;
