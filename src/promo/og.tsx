@@ -29,7 +29,7 @@ function OgImage() {
       </div>
       <div className="og__text">
         <div className="og__logo">
-          <Logo />
+          <Logo withPaw />
         </div>
         <p className="og__kicker">Le jeu de cartes des animaux</p>
         <p className="og__pitch">Ouvre des boosters, collectionne plus de 500 animaux, affronte tes amis en duel.</p>
