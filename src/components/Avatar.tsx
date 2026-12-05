@@ -1,14 +1,26 @@
+import type { CSSProperties } from 'react';
+import cadrage from '../data/avatar-cadrage.json';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { serieOf } from '../engine/series';
 import { usePhoto } from '../photos';
 
-// Photo de profil d'un joueur : la photo d'un animal de sa collection, dans un rond.
-// Un animal de la Série 2 (Mexique) a un contour vert, blanc et rouge, comme le drapeau ; un animal de la Série 3
-// (Hiver), un contour de givre bleu glacier et blanc.
+// Photo de profil d'un joueur : la photo d'un animal de sa collection, dans un rond entouré d'un cercle pastel
+// de la couleur de sa série (vert pour la Série 1, rouge pour la Série 2, bleu pour la Série 3).
 // Sans animal choisi (ou sans photo), l'initiale du pseudo.
 
-/** Classe du contour selon la série de l'animal (rien pour la Série 1). */
-const AVATAR_SERIE: Record<number, string> = { 2: 'avatar--mx ', 3: 'avatar--hv ' };
+/**
+ * Cadrage de chaque photo dans le rond : [gauche, haut, côté] du carré gardé, en millièmes de la largeur
+ * de la photo (les photos font 600 × 800). Sans cadrage, le carré du milieu.
+ * Calculé d'après la position de l'animal détectée dans chaque photo, puis vérifié et retouché à la main.
+ */
+const CADRAGE = cadrage as Record<string, number[]>;
+const CADRAGE_MILIEU = [0, 167, 1000];
+
+function cadrageStyle(athleteId: string): CSSProperties {
+  const [left, top, side] = CADRAGE[athleteId] ?? CADRAGE_MILIEU;
+  const pct = (n: number) => `${((n / side) * 100).toFixed(2)}%`;
+  return { width: pct(1000), left: pct(-left), top: pct(-top) };
+}
 
 interface AvatarProps {
   athleteId?: string;
@@ -25,8 +37,8 @@ function PhotoAvatar({ athleteId, pseudo, className }: { athleteId: string; pseu
   const photo = usePhoto(ATHLETES_BY_ID[athleteId]);
   if (!photo.src) return <Initial pseudo={pseudo} className={className} />;
   return (
-    <span className={`avatar ${AVATAR_SERIE[serieOf(ATHLETES_BY_ID[athleteId])] ?? ''}${className}`}>
-      <img src={photo.src} alt="" draggable={false} />
+    <span className={`avatar avatar--photo avatar--s${serieOf(ATHLETES_BY_ID[athleteId])} ${className}`}>
+      <img src={photo.src} alt="" draggable={false} style={cadrageStyle(athleteId)} />
     </span>
   );
 }
