@@ -5638,36 +5638,43 @@
   font-size: 1.6rem;
 }
 
-/* animal du Mexique : un fin liseré tout autour, en petits traits pastel vert, blanc et rouge */
-.avatar--mx {
-  padding: 2px;
-  background: repeating-conic-gradient(#a8dcbc 0 10deg, #f7f4ec 10deg 20deg, #f4b3b9 20deg 30deg);
-  box-shadow: none;
+/* photo d'un animal : un cercle plein tout autour, couleur pastel de sa série (vert pour la Série 1, rouge pour
+   le Mexique, bleu pour l'hiver). Le cercle est tracé à l'extérieur du rond (box-shadow) : il ne recouvre ni ne
+   teinte jamais la photo. */
+.avatar--photo {
+  --ring: #a8dcbc;
+  --ring-w: 2px;
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  background: none;
+  box-shadow: 0 0 0 var(--ring-w) var(--ring);
 }
 
-.avatar--mx img {
-  border-radius: 50%;
+.avatar--s2 {
+  --ring: #f4b3b9;
 }
 
-.avatar--big.avatar--mx {
-  padding: 3px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+.avatar--s3 {
+  --ring: #b9dcf5;
 }
 
-/* animal de l'hiver : un liseré de givre, bleu glacier et blanc */
-.avatar--hv {
-  padding: 2px;
-  background: repeating-conic-gradient(#bfe3f7 0 15deg, #f7fbff 15deg 30deg);
-  box-shadow: none;
+/* cadrage de chaque photo (src/data/avatar-cadrage.json) : un carré découpé dans la photo, centré sur l'animal */
+.avatar--photo img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
 }
 
-.avatar--hv img {
-  border-radius: 50%;
+.avatar--player.avatar--photo,
+.avatar-grid .avatar--photo {
+  --ring-w: 3px;
 }
 
-.avatar--big.avatar--hv {
-  padding: 3px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+.avatar--big.avatar--photo {
+  --ring-w: 4px;
+  box-shadow: 0 0 0 var(--ring-w) var(--ring), 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
 .profile-id {
@@ -5734,6 +5741,11 @@
 
 .avatar-grid button.is-active .avatar {
   box-shadow: 0 0 0 3px var(--accent-text);
+}
+
+/* animal choisi : son cercle de série, un mince espace, puis le repère de sélection autour */
+.avatar-grid button.is-active .avatar--photo {
+  box-shadow: 0 0 0 var(--ring-w) var(--ring), 0 0 0 calc(var(--ring-w) + 2px) var(--bg-3), 0 0 0 calc(var(--ring-w) + 4px) var(--accent-text);
 }
 
 /* ───────────── Amis ───────────── */
