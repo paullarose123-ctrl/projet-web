@@ -660,6 +660,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* raretés + Reverse et Prime : un peu plus petites pour tenir sur une seule ligne sur ordinateur */
+@media (min-width: 760px) {
+  .chips--compact {
+    gap: 5px;
+  }
+
+  .chips--compact .chip-filter {
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 9px;
+    font-size: 0.76rem;
+  }
+
+  .chips--compact .chip-filter small {
+    font-size: 0.68rem;
+  }
+
+  .chips--compact .rarity-dot {
+    width: 9px;
+    height: 9px;
+  }
+}
+
 .chip-filter:hover {
   color: var(--text);
 }

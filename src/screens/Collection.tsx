@@ -225,7 +225,7 @@ function Club() {
           })}
         </div>
       )}
-      <div className="chips" role="group" aria-label="Rareté">
+      <div className="chips chips--compact" role="group" aria-label="Rareté">
         <button
           type="button"
           className={`chip-filter${rarity === '' && finish === '' ? ' is-active' : ''}`}
