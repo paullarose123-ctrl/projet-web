@@ -652,6 +652,14 @@
   .pm-overlay--charge .pm-card.is-chosen .pm-card__bob {
     animation: none;
   }
+  /* ni la lueur des cartes rares (Prime, Reverse, Animée) ni leurs étincelles : face cachée, elles dépassaient
+     derrière le dos de la carte */
+  .pm-card .card::before,
+  .pm-card .card::after,
+  .pm-tile__card .card::before,
+  .pm-tile__card .card::after {
+    content: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
