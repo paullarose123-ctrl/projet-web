@@ -427,13 +427,19 @@ export interface ReserveSnapshot {
   level: number;
   rate: number;
   enclos: Partial<Record<EnclosId, string[]>>;
+  /** les cartes elles-mêmes (espèce et finition), dans le même ordre que `enclos` ; absentes des réserves partagées avant leur ajout */
+  faces?: Partial<Record<EnclosId, CardFace[]>>;
 }
 
 export function reserveSnapshot(state: ReserveState, cardOf: (uid: string) => CardFace | undefined): ReserveSnapshot {
   const enclos: Partial<Record<EnclosId, string[]>> = {};
-  for (const [id, e] of Object.entries(state.enclos) as [EnclosId, EnclosState | undefined][])
-    enclos[id] = (e?.uids ?? []).map((uid) => cardOf(uid)?.athleteId).filter((a): a is string => !!a && !!ATHLETES_BY_ID[a]);
-  return { level: levelOf(state.visitors).level, rate: reserveRate(state, cardOf), enclos };
+  const faces: Partial<Record<EnclosId, CardFace[]>> = {};
+  for (const [id, e] of Object.entries(state.enclos) as [EnclosId, EnclosState | undefined][]) {
+    const cards = (e?.uids ?? []).map((uid) => cardOf(uid)).filter((c): c is CardFace => !!c && !!ATHLETES_BY_ID[c.athleteId]);
+    enclos[id] = cards.map((c) => c.athleteId);
+    faces[id] = cards.map((c) => ({ athleteId: c.athleteId, variant: c.variant }));
+  }
+  return { level: levelOf(state.visitors).level, rate: reserveRate(state, cardOf), enclos, faces };
 }
 
 /** Visiteurs qu'on envoie à un ami (le serveur fixe le même nombre, voir reserve_gift dans supabase/schema.sql). */

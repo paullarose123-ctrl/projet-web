@@ -31,6 +31,7 @@ import {
   reservedUids,
   type EnclosId,
   type ExpeditionDef,
+  type ReserveSnapshot,
 } from '../engine/reserve';
 import { dayKey } from '../engine/daily';
 import type { PackDef } from '../engine/packs';
@@ -40,7 +41,8 @@ import { Avatar } from '../components/Avatar';
 import { useUi } from '../store/ui';
 import { claimGifts, giftVisitors, giftedToday } from '../account/reserve';
 import { freshSession, useAccount } from '../store/account';
-import type { OwnedCard } from '../engine/types';
+import type { CardFace, OwnedCard } from '../engine/types';
+import { currentFace } from '../engine/cards';
 import { SCENE_H, SCENE_W, ZONE_BOX, drawScene, type SceneModel } from '../art/reserve-scene';
 import { blit, spriteForAthlete, type Sprite } from '../art/reserve-sprites';
 import { TRAIL_H, TRAIL_W, drawTrail } from '../art/expedition-scene';
@@ -69,8 +71,8 @@ function useWide(): boolean {
   return wide;
 }
 
-/** Le plan de la réserve. Sans `onOpen` (réserve d'un ami), les enclos se regardent sans se toucher. */
-function Scene({ model, onOpen }: { model: SceneModel; onOpen?: (id: EnclosId) => void }) {
+/** Le plan de la réserve. Avec `visit` (réserve d'un ami), seuls les enclos ouverts se touchent, pour voir leurs cartes. */
+function Scene({ model, onOpen, visit }: { model: SceneModel; onOpen?: (id: EnclosId) => void; visit?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const latest = useRef(model);
   latest.current = model;
@@ -91,15 +93,16 @@ function Scene({ model, onOpen }: { model: SceneModel; onOpen?: (id: EnclosId) =
       {ENCLOS.map((e) => {
         const [x0, y0, x1, y1] = ZONE_BOX[e.id];
         const open = model.open.has(e.id);
+        const active = !!onOpen && (open || !visit);
         return (
           <button
             key={e.id}
             type="button"
-            disabled={!onOpen}
-            className={`rsv-zone${open ? '' : ' is-locked'}${x0 > SCENE_W / 2 ? ' is-right' : ''}${onOpen ? '' : ' is-view'}`}
+            disabled={!active}
+            className={`rsv-zone${open ? '' : ' is-locked'}${x0 > SCENE_W / 2 ? ' is-right' : ''}${active ? '' : ' is-view'}`}
             style={{ left: pct(x0, SCENE_W), top: pct(y0, SCENE_H), width: pct(x1 - x0 + 1, SCENE_W), height: pct(y1 - y0 + 1, SCENE_H) }}
             onClick={() => {
-              if (!onOpen) return;
+              if (!onOpen || !active) return;
               sfx.rustle();
               onOpen(e.id);
             }}
@@ -109,7 +112,7 @@ function Scene({ model, onOpen }: { model: SceneModel; onOpen?: (id: EnclosId) =
               <span className="rsv-zone__name">
                 {e.name} <b>{(model.animals[e.id] ?? []).length}</b>
               </span>
-            ) : onOpen ? (
+            ) : onOpen && !visit ? (
               <span className="rsv-zone__lock">
                 <b>{e.name}</b>
                 <span>
@@ -795,6 +798,9 @@ export function FriendReserveSheet({ profile, onClose }: { profile: PublicProfil
   const toast = useGame((s) => s.toast);
   const [sent, setSent] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [looking, setLooking] = useState<EnclosId | null>(null);
+  const lookingRef = useRef(looking);
+  lookingRef.current = looking;
   const view = profile.reserve!;
   useEffect(() => {
     let live = true;
@@ -807,7 +813,8 @@ export function FriendReserveSheet({ profile, onClose }: { profile: PublicProfil
     };
   }, [profile.id]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Échap ferme d'abord l'enclos regardé, puis la réserve
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !lookingRef.current && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -851,13 +858,77 @@ export function FriendReserveSheet({ profile, onClose }: { profile: PublicProfil
             </svg>
           </button>
         </header>
-        <Scene model={model} />
+        <Scene model={model} visit onOpen={setLooking} />
+        {count > 0 && <p className="muted small rsv-visit-hint">Touche un enclos pour voir les cartes que {profile.pseudo} y a installées.</p>}
         <div className="rsv-gift">
           <button type="button" className="btn btn--gold" disabled={!session || busy || sent !== false} onClick={() => void gift()}>
             {sent ? '✓ Visiteurs envoyés aujourd’hui' : `Lui envoyer ${GIFT_VISITORS} visiteurs`}
           </button>
           <p className="muted small">Une fois par jour et par ami : les visiteurs arrivent à sa billetterie.</p>
         </div>
+      </div>
+      {looking && <FriendEnclosSheet id={looking} pseudo={profile.pseudo} view={view} onClose={() => setLooking(null)} />}
+    </div>,
+    document.body,
+  );
+}
+
+/** Un enclos de la réserve d'un ami : les cartes qu'il y a installées, à regarder seulement. */
+function FriendEnclosSheet({ id, pseudo, view, onClose }: { id: EnclosId; pseudo: string; view: ReserveSnapshot; onClose: () => void }) {
+  const def = ENCLOS_BY_ID[id];
+  const size = useWide() ? 'sm' : 'xs';
+  // réserve partagée avant l'ajout des finitions : les espèces seules, en carte de base
+  const cards = useMemo<CardFace[]>(
+    () => (view.faces?.[id] ?? (view.enclos[id] ?? []).map((athleteId) => ({ athleteId, variant: 'base' as const }))).filter((c) => ATHLETES_BY_ID[c.athleteId]).map((c) => currentFace(c)),
+    [view, id],
+  );
+  const gains = enclosVisitors(cards);
+  const total = gains.reduce((a, b) => a + b, 0);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  // portail à part : les clics restent dans cet enclos sans refermer la réserve de l'ami dessous
+  return createPortal(
+    <div className="rsv-sheet-backdrop rsv-sheet-backdrop--over" onClick={(e) => {
+        e.stopPropagation();
+        onClose();
+      }}
+    >
+      <div className="rsv-sheet" role="dialog" aria-label={`Enclos ${def.name} de ${pseudo}`} onClick={(e) => e.stopPropagation()}>
+        <header className="rsv-sheet__head">
+          <div>
+            <p className="eyebrow">{def.milieux.join(' · ')}</p>
+            <h2>{def.name}</h2>
+            <p className="muted small">Enclos de {pseudo}</p>
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6,6 L18,18 M18,6 L6,18" />
+            </svg>
+          </button>
+        </header>
+        <p className="rsv-sheet__stats">
+          <span>
+            <b>{cards.length}</b> animau{cards.length > 1 ? 'x' : ''}
+          </span>
+          <span>
+            <b>{total}</b> visiteurs/h
+          </span>
+        </p>
+        {cards.length === 0 ? (
+          <p className="muted small">{pseudo} n’a encore installé aucun animal dans cet enclos.</p>
+        ) : (
+          <div className="rsv-cards">
+            {cards.map((card, i) => (
+              <div key={`${card.athleteId}-${i}`} className="rsv-card">
+                <Card card={card} size={size} />
+                <span className="rsv-card__gain">+{gains[i]} visiteurs/h</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>,
     document.body,
