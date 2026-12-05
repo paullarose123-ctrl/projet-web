@@ -353,6 +353,20 @@
   cursor: default;
 }
 
+.rsv-zone.is-locked.is-view {
+  pointer-events: none;
+}
+
+.rsv-visit-hint {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+/* l'enclos d'un ami, ouvert par-dessus sa réserve */
+.rsv-sheet-backdrop--over {
+  z-index: 61;
+}
+
 .rsv-sheet--friend .rsv-scene {
   margin: 12px auto 0;
   max-width: 420px;

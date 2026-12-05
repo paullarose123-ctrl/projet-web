@@ -152,6 +152,7 @@ describe('Ma Réserve', () => {
     const state = { ...emptyReserve(0), enclos: { savane: { places: 3, uids: ['a', 'x'] }, foret: { places: 3, uids: [] } } };
     const snap = reserveSnapshot(state, (uid) => (uid === 'a' ? card('lion') : undefined));
     expect(snap.enclos).toEqual({ savane: ['lion'], foret: [] });
+    expect(snap.faces).toEqual({ savane: [{ athleteId: 'lion', variant: card('lion').variant }], foret: [] });
     expect(snap.level).toBe(1);
   });
 });
