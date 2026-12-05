@@ -5,7 +5,7 @@ import { SPORTS } from '../data/sports';
 import { mesuresOf, type MesuresAffichees } from '../data/mesures';
 import { populationOf, type PopulationAffichee } from '../data/populations';
 import { milieuCourt } from '../data/milieux';
-import { usePhoto } from '../photos';
+import { noMiniPhotos, usePhoto } from '../photos';
 import { Flag } from './Flag';
 import { Bust } from './Bust';
 import { SportIcon } from './SportIcon';
@@ -290,6 +290,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [miniFailed, setMiniFailed] = useState(false);
   const athlete = getAthlete(card.athleteId);
   const variant = card.variant;
   const rarity = rarityOf(athlete);
@@ -308,6 +309,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const hiver = cardSerie === 3;
   const photo = usePhoto(athlete);
   const showPhoto = !!photo.src && !photoFailed;
+  const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   const habitat = athlete.habitat;
   const mesures = habitat ? null : mesuresOf(athlete.id);
@@ -418,9 +420,25 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
                 <PackScene scene={habitat.scene} seed={athlete.id} className="card__landscape" shade={false} />
               ) : showPhoto && clip ? (
                 // carte animée : la vidéo en boucle, muette, la photo en attendant qu'elle charge
-                <CardVideo mp4={clip.mp4} webm={clip.webm} poster={photo.src} />
+                <CardVideo key={clip.mp4} mp4={clip.mp4} webm={clip.webm} poster={photo.src} />
               ) : showPhoto ? (
-                <img className="card__photo" src={photo.src} alt="" loading="lazy" decoding="async" draggable={false} onError={() => setPhotoFailed(true)} />
+                <img
+                  className="card__photo"
+                  src={photo.src}
+                  // petite carte : la miniature suffit (bien moins de mémoire) ; le navigateur prend la photo entière si la carte est affichée en grand
+                  srcSet={useMini ? `${photo.mini} 360w, ${photo.src} 600w` : undefined}
+                  sizes={useMini ? `auto, ${Math.round(width * 0.86)}px` : undefined}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  onError={() => {
+                    if (useMini) {
+                      noMiniPhotos();
+                      setMiniFailed(true);
+                    } else setPhotoFailed(true);
+                  }}
+                />
               ) : (
                 <Bust color={sport.color} sport={athlete.sport} className="card__bust" />
               )}

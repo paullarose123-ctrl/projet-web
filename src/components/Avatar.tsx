@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import cadrage from '../data/avatar-cadrage.json';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { serieOf } from '../engine/series';
-import { usePhoto } from '../photos';
+import { noMiniPhotos, usePhoto } from '../photos';
 
 // Photo de profil d'un joueur : la photo d'un animal de sa collection, dans un rond entouré d'un cercle pastel
 // de la couleur de sa série (vert pour la Série 1, rouge pour la Série 2, bleu pour la Série 3).
@@ -35,10 +35,12 @@ export function Avatar({ athleteId, pseudo, className = '' }: AvatarProps) {
 
 function PhotoAvatar({ athleteId, pseudo, className }: { athleteId: string; pseudo?: string; className: string }) {
   const photo = usePhoto(ATHLETES_BY_ID[athleteId]);
+  const [miniFailed, setMiniFailed] = useState(false);
   if (!photo.src) return <Initial pseudo={pseudo} className={className} />;
   return (
     <span className={`avatar avatar--photo avatar--s${serieOf(ATHLETES_BY_ID[athleteId])} ${className}`}>
-      <img src={photo.src} alt="" draggable={false} style={cadrageStyle(athleteId)} />
+      {/* la miniature suffit pour une photo de profil ; sans elle (serveur de développement), la photo entière */}
+      <img src={miniFailed || !photo.mini || className.includes('avatar--big') ? photo.src : photo.mini} alt="" draggable={false} style={cadrageStyle(athleteId)} onError={() => (noMiniPhotos(), setMiniFailed(true))} />
     </span>
   );
 }

@@ -6,8 +6,8 @@
   "description": "Jeu de cartes à collectionner d’animaux : boosters, raretés basées sur la célébrité, marché d’échange et matchs.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "build:apercu": "vite build --mode apercu",
+    "build": "tsc --noEmit && vite build && node scripts/photos/miniatures.mjs dist",
+    "build:apercu": "vite build --mode apercu && node scripts/photos/miniatures.mjs dist/apercu",
     "build:single": "vite build --mode single && node scripts/make-artifact.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

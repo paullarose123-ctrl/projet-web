@@ -434,6 +434,24 @@ const PUFFS = (() => {
 /** décor fixe déjà peint, par état des enclos ouverts (sa réserve, celle d'un ami…) */
 const cache = new Map<string, { canvas: HTMLCanvasElement; waters: Partial<Record<EnclosId, Water>> }>();
 
+/** voile de brume d'un enclos à débloquer : peint une fois pixel par pixel, puis recopié à chaque image */
+const fogCache = new Map<string, HTMLCanvasElement>();
+function fogBase(box: Box): HTMLCanvasElement {
+  const key = box.join(',');
+  let canvas = fogCache.get(key);
+  if (!canvas) {
+    const [x0, y0, x1, y1] = box;
+    canvas = document.createElement('canvas');
+    canvas.width = x1 - x0 + 1;
+    canvas.height = y1 - y0 + 1;
+    const f = canvas.getContext('2d')!;
+    f.fillStyle = 'rgba(214, 222, 208, 0.55)';
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inBox(x, y, box)) f.fillRect(x - x0, y - y0, 1, 1);
+    fogCache.set(key, canvas);
+  }
+  return canvas;
+}
+
 /** Dessine la réserve à l'instant t (secondes). */
 export function drawScene(c: Ctx, t: number, model: SceneModel) {
   c.imageSmoothingEnabled = false;
@@ -516,8 +534,7 @@ export function drawScene(c: Ctx, t: number, model: SceneModel) {
     if (model.open.has(e.id)) continue;
     const box = ZONE_BOX[e.id];
     const [x0, y0, x1, y1] = box;
-    c.fillStyle = 'rgba(214, 222, 208, 0.55)';
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inBox(x, y, box)) c.fillRect(x, y, 1, 1);
+    c.drawImage(fogBase(box), x0, y0);
     const wdt = x1 - x0;
     for (const p of PUFFS) {
       const cx = x0 + ((p.x * wdt + t * p.v * 2) % wdt);

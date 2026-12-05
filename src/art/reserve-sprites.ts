@@ -406,8 +406,56 @@ export function spriteForAthlete(a: Athlete): Sprite {
   return spriteOf(lookOf(a));
 }
 
+// Les sprites sont peints point par point (un fillRect par pixel). Refaire ce travail 60 fois par seconde pour chaque
+// animal et chaque visiteur occupait le téléphone à plein temps dans la Réserve : chaque sprite (avec son contour et
+// son sens) est donc peint une seule fois dans une petite image, puis simplement recopiée. Le rendu est identique.
+const SPRITE_KEYS = new WeakMap<Sprite, string>();
+const PAINTED = new Map<string, HTMLCanvasElement>();
+const MAX_PAINTED = 600;
+
+function spriteKey(s: Sprite): string {
+  let key = SPRITE_KEYS.get(s);
+  if (key === undefined) {
+    key = `${s.rows.join('/')}|${Object.entries(s.pal)
+      .map(([k, v]) => k + v)
+      .join(',')}`;
+    SPRITE_KEYS.set(s, key);
+  }
+  return key;
+}
+
 /** Pose un sprite à l'échelle 1 : ombre portée, contour sélectif (teinte sombre de la couleur voisine), couleurs. */
 export function blit(c: CanvasRenderingContext2D, s: Sprite, x: number, y: number, o: { flip?: boolean; shadow?: boolean; outline?: string | false } = {}) {
+  const h = s.rows.length;
+  const w = Math.max(...s.rows.map((r) => r.length));
+  if (o.shadow) {
+    c.fillStyle = 'rgba(8, 16, 10, 0.34)';
+    c.fillRect(x + 2, y + h - 1, w - 1, 1);
+    c.fillRect(x + 3, y + h, w - 3, 1);
+  }
+  if (typeof document === 'undefined') {
+    paintSprite(c, s, x, y, o);
+    return;
+  }
+  const key = `${spriteKey(s)}|${o.flip ? 1 : 0}|${o.outline === false ? '-' : (o.outline ?? '')}`;
+  let image = PAINTED.get(key);
+  if (!image) {
+    image = document.createElement('canvas');
+    // une marge d'un pixel tout autour pour le contour
+    image.width = w + 2;
+    image.height = h + 2;
+    paintSprite(image.getContext('2d')!, s, 1, 1, o);
+    if (PAINTED.size >= MAX_PAINTED) PAINTED.delete(PAINTED.keys().next().value!);
+    PAINTED.set(key, image);
+  }
+  const smooth = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(image, x - 1, y - 1);
+  c.imageSmoothingEnabled = smooth;
+}
+
+/** Peint un sprite pixel par pixel (contour puis couleurs), sans l'ombre. */
+function paintSprite(c: CanvasRenderingContext2D, s: Sprite, x: number, y: number, o: { flip?: boolean; outline?: string | false }) {
   const h = s.rows.length;
   const w = Math.max(...s.rows.map((r) => r.length));
   const rows = s.rows.map((r) => r.padEnd(w, '.'));
@@ -416,11 +464,6 @@ export function blit(c: CanvasRenderingContext2D, s: Sprite, x: number, y: numbe
     c.fillStyle = col;
     c.fillRect(xx, yy, 1, 1);
   };
-  if (o.shadow) {
-    c.fillStyle = 'rgba(8, 16, 10, 0.34)';
-    c.fillRect(x + 2, y + h - 1, w - 1, 1);
-    c.fillRect(x + 3, y + h, w - 3, 1);
-  }
   if (o.outline !== false) {
     for (let j = -1; j <= h; j++)
       for (let i = -1; i <= w; i++) {
