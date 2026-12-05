@@ -235,6 +235,8 @@ export interface GameState {
   favorites: string[];
   /** photo de profil : l'espèce dont la photo est affichée (chaîne vide : l'initiale du pseudo) */
   avatar: string;
+  /** bannière du profil : le décor peint derrière la photo et le pseudo (voir art/bannieres.ts ; vide : celle d'origine) */
+  banner: string;
   /** badges de collection : famille complétée → date d'obtention (gardés même si la famille s'agrandit) */
   badges: Record<string, number>;
   /** Ma Réserve : enclos, animaux installés et billetterie (voir engine/reserve.ts) */
@@ -306,6 +308,7 @@ export interface GameState {
   reserveReceiveVisitors: (visitors: number) => void;
   setFavorite: (slot: number, uid: string | null) => void;
   setAvatar: (athleteId: string) => void;
+  setBanner: (bannerId: string) => void;
   claimObjective: (id: string) => void;
   /** récupère la récompense d'un objectif du jour rempli */
   claimDaily: (id: string) => void;
@@ -455,6 +458,7 @@ function initialState(now: number) {
     recentPacks: [] as string[][],
     favorites: [] as string[],
     avatar: '',
+    banner: '',
     badges: {} as Record<string, number>,
     reserve: emptyReserve(now),
     pioche: emptyPioche(now),
@@ -1143,6 +1147,7 @@ export const useGame = create<GameState>()(
         },
 
         setAvatar: (athleteId) => set({ avatar: athleteId }),
+        setBanner: (bannerId) => set({ banner: bannerId }),
 
         setFavorite: (slot, uid) =>
           set((s) => {

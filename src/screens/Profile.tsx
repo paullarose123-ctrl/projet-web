@@ -11,7 +11,7 @@ import { Card } from '../components/Card';
 import { Avatar } from '../components/Avatar';
 import { photoCredit } from '../photos';
 import { Landscape } from '../components/PackScene';
-import { SCREEN_SCENES } from '../art/scenes';
+import { BANNIERE_DEFAUT, banniere, banniereLibre, bannieresProposees, type Banniere, type BanniereGroupe } from '../art/bannieres';
 import { TradeModal, TradesPanel } from './Trades';
 import { FriendReserveSheet } from './Reserve';
 import { useLive } from '../store/live';
@@ -334,8 +334,11 @@ function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: ()
   const [visiting, setVisiting] = useState(false);
   const faces: CardFace[] = profile.favorites.filter((face) => ATHLETES_BY_ID[face?.athleteId]).slice(0, FAVORITES_SIZE);
 
+  const look = profile.banner ? banniere(profile.banner) : null;
+
   return (
-    <li className="friend">
+    <li className={`friend${look ? ' friend--banniere' : ''}`}>
+      {look && <Landscape className="friend__banniere" scene={look.scene} seed={`profil ${look.id}`} maxWidth={2400} />}
       <div className="friend__head">
         <Avatar athleteId={profile.avatar} pseudo={profile.pseudo} className="avatar--player" />
         <div className="friend__who">
@@ -520,6 +523,79 @@ function Friends() {
   );
 }
 
+const GROUPES: Array<[BanniereGroupe, string, string]> = [
+  ['jeu', 'Les paysages du jeu', 'Les affiches des écrans de l’accueil, de la collection, du marché…'],
+  ['duel', 'Les décors de duel', 'Les terrains de la Ligue des naturalistes et des duels.'],
+  ['habitat', 'Les habitats', 'Débloqués quand tu découvres la carte Habitat dans un booster.'],
+];
+
+/** Choix de la bannière du profil : un des décors du jeu (les habitats, une fois leur carte découverte). */
+function BannerPicker({ onClose }: { onClose: () => void }) {
+  const discovered = useGame((s) => s.discovered);
+  const current = banniere(useGame((s) => s.banner)).id;
+  const setBanner = useGame((s) => s.setBanner);
+  const session = useAccount((s) => s.session);
+  const choices = useMemo(() => bannieresProposees(), []);
+  const choose = (b: Banniere) => {
+    setBanner(b.id === BANNIERE_DEFAUT ? '' : b.id);
+    onClose();
+  };
+
+  return (
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="banner-title" onClick={onClose}>
+      <div className="modal__panel picker banner-picker" onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="modal__close" onClick={onClose} aria-label="Fermer">
+          ×
+        </button>
+        <h2 id="banner-title">Choisis ta bannière</h2>
+        <p className="muted small">
+          Le paysage derrière ta photo et ton pseudo.{session ? ' Tes amis le voient aussi dans leur liste d’amis.' : ''}
+        </p>
+        {GROUPES.map(([groupe, title, hint]) => {
+          const list = choices.filter((b) => b.groupe === groupe);
+          const open = list.filter((b) => banniereLibre(b, discovered)).length;
+          return (
+            <section key={groupe} className="banner-picker__groupe">
+              <h3>
+                {title}
+                {groupe === 'habitat' && (
+                  <span className="muted small">
+                    {' '}
+                    · {open}/{list.length}
+                  </span>
+                )}
+              </h3>
+              <p className="muted small">{hint}</p>
+              <div className="banner-grid">
+                {list.map((b) => {
+                  const free = banniereLibre(b, discovered);
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      className={`banner-choice${current === b.id ? ' is-active' : ''}${free ? '' : ' is-locked'}`}
+                      disabled={!free}
+                      onClick={() => choose(b)}
+                      title={free ? b.name : `${b.name} : découvre la carte Habitat pour la débloquer`}
+                    >
+                      <Landscape className="banner-choice__art" scene={b.scene} seed={`profil ${b.id}`} maxWidth={420} />
+                      <span className="banner-choice__name">
+                        {free ? '' : '🔒 '}
+                        {free ? b.name : '???'}
+                      </span>
+                      {current === b.id && <span className="banner-choice__check" aria-label="Bannière actuelle">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** Choix de la photo de profil : la photo d'un des animaux découverts. */
 function AvatarPicker({ onClose }: { onClose: () => void }) {
   const discovered = useGame((s) => s.discovered);
@@ -576,13 +652,23 @@ export function ProfileScreen() {
   const packs = useGame((s) => s.stats.packsOpened);
   const enabled = accountsEnabled();
   const avatar = useGame((s) => s.avatar);
+  const banner = banniere(useGame((s) => s.banner));
   const [picking, setPicking] = useState(false);
+  const [pickingBanner, setPickingBanner] = useState(false);
 
   return (
     <div className="screen">
-      <header className="screen__head screen__head--art">
-        <Landscape className="screen__art" scene={SCREEN_SCENES.profil} seed="profil" />
+      <header className="screen__head screen__head--art profile-head">
+        <Landscape className="screen__art" scene={banner.scene} seed={`profil ${banner.id}`} />
         <SaisonHead seed="profil" />
+        <button type="button" className="profile-head__banner" onClick={() => setPickingBanner(true)} aria-label="Changer ma bannière">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="M3 16l5-5 4 4 3-3 6 6" />
+            <circle cx="16.5" cy="9" r="1.6" />
+          </svg>
+          <span className="profile-head__banner-label">Changer la bannière</span>
+        </button>
         <div className="profile-id">
           <button type="button" className="profile-id__photo" onClick={() => setPicking(true)} aria-label="Changer ma photo de profil">
             <Avatar athleteId={avatar} pseudo={session?.pseudo} className="avatar--big" />
@@ -601,6 +687,7 @@ export function ProfileScreen() {
         </div>
       </header>
       {picking && <AvatarPicker onClose={() => setPicking(false)} />}
+      {pickingBanner && <BannerPicker onClose={() => setPickingBanner(false)} />}
       {enabled ? (
         session ? (
           <AccountStatus />
