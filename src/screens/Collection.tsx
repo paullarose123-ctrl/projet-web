@@ -7,7 +7,7 @@ import { cardsOfSerie, currentSerie, releasedAthletes, releasedSeries, serieDef,
 import { serieProgress } from '../engine/badges';
 import { useNow } from '../hooks/useNow';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
-import { RARITIES, RARITY_TIERS, canBeAnimated, collectionNumber, displayName, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
+import { RARITIES, RARITY_TIERS, canBeAnimated, canBePrime, canBeReverse, collectionNumber, displayName, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import type { OwnedCard, RarityId, SportId } from '../engine/types';
 import { Card } from '../components/Card';
 import { SportIcon } from '../components/SportIcon';
@@ -77,6 +77,8 @@ function Club() {
   const [query, setQuery] = useState('');
   const [sport, setSport] = useState<SportId | ''>('');
   const [rarity, setRarity] = useState<RarityId | ''>('');
+  // finition : se combine avec la rareté (ex. Légendaire + Reverse)
+  const [finish, setFinish] = useState<'' | 'reverse' | 'prime'>('');
   // 0 : toutes les séries
   const [serie, setSerie] = useState(0);
   const [sort, setSort] = useState<Sort>('number');
@@ -85,7 +87,7 @@ function Club() {
   const [limit, setLimit] = useState(PAGE);
   const released = releasedSeries();
 
-  useEffect(() => setLimit(PAGE), [query, sport, rarity, serie, sort, dupesOnly]);
+  useEffect(() => setLimit(PAGE), [query, sport, rarity, finish, serie, sort, dupesOnly]);
 
   const groups = useMemo(() => {
     const map = new Map<string, Group>();
@@ -101,12 +103,13 @@ function Club() {
       if (sport && athlete.sport !== sport) return false;
       if (serie && serieOf(athlete) !== serie) return false;
       if (rarity && rarityOf(athlete).id !== rarity) return false;
+      if (finish && group.cards[0].variant !== finish) return false;
       if (dupesOnly && group.cards.length < 2) return false;
       if (q && !normalize(`${displayName(athlete)} ${athlete.nick ?? ''} ${athlete.latin ?? ''}`).includes(q)) return false;
       return true;
     });
-    const finish = { anime: 800, prime: 500, reverse: 200, base: 0 };
-    const rank = (g: Group) => rarityOf(ATHLETES_BY_ID[g.cards[0].athleteId]).order * 1000 + finish[g.cards[0].variant] + rarityScore(ATHLETES_BY_ID[g.cards[0].athleteId]);
+    const finishRank = { anime: 800, prime: 500, reverse: 200, base: 0 };
+    const rank = (g: Group) => rarityOf(ATHLETES_BY_ID[g.cards[0].athleteId]).order * 1000 + finishRank[g.cards[0].variant] + rarityScore(ATHLETES_BY_ID[g.cards[0].athleteId]);
     list = list.sort((a, b) => {
       if (sort === 'number') return collectionNumber(ATHLETES_BY_ID[a.cards[0].athleteId]).localeCompare(collectionNumber(ATHLETES_BY_ID[b.cards[0].athleteId]), 'fr', { numeric: true });
       if (sort === 'rarity') return rank(b) - rank(a);
@@ -114,7 +117,7 @@ function Club() {
       return ATHLETES_BY_ID[a.cards[0].athleteId].last.localeCompare(ATHLETES_BY_ID[b.cards[0].athleteId].last, 'fr');
     });
     return list;
-  }, [collection, query, sport, rarity, serie, sort, dupesOnly]);
+  }, [collection, query, sport, rarity, finish, serie, sort, dupesOnly]);
 
   const extraCopies = useExtraCopies();
   const extrasValue = extraCopies.reduce((sum, c) => sum + quickSellValue(ATHLETES_BY_ID[c.athleteId], c.variant), 0);
@@ -131,6 +134,26 @@ function Club() {
     }
     return counts;
   }, [discovered, serie]);
+
+  // Reverse et Prime : les espèces qui existent dans cette finition, et combien tu en as eues
+  const primesFound = useGame((s) => s.primesFound);
+  const finishCounts = useMemo(() => {
+    const reverseOwned = new Set(collection.filter((c) => c.variant === 'reverse').map((c) => c.athleteId));
+    const primeOwned = new Set([...Object.keys(primesFound), ...collection.filter((c) => c.variant === 'prime').map((c) => c.athleteId)]);
+    const counts = { reverse: [0, 0], prime: [0, 0] } as Record<'reverse' | 'prime', [number, number]>;
+    for (const athlete of releasedAthletes()) {
+      if (serie && serieOf(athlete) !== serie) continue;
+      if (canBeReverse(athlete)) {
+        counts.reverse[1] += 1;
+        if (reverseOwned.has(athlete.id)) counts.reverse[0] += 1;
+      }
+      if (canBePrime(athlete)) {
+        counts.prime[1] += 1;
+        if (primeOwned.has(athlete.id)) counts.prime[0] += 1;
+      }
+    }
+    return counts;
+  }, [collection, primesFound, serie]);
 
   if (!collection.length) {
     return (
@@ -203,7 +226,15 @@ function Club() {
         </div>
       )}
       <div className="chips" role="group" aria-label="Rareté">
-        <button type="button" className={`chip-filter${rarity === '' ? ' is-active' : ''}`} aria-pressed={rarity === ''} onClick={() => setRarity('')}>
+        <button
+          type="button"
+          className={`chip-filter${rarity === '' && finish === '' ? ' is-active' : ''}`}
+          aria-pressed={rarity === '' && finish === ''}
+          onClick={() => {
+            setRarity('');
+            setFinish('');
+          }}
+        >
           Toutes
         </button>
         {RARITY_TIERS.slice()
@@ -223,6 +254,21 @@ function Club() {
               </small>
             </button>
           ))}
+        {(['reverse', 'prime'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            className={`chip-filter rarity-row--${id}${finish === id ? ' is-active' : ''}`}
+            aria-pressed={finish === id}
+            onClick={() => setFinish(finish === id ? '' : id)}
+          >
+            <span className="rarity-dot" />
+            {id === 'reverse' ? 'Reverse' : 'Prime'}{' '}
+            <small>
+              {finishCounts[id][0]}/{finishCounts[id][1]}
+            </small>
+          </button>
+        ))}
       </div>
 
       <div className="filters filters--sticky" role="search">
