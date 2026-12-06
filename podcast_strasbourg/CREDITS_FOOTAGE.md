@@ -9,4 +9,6 @@
 
 | 04_bees_butterflies.mp4 | Pixabay, vidéo 30470-387715996 (abeille sur lavande) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
+| 04_bat_dusk.mp4 | Pixabay, vidéo 7181528 (chauve-souris suspendue) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
