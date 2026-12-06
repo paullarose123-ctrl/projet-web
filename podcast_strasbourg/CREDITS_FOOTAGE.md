@@ -1,0 +1,10 @@
+# Crédits des images (à vérifier avant le rendu final)
+
+| Fichier | Source | Licence | Auteur / à citer |
+|---|---|---|---|
+| 02_forest.mp4 | Wikimedia Commons, « 20 ways to make your woodland walks more fun » (Natural Resources Wales) | CC BY 3.0 (d'après la fiche Commons ; à reconfirmer) | À compléter depuis la page du fichier |
+| 02_concrete_traffic.mp4 | Pixabay, vidéo 23712-337108764 | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 03_birds.mp4 | Pixabay, vidéo 230060 (moineau) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 03_orangerie_park.mp4 | Wikimedia Commons, « Wood thrush in Central Park alternate with robin (16494) » | CC BY-SA 4.0 (d'après la fiche Commons ; à reconfirmer) | À compléter depuis la page du fichier |
+
+Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
