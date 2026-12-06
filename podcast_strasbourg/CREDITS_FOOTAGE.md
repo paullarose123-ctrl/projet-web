@@ -15,4 +15,7 @@
 
 | 04_tree.mp4 | Pixabay, vidéo 253423 (arbre en contre-plongée, version « small » 960x540) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
+| 05_roads_aerial.mp4 | Pixabay, vidéo 17437532 (vue aérienne d’une vieille ville) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 05_park_aerial.mp4 | Pixabay, vidéo 17077159 (parc avec étang, plan fixe — pas aérien) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
