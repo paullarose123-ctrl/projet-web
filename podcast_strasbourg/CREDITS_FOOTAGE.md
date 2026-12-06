@@ -11,4 +11,6 @@
 
 | 04_bat_dusk.mp4 | Pixabay, vidéo 7181528 (chauve-souris suspendue) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
+| 04_hedgehog.mp4 | Pixabay, vidéo 15470059 (hérisson dans l’herbe) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
