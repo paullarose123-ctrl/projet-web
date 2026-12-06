@@ -38,9 +38,11 @@ for name,q,pref,dmax,ss in WANT:
     if not hit: print("PAS TROUVÉ",name,q); continue
     t,u,w,h,mb,lic,art=hit; ext=os.path.splitext(u.split("?")[0])[1]; raw=f"build/commons/{name}{ext}"
     if not os.path.exists(raw):
-        subprocess.run(["curl","-sL","-m","400","-A","podcast-student-project/1.0","-o",raw,u.split("?")[0]])
+        r_=subprocess.run(["curl","-sL","-m","400","-A","podcast-student-project/1.0 (educational)","-o",raw,"-w","%{http_code}",u.split("?")[0]],capture_output=True,text=True)
+        if r_.stdout.strip()!="200" or os.path.getsize(raw)<20000:
+            print("STOP: Wikimedia a répondu",r_.stdout.strip(),"(limite de débit) -> j'arrête sans insister"); os.remove(raw); break
     ok=subprocess.run(["ffmpeg","-y","-loglevel","error","-ss",str(ss),"-i",raw,"-t",str(dmax),"-an","-vf","scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p",f"assets/clips/{name}.mp4"]).returncode==0
     artist=re.sub(r"<[^>]+>","",art).strip()
     creds[name]=dict(title=t[5:],author=artist,license=lic,url="https://commons.wikimedia.org/wiki/"+urllib.parse.quote(t.replace(" ","_")))
     json.dump(creds,open("build/commons/credits.json","w"),ensure_ascii=False,indent=1)
-    print("OK" if ok else "ERREUR",name,t[5:60],lic,flush=True); time.sleep(2)
+    print("OK" if ok else "ERREUR",name,t[5:60],lic,flush=True); time.sleep(20)
