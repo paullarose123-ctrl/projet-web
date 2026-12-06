@@ -83,7 +83,7 @@ total=dur(f"{B}/voice_full.wav")
 
 # ---------- sous-titres ASS (timing proportionnel au texte, par paragraphe) ----------
 def ts(t): h=int(t//3600);m=int(t%3600//60);s=t%60; return f"{h}:{m:02d}:{s:05.2f}"
-ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter,{int(H*.036)},&H00E3EFF4,&H00000000,&HA0141C0E,1,3,{int(H*.008)},0,2,{int(W*.1)},{int(W*.1)},{int(H*.035)}\n[Events]\nFormat: Layer,Start,End,Style,Name,Effect,Text\n"""
+ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter,{int(H*.036)},&H00E3EFF4,&H00000000,&HA0141C0E,1,3,{int(H*.008)},0,2,{int(W*.1)},{int(W*.1)},{int(H*.035)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
 off=0.0
 for kind,(seg,v,w,d) in order:
     if seg:
