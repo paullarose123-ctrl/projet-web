@@ -26,6 +26,9 @@
 | 09_bench_tree.mp4 | Pixabay, vidéo 5201742 (pigeons, banc, parc) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 10_balcony_plants.mp4 | Pixabay, vidéo 18211788 (balcon fleuri) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 10_nesting_box.mp4 | Pixabay, vidéos 175596530 (écureuil roux, boîte sur un arbre) et 415950717 (verdier à une mangeoire) | Licence Pixabay (attribution non requise) | Auteurs à noter depuis les pages Pixabay |
-| 11_street_trees_sunset.mp4 | Pixabay, vidéo 15661964 (rue au coucher de soleil, tram) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 11_street_trees_sunset.mp4 | Pixabay, vidéo 0e723366 / 6877520 (coucher de soleil sur un canal à Strasbourg, confirmé par Paul) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 08_mixed_plants.mp4 | Pixabay, vidéo 7088307 (abeille charpentière sur une zinnia) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 10_wild_garden.mp4 | Pixabay, vidéo 12520595 (poules dans un jardin herbeux) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| extra_cathedral_night.mp4 | Pixabay, vidéo 15667782 (cathédrale de Strasbourg de nuit) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
