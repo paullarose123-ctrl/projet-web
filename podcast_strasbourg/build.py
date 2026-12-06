@@ -6,7 +6,7 @@ import animations as A
 PREVIEW="--preview" in sys.argv
 OUT=sys.argv[sys.argv.index("--out")+1] if "--out" in sys.argv else ("preview.mp4" if PREVIEW else "final.mp4")
 W,H=(1280,720) if PREVIEW else (1920,1080)
-cfg=json.load(open("project.json")); FPS=30; B="build"; os.makedirs(B,exist_ok=True)
+cfg=json.load(open("project.json")); A.MASCOT=bool(cfg.get("mascot",True)); FPS=30; B="build"; os.makedirs(B,exist_ok=True)
 FONT="/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 def run(cmd): 
     r=subprocess.run(cmd,capture_output=True,text=True)
@@ -44,12 +44,12 @@ def segment_video(seg,i,d,voice_d):
     cur="[base]"; n=len(clips); ovs=[]
     for o in seg.get("overlays",[]):
         o=dict(o); o["start"]=o["f"]*vd; o["dur"]=o["fd"]*vd; ovs.append((o["start"]+pad,o))
-    ovs.append((0.0,dict(type="mascot",dur=d,moods=[(m[0]*vd,m[1],m[2]) for m in seg["moods"]],pad=pad)))
+    if A.MASCOT: ovs.append((0.0,dict(type="mascot",dur=d,moods=[(m[0]*vd,m[1],m[2]) for m in seg["moods"]],pad=pad)))
     if i>0 or True: ovs.append((0.0,dict(type="wipe",dur=0.75)))
     for j,(st,o) in enumerate(ovs):
         o["dur"]=min(o["dur"],d-st-0.05)
         if o["dur"]<=0.8 and o["type"]!="wipe": continue
-        key=hashlib.md5(json.dumps([o,W,H,"v2"],default=str).encode()).hexdigest()[:10]; d_=f"anim/{key}"
+        key=hashlib.md5(json.dumps([o,W,H,"v3-pastel",A.MASCOT],default=str).encode()).hexdigest()[:10]; d_=f"anim/{key}"
         if not os.path.exists(d_+"/.ok"):
             print("  anim",o["type"],o.get("text") or o.get("title") or o.get("phase") or ""); A.frames(o["type"],o,o["dur"],W,H,d_); open(d_+"/.ok","w").close()
         m=json.load(open(d_+"/meta.json"))
@@ -86,7 +86,7 @@ total=dur(f"{B}/voice_full.wav")
 
 # ---------- sous-titres ASS karaoké (mot par mot, timing proportionnel au texte) ----------
 def ts(t): h=int(t//3600);m=int(t%3600//60);s=t%60; return f"{h}:{m:02d}:{s:05.2f}"
-ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter Display,{int(H*.062)},&H0032F4C6,&H00FFFFFF,&H00161B0F,&H80000000,1,1,{max(3,int(H*.008))},{int(H*.004)},2,{int(W*.08)},{int(W*.24)},{int(H*.05)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
+ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter Display,{int(H*.062)},&H00A3E4FF,&H00FFFFFF,&H00322C2B,&H80000000,1,1,{max(3,int(H*.008))},{int(H*.004)},2,{int(W*.1)},{int(W*.1)},{int(H*.06)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
 off=0.0
 for kind,(seg,v,w,d) in order:
     if seg:

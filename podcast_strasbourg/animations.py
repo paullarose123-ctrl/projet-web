@@ -3,7 +3,8 @@ import math, os, random, shutil, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from mascot import hedgehog
 FPS=30
-INK=(15,27,22); LIME=(198,244,50); CORAL=(255,90,95); SUN=(255,210,63); MINT=(46,230,166); CREAM=(255,248,234); SKY=(90,170,255); LILAC=(176,140,255)
+MASCOT=True
+INK=(44,54,50); LIME=(214,238,170); CORAL=(255,179,186); SUN=(255,228,163); MINT=(184,234,212); CREAM=(255,250,240); SKY=(180,216,255); LILAC=(214,198,245)
 PAL=[LIME,SUN,CORAL,MINT,SKY,LILAC]
 def font(sz,w="ExtraBold"):
     try: return ImageFont.truetype(f"/usr/share/fonts/opentype/inter/InterDisplay-{w}.otf",int(sz))
@@ -73,10 +74,10 @@ def _lower(im,d,t,dur,W,H,p):
     bw=max(w1,w2)+H*.17; bh=H*.15; x0=W*.05; y0=H*.07
     k=ease(t/.5)*ease((dur-t)/.4); x=x0-(1-k)*(bw+x0)
     L=Image.new('RGBA',(W,H),(0,0,0,0)); dl=ImageDraw.Draw(L)
-    dl.rounded_rectangle((x+8,y0+8,x+bw+8,y0+bh+8),bh/2.4,fill=(0,0,0,90)); dl.rounded_rectangle((x,y0,x+bw,y0+bh),bh/2.4,fill=INK)
+    dl.rounded_rectangle((x+8,y0+8,x+bw+8,y0+bh+8),bh/2.4,fill=(0,0,0,90)); dl.rounded_rectangle((x,y0,x+bw,y0+bh),bh/2.4,fill=CREAM)
     cx,cy=x+bh*.5,y0+bh/2; r=bh*.27*back((t-.3)/.4)
-    dl.ellipse((cx-r,cy-r,cx+r,cy+r),fill=CORAL); dl.ellipse((cx-r*.4,cy-r*.4,cx+r*.4,cy+r*.4),fill=CREAM)
-    dl.text((x+bh,y0+bh*.16),p['title'],font=f1,fill=CREAM); dl.text((x+bh,y0+bh*.62),p['sub'],font=f2,fill=LIME)
+    dl.ellipse((cx-r,cy-r,cx+r,cy+r),fill=CORAL); dl.ellipse((cx-r*.4,cy-r*.4,cx+r*.4,cy+r*.4),fill=INK)
+    dl.text((x+bh,y0+bh*.16),p['title'],font=f1,fill=INK); dl.text((x+bh,y0+bh*.62),p['sub'],font=f2,fill=(120,132,126))
     im.alpha_composite(L)
 
 # ---------- listes (pastilles colorées qui rebondissent) ----------
@@ -111,8 +112,8 @@ def _network(im,d,t,dur,W,H,p):
         for gy in range(1,9): dl.ellipse((x0+cw*gx/14-2,y0+chh*gy/9-2,x0+cw*gx/14+2,y0+chh*gy/9+2),fill=(220,212,190,255))
     nodes=[(.18,.28),(.78,.2),(.5,.52),(.2,.80),(.82,.76)]; P=[(x0+cw*a,y0+chh*b) for a,b in nodes]
     roads=[(0,1),(1,4),(4,3),(3,0),(2,0),(2,1),(2,3),(2,4)]
-    for a,b in roads: dl.line((P[a],P[b]),fill=(70,78,74,255),width=int(H*.026))
-    for a,b in roads: dl.line((P[a],P[b]),fill=(240,220,120,255),width=int(H*.004))
+    for a,b in roads: dl.line((P[a],P[b]),fill=(150,162,172,255),width=int(H*.026))
+    for a,b in roads: dl.line((P[a],P[b]),fill=(255,250,225,255),width=int(H*.004))
     if ph=="corridors":
         for i,(a,b) in enumerate(roads):
             q=ease((t-.8-i*.3)/1.0)
@@ -127,7 +128,7 @@ def _network(im,d,t,dur,W,H,p):
     if ph=="fragmentation":
         for a,b in roads:
             mx,my=(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2; s=H*.026*elastic((t-1.0)/.6)
-            dl.rounded_rectangle((mx-s*1.5,my-s*1.5,mx+s*1.5,my+s*1.5),s*.5,fill=CORAL); dl.line((mx-s*.7,my-s*.7,mx+s*.7,my+s*.7),fill=CREAM,width=int(H*.01)); dl.line((mx-s*.7,my+s*.7,mx+s*.7,my-s*.7),fill=CREAM,width=int(H*.01))
+            dl.rounded_rectangle((mx-s*1.5,my-s*1.5,mx+s*1.5,my+s*1.5),s*.5,fill=CORAL); dl.line((mx-s*.7,my-s*.7,mx+s*.7,my+s*.7),fill=INK,width=int(H*.01)); dl.line((mx-s*.7,my+s*.7,mx+s*.7,my-s*.7),fill=INK,width=int(H*.01))
         lab,col="Habitat fragmentation",CORAL
     else: lab,col="Ecological corridors",MINT
     # hérisson mini qui circule (bute sur le X en fragmentation, traverse en corridors)
@@ -137,15 +138,20 @@ def _network(im,d,t,dur,W,H,p):
     elif t<2.4+0: u=0
     x=P[a][0]+(P[b][0]-P[a][0])*u; y=P[a][1]+(P[b][1]-P[a][1])*u
     mood="surprised" if (ph=="fragmentation" and (t*.45%1)>.37) else "happy" if ph=="corridors" else "idle"
-    hh=hedgehog(S,t,mood,"none",walk=t*2,flip=(P[b][0]<P[a][0]),ss=2,sticker=True)
-    L.alpha_composite(hh,(int(x-S/2),int(y-S*.8)))
+    if MASCOT:
+        hh=hedgehog(S,t,mood,"none",walk=t*2,flip=(P[b][0]<P[a][0]),ss=2,sticker=True)
+        L.alpha_composite(hh,(int(x-S/2),int(y-S*.8)))
+    else:
+        r=H*.028; by=y-abs(math.sin(t*6))*H*.012
+        dl.ellipse((x-r+3,by-r+5,x+r+3,by+r+5),fill=(0,0,0,50)); dl.ellipse((x-r,by-r,x+r,by+r),fill=SUN,outline=INK,width=int(H*.005))
+        dl.ellipse((x-r*.35,by-r*.3,x-r*.05,by),fill=INK); dl.ellipse((x+r*.2,by-r*.3,x+r*.5,by),fill=INK)
     # étiquette
     f=font(H*.045); s=sticker(lab,f,INK,col,H*.035,-2); paste_c(L,scale(s,max(.01,elastic((t-.3)/.6))),x0+cw/2,y0+chh+H*.02)
     L=scale(L,1) ; im.alpha_composite(fade(L,k))
 
 # ---------- transition (volets colorés) ----------
 def _wipe(im,d,t,dur,W,H,p):
-    cols=[INK,CORAL,SUN,LIME]; n=len(cols)
+    cols=[LILAC,CORAL,SUN,MINT]; n=len(cols)
     for i,c in enumerate(cols):
         q=(t-i*.06)/(dur-n*.06); 
         if q<=0: continue
@@ -157,6 +163,7 @@ def _wipe(im,d,t,dur,W,H,p):
 
 # ---------- cartes plein écran ----------
 def title_card(W,H,t,dur,title,sub,author):
+    TX=W*.36 if MASCOT else W*.5
     im=Image.new('RGBA',(W,H),LIME+(255,)); d=ImageDraw.Draw(im)
     for i,c in enumerate([MINT,SUN,CORAL,SKY]):
         r=H*(.35+.1*i); x=W*(.2+.2*i)+math.sin(t*.6+i)*60; y=H*(.3+.15*(i%2))+math.cos(t*.5+i*2)*50
@@ -167,35 +174,37 @@ def title_card(W,H,t,dur,title,sub,author):
     for i,ln in enumerate(lines):
         tk=t-.3-i*.28
         if tk<0: continue
-        s=sticker(ln,f,INK if i!=1 else CREAM,CREAM if i!=1 else INK,H*.05,[-3,2,-2][i%3])
-        s=scale(s,max(.01,elastic(tk/.7))); paste_c(L,s,W*.36,H*.22+i*H*.2+(1-ease(tk/.5))*30)
+        s=sticker(ln,f,INK,CREAM if i!=1 else LILAC,H*.05,[-3,2,-2][i%3])
+        s=scale(s,max(.01,elastic(tk/.7))); paste_c(L,s,TX,H*.22+i*H*.2+(1-ease(tk/.5))*30)
     f2=font(H*.05,"Bold"); s2=sticker(sub,f2,INK,SUN,H*.03,-1); 
     tk=t-1.4; 
-    if tk>0: paste_c(L,scale(s2,max(.01,elastic(tk/.6))),W*.36,H*.86)
+    if tk>0: paste_c(L,scale(s2,max(.01,elastic(tk/.6))),TX,H*.86)
     f3=font(H*.03,"Medium"); tk=t-1.9
     if tk>0: 
-        dd=ImageDraw.Draw(L); txt="by "+author; w,_=tw(dd,txt,f3); dd.text((W*.36-w/2,H*.93),txt,font=f3,fill=INK+(int(255*ease(tk/.4)),))
+        dd=ImageDraw.Draw(L); txt="by "+author; w,_=tw(dd,txt,f3); dd.text((TX-w/2,H*.93),txt,font=f3,fill=INK+(int(255*ease(tk/.4)),))
     a=min(1,ease(t/.3))*ease((dur-t)/.4); im.alpha_composite(fade(L,a))
-    m=hedgehog(int(H*.62),t,"happy" if t>.8 else "idle","wave"); k=back((t-.9)/.6,2.5)
-    if k>0: im.alpha_composite(scale(m,k) if k<.99 else m,(int(W*.62),int(H*.32)))
+    if MASCOT:
+        m=hedgehog(int(H*.62),t,"happy" if t>.8 else "idle","wave"); k=back((t-.9)/.6,2.5)
+        if k>0: im.alpha_composite(scale(m,k) if k<.99 else m,(int(W*.62),int(H*.32)))
     return im.convert('RGB')
 
 def outro_card(W,H,t,dur,sources,author,credits=''):
-    im=Image.new('RGBA',(W,H),INK+(255,)); d=ImageDraw.Draw(im)
+    im=Image.new('RGBA',(W,H),(238,243,252,255)); d=ImageDraw.Draw(im)
     for i,c in enumerate([LIME,CORAL,SUN]):
-        r=H*.25; x=W*(.8+.04*i)+math.sin(t+i)*30; y=H*(.2+.3*i); d.ellipse((x-r,y-r,x+r,y+r),fill=c+(40,))
+        r=H*.25; x=W*(.8+.04*i)+math.sin(t+i)*30; y=H*(.2+.3*i); d.ellipse((x-r,y-r,x+r,y+r),fill=c+(150,))
     L=Image.new('RGBA',(W,H),(0,0,0,0)); f=font(H*.085)
     s=sticker("Thanks for listening!",f,INK,LIME,H*.04,-2); paste_c(L,scale(s,max(.01,elastic(t/.7))),W*.4,H*.14)
-    dd=ImageDraw.Draw(L); f2=font(H*.04,"Bold"); dd.text((W*.06,H*.3),"Sources",font=f2,fill=SUN)
+    dd=ImageDraw.Draw(L); f2=font(H*.04,"Bold"); dd.text((W*.06,H*.3),"Sources",font=f2,fill=(120,100,60))
     f3=font(H*.028,"Medium"); y=H*.38
     for src in sources:
         cur=""
         for wd in src.split():
-            if tw(dd,cur+" "+wd,f3)[0]>W*.6 and cur: dd.text((W*.06,y),cur,font=f3,fill=CREAM);y+=H*.042;cur=wd
+            if tw(dd,cur+" "+wd,f3)[0]>W*.6 and cur: dd.text((W*.06,y),cur,font=f3,fill=INK);y+=H*.042;cur=wd
             else: cur=(cur+" "+wd).strip()
-        dd.text((W*.06,y),cur,font=f3,fill=CREAM); y+=H*.07
-    f4=font(H*.026,"Medium"); dd.text((W*.06,H*.92),f"Written, narrated and edited by {author}. "+credits,font=f4,fill=(160,185,170))
+        dd.text((W*.06,y),cur,font=f3,fill=INK); y+=H*.07
+    f4=font(H*.026,"Medium"); dd.text((W*.06,H*.92),f"Written, narrated and edited by {author}. "+credits,font=f4,fill=(110,122,116))
     a=ease(t/.5)*ease((dur-t)/.6); im.alpha_composite(fade(L,a))
-    m=hedgehog(int(H*.5),t,"happy","wave"); k=back((t-.5)/.6,2.5)
-    if k>0: im.alpha_composite(scale(m,k) if k<.99 else m,(int(W*.68),int(H*.42)))
+    if MASCOT:
+        m=hedgehog(int(H*.5),t,"happy","wave"); k=back((t-.5)/.6,2.5)
+        if k>0: im.alpha_composite(scale(m,k) if k<.99 else m,(int(W*.68),int(H*.42)))
     return im.convert('RGB')
