@@ -20,5 +20,8 @@
 | 06_river_ill.mp4 | Pixabay, vidéo 13589117 (canal à Strasbourg, bateau de visite) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 01_street_city.mp4 | Pixabay, vidéo 12463663 (Parlement européen, Strasbourg) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 06_street_trees.mp4 | Pixabay, vidéo 5332847 (parc arboré ; bus londonien visible) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 07_road_cars_night.mp4 | Pixabay, vidéo 7628845 (route de nuit, lampadaires) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 07_streetlight.mp4 | Pixabay, vidéo 1484703 (lampadaire sous la pluie) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 08_wild_meadow.mp4 | Pixabay, vidéo 13473198 (pré fleuri) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
