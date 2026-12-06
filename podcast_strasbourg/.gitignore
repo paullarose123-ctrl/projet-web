@@ -1,0 +1,8 @@
+build/
+anim/
+preview.mp4
+final.mp4
+assets/clips/*
+assets/voice/*
+assets/music.*
+__pycache__/

@@ -1,0 +1,238 @@
+{
+ "title": "Neighbors Who Don’t Pay Rent",
+ "subtitle": "Biodiversity in Strasbourg",
+ "author": "Paul",
+ "sources": [
+  "SOURCE 1 (APA) : à compléter",
+  "SOURCE 2 (APA) : à compléter",
+  "SOURCE 3 (APA) : à compléter"
+ ],
+ "pad": 0.4,
+ "title_len": 7.0,
+ "outro_len": 10.0,
+ "music_db": -20,
+ "wpm": 150,
+ "segments": [
+  {
+   "id": "01_hook",
+   "clips": [
+    "01_street_city.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "word",
+     "text": "Tiny neighbors",
+     "start": 0.8,
+     "dur": 3.5
+    }
+   ],
+   "text": "Have you ever wondered how many tiny neighbors live on your street without paying rent?"
+  },
+  {
+   "id": "02_nature_elsewhere",
+   "clips": [
+    "02_forest.mp4",
+    "02_concrete_traffic.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "word",
+     "text": "Nature = somewhere else?",
+     "start": 1.0,
+     "dur": 3.5
+    }
+   ],
+   "text": "Most of us picture nature somewhere else. Forests. Mountains. A nature reserve you visit once a year, maybe. A city is seen as the opposite: concrete, traffic, buildings built for people. And on the surface, that’s what a city street looks like."
+  },
+  {
+   "id": "03_orangerie",
+   "clips": [
+    "03_orangerie_park.mp4",
+    "03_birds.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "lower",
+     "title": "Parc de l’Orangerie",
+     "sub": "Strasbourg, France",
+     "start": 1.0,
+     "dur": 5
+    },
+    {
+     "type": "word",
+     "text": "A habitat",
+     "start": 15,
+     "dur": 3
+    }
+   ],
+   "text": "Then you walk into a place like the Parc de l’Orangerie, right in the middle of Strasbourg. The traffic noise fades almost immediately. Birds everywhere. And this spot that looks, at first, like a nice place to sit turns out to be something else entirely. It’s a habitat. Already, before we even start looking for one."
+  },
+  {
+   "id": "04_one_tree",
+   "clips": [
+    "04_tree.mp4",
+    "04_bees_butterflies.mp4",
+    "04_bat_dusk.mp4",
+    "04_hedgehog.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "chips",
+     "items": [
+      "Insects: food",
+      "Birds: shelter & nests",
+      "Bees & butterflies",
+      "Bats at dusk",
+      "Hedgehogs at night"
+     ],
+     "start": 6,
+     "dur": 28
+    },
+    {
+     "type": "word",
+     "text": "A second city",
+     "start": 36,
+     "dur": 4
+    }
+   ],
+   "text": "Take a single tree. For us, it’s just a tree, part of the scenery. For an insect, it might be the only food source around. For a bird, it’s shelter, or somewhere to build a nest. Keep looking and the list gets longer: bees and butterflies moving from flower to flower, bats out at dusk, maybe a hedgehog if you’re patient enough to wait around after dark. Grass, water, even the narrow gap between two buildings nobody looks at twice, any of it can be home to something. There’s a second city sitting right on top of the one we know. Most of us just never notice it."
+  },
+  {
+   "id": "05_island",
+   "clips": [
+    "05_roads_aerial.mp4",
+    "05_park_aerial.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "network",
+     "phase": "fragmentation",
+     "start": 4,
+     "dur": 30
+    },
+    {
+     "type": "lower",
+     "title": "Habitat fragmentation",
+     "sub": "Nature cut into pieces that no longer connect",
+     "start": 22,
+     "dur": 6
+    }
+   ],
+   "text": "Here’s the problem, though. Imagine the park as an island. Food, water, shelter, all inside it. But animals can’t spend their whole lives on one island. They need to move, find mates, find new sources of food when the usual ones disappear. Around the park: roads, buildings, more roads. For a lot of species, crossing from one green patch to the next is hard. Sometimes it’s just not possible. There’s a name for this, habitat fragmentation, which really just means the city keeps cutting nature into pieces that no longer connect to each other."
+  },
+  {
+   "id": "06_corridors",
+   "clips": [
+    "06_street_trees.mp4",
+    "06_river_ill.mp4",
+    "06_green_roof.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "network",
+     "phase": "corridors",
+     "start": 1,
+     "dur": 30
+    },
+    {
+     "type": "lower",
+     "title": "Trame verte et bleue",
+     "sub": "Strasbourg’s green & blue network",
+     "start": 22,
+     "dur": 6
+    }
+   ],
+   "text": "So how do you reconnect them? Ecological corridors. A line of street trees. A garden. A river. Even a green roof, which sounds small but still matters. Each one works like a bridge between habitats. Strasbourg already has something like this mapped out, it’s called the Trame verte et bleue, a network of parks, street trees, and waterways like the Ill and the Rhine, connected across the city. Once that connection exists, animals can actually move, feed, reproduce, instead of staying stuck wherever they happened to land."
+  },
+  {
+   "id": "07_not_paradise",
+   "clips": [
+    "07_road_cars_night.mp4",
+    "07_streetlight.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "word",
+     "text": "Habitat AND hostile",
+     "start": 0.8,
+     "dur": 3.5
+    }
+   ],
+   "text": "None of this makes the city some kind of secret paradise for wildlife. Roads still cut through habitats. Artificial light disrupts animals that need real darkness to function. Pollution and pesticides do real damage, and some neighborhoods barely have a tree in sight. A city can be a habitat and a genuinely hostile place, both, at the same time."
+  },
+  {
+   "id": "08_kind_of_green",
+   "clips": [
+    "08_wild_meadow.mp4",
+    "08_mixed_plants.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "checklist",
+     "items": [
+      "A mix of plants",
+      "Food & shelter for young",
+      "Connected habitats",
+      "Fewer pesticides",
+      "Less tidying up"
+     ],
+     "start": 3,
+     "dur": 24
+    }
+   ],
+   "text": "Which also means that just adding more green isn’t quite the fix people assume it is. What matters is the kind of green: a mix of plants instead of one single species, spots where animals can actually feed and raise their young, habitats connected to each other instead of sitting isolated, fewer pesticides, a bit less cutting and tidying everything up. More green space helps. Connecting what’s already there helps just as much, maybe more."
+  },
+  {
+   "id": "09_same_spaces",
+   "clips": [
+    "09_bench_tree.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "word",
+     "text": "Same bench. Same tree.",
+     "start": 2,
+     "dur": 3.5
+    }
+   ],
+   "text": "And the part I keep coming back to is this: we’re using the exact same spaces these animals are. Same bench, same tree on the way to work, same patch of grass. We just don’t notice who else is there."
+  },
+  {
+   "id": "10_what_to_do",
+   "clips": [
+    "10_balcony_plants.mp4",
+    "10_nesting_box.mp4",
+    "10_wild_garden.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "checklist",
+     "items": [
+      "Plant local on a balcony",
+      "Skip the pesticides",
+      "Leave a corner wild",
+      "Put up a nesting box"
+     ],
+     "start": 6,
+     "dur": 26
+    }
+   ],
+   "text": "So maybe that’s where it actually starts, not some big plan to save biodiversity, just noticing it. Plant something local on a balcony, native plants attract far more insects than ornamental ones do. Skip the pesticides. Let one corner of a garden stay a little wild instead of mowing it flat. Put up a nesting box if you have the space. None of it takes much. It still adds up."
+  },
+  {
+   "id": "11_close",
+   "clips": [
+    "11_street_trees_sunset.mp4"
+   ],
+   "overlays": [
+    {
+     "type": "word",
+     "text": "Neighbors who don’t pay rent",
+     "start": 14,
+     "dur": 5
+    }
+   ],
+   "text": "So next time you’re on your street, look again. That street isn’t only a street, and that tree isn’t only a tree. It’s an ecosystem, and we already share it, with a lot of neighbors who, it turns out, don’t pay rent."
+  }
+ ]
+}
