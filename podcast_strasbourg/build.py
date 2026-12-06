@@ -71,7 +71,7 @@ for i,seg in enumerate(segs):
 tl=cfg["title_len"]; ol=cfg["outro_len"]
 print("2/4 générique + outro")
 tv=card_video("title",lambda t:A.title_card(W,H,t,tl,cfg["title"],cfg["subtitle"],cfg["author"]),tl)
-ov=card_video("outro",lambda t:A.outro_card(W,H,t,ol,cfg["sources"],cfg["author"]),ol)
+ov=card_video("outro",lambda t:A.outro_card(W,H,t,ol,cfg["sources"],cfg["author"],cfg.get("credits","")),ol)
 tw_=f"{B}/sil_title.wav"; ow_=f"{B}/sil_outro.wav"; silence(tl,tw_); silence(ol,ow_)
 order=[("seg",items[0])]+[("title",(None,tv,tw_,tl))]+[("seg",x) for x in items[1:]]+[("outro",(None,ov,ow_,ol))]
 # concat vidéo + voix
@@ -103,7 +103,10 @@ print("3/4 mixage audio")
 mf=[f for f in glob.glob("assets/music.*")]
 if mf:
     fadeout=total-3
-    run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-stream_loop","-1","-i",mf[0],"-t",f"{total:.2f}","-filter_complex",
+    md=dur(mf[0]); n=int(total/(md-4))+2; ins=[];[ins.extend(["-i",mf[0]]) for _ in range(n)]
+    chain="".join(f"[{k}:a]" for k in range(1)) ; f="[0:a][1:a]acrossfade=d=4:c1=tri:c2=tri[x1];"+"".join(f"[x{k}][{k+1}:a]acrossfade=d=4:c1=tri:c2=tri[x{k+1}];" for k in range(1,n-1)) if n>1 else ""
+    run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",f.rstrip(";").replace(f"[x{n-1}]","[ml]") if n>1 else "anull","-map","[ml]" if n>1 else "0:a","-c:a","pcm_s16le",f"{B}/music_long.wav"])
+    run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-i",f"{B}/music_long.wav","-t",f"{total:.2f}","-filter_complex",
      f"[0:a]asplit=2[vo][sc];[1:a]aformat=channel_layouts=stereo,loudnorm=I=-20,volume={cfg['music_db']+20}dB,afade=t=in:d=2,afade=t=out:st={fadeout:.2f}:d=3[m];"
      f"[m][sc]sidechaincompress=threshold=0.015:ratio=10:attack=30:release=600[duck];[vo]aformat=channel_layouts=stereo[vs];[vs][duck]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
      "-map","[a]","-c:a","pcm_s16le",f"{B}/mix.wav"])

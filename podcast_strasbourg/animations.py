@@ -99,7 +99,7 @@ def _network(im,d,t,dur,W,H,p):
         lab="Ecological corridors"; col=LEAF
     f=font(H*.032); w,_=tw(dl,lab,f); dl.text((cx0+(cw-w)/2,cy0+ch-H*.06),lab,font=f,fill=col+(255,))
     off=(1-ease(t/.6))*60
-    L=L.transform(L.size,Image.AFFINE,(1,0,-off,0,1,0))
+    L=L.transform(L.size,Image.AFFINE,(1,0,-off,0,1,0)) if off>0.5 else L
     im.alpha_composite(comp(L,io(t,.5,.5,dur)))
 
 # ---------- cartes plein écran ----------
@@ -126,7 +126,7 @@ def title_card(W,H,t,dur,title,sub,author):
     f3=font(H*.03,"Regular"); s="by "+author; w,_=tw(dl,s,f3); dl.text(((W-w)/2,y+H*.13),s,font=f3,fill=(170,190,165,255))
     im.alpha_composite(comp(L,a)); return im.convert('RGB')
 
-def outro_card(W,H,t,dur,sources,author):
+def outro_card(W,H,t,dur,sources,author,credits=''):
     im=Image.new('RGBA',(W,H),GREEN+(255,)); d=ImageDraw.Draw(im)
     a=ease(t/.8)*min(1,(dur-t)/.8); L=Image.new('RGBA',(W,H),(0,0,0,0)); dl=ImageDraw.Draw(L)
     f1=font(H*.065); s="Thanks for listening"; w,_=tw(dl,s,f1); dl.text(((W-w)/2,H*.12),s,font=f1,fill=CREAM+(255,))
@@ -138,6 +138,6 @@ def outro_card(W,H,t,dur,sources,author):
             if tw(dl,cur+" "+wd,f3)[0]>W*.84 and cur: dl.text((W*.08,y),cur,font=f3,fill=CREAM+(255,));y+=H*.042;cur=wd
             else: cur=(cur+" "+wd).strip()
         dl.text((W*.08,y),cur,font=f3,fill=CREAM+(255,)); y+=H*.065
-    f4=font(H*.03,"Regular"); s=f"Written, narrated and edited by {author}. Music: original lo-fi loop. Footage: see credits."
+    f4=font(H*.03,"Regular"); s=f"Written, narrated and edited by {author}. "; s+=credits
     dl.text((W*.08,H*.9),s,font=f4,fill=(170,190,165,255))
     im.alpha_composite(comp(L,a)); return im.convert('RGB')
