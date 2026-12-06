@@ -13,4 +13,6 @@
 
 | 04_hedgehog.mp4 | Pixabay, vidéo 15470059 (hérisson dans l’herbe) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
+| 04_tree.mp4 | Pixabay, vidéo 253423 (arbre en contre-plongée, version « small » 960x540) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
