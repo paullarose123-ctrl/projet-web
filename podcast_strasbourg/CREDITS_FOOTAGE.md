@@ -17,5 +17,8 @@
 
 | 05_roads_aerial.mp4 | Pixabay, vidéo 17437532 (vue aérienne de Strasbourg, confirmé par Paul) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 05_park_aerial.mp4 | Pixabay, vidéo 17077159 (parc avec étang, plan fixe — pas aérien) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 06_river_ill.mp4 | Pixabay, vidéo 13589117 (canal à Strasbourg, bateau de visite) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 01_street_city.mp4 | Pixabay, vidéo 12463663 (Parlement européen, Strasbourg) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 06_street_trees.mp4 | Pixabay, vidéo 5332847 (parc arboré ; bus londonien visible) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
