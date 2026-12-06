@@ -23,5 +23,9 @@
 | 07_road_cars_night.mp4 | Pixabay, vidéo 7628845 (route de nuit, lampadaires) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 07_streetlight.mp4 | Pixabay, vidéo 1484703 (lampadaire sous la pluie) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 08_wild_meadow.mp4 | Pixabay, vidéo 13473198 (pré fleuri) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 09_bench_tree.mp4 | Pixabay, vidéo 5201742 (pigeons, banc, parc) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 10_balcony_plants.mp4 | Pixabay, vidéo 18211788 (balcon fleuri) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
+| 10_nesting_box.mp4 | Pixabay, vidéos 175596530 (écureuil roux, boîte sur un arbre) et 415950717 (verdier à une mangeoire) | Licence Pixabay (attribution non requise) | Auteurs à noter depuis les pages Pixabay |
+| 11_street_trees_sunset.mp4 | Pixabay, vidéo 15661964 (rue au coucher de soleil, tram) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
