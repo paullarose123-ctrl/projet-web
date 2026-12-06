@@ -23,10 +23,26 @@
      "type": "word",
      "text": "Tiny neighbors",
      "start": 0.8,
-     "dur": 3.5
+     "dur": 3.5,
+     "f": 0.1333,
+     "fd": 0.5833,
+     "c": 0,
+     "rot": -3
     }
    ],
-   "text": "Have you ever wondered how many tiny neighbors live on your street without paying rent?"
+   "text": "Have you ever wondered how many tiny neighbors live on your street without paying rent?",
+   "moods": [
+    [
+     0,
+     "happy",
+     "wave"
+    ],
+    [
+     0.55,
+     "think",
+     "none"
+    ]
+   ]
   },
   {
    "id": "02_nature_elsewhere",
@@ -39,10 +55,26 @@
      "type": "word",
      "text": "Nature = somewhere else?",
      "start": 1.0,
-     "dur": 3.5
+     "dur": 3.5,
+     "f": 0.0595,
+     "fd": 0.2083,
+     "c": 1,
+     "rot": 2
     }
    ],
-   "text": "Most of us picture nature somewhere else. Forests. Mountains. A nature reserve you visit once a year, maybe. A city is seen as the opposite: concrete, traffic, buildings built for people. And on the surface, that’s what a city street looks like."
+   "text": "Most of us picture nature somewhere else. Forests. Mountains. A nature reserve you visit once a year, maybe. A city is seen as the opposite: concrete, traffic, buildings built for people. And on the surface, that’s what a city street looks like.",
+   "moods": [
+    [
+     0,
+     "think",
+     "none"
+    ],
+    [
+     0.6,
+     "idle",
+     "none"
+    ]
+   ]
   },
   {
    "id": "03_orangerie",
@@ -56,16 +88,34 @@
      "title": "Parc de l’Orangerie",
      "sub": "Strasbourg, France",
      "start": 1.0,
-     "dur": 5
+     "dur": 5,
+     "f": 0.0446,
+     "fd": 0.2232
     },
     {
      "type": "word",
      "text": "A habitat",
      "start": 15,
-     "dur": 3
+     "dur": 3,
+     "f": 0.6696,
+     "fd": 0.1339,
+     "c": 2,
+     "rot": -2
     }
    ],
-   "text": "Then you walk into a place like the Parc de l’Orangerie, right in the middle of Strasbourg. The traffic noise fades almost immediately. Birds everywhere. And this spot that looks, at first, like a nice place to sit turns out to be something else entirely. It’s a habitat. Already, before we even start looking for one."
+   "text": "Then you walk into a place like the Parc de l’Orangerie, right in the middle of Strasbourg. The traffic noise fades almost immediately. Birds everywhere. And this spot that looks, at first, like a nice place to sit turns out to be something else entirely. It’s a habitat. Already, before we even start looking for one.",
+   "moods": [
+    [
+     0,
+     "happy",
+     "none"
+    ],
+    [
+     0.55,
+     "happy",
+     "cheer"
+    ]
+   ]
   },
   {
    "id": "04_one_tree",
@@ -86,16 +136,34 @@
       "Hedgehogs at night"
      ],
      "start": 6,
-     "dur": 28
+     "dur": 28,
+     "f": 0.1389,
+     "fd": 0.6481
     },
     {
      "type": "word",
      "text": "A second city",
      "start": 36,
-     "dur": 4
+     "dur": 4,
+     "f": 0.8333,
+     "fd": 0.0926,
+     "c": 3,
+     "rot": -3
     }
    ],
-   "text": "Take a single tree. For us, it’s just a tree, part of the scenery. For an insect, it might be the only food source around. For a bird, it’s shelter, or somewhere to build a nest. Keep looking and the list gets longer: bees and butterflies moving from flower to flower, bats out at dusk, maybe a hedgehog if you’re patient enough to wait around after dark. Grass, water, even the narrow gap between two buildings nobody looks at twice, any of it can be home to something. There’s a second city sitting right on top of the one we know. Most of us just never notice it."
+   "text": "Take a single tree. For us, it’s just a tree, part of the scenery. For an insect, it might be the only food source around. For a bird, it’s shelter, or somewhere to build a nest. Keep looking and the list gets longer: bees and butterflies moving from flower to flower, bats out at dusk, maybe a hedgehog if you’re patient enough to wait around after dark. Grass, water, even the narrow gap between two buildings nobody looks at twice, any of it can be home to something. There’s a second city sitting right on top of the one we know. Most of us just never notice it.",
+   "moods": [
+    [
+     0,
+     "idle",
+     "point"
+    ],
+    [
+     0.75,
+     "surprised",
+     "none"
+    ]
+   ]
   },
   {
    "id": "05_island",
@@ -108,17 +176,33 @@
      "type": "network",
      "phase": "fragmentation",
      "start": 4,
-     "dur": 30
+     "dur": 30,
+     "f": 0.1064,
+     "fd": 0.7979
     },
     {
      "type": "lower",
      "title": "Habitat fragmentation",
      "sub": "Nature cut into pieces that no longer connect",
      "start": 22,
-     "dur": 6
+     "dur": 6,
+     "f": 0.5851,
+     "fd": 0.1596
     }
    ],
-   "text": "Here’s the problem, though. Imagine the park as an island. Food, water, shelter, all inside it. But animals can’t spend their whole lives on one island. They need to move, find mates, find new sources of food when the usual ones disappear. Around the park: roads, buildings, more roads. For a lot of species, crossing from one green patch to the next is hard. Sometimes it’s just not possible. There’s a name for this, habitat fragmentation, which really just means the city keeps cutting nature into pieces that no longer connect to each other."
+   "text": "Here’s the problem, though. Imagine the park as an island. Food, water, shelter, all inside it. But animals can’t spend their whole lives on one island. They need to move, find mates, find new sources of food when the usual ones disappear. Around the park: roads, buildings, more roads. For a lot of species, crossing from one green patch to the next is hard. Sometimes it’s just not possible. There’s a name for this, habitat fragmentation, which really just means the city keeps cutting nature into pieces that no longer connect to each other.",
+   "moods": [
+    [
+     0,
+     "think",
+     "none"
+    ],
+    [
+     0.3,
+     "sad",
+     "none"
+    ]
+   ]
   },
   {
    "id": "06_corridors",
@@ -132,17 +216,33 @@
      "type": "network",
      "phase": "corridors",
      "start": 1,
-     "dur": 30
+     "dur": 30,
+     "f": 0.0287,
+     "fd": 0.8621
     },
     {
      "type": "lower",
      "title": "Trame verte et bleue",
      "sub": "Strasbourg’s green & blue network",
      "start": 22,
-     "dur": 6
+     "dur": 6,
+     "f": 0.6322,
+     "fd": 0.1724
     }
    ],
-   "text": "So how do you reconnect them? Ecological corridors. A line of street trees. A garden. A river. Even a green roof, which sounds small but still matters. Each one works like a bridge between habitats. Strasbourg already has something like this mapped out, it’s called the Trame verte et bleue, a network of parks, street trees, and waterways like the Ill and the Rhine, connected across the city. Once that connection exists, animals can actually move, feed, reproduce, instead of staying stuck wherever they happened to land."
+   "text": "So how do you reconnect them? Ecological corridors. A line of street trees. A garden. A river. Even a green roof, which sounds small but still matters. Each one works like a bridge between habitats. Strasbourg already has something like this mapped out, it’s called the Trame verte et bleue, a network of parks, street trees, and waterways like the Ill and the Rhine, connected across the city. Once that connection exists, animals can actually move, feed, reproduce, instead of staying stuck wherever they happened to land.",
+   "moods": [
+    [
+     0,
+     "idle",
+     "point"
+    ],
+    [
+     0.45,
+     "happy",
+     "cheer"
+    ]
+   ]
   },
   {
    "id": "07_not_paradise",
@@ -155,10 +255,26 @@
      "type": "word",
      "text": "Habitat AND hostile",
      "start": 0.8,
-     "dur": 3.5
+     "dur": 3.5,
+     "f": 0.0339,
+     "fd": 0.1483,
+     "c": 4,
+     "rot": 2
     }
    ],
-   "text": "None of this makes the city some kind of secret paradise for wildlife. Roads still cut through habitats. Artificial light disrupts animals that need real darkness to function. Pollution and pesticides do real damage, and some neighborhoods barely have a tree in sight. A city can be a habitat and a genuinely hostile place, both, at the same time."
+   "text": "None of this makes the city some kind of secret paradise for wildlife. Roads still cut through habitats. Artificial light disrupts animals that need real darkness to function. Pollution and pesticides do real damage, and some neighborhoods barely have a tree in sight. A city can be a habitat and a genuinely hostile place, both, at the same time.",
+   "moods": [
+    [
+     0,
+     "sad",
+     "none"
+    ],
+    [
+     0.5,
+     "surprised",
+     "none"
+    ]
+   ]
   },
   {
    "id": "08_kind_of_green",
@@ -177,10 +293,24 @@
       "Less tidying up"
      ],
      "start": 3,
-     "dur": 24
+     "dur": 24,
+     "f": 0.1,
+     "fd": 0.8
     }
    ],
-   "text": "Which also means that just adding more green isn’t quite the fix people assume it is. What matters is the kind of green: a mix of plants instead of one single species, spots where animals can actually feed and raise their young, habitats connected to each other instead of sitting isolated, fewer pesticides, a bit less cutting and tidying everything up. More green space helps. Connecting what’s already there helps just as much, maybe more."
+   "text": "Which also means that just adding more green isn’t quite the fix people assume it is. What matters is the kind of green: a mix of plants instead of one single species, spots where animals can actually feed and raise their young, habitats connected to each other instead of sitting isolated, fewer pesticides, a bit less cutting and tidying everything up. More green space helps. Connecting what’s already there helps just as much, maybe more.",
+   "moods": [
+    [
+     0,
+     "think",
+     "point"
+    ],
+    [
+     0.75,
+     "happy",
+     "none"
+    ]
+   ]
   },
   {
    "id": "09_same_spaces",
@@ -192,10 +322,26 @@
      "type": "word",
      "text": "Same bench. Same tree.",
      "start": 2,
-     "dur": 3.5
+     "dur": 3.5,
+     "f": 0.125,
+     "fd": 0.2188,
+     "c": 5,
+     "rot": -2
     }
    ],
-   "text": "And the part I keep coming back to is this: we’re using the exact same spaces these animals are. Same bench, same tree on the way to work, same patch of grass. We just don’t notice who else is there."
+   "text": "And the part I keep coming back to is this: we’re using the exact same spaces these animals are. Same bench, same tree on the way to work, same patch of grass. We just don’t notice who else is there.",
+   "moods": [
+    [
+     0,
+     "idle",
+     "none"
+    ],
+    [
+     0.5,
+     "surprised",
+     "none"
+    ]
+   ]
   },
   {
    "id": "10_what_to_do",
@@ -214,10 +360,24 @@
       "Put up a nesting box"
      ],
      "start": 6,
-     "dur": 26
+     "dur": 26,
+     "f": 0.2143,
+     "fd": 0.9286
     }
    ],
-   "text": "So maybe that’s where it actually starts, not some big plan to save biodiversity, just noticing it. Plant something local on a balcony, native plants attract far more insects than ornamental ones do. Skip the pesticides. Let one corner of a garden stay a little wild instead of mowing it flat. Put up a nesting box if you have the space. None of it takes much. It still adds up."
+   "text": "So maybe that’s where it actually starts, not some big plan to save biodiversity, just noticing it. Plant something local on a balcony, native plants attract far more insects than ornamental ones do. Skip the pesticides. Let one corner of a garden stay a little wild instead of mowing it flat. Put up a nesting box if you have the space. None of it takes much. It still adds up.",
+   "moods": [
+    [
+     0,
+     "happy",
+     "point"
+    ],
+    [
+     0.8,
+     "happy",
+     "cheer"
+    ]
+   ]
   },
   {
    "id": "11_close",
@@ -229,10 +389,26 @@
      "type": "word",
      "text": "Neighbors who don’t pay rent",
      "start": 14,
-     "dur": 5
+     "dur": 5,
+     "f": 0.8333,
+     "fd": 0.2976,
+     "c": 0,
+     "rot": -3
     }
    ],
-   "text": "So next time you’re on your street, look again. That street isn’t only a street, and that tree isn’t only a tree. It’s an ecosystem, and we already share it, with a lot of neighbors who, it turns out, don’t pay rent."
+   "text": "So next time you’re on your street, look again. That street isn’t only a street, and that tree isn’t only a tree. It’s an ecosystem, and we already share it, with a lot of neighbors who, it turns out, don’t pay rent.",
+   "moods": [
+    [
+     0,
+     "idle",
+     "none"
+    ],
+    [
+     0.7,
+     "happy",
+     "wave"
+    ]
+   ]
   }
  ],
  "credits": "Music: “Lofi Hip Hop” by arpmedia (Pixabay) — à vérifier. Footage: à compléter."

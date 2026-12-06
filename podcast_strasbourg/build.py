@@ -27,33 +27,36 @@ def voice_for(seg,i):
     missing_v.append(n); d=len(seg["text"].split())/cfg["wpm"]*60; silence(d+2*pad,out); return out,d+2*pad,False
 
 def segment_video(seg,i,d,voice_d):
-    W_,H_=W,H; out=f"{B}/seg_{seg['id']}.mp4"
+    out=f"{B}/seg_{seg['id']}.mp4"; vd=d-2*pad
     clips=seg["clips"]; per=d/len(clips); inputs=[];filt=[];labels=[]
     for k,c in enumerate(clips):
         p=f"assets/clips/{c}"
         if os.path.exists(p): inputs+=["-stream_loop","-1","-t",f"{per:.3f}","-i",p]
         else:
-            missing_c.append(c)
-            inputs+=["-f","lavfi","-t",f"{per:.3f}","-i",f"color=c=0x{['2b4a35','35604a','2a3f4d','4a4a2b'][k%4]}:s={W}x{H}:r={FPS}"]
-        lab=f"[{k}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1"
+            missing_c.append(c); cols=[("0x2e7d5b","0x1b3d4f"),("0x7a3b8f","0x1b4f6b"),("0xc2602d","0x7a2c4f"),("0x2a6f97","0x2e9e7a")][k%4]
+            inputs+=["-f","lavfi","-t",f"{per:.3f}","-i",f"gradients=s={W}x{H}:r={FPS}:c0={cols[0]}:c1={cols[1]}:speed=0.03:type=linear"]
+        lab=f"[{k}:v]scale={int(W*1.08)}:{int(H*1.08)}:force_original_aspect_ratio=increase,crop={W}:{H}:x='(iw-{W})*t/{per:.2f}':y='(ih-{H})/2',fps={FPS},setsar=1"
         if not os.path.exists(p):
-            lab+=f",drawtext=fontfile={FONT}:text='PLACEHOLDER  {c}':fontcolor=0xf4efe3@0.35:fontsize={H//18}:x=(w-tw)/2:y=h*0.08"
-        else: lab+=",eq=saturation=0.92:brightness=-0.05:contrast=1.04"
+            lab+=f",drawtext=fontfile={FONT}:text='PLACEHOLDER  {c}':fontcolor=white@0.35:fontsize={H//20}:x=(w-tw)/2:y=h*0.45"
+        else: lab+=",eq=saturation=1.15:contrast=1.06:brightness=-0.02"
         lab+=f",trim=duration={per:.3f},setpts=PTS-STARTPTS[v{k}]"; filt.append(lab); labels.append(f"[v{k}]")
-    filt.append("".join(labels)+f"concat=n={len(clips)}:v=1:a=0,vignette=PI/5,format=yuv420p[base]")
-    cur="[base]"; n=len(clips)
-    for j,o in enumerate(seg.get("overlays",[])):
-        od=min(o["dur"],voice_d-o["start"]-0.2); 
-        if od<=1: continue
-        o=dict(o); o["dur"]=od; key=hashlib.md5(json.dumps([o,W,H]).encode()).hexdigest()[:10]
-        d_=f"anim/{key}"
+    filt.append("".join(labels)+f"concat=n={len(clips)}:v=1:a=0,vignette=PI/6,format=yuv420p[base]")
+    cur="[base]"; n=len(clips); ovs=[]
+    for o in seg.get("overlays",[]):
+        o=dict(o); o["start"]=o["f"]*vd; o["dur"]=o["fd"]*vd; ovs.append((o["start"]+pad,o))
+    ovs.append((0.0,dict(type="mascot",dur=d,moods=[(m[0]*vd,m[1],m[2]) for m in seg["moods"]],pad=pad)))
+    if i>0 or True: ovs.append((0.0,dict(type="wipe",dur=0.75)))
+    for j,(st,o) in enumerate(ovs):
+        o["dur"]=min(o["dur"],d-st-0.05)
+        if o["dur"]<=0.8 and o["type"]!="wipe": continue
+        key=hashlib.md5(json.dumps([o,W,H,"v2"],default=str).encode()).hexdigest()[:10]; d_=f"anim/{key}"
         if not os.path.exists(d_+"/.ok"):
-            print("  anim",o["type"],o.get("text") or o.get("title") or ""); A.frames(o["type"],o,od,W,H,d_); open(d_+"/.ok","w").close()
+            print("  anim",o["type"],o.get("text") or o.get("title") or o.get("phase") or ""); A.frames(o["type"],o,o["dur"],W,H,d_); open(d_+"/.ok","w").close()
+        m=json.load(open(d_+"/meta.json"))
         inputs+=["-framerate",str(FPS),"-i",f"{d_}/f_%04d.png"]
-        st=o["start"]+pad
-        filt.append(f"[{n+j}:v]format=rgba,setpts=PTS-STARTPTS+{st}/TB[o{j}]")
-        filt.append(f"{cur}[o{j}]overlay=eof_action=pass:format=auto[m{j}]"); cur=f"[m{j}]"
-    filt.append(f"{cur}fade=t=in:st=0:d=0.3,fade=t=out:st={d-0.3:.3f}:d=0.3[out]")
+        filt.append(f"[{n+j}:v]format=rgba,setpts=PTS-STARTPTS+{st:.3f}/TB[o{j}]")
+        filt.append(f"{cur}[o{j}]overlay={m['x']}:{m['y']}:eof_action=pass:format=auto[m{j}]"); cur=f"[m{j}]"
+    filt.append(f"{cur}null[out]")
     run(["ffmpeg","-y","-loglevel","error",*inputs,"-filter_complex",";".join(filt),"-map","[out]","-t",f"{d:.3f}","-an",*enc,out]); return out
 
 def card_video(name,fn,d):
@@ -81,20 +84,22 @@ run(["ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i",f"{B}/v.tx
 run(["ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i",f"{B}/a.txt","-c:a","pcm_s16le",f"{B}/voice_full.wav"])
 total=dur(f"{B}/voice_full.wav")
 
-# ---------- sous-titres ASS (timing proportionnel au texte, par paragraphe) ----------
+# ---------- sous-titres ASS karaoké (mot par mot, timing proportionnel au texte) ----------
 def ts(t): h=int(t//3600);m=int(t%3600//60);s=t%60; return f"{h}:{m:02d}:{s:05.2f}"
-ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter,{int(H*.036)},&H00E3EFF4,&H00000000,&HA0141C0E,1,3,{int(H*.008)},0,2,{int(W*.1)},{int(W*.1)},{int(H*.035)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
+ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter Display,{int(H*.062)},&H0032F4C6,&H00FFFFFF,&H00161B0F,&H80000000,1,1,{max(3,int(H*.008))},{int(H*.004)},2,{int(W*.08)},{int(W*.24)},{int(H*.05)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
 off=0.0
 for kind,(seg,v,w,d) in order:
     if seg:
         words=seg["text"].split(); chunks=[];cur=[]
         for wd in words:
             cur.append(wd)
-            if len(cur)>=7 or re.search(r"[.?!]$",wd) or (len(cur)>=4 and re.search(r"[,:;]$",wd)): chunks.append(" ".join(cur));cur=[]
-        if cur: chunks.append(" ".join(cur))
-        span=d-2*pad; tot=sum(len(c) for c in chunks); t=off+pad
+            if len(cur)>=4 or re.search(r"[.?!]$",wd) or (len(cur)>=3 and re.search(r"[,:;]$",wd)): chunks.append(cur);cur=[]
+        if cur: chunks.append(cur)
+        span=d-2*pad; tot=sum(len(" ".join(c)) for c in chunks); t=off+pad
         for c in chunks:
-            l=span*len(c)/tot; ass+=f"Dialogue: 0,{ts(t)},{ts(t+l)},Default,,0,0,0,,{c}\n"; t+=l
+            l=span*len(" ".join(c))/tot; cl=sum(len(x)+1 for x in c)
+            txt="".join(f"{{\\kf{max(1,int(l*100*(len(x)+1)/cl))}}}{x} " for x in c).strip()
+            ass+=f"Dialogue: 0,{ts(t)},{ts(t+l)},Default,,0,0,0,,{{\\fad(80,40)}}{txt}\n"; t+=l
     off+=d
 open(f"{B}/subs.ass","w").write(ass)
 
