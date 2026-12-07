@@ -1,111 +1,108 @@
-"""Personnage cartoon (naturaliste en sweat noir). Formes rondes, contour encre + autocollant blanc, supersampling."""
+"""Personnage marionnette en carton découpé : chaque pièce (jambes, bras, torse, tête, cheveux…) est une découpe
+indépendante avec sa tranche kraft, son grain et son ombre portée. Formes anguleuses, visage minimal."""
 import math
-from PIL import Image, ImageDraw, ImageFilter
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
 CW,CH=760,1000
-SKIN=(247,208,178); SKIN_D=(226,176,144); HAIR=(124,82,56); HAIR_D=(90,58,40)
-HOOD=(58,58,68); HOOD_D=(40,40,50); HOOD_L=(84,84,96); PANTS=(70,78,104); SHOE=(255,250,240); SOLE=(214,206,190)
-INK=(40,40,48); BINO=(160,172,184); STRAP=(238,232,218); BLUSH=(255,160,160); MOUTH=(150,60,76)
-POSES={ # (haut, avant-bras) en degrés, 0=droite, 90=bas ; L=bras côté écran gauche
- "hold":  dict(L=(100,95),  R=(40,-70)),
- "point": dict(L=(100,95),  R=(-6,-6)),
- "wave":  dict(L=(100,95),  R=(-40,-105)),
+SKIN=(240,198,166); SKIN_D=(214,166,134); HAIR=(120,80,56); HAIR_D=(86,56,40)
+HOOD=(62,62,72); HOOD_D=(44,44,54); HOOD_L=(88,88,100); PANTS=(74,82,108); SHOE=(246,242,232); SOLE=(206,198,182)
+INK=(44,40,46); BINO=(150,162,174); STRAP=(236,230,214); MOUTH=(140,60,70); KRAFT=(204,164,118); KRAFT_D=(160,120,82)
+POSES={
+ "hold":  dict(L=(100,92),  R=(48,-62)),
+ "point": dict(L=(100,92),  R=(-6,-6)),
+ "wave":  dict(L=(100,92),  R=(-42,-106)),
  "cheer": dict(L=(-140,-100),R=(-40,-80)),
  "binoc": dict(L=(-75,-130),R=(-105,-50), binoc=True),
 }
-from PIL import ImageChops
-def ImageChops_sub(x,y): return ImageChops.subtract(x,y)
-KRAFT=(206,166,120)
 def lerp(a,b,k): return a+(b-a)*k
 def pose_params(pf,pt,k):
     a,b=POSES[pf],POSES[pt]
     return {s:(lerp(a[s][0],b[s][0],k),lerp(a[s][1],b[s][1],k)) for s in ("L","R")}, (b if k>.5 else a)
-def limb(d,p0,a1,l1,a2,l2,w,col,cuff):
-    x1=p0[0]+l1*math.cos(math.radians(a1)); y1=p0[1]+l1*math.sin(math.radians(a1))
-    x2=x1+l2*math.cos(math.radians(a2)); y2=y1+l2*math.sin(math.radians(a2))
-    d.line((p0,(x1,y1)),fill=col,width=int(w)); d.line(((x1,y1),(x2,y2)),fill=col,width=int(w))
-    for (x,y) in (p0,(x1,y1),(x2,y2)): d.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),fill=col)
-    ux,uy=(x2-x1)/l2,(y2-y1)/l2; cx_,cy_=x2-ux*w*.1,y2-uy*w*.1      # poignet côtelé + main
-    d.ellipse((cx_-w*.5,cy_-w*.5,cx_+w*.5,cy_+w*.5),fill=cuff)
-    hx,hy=x2+ux*w*.55,y2+uy*w*.55; d.ellipse((hx-w*.56,hy-w*.56,hx+w*.56,hy+w*.56),fill=SKIN)
-    return (hx,hy)
-def scientist(Hout,t,mouth=0.0,pose="hold",pose_from=None,pk=1.0,walk=0.0,flip=False,ss=2,sticker=True):
-    """RGBA de hauteur Hout. mouth 0..1, walk 0..1 (0=immobile). Mouvements volontairement discrets."""
-    pf=pose_from or pose; arms,pp=pose_params(pf,pose,pk)
-    N=ss; im=Image.new('RGBA',(CW*N,CH*N),(0,0,0,0)); d=ImageDraw.Draw(im,'RGBA')
-    S=lambda v:v*N; P=lambda x,y:(x*N,y*N)
+_g=np.random.RandomState(7); _G=np.kron(_g.normal(0,1,(CH//3+1,CW//3+1)),np.ones((3,3)))[:CH,:CW]
+class Stack:
+    """Empile des pièces découpées : chacune reçoit ombre + tranche kraft + grain."""
+    def __init__(s): s.out=Image.new('RGBA',(CW,CH),(0,0,0,0))
+    def part(s,fn,edge=True):
+        im=Image.new('RGBA',(CW,CH),(0,0,0,0)); fn(ImageDraw.Draw(im,'RGBA'))
+        a=im.getchannel('A'); m=a.filter(ImageFilter.MaxFilter(15)) if edge else a
+        sh=m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:int(v*.45)); shadow=Image.new('RGBA',(CW,CH),(0,0,0,0)); shadow.paste((24,18,30,255),mask=sh)
+        s.out.alpha_composite(shadow,(5,7))
+        if edge:
+            kr=np.clip(np.array(KRAFT,np.float32)[None,None,:]*(1+.05*_G)[...,None],0,255); kr=np.broadcast_to(kr,(CH,CW,3))
+            e=Image.fromarray(np.dstack([kr,np.full((CH,CW),255)]).astype(np.uint8),'RGBA'); s.out.paste(e,mask=m)
+            rim=ImageChops.subtract(m,a.filter(ImageFilter.MaxFilter(7))); s.out.paste(Image.new('RGBA',(CW,CH),(*KRAFT_D,255)),mask=rim.point(lambda v:int(v*.55)))
+        arr=np.asarray(im).astype(np.float32); arr[...,:3]=np.clip(arr[...,:3]*(1+.035*_G)[...,None],0,255)
+        s.out.alpha_composite(Image.fromarray(arr.astype(np.uint8),'RGBA'))
+def seg(d,p,ang,l,w,col):
+    a=math.radians(ang); q=(p[0]+l*math.cos(a),p[1]+l*math.sin(a)); nx,ny=-math.sin(a)*w/2,math.cos(a)*w/2
+    d.polygon([(p[0]+nx,p[1]+ny),(q[0]+nx,q[1]+ny),(q[0]-nx,q[1]-ny),(p[0]-nx,p[1]-ny)],fill=col); return q
+def scientist(Hout,t,mouth=0.0,pose="hold",pose_from=None,pk=1.0,walk=0.0,flip=False,ss=1,sticker=True):
+    pf=pose_from or pose; arms,pp=pose_params(pf,pose,pk); st=Stack()
     moving=walk>0; bob=(abs(math.sin(walk*2*math.pi))*-8) if moving else math.sin(t*2.0)*1.5
-    cx=300; mo=max(0,min(1,mouth))
-    # jambes + baskets
-    for k,sx in enumerate((-46,46)):
-        ph=math.sin(walk*2*math.pi+k*math.pi)*(30 if moving else 0); x0=cx+sx+ph*.5
-        d.rounded_rectangle((S(x0-34),S(700+bob),S(x0+34),S(905)),S(30),fill=PANTS)
-        d.rounded_rectangle((S(x0-56),S(880),S(x0+58),S(960)),S(36),fill=SHOE); d.rounded_rectangle((S(x0-56),S(938),S(x0+58),S(962)),S(12),fill=SOLE)
-    sy=470+bob
-    # bras arrière
-    L=limb(d,P(176,sy+10),arms["L"][0],96,arms["L"][1],86,S(70),HOOD,HOOD_D)
-    # capuche derrière
-    d.ellipse((S(cx-120),S(sy-60),S(cx+120),S(sy+60)),fill=HOOD_D)
-    # sweat (large, arrondi) + bas côtelé
-    d.rounded_rectangle((S(cx-150),S(sy-30),S(cx+150),S(740+bob)),S(70),fill=HOOD)
-    d.rounded_rectangle((S(cx-146),S(706+bob),S(cx+146),S(748+bob)),S(22),fill=HOOD_D)
-    d.polygon([P(cx-96,610+bob),P(cx+96,610+bob),P(cx+120,704+bob),P(cx-120,704+bob)],fill=HOOD_L)         # poche kangourou
-    d.line((P(cx-100,616+bob),P(cx-72,704+bob)),fill=HOOD_D,width=S(5)); d.line((P(cx+100,616+bob),P(cx+72,704+bob)),fill=HOOD_D,width=S(5))
-    for ex in (-26,26): d.line((P(cx+ex,sy+14),P(cx+ex*1.1,sy+130)),fill=STRAP,width=S(7)); d.ellipse((S(cx+ex*1.1-8),S(sy+126),S(cx+ex*1.1+8),S(sy+146)),fill=STRAP)  # cordons
-    # jumelles autour du cou
+    cx=300; mo=max(0,min(1,mouth)); sy=400+bob; hy=215+bob-mo*2
+    # jambes (rectangles) + chaussures (trapèzes)
+    for k,sx in enumerate((-44,44)):
+        ph=math.sin(walk*2*math.pi+k*math.pi)*(26 if moving else 0); x0=cx+sx+ph*.5
+        st.part(lambda d,x0=x0:(d.rectangle((x0-33,690+bob,x0+33,905),fill=PANTS)))
+        st.part(lambda d,x0=x0:(d.polygon([(x0-38,892),(x0+38,892),(x0+66,950),(x0-52,950)],fill=SHOE),d.rectangle((x0-52,942,x0+66,962),fill=SOLE)))
+    # bras arrière (écran gauche): manche haut + manche bas + main, pièces séparées articulées
+    def arm(shx,A,front):
+        a1,a2=A; p=(shx,sy+22)
+        q=[None]
+        st.part(lambda d:q.__setitem__(0,seg(d,p,a1,100,64,HOOD)))
+        r=[None]; st.part(lambda d:r.__setitem__(0,seg(d,q[0],a2,92,58,HOOD)))
+        a=math.radians(a2); hx,hy2=r[0][0]+math.cos(a)*22,r[0][1]+math.sin(a)*22
+        st.part(lambda d:(d.rectangle((r[0][0]-30*math.cos(a)-0,r[0][1]-30*math.sin(a)-0,r[0][0]+0,r[0][1]+0),fill=HOOD_D) if False else None, d.ellipse((hx-30,hy2-30,hx+30,hy2+30),fill=SKIN)))
+        return hx,hy2
+    arm(188,arms["L"],False)
+    # capuche + torse (trapèze) + bas côtelé + poche
+    def torso(d):
+        d.polygon([(cx-84,sy-40),(cx+84,sy-40),(cx+112,sy+8),(cx-112,sy+8)],fill=HOOD_D)
+        d.polygon([(cx-124,sy-8),(cx+124,sy-8),(cx+142,720+bob),(cx-142,720+bob)],fill=HOOD)
+        d.rectangle((cx-142,694+bob,cx+142,738+bob),fill=HOOD_D)
+        d.polygon([(cx-92,610+bob),(cx+92,610+bob),(cx+116,692+bob),(cx-116,692+bob)],fill=HOOD_L)
+        d.line((cx-96,616+bob,cx-70,692+bob),fill=HOOD_D,width=4); d.line((cx+96,616+bob,cx+70,692+bob),fill=HOOD_D,width=4)
+        for ex in (-24,24): d.rectangle((cx+ex-3,sy+6,cx+ex+3,sy+120),fill=STRAP); d.rectangle((cx+ex-7,sy+118,cx+ex+7,sy+140),fill=STRAP)
+    st.part(torso)
     if not pp.get("binoc"):
-        d.line((P(cx-62,sy-10),P(cx-34,sy+150)),fill=STRAP,width=S(6)); d.line((P(cx+62,sy-10),P(cx+34,sy+150)),fill=STRAP,width=S(6))
-        for bx in (-46,10): d.rounded_rectangle((S(cx+bx),S(sy+140),S(cx+bx+36),S(sy+206)),S(14),fill=BINO)
-        d.rectangle((S(cx-14),S(sy+158),S(cx+14),S(sy+180)),fill=BINO)
-    # tête (grosse, cartoon)
-    hy=300+bob-mo*3
-    d.ellipse((S(cx-128),S(hy+94),S(cx+128),S(hy+170)),fill=HOOD)              # col / capuche autour du cou
-    d.ellipse((S(cx-156),S(hy-132),S(cx+156),S(hy+128)),fill=SKIN)
-    d.ellipse((S(cx-172),S(hy-10),S(cx-140),S(hy+54)),fill=SKIN); d.ellipse((S(cx+140),S(hy-10),S(cx+172),S(hy+54)),fill=SKIN)   # oreilles
-    d.ellipse((S(cx-166),S(hy+30),S(cx-148),S(hy+48)),fill=(255,255,255))                                              # boucle d'oreille
-    # cheveux : côtés dégradés + grosses boucles
-    d.pieslice((S(cx-152),S(hy-134),S(cx+152),S(hy+40)),180,360,fill=HAIR_D)
-    for (hx,hyy,r) in [(-96,-92,52),(-44,-132,58),(14,-142,62),(76,-118,56),(116,-70,44),(-124,-60,38),(0,-100,50),(60,-90,42),(-60,-96,42)]:
-        d.ellipse((S(cx+hx-r),S(hy+hyy-r),S(cx+hx+r),S(hy+hyy+r)),fill=HAIR)
-    for (hx,hyy,r) in [(-60,-132,16),(20,-148,18),(86,-112,15),(-104,-88,14),(30,-100,13)]: d.ellipse((S(cx+hx-r),S(hy+hyy-r),S(cx+hx+r),S(hy+hyy+r)),fill=HAIR_D)
-    ey=hy+10; blink=(t%4.2)<.12
-    if pp.get("binoc"):
-        for ex in (-52,52): d.ellipse((S(cx+ex-52),S(ey-52),S(cx+ex+52),S(ey+52)),fill=BINO); d.ellipse((S(cx+ex-32),S(ey-32),S(cx+ex+32),S(ey+32)),fill=(150,205,235))
-        d.rectangle((S(cx-18),S(ey-16),S(cx+18),S(ey+14)),fill=BINO)
-    else:
-        for ex in (-52,52):
-            if blink: d.line((P(cx+ex-18,ey+6),P(cx+ex+18,ey+6)),fill=INK,width=S(7))
-            else:
-                d.ellipse((S(cx+ex-22),S(ey-30),S(cx+ex+22),S(ey+32)),fill=INK); d.ellipse((S(cx+ex-4),S(ey-20),S(cx+ex+12),S(ey-4)),fill=(255,255,255))
-        d.arc((S(cx-84),S(ey-74),S(cx-22),S(ey-40)),200,335,fill=HAIR_D,width=S(12)); d.arc((S(cx+22),S(ey-74),S(cx+84),S(ey-40)),200,335,fill=HAIR_D,width=S(12))
-    d.ellipse((S(cx-9),S(ey+30),S(cx+13),S(ey+52)),fill=SKIN_D)
-    d.ellipse((S(cx-104),S(ey+46),S(cx-62),S(ey+72)),fill=BLUSH+(130,)); d.ellipse((S(cx+62),S(ey+46),S(cx+104),S(ey+72)),fill=BLUSH+(130,))
-    my=hy+82
-    d.polygon([P(cx-34,my+22),P(cx+34,my+22),P(cx+22,my+54),P(cx,my+64),P(cx-22,my+54)],fill=HAIR_D)   # barbiche
-    if mo<.08: d.arc((S(cx-38),S(my-22),S(cx+38),S(my+14)),15,165,fill=INK,width=S(7))
-    else:
-        d.ellipse((S(cx-36),S(my-8),S(cx+36),S(my-8+12+mo*38)),fill=MOUTH); d.chord((S(cx-36),S(my-8),S(cx+36),S(my+18)),180,360,fill=(255,255,255))
-    # bras avant
-    R=limb(d,P(424,sy+10),arms["R"][0],96,arms["R"][1],86,S(70),HOOD,HOOD_D)
+        st.part(lambda d:(d.line((cx-58,sy-6,cx-34,sy+140),fill=STRAP,width=6),d.line((cx+58,sy-6,cx+34,sy+140),fill=STRAP,width=6),
+                          d.polygon([(cx-52,sy+132),(cx-10,sy+132),(cx-14,sy+196),(cx-48,sy+196)],fill=BINO),d.polygon([(cx+10,sy+132),(cx+52,sy+132),(cx+48,sy+196),(cx+14,sy+196)],fill=BINO),
+                          d.rectangle((cx-12,sy+150,cx+12,sy+172),fill=BINO)))
+    # cou + tête carrée arrondie
+    st.part(lambda d:(d.rectangle((cx-34,hy+88,cx+34,hy+150),fill=SKIN_D),d.polygon([(cx-104,hy+104),(cx+104,hy+104),(cx+84,hy+140),(cx-84,hy+140)],fill=HOOD)))
+    def head(d):
+        d.rounded_rectangle((cx-112,hy-120,cx+112,hy+112),70,fill=SKIN)
+        d.polygon([(cx-112,hy-14),(cx-134,hy+6),(cx-134,hy+44),(cx-110,hy+40)],fill=SKIN); d.polygon([(cx+112,hy-14),(cx+134,hy+6),(cx+134,hy+44),(cx+110,hy+40)],fill=SKIN)
+        d.ellipse((cx-129,hy+30,cx-117,hy+42),fill=(250,250,250))
+    st.part(head)
+    # cheveux : fade + boucles comme découpes en zigzag
+    def hair(d):
+        d.polygon([(cx-114,hy-8),(cx-104,hy-84),(cx-70,hy-118),(cx+70,hy-118),(cx+104,hy-84),(cx+114,hy-8),(cx+96,hy-40),(cx+60,hy-64),(cx-60,hy-64),(cx-96,hy-40)],fill=HAIR_D)
+        for (x,y,r) in [(-86,-70,36),(-48,-104,40),(6,-118,42),(60,-104,40),(92,-68,34),(-20,-86,36),(40,-84,34),(-70,-40,26),(80,-36,24)]: d.ellipse((cx+x-r,hy+y-r,cx+x+r,hy+y+r),fill=HAIR)
+        d.polygon([(cx-84,hy-40),(cx-40,hy-58),(cx+40,hy-58),(cx+84,hy-40),(cx+60,hy-62),(cx-60,hy-62)],fill=HAIR)
+        for (x,y,r) in [(-56,-100,10),(8,-120,11),(66,-96,10),(-30,-76,8),(36,-74,8)]: d.ellipse((cx+x-r,hy+y-r,cx+x+r,hy+y+r),fill=HAIR_D)
+    st.part(hair,edge=True)
+    # visage (pièces papier collées, sans cartoon): petits yeux, sourcils, nez, barbiche, bouche
+    ey=hy+8; blink=(t%4.2)<.12
+    def face(d):
+        if pp.get("binoc"):
+            for ex in (-46,46): d.ellipse((cx+ex-44,ey-44,cx+ex+44,ey+44),fill=BINO); d.ellipse((cx+ex-26,ey-26,cx+ex+26,ey+26),fill=(150,205,235))
+            d.rectangle((cx-16,ey-14,cx+16,ey+12),fill=BINO)
+        else:
+            for ex in (-42,42):
+                if blink: d.line((cx+ex-13,ey+4,cx+ex+13,ey+4),fill=INK,width=5)
+                else: d.ellipse((cx+ex-9,ey-10,cx+ex+9,ey+14),fill=INK)
+            d.line((cx-62,ey-30,cx-24,ey-36),fill=HAIR_D,width=10); d.line((cx+24,ey-36,cx+62,ey-30),fill=HAIR_D,width=10)
+        d.polygon([(cx-8,ey+22),(cx+10,ey+22),(cx+2,ey+42)],fill=SKIN_D)
+        my=hy+76
+        d.polygon([(cx-28,my+20),(cx+28,my+20),(cx+18,my+50),(cx,my+58),(cx-18,my+50)],fill=HAIR_D)
+        if mo<.08: d.line((cx-26,my,cx+26,my),fill=INK,width=6)
+        else: d.rectangle((cx-28,my-6,cx+28,my-6+10+mo*34),fill=MOUTH); d.rectangle((cx-28,my-6,cx+28,my+4),fill=(250,250,250))
+    st.part(face,edge=False)
+    arm(412,arms["R"],True)
+    im=st.out
     if flip: im=im.transpose(Image.FLIP_LEFT_RIGHT)
-    import numpy as np
-    a=im.getchannel('A'); sz=im.size
-    # grain carton sur les aplats
-    rng=np.random.RandomState(7); g=rng.normal(0,1,(sz[1]//4+1,sz[0]//4+1)); g=np.kron(g,np.ones((4,4)))[:sz[1],:sz[0]]
-    arr=np.asarray(im).astype(np.float32); arr[...,:3]*=(1+0.035*g)[...,None]; arr[...,:3]=np.clip(arr[...,:3],0,255)
-    body=Image.fromarray(arr.astype(np.uint8),'RGBA')
-    # tranche de carton kraft autour de la découpe + bord plus sombre
-    m1=a.filter(ImageFilter.MaxFilter(2*N*9+1)); m2=a.filter(ImageFilter.MaxFilter(2*N*11+1))
-    kr=np.array(KRAFT,np.float32)[None,None,:]*(1+0.05*g)[...,None]
-    edge=Image.fromarray(np.dstack([np.clip(kr,0,255).repeat(1,0)[:sz[1],:sz[0]] if False else np.clip(np.broadcast_to(kr,(sz[1],sz[0],3)),0,255),np.full((sz[1],sz[0]),255)]).astype(np.uint8),'RGBA')
-    out=Image.new('RGBA',sz,(0,0,0,0))
-    sh=m2.filter(ImageFilter.GaussianBlur(N*6)).point(lambda v:int(v*.38)); shadow=Image.new('RGBA',sz,(0,0,0,0)); shadow.paste((20,16,30,255),mask=sh)
-    out.alpha_composite(shadow,(int(N*8),int(N*12)))
-    out.paste(edge,mask=m2); dark=Image.new('RGBA',sz,(150,110,74,255)); out.paste(dark,mask=m2.point(lambda v:v) if False else ImageChops_sub(m2,m1))
-    out.alpha_composite(body)
-    # fine ligne de pliure claire sur le bord de la découpe
-    hi=ImageChops_sub(a.filter(ImageFilter.MaxFilter(2*N*1+1)),a.filter(ImageFilter.MinFilter(2*N*1+1)))
-    light=Image.new('RGBA',sz,(255,255,255,70)); out.paste(light,mask=hi)
-    return out.resize((int(Hout*CW/CH),int(Hout)),Image.LANCZOS)
+    return im.resize((int(Hout*CW/CH),int(Hout)),Image.LANCZOS)
 if __name__=="__main__":
     S="/tmp/claude-0/s/984350263150/scratchpad/"
     sh=Image.new('RGBA',(6*300,520),(214,198,245,255))
