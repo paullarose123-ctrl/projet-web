@@ -3,6 +3,7 @@
 Assemble: cold open -> générique -> segments -> outro, voix off + lofi (ducking) + animations + sous-titres."""
 import json, glob, os, subprocess, sys, hashlib, re, wave
 import animations as A
+import numpy as np, beats as BT, sfx as SFX
 PREVIEW="--preview" in sys.argv
 OUT=sys.argv[sys.argv.index("--out")+1] if "--out" in sys.argv else ("preview.mp4" if PREVIEW else "final.mp4")
 W,H=(1280,720) if PREVIEW else (1920,1080)
@@ -26,27 +27,44 @@ def voice_for(seg,i):
         run(["ffmpeg","-y","-loglevel","error","-i",out+".raw.wav","-af",f"adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}","-c:a","pcm_s16le",out]); return out,d+2*pad,True
     missing_v.append(n); d=len(seg["text"].split())/cfg["wpm"]*60; silence(d+2*pad,out); return out,d+2*pad,False
 
-def segment_video(seg,i,d,voice_d):
+def plan_cuts(off,d,grid_t,per,target_beats=6):
+    """Instants de coupe LOCAUX (0<t<d) calés sur les battements de la musique."""
+    lo,hi=0.9,d-1.6; cuts=[]; last=0.0; tgt=target_beats*per
+    cand=[t-off for t in grid_t if lo<=t-off<=hi]
+    while True:
+        want=last+tgt; c=[x for x in cand if x>last+tgt*.6]
+        if not c: break
+        x=min(c,key=lambda v:abs(v-want))
+        if x>hi or d-x<1.6: break
+        cuts.append(round(float(x),3)); last=x
+    return cuts
+def segment_video(seg,i,d,voice_d,off=0.0,cuts=(),env=None):
     out=f"{B}/seg_{seg['id']}.mp4"; vd=d-2*pad
-    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,"v3"],default=str).encode()).hexdigest()
+    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,list(cuts),"v4-dyn"],default=str).encode()).hexdigest()
     if os.path.exists(out) and os.path.exists(out+".key") and open(out+".key").read()==ckey: print("  (déjà rendu)"); return out
-    clips=seg["clips"]; per=d/len(clips); inputs=[];filt=[];labels=[]
-    for k,c in enumerate(clips):
-        p=f"assets/clips/{c}"
-        if os.path.exists(p): inputs+=["-stream_loop","-1","-t",f"{per:.3f}","-i",p]
+    clips=seg["clips"]; bounds=[0.0]+list(cuts)+[d]; shots=[(bounds[k],bounds[k+1]) for k in range(len(bounds)-1)]
+    inputs=[];filt=[];labels=[]
+    for k,(t0,t1) in enumerate(shots):
+        c=clips[k%len(clips)]; L=t1-t0; p=f"assets/clips/{c}"
+        if os.path.exists(p):
+            cd=dur(p); start=((k//len(clips))*L*1.37+k*0.9)%max(cd-L-0.2,0.01) if cd>L+0.3 else 0.0
+            inputs+=["-stream_loop","-1","-ss",f"{start:.2f}","-t",f"{L+0.05:.3f}","-i",p]
         else:
             missing_c.append(c); cols=[("0x2e7d5b","0x1b3d4f"),("0x7a3b8f","0x1b4f6b"),("0xc2602d","0x7a2c4f"),("0x2a6f97","0x2e9e7a")][k%4]
-            inputs+=["-f","lavfi","-t",f"{per:.3f}","-i",f"gradients=s={W}x{H}:r={FPS}:c0={cols[0]}:c1={cols[1]}:speed=0.03:type=linear"]
-        lab=f"[{k}:v]scale={int(W*1.08)}:{int(H*1.08)}:force_original_aspect_ratio=increase,crop={W}:{H}:x='(iw-{W})*t/{per:.2f}':y='(ih-{H})/2',fps={FPS},setsar=1"
-        if not os.path.exists(p):
-            lab+=f",drawtext=fontfile={FONT}:text='PLACEHOLDER  {c}':fontcolor=white@0.35:fontsize={H//20}:x=(w-tw)/2:y=h*0.45"
+            inputs+=["-f","lavfi","-t",f"{L+0.05:.3f}","-i",f"gradients=s={W}x{H}:r={FPS}:c0={cols[0]}:c1={cols[1]}:speed=0.03:type=linear"]
+        xe=f"(iw-{W})*t/{L:.2f}" if k%2==0 else f"(iw-{W})*(1-t/{L:.2f})"
+        lab=f"[{k}:v]scale={int(W*1.12)}:{int(H*1.12)}:force_original_aspect_ratio=increase,crop={W}:{H}:x='{xe}':y='(ih-{H})*{0.3 if k%2 else 0.7}',fps={FPS},setsar=1"
+        if not os.path.exists(p): lab+=f",drawtext=fontfile={FONT}:text='PLACEHOLDER  {c}':fontcolor=white@0.35:fontsize={H//20}:x=(w-tw)/2:y=h*0.45"
         else: lab+=",eq=saturation=1.15:contrast=1.06:brightness=-0.02"
-        lab+=f",trim=duration={per:.3f},setpts=PTS-STARTPTS[v{k}]"; filt.append(lab); labels.append(f"[v{k}]")
-    filt.append("".join(labels)+f"concat=n={len(clips)}:v=1:a=0,vignette=PI/6,format=yuv420p[base]")
-    cur="[base]"; n=len(clips); ovs=[]
+        lab+=f",trim=duration={L:.3f},setpts=PTS-STARTPTS[v{k}]"; filt.append(lab); labels.append(f"[v{k}]")
+    flash="".join(f",drawbox=x=0:y=0:w=iw:h=ih:color=white@0.38:t=fill:enable='between(t,{c:.3f},{c+0.07:.3f})'" for c in cuts)
+    filt.append("".join(labels)+f"concat=n={len(shots)}:v=1:a=0,vignette=PI/6{flash},format=yuv420p[base]")
+    clips=shots
+    cur="[base]"; n=len(shots); ovs=[]
     for o in seg.get("overlays",[]):
         o=dict(o); o["start"]=o["f"]*vd; o["dur"]=o["fd"]*vd; ovs.append((o["start"]+pad,o))
     if A.MASCOT: ovs.append((0.0,dict(type="mascot",dur=d,moods=[(m[0]*vd,m[1],m[2]) for m in seg["moods"]],pad=pad)))
+    if env is not None: ovs.append((0.0,dict(type="wave",dur=d,env=[round(float(v),2) for v in env])))
     if i>0 or True: ovs.append((0.0,dict(type="wipe",dur=0.75)))
     for j,(st,o) in enumerate(ovs):
         o["dur"]=min(o["dur"],d-st-0.05)
@@ -70,12 +88,49 @@ def card_video(name,fn,d):
 
 # ---------- timeline ----------
 segs=cfg["segments"]; items=[]
-print("1/4 segments")
-for i,seg in enumerate(segs):
-    w,d,ok=voice_for(seg,i); print(f" {seg['id']}  {d:.1f}s {'voix OK' if ok else '(voix manquante: durée estimée)'}")
-    v=segment_video(seg,i,d,d-2*pad+pad); items.append((seg,v,w,d))
 tl=cfg["title_len"]; ol=cfg["outro_len"]
-print("2/4 générique + outro")
+def envelope(seg,wav_path,d,real):
+    """Enveloppe d'amplitude à 30 fps (voix réelle, sinon synthétique cadencée sur les mots)."""
+    n=int(d*FPS)
+    if real:
+        raw=subprocess.run(["ffmpeg","-v","error","-i",wav_path,"-ac","1","-ar","8000","-f","f32le","-"],capture_output=True).stdout
+        x=np.abs(np.frombuffer(raw,np.float32)); k=8000//FPS; m=len(x)//k; e=x[:m*k].reshape(m,k).mean(1)
+        e=e/(np.percentile(e,95)+1e-6); e=np.clip(e,0,1); e=np.pad(e,(0,max(0,n-len(e))))[:n]
+    else:
+        words=seg["text"].split(); span=d-2*pad; tot=sum(len(w)+1 for w in words); t=pad; e=np.zeros(n)
+        for w in words:
+            l=span*(len(w)+1)/tot
+            for f in range(int(t*FPS),min(n,int((t+l*.82)*FPS))): e[f]=.35+.65*abs(np.sin((f/FPS-t)/(l*.82)*np.pi*(1+len(w)//4)))
+            t+=l
+    return np.convolve(e,[.25,.5,.25],"same")
+print("1/5 voix")
+voices=[]
+for i,seg in enumerate(segs):
+    w,d,ok=voice_for(seg,i); print(f" {seg['id']}  {d:.1f}s {'voix OK' if ok else '(voix manquante: durée estimée)'}"); voices.append((w,d,ok))
+offs=[sum(v[1] for v in voices[:i])+(tl if i>=1 else 0) for i in range(len(segs))]
+total_est=sum(v[1] for v in voices)+tl+ol
+mf=[f for f in glob.glob("assets/music.*")]; bgrid=None; per=0.68
+if mf:
+    bj=f"{B}/beats.json"
+    if os.path.exists(bj) and json.load(open(bj)).get("f")==mf[0]+str(os.path.getsize(mf[0])): bpm,ph=json.load(open(bj))["v"]
+    else: bpm,ph=BT.analyse(mf[0]); json.dump(dict(f=mf[0]+str(os.path.getsize(mf[0])),v=[float(bpm),float(ph)]),open(bj,"w"))
+    md_=dur(mf[0]); per=60/bpm; bgrid=BT.grid(bpm,ph,total_est+5,md_-4); print(f" tempo détecté: {bpm:.1f} BPM, {len(bgrid)} battements")
+sfx_events=[]
+print("2/5 segments")
+for i,seg in enumerate(segs):
+    w,d,ok=voices[i]; print(f" {seg['id']}")
+    cuts=plan_cuts(offs[i],d,bgrid,per) if bgrid is not None else []
+    env=envelope(seg,w,d,ok)
+    v=segment_video(seg,i,d,d-2*pad+pad,offs[i],cuts,env); items.append((seg,v,w,d))
+    sfx_events.append((offs[i]+0.05,"whoosh",.9))
+    for c in cuts: sfx_events+=[(offs[i]+c,"whoosh",.55),(offs[i]+c,"tick",.8)]
+    for o in seg.get("overlays",[]):
+        st=offs[i]+pad+o["f"]*(d-2*pad); sfx_events.append((st,"pop",.9 if o["type"] in("word","lower") else .6))
+        if o["type"] in("chips","checklist"): 
+            n_=len(o.get("items",[])); step=min(1.7,(o["fd"]*(d-2*pad)-2.5)/max(1,n_))
+            for k in range(1,n_): sfx_events.append((st+.3+k*step,"pop",.5))
+sfx_events+=[(offs[1]-tl+0.0,"chime",1.0) if len(segs)>1 else (0,"chime",1)]
+print("3/5 générique + outro")
 tv=card_video("title",lambda t:A.title_card(W,H,t,tl,cfg["title"],cfg["subtitle"],cfg["author"]),tl)
 ov=card_video("outro",lambda t:A.outro_card(W,H,t,ol,cfg["sources"],cfg["author"],cfg.get("credits","")),ol)
 tw_=f"{B}/sil_title.wav"; ow_=f"{B}/sil_outro.wav"; silence(tl,tw_); silence(ol,ow_)
@@ -89,7 +144,7 @@ total=dur(f"{B}/voice_full.wav")
 
 # ---------- sous-titres ASS karaoké (mot par mot, timing proportionnel au texte) ----------
 def ts(t): h=int(t//3600);m=int(t%3600//60);s=t%60; return f"{h}:{m:02d}:{s:05.2f}"
-ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter Display,{int(H*.062)},&H00A3E4FF,&H00FFFFFF,&H00322C2B,&H80000000,1,1,{max(3,int(H*.008))},{int(H*.004)},2,{int(W*.1)},{int(W*.1)},{int(H*.06)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
+ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: Default,Inter Display,{int(H*.056)},&H00A3E4FF,&H00FFFFFF,&H00322C2B,&H80000000,1,1,{max(3,int(H*.008))},{int(H*.004)},2,{int(W*.2)},{int(W*.2)},{int(H*.06)}\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"""
 off=0.0
 for kind,(seg,v,w,d) in order:
     if seg:
@@ -107,21 +162,22 @@ for kind,(seg,v,w,d) in order:
 open(f"{B}/subs.ass","w").write(ass)
 
 # ---------- musique (ton fichier: assets/music.mp3|wav|m4a) + ducking ----------
-print("3/4 mixage audio")
-mf=[f for f in glob.glob("assets/music.*")]
+print("4/5 mixage audio + sound design")
+bs=next((offs[i]+pad for i,sg in enumerate(segs) if sg["id"].startswith("03")),None)
+sx=SFX.render(sfx_events+[(total-ol+0.1,"chime",.8)],total,(bs,bs+voices[2][1]-2*pad,1.0) if bs is not None and len(voices)>2 else None); SFX.write(f"{B}/sfx.wav",sx)
 if mf:
     fadeout=total-3
     md=dur(mf[0]); n=int(total/(md-4))+2; ins=[];[ins.extend(["-i",mf[0]]) for _ in range(n)]
     chain="".join(f"[{k}:a]" for k in range(1)) ; f="[0:a][1:a]acrossfade=d=4:c1=tri:c2=tri[x1];"+"".join(f"[x{k}][{k+1}:a]acrossfade=d=4:c1=tri:c2=tri[x{k+1}];" for k in range(1,n-1)) if n>1 else ""
     run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",f.rstrip(";").replace(f"[x{n-1}]","[ml]") if n>1 else "anull","-map","[ml]" if n>1 else "0:a","-c:a","pcm_s16le",f"{B}/music_long.wav"])
-    run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-i",f"{B}/music_long.wav","-t",f"{total:.2f}","-filter_complex",
+    run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-i",f"{B}/music_long.wav","-i",f"{B}/sfx.wav","-t",f"{total:.2f}","-filter_complex",
      f"[0:a]asplit=2[vo][sc];[1:a]aformat=channel_layouts=stereo,loudnorm=I=-20,volume={cfg['music_db']+20}dB,afade=t=in:d=2,afade=t=out:st={fadeout:.2f}:d=3[m];"
-     f"[m][sc]sidechaincompress=threshold=0.015:ratio=10:attack=30:release=600[duck];[vo]aformat=channel_layouts=stereo[vs];[vs][duck]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
+     f"[m][sc]sidechaincompress=threshold=0.015:ratio=10:attack=30:release=600[duck];[vo]aformat=channel_layouts=stereo[vs];[2:a]aformat=channel_layouts=stereo,volume=-6dB[fx];[vs][duck][fx]amix=inputs=3:normalize=0,alimiter=limit=0.95[a]",
      "-map","[a]","-c:a","pcm_s16le",f"{B}/mix.wav"])
 else:
     print(" (pas de assets/music.* -> voix seule)")
-    run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-ac","2","-c:a","pcm_s16le",f"{B}/mix.wav"])
-print("4/4 export final")
+    run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-i",f"{B}/sfx.wav","-filter_complex","[0:a]aformat=channel_layouts=stereo[a0];[1:a]aformat=channel_layouts=stereo,volume=-6dB[a1];[a0][a1]amix=inputs=2:normalize=0[a]","-map","[a]","-c:a","pcm_s16le",f"{B}/mix.wav"])
+print("5/5 export final")
 run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/video.mp4","-i",f"{B}/mix.wav","-vf",f"ass={B}/subs.ass:fontsdir=/usr/share/fonts/opentype/inter","-map","0:v","-map","1:a",*enc,"-c:a","aac","-b:a","192k","-shortest",OUT])
 print(f"\n=> {OUT}  durée {total/60:.2f} min")
 if missing_v: print("Voix manquantes:",", ".join(missing_v))

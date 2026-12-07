@@ -31,6 +31,7 @@ def scale(s,k):
 
 def canvas(kind,p,W,H):
     if kind=="mascot": s=int(H*.36); return s,s,int(W-s-H*.015),int(H-s-H*.01)
+    if kind=="wave": return int(W*.2),int(H*.1),int(W*.77),int(H*.04)
     return W,H,0,0
 def frames(kind,p,dur,W,H,out):
     shutil.rmtree(out,ignore_errors=True); os.makedirs(out)
@@ -208,3 +209,14 @@ def outro_card(W,H,t,dur,sources,author,credits=''):
         m=hedgehog(int(H*.5),t,"happy","wave"); k=back((t-.5)/.6,2.5)
         if k>0: im.alpha_composite(scale(m,k) if k<.99 else m,(int(W*.68),int(H*.42)))
     return im.convert('RGB')
+
+# ---------- widget "podcast" : barres qui réagissent à la voix ----------
+def _wave(im,d,t,dur,W,H,p):
+    env=p["env"]; i=min(len(env)-1,int(t*FPS)); k=ease(t/.5)*ease((dur-t)/.5)
+    d.rounded_rectangle((0,H*.04,W,H),H*.5,fill=(0,0,0,70)); d.rounded_rectangle((0,0,W,H*.94),H*.47,fill=CREAM)
+    r=H*.2; cx,cy=H*.47,H*.47; d.ellipse((cx-r*1.3,cy-r*1.3,cx+r*1.3,cy+r*1.3),fill=CORAL)
+    d.rounded_rectangle((cx-r*.35,cy-r*.75,cx+r*.35,cy+r*.1),r*.35,fill=INK); d.arc((cx-r*.7,cy-r*.45,cx+r*.7,cy+r*.55),0,180,fill=INK,width=max(2,int(H*.03))); d.line((cx,cy+r*.55,cx,cy+r*.85),fill=INK,width=max(2,int(H*.03)))
+    n=16; x0=H*1.0; bw=(W-x0-H*.3)/n
+    for b in range(n):
+        v=env[max(0,min(len(env)-1,i-(b%5)))]; wob=.5+.5*math.sin(b*1.7+t*9); h=H*(.1+.62*min(1,v*(.55+.6*wob)))*k+H*.04
+        col=[MINT,LIME,SUN,CORAL][b%4]; x=x0+b*bw; d.rounded_rectangle((x+bw*.18,H*.47-h/2,x+bw*.82,H*.47+h/2),max(0,min(bw*.3,h/2-.5)),fill=col+(255,),outline=INK,width=max(1,int(H*.018))) if h>8 else d.rectangle((x+bw*.18,H*.47-h/2,x+bw*.82,H*.47+h/2),fill=col+(255,))
