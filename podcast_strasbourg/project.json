@@ -82,7 +82,8 @@
    "id": "03_orangerie",
    "clips": [
     "03_orangerie_park.mp4",
-    "03_birds.mp4"
+    "03_birds.mp4",
+    "03_squirrel.mp4"
    ],
    "overlays": [
     {
@@ -123,6 +124,9 @@
    "id": "04_one_tree",
    "clips": [
     "04_tree.mp4",
+    "04_bark.mp4",
+    "04_insect_twig.mp4",
+    "04_great_tit.mp4",
     "04_bees_butterflies.mp4",
     "04_bat_dusk.mp4",
     "04_hedgehog.mp4"

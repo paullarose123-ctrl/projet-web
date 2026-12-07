@@ -37,4 +37,9 @@
 | 06_river_houses.mp4 | Pexels, vidéo 14986562 (rivière, maisons et bateaux, ressemble à Bamberg, à vérifier) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 | 09_bare_trees_fence.mp4 | Pexels, vidéo 15418359 (arbres nus devant un bâtiment, grille de parc) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 
+| 03_squirrel.mp4 | Pexels, vidéo 16985288 (écureuil gris sur une souche) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 04_bark.mp4 | Pexels, vidéo 9682794 (tronc d'arbre, écorce) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 04_great_tit.mp4 | Pexels, vidéo 17328779 (mésange charbonnière sur une rambarde) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 04_insect_twig.mp4 | Pexels, vidéo 12633998 (insecte sur une brindille) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
