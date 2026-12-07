@@ -82,15 +82,15 @@
    "id": "03_orangerie",
    "clips": [
     "03_park_walk.mp4",
-    "03_orangerie_park.mp4",
+    "03_thrush_park.mp4",
     "03_birds.mp4",
     "03_squirrel.mp4"
    ],
    "overlays": [
     {
      "type": "lower",
-     "title": "Parc de l’Orangerie",
-     "sub": "Strasbourg, France",
+     "title": "Urban parks",
+     "sub": "Green islands in the city",
      "start": 1.0,
      "dur": 5,
      "f": 0.0446,
