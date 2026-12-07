@@ -4,8 +4,8 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 CW,CH=760,1000
-SKIN=(240,198,166); SKIN_D=(214,166,134); HAIR=(120,80,56); HAIR_D=(86,56,40)
-HOOD=(62,62,72); HOOD_D=(44,44,54); HOOD_L=(88,88,100); PANTS=(74,82,108); SHOE=(246,242,232); SOLE=(206,198,182)
+SKIN=(232,196,168); SKIN_D=(212,172,144); HAIR=(104,74,56); HAIR_D=(82,58,44)
+HOOD=(58,60,66); HOOD_D=(46,48,54); HOOD_L=(70,72,80); PANTS=(92,98,112); SHOE=(236,232,222); SOLE=(200,194,182)
 INK=(44,40,46); BINO=(150,162,174); STRAP=(236,230,214); MOUTH=(140,60,70); KRAFT=(204,164,118); KRAFT_D=(160,120,82)
 POSES={
  "hold":  dict(L=(100,92),  R=(48,-62)),
@@ -24,8 +24,8 @@ class Stack:
     def __init__(s): s.out=Image.new('RGBA',(CW,CH),(0,0,0,0))
     def part(s,fn,edge=True):
         im=Image.new('RGBA',(CW,CH),(0,0,0,0)); fn(ImageDraw.Draw(im,'RGBA'))
-        a=im.getchannel('A'); m=a.filter(ImageFilter.MaxFilter(15)) if edge else a
-        sh=m.filter(ImageFilter.GaussianBlur(5)).point(lambda v:int(v*.45)); shadow=Image.new('RGBA',(CW,CH),(0,0,0,0)); shadow.paste((24,18,30,255),mask=sh)
+        a=im.getchannel('A'); m=a.filter(ImageFilter.MaxFilter(9)) if edge else a
+        sh=m.filter(ImageFilter.GaussianBlur(6)).point(lambda v:int(v*.28)); shadow=Image.new('RGBA',(CW,CH),(0,0,0,0)); shadow.paste((24,18,30,255),mask=sh)
         s.out.alpha_composite(shadow,(5,7))
         if edge:
             kr=np.clip(np.array(KRAFT,np.float32)[None,None,:]*(1+.05*_G)[...,None],0,255); kr=np.broadcast_to(kr,(CH,CW,3))
@@ -61,26 +61,18 @@ def scientist(Hout,t,mouth=0.0,pose="hold",pose_from=None,pk=1.0,walk=0.0,flip=F
         d.polygon([(cx-124,sy-8),(cx+124,sy-8),(cx+142,720+bob),(cx-142,720+bob)],fill=HOOD)
         d.rectangle((cx-142,694+bob,cx+142,738+bob),fill=HOOD_D)
         d.polygon([(cx-92,610+bob),(cx+92,610+bob),(cx+116,692+bob),(cx-116,692+bob)],fill=HOOD_L)
-        d.line((cx-96,616+bob,cx-70,692+bob),fill=HOOD_D,width=4); d.line((cx+96,616+bob,cx+70,692+bob),fill=HOOD_D,width=4)
-        for ex in (-24,24): d.rectangle((cx+ex-3,sy+6,cx+ex+3,sy+120),fill=STRAP); d.rectangle((cx+ex-7,sy+118,cx+ex+7,sy+140),fill=STRAP)
     st.part(torso)
-    if not pp.get("binoc"):
-        st.part(lambda d:(d.line((cx-58,sy-6,cx-34,sy+140),fill=STRAP,width=6),d.line((cx+58,sy-6,cx+34,sy+140),fill=STRAP,width=6),
-                          d.polygon([(cx-52,sy+132),(cx-10,sy+132),(cx-14,sy+196),(cx-48,sy+196)],fill=BINO),d.polygon([(cx+10,sy+132),(cx+52,sy+132),(cx+48,sy+196),(cx+14,sy+196)],fill=BINO),
-                          d.rectangle((cx-12,sy+150,cx+12,sy+172),fill=BINO)))
     # cou + tête carrée arrondie
     st.part(lambda d:(d.rectangle((cx-34,hy+88,cx+34,hy+150),fill=SKIN_D),d.polygon([(cx-104,hy+104),(cx+104,hy+104),(cx+84,hy+140),(cx-84,hy+140)],fill=HOOD)))
     def head(d):
         d.rounded_rectangle((cx-112,hy-120,cx+112,hy+112),70,fill=SKIN)
         d.polygon([(cx-112,hy-14),(cx-134,hy+6),(cx-134,hy+44),(cx-110,hy+40)],fill=SKIN); d.polygon([(cx+112,hy-14),(cx+134,hy+6),(cx+134,hy+44),(cx+110,hy+40)],fill=SKIN)
-        d.ellipse((cx-129,hy+30,cx-117,hy+42),fill=(250,250,250))
     st.part(head)
     # cheveux : fade + boucles comme découpes en zigzag
     def hair(d):
         d.polygon([(cx-114,hy-8),(cx-104,hy-84),(cx-70,hy-118),(cx+70,hy-118),(cx+104,hy-84),(cx+114,hy-8),(cx+96,hy-40),(cx+60,hy-64),(cx-60,hy-64),(cx-96,hy-40)],fill=HAIR_D)
         for (x,y,r) in [(-86,-70,36),(-48,-104,40),(6,-118,42),(60,-104,40),(92,-68,34),(-20,-86,36),(40,-84,34),(-70,-40,26),(80,-36,24)]: d.ellipse((cx+x-r,hy+y-r,cx+x+r,hy+y+r),fill=HAIR)
         d.polygon([(cx-84,hy-40),(cx-40,hy-58),(cx+40,hy-58),(cx+84,hy-40),(cx+60,hy-62),(cx-60,hy-62)],fill=HAIR)
-        for (x,y,r) in [(-56,-100,10),(8,-120,11),(66,-96,10),(-30,-76,8),(36,-74,8)]: d.ellipse((cx+x-r,hy+y-r,cx+x+r,hy+y+r),fill=HAIR_D)
     st.part(hair,edge=True)
     # visage (pièces papier collées, sans cartoon): petits yeux, sourcils, nez, barbiche, bouche
     ey=hy+8; blink=(t%4.2)<.12
