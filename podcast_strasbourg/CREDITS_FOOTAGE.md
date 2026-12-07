@@ -42,4 +42,10 @@
 | 04_great_tit.mp4 | Pexels, vidéo 17328779 (mésange charbonnière sur une rambarde) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 | 04_insect_twig.mp4 | Pexels, vidéo 12633998 (insecte sur une brindille) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 
+| 07_lamppost.mp4 | Pexels, vidéo 5985424 (lampadaire allumé sous les arbres au crépuscule) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 07_wall.mp4 | Pexels, vidéo 9429440 (mur de pierres vu en contre-plongée) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 07_fence.mp4 | Pexels, vidéo 4650102 (grillage, lumière de fin de journée) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 07_night_highway.mp4 | Pexels, vidéo 15270404 (voie rapide éclairée la nuit) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 05_paving.mp4 | Pexels, vidéo 12960663 (dalles de béton, gros plan) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.

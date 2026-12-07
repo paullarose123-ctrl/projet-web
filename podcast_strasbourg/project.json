@@ -174,9 +174,10 @@
   {
    "id": "05_island",
    "clips": [
+    "05_park_aerial.mp4",
     "05_roads_aerial.mp4",
     "05_tram_aerial.mp4",
-    "05_park_aerial.mp4"
+    "05_paving.mp4"
    ],
    "overlays": [
     {
@@ -255,8 +256,12 @@
   {
    "id": "07_not_paradise",
    "clips": [
-    "07_road_cars_night.mp4",
-    "07_streetlight.mp4"
+    "07_fence.mp4",
+    "07_night_highway.mp4",
+    "07_lamppost.mp4",
+    "07_streetlight.mp4",
+    "07_wall.mp4",
+    "07_road_cars_night.mp4"
    ],
    "overlays": [
     {
