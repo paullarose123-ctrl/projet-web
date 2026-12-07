@@ -12,6 +12,9 @@ POSES={ # (haut, avant-bras) en degrés, 0=droite, 90=bas ; L=bras côté écran
  "cheer": dict(L=(-140,-100),R=(-40,-80)),
  "binoc": dict(L=(-75,-130),R=(-105,-50), binoc=True),
 }
+from PIL import ImageChops
+def ImageChops_sub(x,y): return ImageChops.subtract(x,y)
+KRAFT=(206,166,120)
 def lerp(a,b,k): return a+(b-a)*k
 def pose_params(pf,pt,k):
     a,b=POSES[pf],POSES[pt]
@@ -84,12 +87,24 @@ def scientist(Hout,t,mouth=0.0,pose="hold",pose_from=None,pk=1.0,walk=0.0,flip=F
     # bras avant
     R=limb(d,P(424,sy+10),arms["R"][0],96,arms["R"][1],86,S(70),HOOD,HOOD_D)
     if flip: im=im.transpose(Image.FLIP_LEFT_RIGHT)
-    a=im.getchannel('A')
-    ink=a.filter(ImageFilter.MaxFilter(2*N*3+1)).filter(ImageFilter.GaussianBlur(N*.6))
-    out=Image.new('RGBA',im.size,(0,0,0,0)); 
-    if sticker:
-        m=a.filter(ImageFilter.MaxFilter(2*N*11+1)).filter(ImageFilter.GaussianBlur(N*.8)); out.paste((255,255,255,255),mask=m)
-    out.paste((*INK,255),mask=ink); out.alpha_composite(im)
+    import numpy as np
+    a=im.getchannel('A'); sz=im.size
+    # grain carton sur les aplats
+    rng=np.random.RandomState(7); g=rng.normal(0,1,(sz[1]//4+1,sz[0]//4+1)); g=np.kron(g,np.ones((4,4)))[:sz[1],:sz[0]]
+    arr=np.asarray(im).astype(np.float32); arr[...,:3]*=(1+0.035*g)[...,None]; arr[...,:3]=np.clip(arr[...,:3],0,255)
+    body=Image.fromarray(arr.astype(np.uint8),'RGBA')
+    # tranche de carton kraft autour de la découpe + bord plus sombre
+    m1=a.filter(ImageFilter.MaxFilter(2*N*9+1)); m2=a.filter(ImageFilter.MaxFilter(2*N*11+1))
+    kr=np.array(KRAFT,np.float32)[None,None,:]*(1+0.05*g)[...,None]
+    edge=Image.fromarray(np.dstack([np.clip(kr,0,255).repeat(1,0)[:sz[1],:sz[0]] if False else np.clip(np.broadcast_to(kr,(sz[1],sz[0],3)),0,255),np.full((sz[1],sz[0]),255)]).astype(np.uint8),'RGBA')
+    out=Image.new('RGBA',sz,(0,0,0,0))
+    sh=m2.filter(ImageFilter.GaussianBlur(N*6)).point(lambda v:int(v*.38)); shadow=Image.new('RGBA',sz,(0,0,0,0)); shadow.paste((20,16,30,255),mask=sh)
+    out.alpha_composite(shadow,(int(N*8),int(N*12)))
+    out.paste(edge,mask=m2); dark=Image.new('RGBA',sz,(150,110,74,255)); out.paste(dark,mask=m2.point(lambda v:v) if False else ImageChops_sub(m2,m1))
+    out.alpha_composite(body)
+    # fine ligne de pliure claire sur le bord de la découpe
+    hi=ImageChops_sub(a.filter(ImageFilter.MaxFilter(2*N*1+1)),a.filter(ImageFilter.MinFilter(2*N*1+1)))
+    light=Image.new('RGBA',sz,(255,255,255,70)); out.paste(light,mask=hi)
     return out.resize((int(Hout*CW/CH),int(Hout)),Image.LANCZOS)
 if __name__=="__main__":
     S="/tmp/claude-0/s/984350263150/scratchpad/"
