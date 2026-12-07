@@ -2,9 +2,9 @@
 import math
 from PIL import Image, ImageDraw, ImageFilter
 CW,CH=760,1000   # canvas de dessin (unités)
-SKIN=(246,204,172); SKIN_D=(226,174,140); HAIR=(62,50,58); HAIR_D=(92,76,84)
-COAT=(184,234,212); COAT_S=(150,208,182); SHIRT=(255,250,240); PANTS=(60,72,92); SHOE=(255,250,240)
-INK=(52,60,64); GLASS=(205,232,250); BINO=(88,98,108); WOOD=(214,170,120); PAPER=(255,251,238); BLUSH=(255,170,170)
+SKIN=(244,206,176); SKIN_D=(222,176,144); HAIR=(122,80,54); HAIR_D=(88,56,38)
+COAT=(52,52,60); COAT_S=(36,36,44); SHIRT=(36,36,44); PANTS=(44,46,56); SHOE=(255,250,240)
+INK=(52,60,64); GLASS=(205,232,250); BINO=(150,162,172); WOOD=(214,170,120); PAPER=(255,251,238); BLUSH=(255,170,170)
 POSES={ # angles (deg, 0=droite, 90=bas) : (haut, avant-bras) pour bras gauche (écran) / droit
  "hold":  dict(L=(105,95),  R=(25,-72),  clip=False),
  "point": dict(L=(110,100), R=(-8,-8),   clip=False),
@@ -49,19 +49,20 @@ def scientist(Hout,t,mouth=0.0,pose="hold",pose_from=None,pk=1.0,walk=0.0,flip=F
     d.line((P(300,sh_y+34),P(300,700+bob)),fill=COAT_S,width=S(4))
     d.rounded_rectangle((S(372),S(560+bob),S(412),S(606+bob)),S(8),fill=COAT_S)     # poche
     if not pp.get("binoc"):   # jumelles sur la poitrine + lanière
-        d.line((P(255,sh_y-10),P(268,sh_y+120)),fill=INK,width=S(6)); d.line((P(345,sh_y-10),P(332,sh_y+120)),fill=INK,width=S(6))
+        d.line((P(255,sh_y-10),P(268,sh_y+120)),fill=(236,232,220),width=S(6)); d.line((P(345,sh_y-10),P(332,sh_y+120)),fill=(236,232,220),width=S(6))
         d.rounded_rectangle((S(248),S(sh_y+112),S(292),S(sh_y+172)),S(16),fill=BINO); d.rounded_rectangle((S(308),S(sh_y+112),S(352),S(sh_y+172)),S(16),fill=BINO)
         d.rectangle((S(288),S(sh_y+128),S(312),S(sh_y+150)),fill=BINO)
     # tête
     hy=232+bob+head_dy
+    d.ellipse((S(cx-112),S(hy+98),S(cx+112),S(hy+190)),fill=COAT_S)      # capuche
     d.rounded_rectangle((S(272),S(hy+70),S(328),S(hy+135)),S(16),fill=SKIN_D)                     # cou
     d.ellipse((S(cx-92),S(hy-92),S(cx+92),S(hy+96)),fill=SKIN)                                    # visage
     d.ellipse((S(cx-104),S(hy-8),S(cx-80),S(hy+30)),fill=SKIN); d.ellipse((S(cx+80),S(hy-8),S(cx+104),S(hy+30)),fill=SKIN)  # oreilles
-    d.pieslice((S(cx-100),S(hy-112),S(cx+100),S(hy+60)),180,360,fill=HAIR)
-    d.ellipse((S(cx-104),S(hy-84),S(cx-60),S(hy+4)),fill=HAIR); d.ellipse((S(cx+60),S(hy-84),S(cx+102),S(hy-10)),fill=HAIR)
-    d.polygon([P(cx-96,hy-40),P(cx+30,hy-96),P(cx+92,hy-40),P(cx+30,hy-62),P(cx-30,hy-34)],fill=HAIR)
-    d.ellipse((S(cx-6),S(hy-134),S(cx+66),S(hy-70)),fill=HAIR)      # petit chignon
-    d.arc((S(cx-60),S(hy-100),S(cx+60),S(hy-30)),200,300,fill=HAIR_D,width=S(8))
+    d.pieslice((S(cx-92),S(hy-100),S(cx+92),S(hy+30)),180,360,fill=HAIR_D)      # côtés dégradés
+    for (hx,hyy,r) in [(-62,-92,34),(-24,-112,38),(22,-116,40),(62,-98,36),(84,-66,28),(-82,-62,26),(0,-94,34),(40,-80,28),(-44,-76,28)]:   # boucles du dessus
+        d.ellipse((S(cx+hx-r),S(hy+hyy-r),S(cx+hx+r),S(hy+hyy+r)),fill=HAIR)
+    for (hx,hyy,r) in [(-40,-96,12),(14,-112,13),(58,-84,11),(-70,-66,10)]: d.ellipse((S(cx+hx-r),S(hy+hyy-r),S(cx+hx+r),S(hy+hyy+r)),fill=HAIR_D)
+    d.ellipse((S(cx-103),S(hy+6),S(cx-89),S(hy+20)),fill=(255,255,255))      # boucle d'oreille
     ey=hy+8; blink=(t%3.8)<.12
     if pp.get("binoc"):   # jumelles aux yeux
         for ex in (-40,40):
@@ -71,13 +72,15 @@ def scientist(Hout,t,mouth=0.0,pose="hold",pose_from=None,pk=1.0,walk=0.0,flip=F
         for ex in (-34,34):
             if blink: d.line((P(cx+ex-12,ey+4),P(cx+ex+12,ey+4)),fill=INK,width=S(5))
             else: d.ellipse((S(cx+ex-11+4),S(ey-14),S(cx+ex+11+4),S(ey+16)),fill=INK)
-        d.arc((S(cx-58),S(ey-48),S(cx-14),S(ey-26)),200,340,fill=HAIR,width=S(7)); d.arc((S(cx+14),S(ey-48),S(cx+58),S(ey-26)),200,340,fill=HAIR,width=S(7))
+        d.arc((S(cx-58),S(ey-48),S(cx-14),S(ey-26)),200,340,fill=HAIR_D,width=S(9)); d.arc((S(cx+14),S(ey-48),S(cx+58),S(ey-26)),200,340,fill=HAIR_D,width=S(9))
     d.ellipse((S(cx+12),S(ey+22),S(cx+34),S(ey+46)),fill=SKIN_D)                                 # nez
     d.ellipse((S(cx-62),S(ey+38),S(cx-30),S(ey+58)),fill=BLUSH+(120,)); d.ellipse((S(cx+34),S(ey+38),S(cx+66),S(ey+58)),fill=BLUSH+(120,))
     my=hy+68; mo=max(0,min(1,mouth))
     if mo<.08: d.arc((S(cx-28),S(my-18),S(cx+28),S(my+14)),20,160,fill=INK,width=S(6))
     else:
         d.ellipse((S(cx-26),S(my-6),S(cx+26),S(my-6+8+mo*34)),fill=(150,70,80)); d.chord((S(cx-26),S(my-6),S(cx+26),S(my-6+20)),180,360,fill=(255,255,255))
+    d.polygon([P(cx-22,my+16),P(cx+22,my+16),P(cx+14,my+30),P(cx,my+36),P(cx-14,my+30)],fill=HAIR_D)   # barbiche
+    d.arc((S(cx-26),S(my-20),S(cx+26),S(my+8)),20,160,fill=HAIR_D,width=S(5)) if mo<.08 else None
     # bras avant (droite écran)
     handR=limb(d,P(388,sh_y),*[arms["R"][0]],*[118],*[arms["R"][1]],*[108],*[S(50)],COAT)
     # carnet / planchette
