@@ -60,4 +60,7 @@
 | 11_birds_flying.mp4 | Pexels, vidéo 19329323 (pigeons en vol au-dessus d'une place, ressemble à Amsterdam) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 | 06_green_roof.mp4 | Pexels, vidéo 15744567 (toit végétalisé vu de haut) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 
+| 03_orangerie_lake.mp4 | Pexels, vidéo 16336237 (lac du Parc de l'Orangerie, confirmé par Paul) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 03_orangerie_pond.mp4 | Pexels, vidéo 14045097 (étang et arbres d'automne au Parc de l'Orangerie, confirmé par Paul) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
