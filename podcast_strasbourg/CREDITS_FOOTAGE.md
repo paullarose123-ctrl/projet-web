@@ -31,4 +31,10 @@
 | 10_wild_garden.mp4 | Pixabay, vidéo 12520595 (poules dans un jardin herbeux) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | extra_cathedral_night.mp4 | Pixabay, vidéo 15667782 (cathédrale de Strasbourg de nuit) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
+| 01_cathedral_skyline.mp4 | Pexels, vidéo 12538442 (vue aérienne d'une cathédrale à deux flèches, ressemble à la cathédrale de Bâle et non à Strasbourg, à vérifier) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 02_tram_street.mp4 | Pexels, vidéo 10397593 (tramway dans une rue piétonne) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 05_tram_aerial.mp4 | Pexels, vidéo 14595463 (vue de haut d'une ligne de tram bordée de verdure) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 06_river_houses.mp4 | Pexels, vidéo 14986562 (rivière, maisons et bateaux, ressemble à Bamberg, à vérifier) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 09_bare_trees_fence.mp4 | Pexels, vidéo 15418359 (arbres nus devant un bâtiment, grille de parc) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.

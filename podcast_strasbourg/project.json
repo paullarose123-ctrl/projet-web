@@ -16,7 +16,8 @@
   {
    "id": "01_hook",
    "clips": [
-    "01_street_city.mp4"
+    "01_street_city.mp4",
+    "01_cathedral_skyline.mp4"
    ],
    "overlays": [
     {
@@ -48,6 +49,7 @@
    "id": "02_nature_elsewhere",
    "clips": [
     "02_forest.mp4",
+    "02_tram_street.mp4",
     "02_concrete_traffic.mp4"
    ],
    "overlays": [
@@ -169,6 +171,7 @@
    "id": "05_island",
    "clips": [
     "05_roads_aerial.mp4",
+    "05_tram_aerial.mp4",
     "05_park_aerial.mp4"
    ],
    "overlays": [
@@ -208,6 +211,7 @@
    "id": "06_corridors",
    "clips": [
     "06_street_trees.mp4",
+    "06_river_houses.mp4",
     "06_river_ill.mp4",
     "extra_river_boat.mp4"
    ],
@@ -315,7 +319,8 @@
   {
    "id": "09_same_spaces",
    "clips": [
-    "09_bench_tree.mp4"
+    "09_bench_tree.mp4",
+    "09_bare_trees_fence.mp4"
    ],
    "overlays": [
     {
@@ -382,7 +387,8 @@
   {
    "id": "11_close",
    "clips": [
-    "11_street_trees_sunset.mp4"
+    "11_street_trees_sunset.mp4",
+    "extra_cathedral_night.mp4"
    ],
    "overlays": [
     {
