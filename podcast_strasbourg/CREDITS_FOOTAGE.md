@@ -54,4 +54,10 @@
 | 08_urban_wild.mp4 | Pexels, vidéo 16904802 (friche végétale entre des immeubles) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 | 05_crossroads_aerial.mp4 | Pexels, vidéo 13108908 (grand carrefour vu du ciel) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 
+| 09_bench_people.mp4 | Pexels, vidéo 5149123 (deux personnes sur un banc, pigeons sur la pelouse) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 03_park_walk.mp4 | Pexels, vidéo 14347132 (promeneurs sur une allée de parc au bord de l'eau) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 09_park_city.mp4 | Pexels, vidéo 14487311 (parc arboré au milieu des immeubles) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 11_birds_flying.mp4 | Pexels, vidéo 19329323 (pigeons en vol au-dessus d'une place, ressemble à Amsterdam) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 06_green_roof.mp4 | Pexels, vidéo 15744567 (toit végétalisé vu de haut) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.

@@ -81,6 +81,7 @@
   {
    "id": "03_orangerie",
    "clips": [
+    "03_park_walk.mp4",
     "03_orangerie_park.mp4",
     "03_birds.mp4",
     "03_squirrel.mp4"
@@ -217,8 +218,9 @@
    "id": "06_corridors",
    "clips": [
     "06_street_trees.mp4",
-    "06_river_houses.mp4",
     "06_river_ill.mp4",
+    "06_green_roof.mp4",
+    "06_river_houses.mp4",
     "extra_river_boat.mp4"
    ],
    "overlays": [
@@ -333,7 +335,9 @@
   {
    "id": "09_same_spaces",
    "clips": [
+    "09_bench_people.mp4",
     "09_bench_tree.mp4",
+    "09_park_city.mp4",
     "09_bare_trees_fence.mp4"
    ],
    "overlays": [
@@ -402,7 +406,8 @@
    "id": "11_close",
    "clips": [
     "11_street_trees_sunset.mp4",
-    "extra_cathedral_night.mp4"
+    "extra_cathedral_night.mp4",
+    "11_birds_flying.mp4"
    ],
    "overlays": [
     {
