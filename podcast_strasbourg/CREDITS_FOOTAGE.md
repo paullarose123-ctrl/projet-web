@@ -48,4 +48,10 @@
 | 07_night_highway.mp4 | Pexels, vidéo 15270404 (voie rapide éclairée la nuit) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 | 05_paving.mp4 | Pexels, vidéo 12960663 (dalles de béton, gros plan) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 
+| 08_lawn.mp4 | Pexels, vidéo 8094032 (pelouse tondue au ras du sol) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 08_hedges_garden.mp4 | Pexels, vidéo 16085125 (jardin à la française, haies taillées ; coupé avant le noir final) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 08_city_flowers.mp4 | Pexels, vidéo 14516855 (massif fleuri au pied d'immeubles) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 08_urban_wild.mp4 | Pexels, vidéo 16904802 (friche végétale entre des immeubles) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+| 05_crossroads_aerial.mp4 | Pexels, vidéo 13108908 (grand carrefour vu du ciel) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
+
 Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.

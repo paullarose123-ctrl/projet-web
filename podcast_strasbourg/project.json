@@ -176,6 +176,7 @@
    "clips": [
     "05_park_aerial.mp4",
     "05_roads_aerial.mp4",
+    "05_crossroads_aerial.mp4",
     "05_tram_aerial.mp4",
     "05_paving.mp4"
    ],
@@ -292,8 +293,12 @@
   {
    "id": "08_kind_of_green",
    "clips": [
+    "08_lawn.mp4",
+    "08_hedges_garden.mp4",
+    "08_city_flowers.mp4",
+    "08_mixed_plants.mp4",
     "08_wild_meadow.mp4",
-    "08_mixed_plants.mp4"
+    "08_urban_wild.mp4"
    ],
    "overlays": [
     {
