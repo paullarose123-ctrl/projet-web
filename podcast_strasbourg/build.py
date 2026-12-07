@@ -28,6 +28,8 @@ def voice_for(seg,i):
 
 def segment_video(seg,i,d,voice_d):
     out=f"{B}/seg_{seg['id']}.mp4"; vd=d-2*pad
+    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,"v3"],default=str).encode()).hexdigest()
+    if os.path.exists(out) and os.path.exists(out+".key") and open(out+".key").read()==ckey: print("  (déjà rendu)"); return out
     clips=seg["clips"]; per=d/len(clips); inputs=[];filt=[];labels=[]
     for k,c in enumerate(clips):
         p=f"assets/clips/{c}"
@@ -57,13 +59,14 @@ def segment_video(seg,i,d,voice_d):
         filt.append(f"[{n+j}:v]format=rgba,setpts=PTS-STARTPTS+{st:.3f}/TB[o{j}]")
         filt.append(f"{cur}[o{j}]overlay={m['x']}:{m['y']}:eof_action=pass:format=auto[m{j}]"); cur=f"[m{j}]"
     filt.append(f"{cur}null[out]")
-    run(["ffmpeg","-y","-loglevel","error",*inputs,"-filter_complex",";".join(filt),"-map","[out]","-t",f"{d:.3f}","-an",*enc,out]); return out
+    run(["ffmpeg","-y","-loglevel","error",*inputs,"-filter_complex",";".join(filt),"-map","[out]","-t",f"{d:.3f}","-an",*enc,out]); open(out+".key","w").write(ckey); return out
 
 def card_video(name,fn,d):
-    out=f"{B}/{name}.mp4"
+    out=f"{B}/{name}.mp4"; ck=hashlib.md5(json.dumps([name,d,W,H,cfg["title"],cfg["subtitle"],cfg["author"],cfg["sources"],cfg.get("credits",""),A.MASCOT,"v3"]).encode()).hexdigest()
+    if os.path.exists(out) and os.path.exists(out+".key") and open(out+".key").read()==ck: return out
     p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-t",f"{d}",*enc,out],stdin=subprocess.PIPE)
     for i in range(int(d*FPS)): p.stdin.write(fn(i/FPS).tobytes())
-    p.stdin.close(); p.wait(); return out
+    p.stdin.close(); p.wait(); open(out+".key","w").write(ck); return out
 
 # ---------- timeline ----------
 segs=cfg["segments"]; items=[]
