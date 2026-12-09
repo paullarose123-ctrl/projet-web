@@ -232,4 +232,6 @@ def _wave(im,d,t,dur,W,H,p):
     n=16; x0=H*1.0; bw=(W-x0-H*.3)/n
     for b in range(n):
         v=env[max(0,min(len(env)-1,i-(b%5)))]; wob=.5+.5*math.sin(b*1.7+t*9); h=H*(.1+.62*min(1,v*(.55+.6*wob)))*k+H*.04
-        col=[MINT,LIME,SUN,CORAL][b%4]; x=x0+b*bw; d.rounded_rectangle((x+bw*.18,H*.47-h/2,x+bw*.82,H*.47+h/2),max(0,min(bw*.3,h/2-.5)),fill=col+(255,),outline=INK,width=max(1,int(H*.018))) if h>8 else d.rectangle((x+bw*.18,H*.47-h/2,x+bw*.82,H*.47+h/2),fill=col+(255,))
+        col=[MINT,LIME,SUN,CORAL][b%4]; x=x0+b*bw; box=(round(x+bw*.18),round(H*.47-h/2),round(x+bw*.82),round(H*.47+h/2)); lw=max(1,int(H*.018))
+        try: d.rounded_rectangle(box,int(max(0,min(bw*.25,h/2-lw-1))),fill=col+(255,),outline=INK,width=lw) if h>8 else d.rectangle(box,fill=col+(255,))
+        except ValueError: d.rectangle(box,fill=col+(255,))
