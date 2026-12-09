@@ -86,7 +86,7 @@ def _list(im,d,t,dur,W,H,p,check):
     items=p['items']; step=min(1.7,(dur-2.5)/max(1,len(items))); f=font(H*.05,"Bold")
     x0=W*.045; y0=H*.12; gap=H*.115
     for k,it in enumerate(items):
-        tk=t-.3-k*step
+        tk=t-(p['times'][k] if p.get('times') else .3+k*step)
         if tk<0: continue
         col=PAL[k%6]; rot=[-2,1.5,-1,2,-1.5][k%5]
         s=sticker(("✓ " if False else "")+it,f,INK,col,H*.04,rot)

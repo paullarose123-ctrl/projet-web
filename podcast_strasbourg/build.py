@@ -26,35 +26,101 @@ def loudnorm2(inp,out,I=-16):
     r=subprocess.run(["ffmpeg","-hide_banner","-i",inp,"-af",f"loudnorm=I={I}:TP=-1.5:LRA=11:print_format=json","-f","null","-"],capture_output=True,text=True).stderr
     m=json.loads(r[r.rindex("{"):r.rindex("}")+1])
     run(["ffmpeg","-y","-loglevel","error","-i",inp,"-af",f"loudnorm=I={I}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=44100","-ac","1","-c:a","pcm_s16le",out])
-TRIM="silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse"
+def _norm(w): return re.sub(r"[^a-z0-9']","",w.lower().replace("’","'"))
+def _pcm(f,sr=16000):
+    raw=subprocess.run(["ffmpeg","-v","error","-i",f,"-ac","1","-ar",str(sr),"-f","f32le","-"],capture_output=True).stdout
+    return np.frombuffer(raw,np.float32)
+def speech_bounds(f):
+    """Début/fin de la parole (énergie), pour couper les silences de début et de fin."""
+    x=_pcm(f); fr=320; n=len(x)//fr
+    if n<2: return 0.0,len(x)/16000
+    e=20*np.log10(np.sqrt((x[:n*fr].reshape(n,fr)**2).mean(1))+1e-9); thr=max(np.percentile(e,10)+15,e.max()-45)
+    act=np.convolve((e>thr).astype(float),np.ones(8),"same")>=5   # parole soutenue (>=100 ms sur 160 ms), ignore clics et souffles
+    on=np.where(act)[0]
+    if not len(on): on=np.where(e>thr)[0]
+    return max(0,on[0]*fr/16000-0.22), min(len(x)/16000,(on[-1]+1)*fr/16000+0.25)
+def word_times(script_words,f,t0,t1):
+    """Temps (début,fin) de chaque mot du script dans le morceau [t0,t1] du fichier, d'après assets/voice/align/<fichier>.json.
+    Sans alignement : répartition proportionnelle au nombre de lettres."""
+    span=t1-t0; aj=f"assets/voice/align/{os.path.basename(f)}.json"
+    lens=[len(w)+1 for w in script_words]; cum=np.concatenate([[0],np.cumsum(lens)])/sum(lens)
+    prop=[(cum[k]*span,cum[k+1]*span) for k in range(len(script_words))]
+    if not os.path.exists(aj): return prop
+    aw=[(w,max(0,s_-t0),max(0,e_-t0)) for w,s_,e_ in json.load(open(aj))["words"]]
+    if not aw: return prop
+    import difflib
+    sm=difflib.SequenceMatcher(None,[_norm(w) for w in script_words],[_norm(w) for w,_,_ in aw],autojunk=False)
+    T=[None]*len(script_words)
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size): T[blk.a+k]=(aw[blk.b+k][1],aw[blk.b+k][2])
+    if T[0] is None: T[0]=(min(aw[0][1],span),min(aw[0][2],span))
+    if T[-1] is None: T[-1]=(max(T[0][0],aw[-1][1]),min(span,aw[-1][2]))
+    k=0
+    while k<len(T):   # mots non reconnus : interpolation entre les voisins reconnus
+        if T[k] is None:
+            j=k
+            while T[j] is None: j+=1
+            a0=T[k-1][1]; a1=max(a0,T[j][0]); tot=sum(lens[k:j]); c=a0
+            for q in range(k,j): d_=(a1-a0)*lens[q]/tot; T[q]=(c,c+d_); c+=d_
+            k=j
+        k+=1
+    return [(max(0,min(a_,span)),max(0,min(b_,span))) for a_,b_ in T]
+def voice_files(n,ns):
+    """Fichiers de voix d'un paragraphe -> [(fichier, première phrase, dernière phrase)] (1-indexé).
+    04.m4a = tout le paragraphe ; 04_3.m4a = phrase 3 ; 04_5-8.m4a = phrases 5 à 8."""
+    out=[]
+    for f in glob.glob(f"assets/voice/{n}.*")+glob.glob(f"assets/voice/{n}_*.*"):
+        m=re.match(rf"{n}(?:_(\d+)(?:-(\d+))?)?\.\w+$",os.path.basename(f))
+        if not m: continue
+        a_=int(m.group(1)) if m.group(1) else 1; b_=int(m.group(2)) if m.group(2) else (a_ if m.group(1) else ns)
+        out.append((f,a_,min(b_,ns)))
+    return sorted(out,key=lambda x:(x[1],-os.path.getmtime(x[0])))
 def voice_for(seg,i):
-    """Voix d'un paragraphe. Deux façons d'enregistrer :
-       - un fichier par paragraphe : assets/voice/04.m4a
-       - un fichier par phrase    : assets/voice/04_1.m4a, 04_2.m4a, ... (phrases dans l'ordre du texte)
-         les phrases manquantes sont remplacées par un silence de durée estimée (aperçu partiel possible).
-    Retourne (wav, durée, voix_réelle, [(début,fin) de chaque phrase] ou None)."""
-    n=seg["id"].split("_")[0]; out=f"{B}/voice_{n}.wav"
-    whole=[f for f in glob.glob(f"assets/voice/{n}.*")]
-    sents=sentences(seg["text"]); parts=[sorted(glob.glob(f"assets/voice/{n}_{k}.*")) for k in range(1,len(sents)+1)]
-    if any(parts) and not whole:
-        seq=[]; times=[]; t=pad; real=0
-        for k,(sx,fs) in enumerate(zip(sents,parts)):
-            p=f"{B}/voice_{n}_{k+1}.wav"
-            if fs: run(["ffmpeg","-y","-loglevel","error","-i",fs[0],"-ar","44100","-ac","1","-af",TRIM,"-c:a","pcm_s16le",p]); real+=1
-            else: silence(len(sx.split())/cfg["wpm"]*60,p); missing_v.append(f"{n}_{k+1}")
-            dk=dur(p); times.append((t,t+dk)); seq.append(p); t+=dk+(GAP if k<len(sents)-1 else 0)
-        ins=[];[ins.extend(["-i",p]) for p in seq]
-        fl="".join(f"[{k}:a]apad=pad_dur={GAP if k<len(seq)-1 else 0}[s{k}];" for k in range(len(seq)))+"".join(f"[s{k}]" for k in range(len(seq)))+f"concat=n={len(seq)}:v=0:a=1,{VFX}[a]"
-        run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",fl,"-map","[a]","-ac","1","-c:a","pcm_s16le",out+".fx.wav"])
-        loudnorm2(out+".fx.wav",out+".ln.wav")
-        run(["ffmpeg","-y","-loglevel","error","-i",out+".ln.wav","-af",f"adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}","-c:a","pcm_s16le",out])
-        return out,dur(out),real>0,times
-    if whole:
-        run(["ffmpeg","-y","-loglevel","error","-i",whole[0],"-ar","44100","-ac","1","-af",TRIM+","+VFX,"-c:a","pcm_s16le",out+".fx.wav"]); loudnorm2(out+".fx.wav",out+".raw.wav")
-        d=dur(out+".raw.wav")
-        run(["ffmpeg","-y","-loglevel","error","-i",out+".raw.wav","-af",f"adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}","-c:a","pcm_s16le",out]); return out,d+2*pad,True,None
-    missing_v.append(n); d=len(seg["text"].split())/cfg["wpm"]*60; silence(d+2*pad,out); return out,d+2*pad,False,None
+    """Voix d'un paragraphe, à partir d'un fichier entier, de morceaux (plusieurs phrases) ou de phrases seules.
+    Les phrases sans enregistrement deviennent un silence de durée estimée (aperçu partiel possible).
+    Retourne (wav, durée, voix_réelle, temps de chaque mot du texte [(début,fin)] dans le segment)."""
+    n=seg["id"].split("_")[0]; out=f"{B}/voice_{n}.wav"; sents=sentences(seg["text"]); ns=len(sents)
+    sw=[x.split() for x in sents]; files=voice_files(n,ns)
+    plan=[]; k=1
+    while k<=ns:   # morceaux dans l'ordre ; trous -> silence
+        f=next((x for x in files if x[1]==k),None)
+        if f: plan.append(f); k=f[2]+1
+        else: plan.append((None,k,k)); k+=1
+    seq=[]; wt=[]; t=pad; real=0
+    for j,(f,a_,b_) in enumerate(plan):
+        words=[w for q in range(a_-1,b_) for w in sw[q]]; p=f"{B}/voice_{n}_{j}.wav"
+        if f:
+            t0,t1=speech_bounds(f); real+=1
+            run(["ffmpeg","-y","-loglevel","error","-i",f,"-af",f"atrim={t0:.3f}:{t1:.3f},asetpts=PTS-STARTPTS","-ar","44100","-ac","1","-c:a","pcm_s16le",p])
+            loc=word_times(words,f,t0,t1)
+        else:
+            silence(len(words)/cfg["wpm"]*60,p); missing_v.append(f"{n} phrase {a_}"); loc=word_times(words,"",0,dur(p))
+        dk=dur(p); wt+=[(t+x,t+y) for x,y in loc]; seq.append(p); t+=dk+(GAP if j<len(plan)-1 else 0)
+    ins=[];[ins.extend(["-i",p]) for p in seq]
+    fl="".join(f"[{k}:a]apad=pad_dur={GAP if k<len(seq)-1 else 0}[s{k}];" for k in range(len(seq)))+"".join(f"[s{k}]" for k in range(len(seq)))+f"concat=n={len(seq)}:v=0:a=1,{VFX}[a]"
+    run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",fl,"-map","[a]","-ac","1","-c:a","pcm_s16le",out+".fx.wav"])
+    if real: loudnorm2(out+".fx.wav",out+".ln.wav")
+    else: run(["ffmpeg","-y","-loglevel","error","-i",out+".fx.wav","-c","copy",out+".ln.wav"])
+    run(["ffmpeg","-y","-loglevel","error","-i",out+".ln.wav","-af",f"adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}","-c:a","pcm_s16le",out])
+    return out,dur(out),real>0,wt
 
+def find_phrase(words,phrase,start=0):
+    """Index du premier mot de 'phrase' dans le texte (comparaison sans ponctuation ni majuscules)."""
+    ws=[_norm(w) for w in words]; ps=[_norm(w) for w in phrase.split()]
+    for k in range(start,len(ws)-len(ps)+1):
+        if ws[k:k+len(ps)]==ps: return k
+    raise ValueError(f"ancre introuvable: {phrase!r}")
+def ov_timing(o,seg,d,wt):
+    """(début dans le segment, durée, [instants des éléments de liste]) d'une animation.
+    Avec 'at'/'until' (mots du texte), l'animation suit la voix ; sinon fractions f/fd du segment."""
+    vd=d-2*pad; words=seg["text"].split()
+    if "at" in o and wt:
+        a_=find_phrase(words,o["at"]); u_=find_phrase(words,o["until"],a_) if "until" in o else a_
+        u_+=len(o["until"].split())-1 if "until" in o else 0
+        st=max(0.0,wt[a_][0]-0.15); en=min(d-0.05,wt[u_][1]+o.get("hold",0.6))
+        times=[max(0.0,wt[find_phrase(words,x,a_)][0]-0.1-st) for x in o["item_at"]] if "item_at" in o else None
+        return st,en-st,times
+    return pad+o["f"]*vd,o["fd"]*vd,None
 def plan_cuts(off,d,grid_t,per,target_beats=6):
     """Instants de coupe LOCAUX (0<t<d) calés sur les battements de la musique."""
     lo,hi=0.9,d-1.6; cuts=[]; last=0.0; tgt=target_beats*per
@@ -66,16 +132,43 @@ def plan_cuts(off,d,grid_t,per,target_beats=6):
         if x>hi or d-x<1.6: break
         cuts.append(round(float(x),3)); last=x
     return cuts
-def segment_video(seg,i,d,voice_d,off=0.0,cuts=(),env=None):
+def plan_shots(seg,d,off,grid_t,per,wt):
+    """Plans du segment -> [(début, fin, clip)].
+    Avec seg["shots"] = [[clip, "mot du texte"], ...] : chaque clip démarre quand la voix dit ce mot
+    (calé sur le battement le plus proche à ±0,3 s) ; un plan trop long est recoupé sur le rythme (même clip, autre moment).
+    Sans "shots" : coupes régulières sur le rythme, clips en rotation."""
+    if not seg.get("shots") or not wt:
+        cuts=plan_cuts(off,d,grid_t,per) if grid_t is not None else []
+        b=[0.0]+cuts+[d]; return [(b[k],b[k+1],seg["clips"][k%len(seg["clips"])]) for k in range(len(b)-1)]
+    words=seg["text"].split(); beats=[t-off for t in grid_t] if grid_t is not None else []
+    marks=[]
+    for j,(clip,ph) in enumerate(seg["shots"]):
+        t=0.0 if j==0 else wt[find_phrase(words,ph)][0]-0.12
+        near=[b for b in beats if abs(b-t)<=0.3]
+        if near and j: t=min(near,key=lambda b:abs(b-t))
+        if j==0 or (t-marks[-1][0]>=1.2 and d-t>=1.2): marks.append((t,clip))
+    shots=[]
+    for j,(t0,clip) in enumerate(marks):
+        t1=marks[j+1][0] if j+1<len(marks) else d
+        cuts=[t0]
+        while t1-cuts[-1]>6.5:   # plan trop long : coupe sur le battement vers ~4 s
+            want=cuts[-1]+6*per; cand=[b for b in beats if cuts[-1]+2.5<b<t1-2.0]
+            x=min(cand,key=lambda b:abs(b-want)) if cand else (cuts[-1]+t1)/2
+            if x-cuts[-1]<2.0: break
+            cuts.append(x)
+        cuts.append(t1)
+        shots+=[(cuts[k],cuts[k+1],clip) for k in range(len(cuts)-1)]
+    return [(round(a,3),round(b,3),c) for a,b,c in shots]
+def segment_video(seg,i,d,voice_d,off=0.0,shots=(),env=None,wt=None):
     out=f"{B}/seg_{seg['id']}.mp4"; vd=d-2*pad
-    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,list(cuts),"v4-dyn"],default=str).encode()).hexdigest()
+    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,list(shots),wt,"v5-shots"],default=str).encode()).hexdigest()
     if os.path.exists(out) and os.path.exists(out+".key") and open(out+".key").read()==ckey: print("  (déjà rendu)"); return out
-    clips=seg["clips"]; bounds=[0.0]+list(cuts)+[d]; shots=[(bounds[k],bounds[k+1]) for k in range(len(bounds)-1)]
+    cuts=[a for a,_,_ in shots[1:]]; used={}
     inputs=[];filt=[];labels=[]
-    for k,(t0,t1) in enumerate(shots):
-        c=clips[k%len(clips)]; L=t1-t0; p=f"assets/clips/{c}"
-        if os.path.exists(p):
-            cd=dur(p); start=((k//len(clips))*L*1.37+k*0.9)%max(cd-L-0.2,0.01) if cd>L+0.3 else 0.0
+    for k,(t0,t1,c) in enumerate(shots):
+        L=t1-t0; p=f"assets/clips/{c}"
+        if os.path.exists(p):   # chaque réutilisation d'un clip montre un autre moment du clip
+            cd=dur(p); u=used.get(c,0.0); start=(u+0.3)%max(cd-L-0.2,0.01) if cd>L+0.3 else 0.0; used[c]=u+L+0.5
             inputs+=["-stream_loop","-1","-ss",f"{start:.2f}","-t",f"{L+0.05:.3f}","-i",p]
         else:
             missing_c.append(c); cols=[("0x2e7d5b","0x1b3d4f"),("0x7a3b8f","0x1b4f6b"),("0xc2602d","0x7a2c4f"),("0x2a6f97","0x2e9e7a")][k%4]
@@ -90,7 +183,9 @@ def segment_video(seg,i,d,voice_d,off=0.0,cuts=(),env=None):
     clips=shots
     cur="[base]"; n=len(shots); ovs=[]
     for o in seg.get("overlays",[]):
-        o=dict(o); o["start"]=o["f"]*vd; o["dur"]=o["fd"]*vd; ovs.append((o["start"]+pad,o))
+        o=dict(o); st,o["dur"],tms=ov_timing(o,seg,d,wt); o["start"]=st
+        if tms is not None: o["times"]=[round(x,3) for x in tms]
+        ovs.append((st,o))
     if A.MASCOT: ovs.append((0.0,dict(type="mascot",dur=d,moods=[(m[0]*vd,m[1],m[2]) for m in seg["moods"]],pad=pad)))
     if env is not None: ovs.append((0.0,dict(type="wave",dur=d,env=[round(float(v),2) for v in env])))
     if i>0 or True: ovs.append((0.0,dict(type="wipe",dur=0.75)))
@@ -134,7 +229,7 @@ def envelope(seg,wav_path,d,real):
 print("1/5 voix")
 voices=[]; stimes={}
 for i,seg in enumerate(segs):
-    w,d,ok,st=voice_for(seg,i); print(f" {seg['id']}  {d:.1f}s {('voix OK (par phrase)' if st else 'voix OK') if ok else '(voix manquante: durée estimée)'}"); voices.append((w,d,ok,st)); stimes[seg['id']]=st
+    w,d,ok,st=voice_for(seg,i); print(f" {seg['id']}  {d:.1f}s {'voix OK' if ok else '(voix manquante: durée estimée)'}"); voices.append((w,d,ok,st)); stimes[seg['id']]=st
 offs=[sum(v[1] for v in voices[:i])+(tl if i>=1 else 0) for i in range(len(segs))]
 total_est=sum(v[1] for v in voices)+tl+ol
 mf=[f for f in glob.glob("assets/music.*")]; bgrid=None; per=0.68
@@ -147,16 +242,16 @@ sfx_events=[]
 print("2/5 segments")
 for i,seg in enumerate(segs):
     w,d,ok,_=voices[i]; print(f" {seg['id']}")
-    cuts=plan_cuts(offs[i],d,bgrid,per) if bgrid is not None else []
+    shots=plan_shots(seg,d,offs[i],bgrid,per,stimes[seg["id"]]); cuts=[a for a,_,_ in shots[1:]]
     env=envelope(seg,w,d,ok)
-    v=segment_video(seg,i,d,d-2*pad+pad,offs[i],cuts,env); items.append((seg,v,w,d))
+    v=segment_video(seg,i,d,d-2*pad+pad,offs[i],shots,env,stimes[seg['id']]); items.append((seg,v,w,d))
     sfx_events.append((offs[i]+0.05,"whoosh",.9))
     for c in cuts: sfx_events+=[(offs[i]+c,"whoosh",.55),(offs[i]+c,"tick",.8)]
     for o in seg.get("overlays",[]):
-        st=offs[i]+pad+o["f"]*(d-2*pad); sfx_events.append((st,"pop",.9 if o["type"] in("word","lower") else .6))
-        if o["type"] in("chips","checklist"): 
-            n_=len(o.get("items",[])); step=min(1.7,(o["fd"]*(d-2*pad)-2.5)/max(1,n_))
-            for k in range(1,n_): sfx_events.append((st+.3+k*step,"pop",.5))
+        st_,du_,tms=ov_timing(o,seg,d,stimes[seg["id"]]); st=offs[i]+st_; sfx_events.append((st,"pop",.9 if o["type"] in("word","lower") else .6))
+        if o["type"] in("chips","checklist"):
+            n_=len(o.get("items",[])); step=min(1.7,(du_-2.5)/max(1,n_))
+            for k in range(1,n_): sfx_events.append((st+(tms[k] if tms else .3+k*step),"pop",.5))
 sfx_events+=[(offs[1]-tl+0.0,"chime",1.0) if len(segs)>1 else (0,"chime",1)]
 print("3/5 générique + outro")
 tv=card_video("title",lambda t:A.title_card(W,H,t,tl,cfg["title"],cfg["subtitle"],cfg["author"]),tl)
@@ -176,18 +271,17 @@ ass=f"""[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapSty
 off=0.0
 for kind,(seg,v,w,d) in order:
     if seg:
-        st=stimes.get(seg["id"]); groups=[(sx,a+off,b+off) for sx,(a,b) in zip(sentences(seg["text"]),st)] if st else [(seg["text"],off+pad,off+d-pad)]
-        for gtext,g0,g1 in groups:
-            words=gtext.split(); chunks=[];cur=[]
-            for wd in words:
-                cur.append(wd)
-                if len(cur)>=4 or re.search(r"[.?!]$",wd) or (len(cur)>=3 and re.search(r"[,:;]$",wd)): chunks.append(cur);cur=[]
-            if cur: chunks.append(cur)
-            span=g1-g0; tot=sum(len(" ".join(c)) for c in chunks); t=g0
-            for c in chunks:
-                l=span*len(" ".join(c))/tot; cl=sum(len(x)+1 for x in c)
-                txt="".join(f"{{\\kf{max(1,int(l*100*(len(x)+1)/cl))}}}{x} " for x in c).strip()
-                ass+=f"Dialogue: 0,{ts(t)},{ts(t+l)},Default,,0,0,0,,{{\\fad(80,40)}}{txt}\n"; t+=l
+        wt=stimes[seg["id"]]; words=seg["text"].split(); chunks=[];cur=[]
+        for k,wd in enumerate(words):
+            cur.append(k)
+            if len(cur)>=4 or re.search(r"[.?!]$",wd) or (len(cur)>=3 and re.search(r"[,:;]$",wd)): chunks.append(cur);cur=[]
+        if cur: chunks.append(cur)
+        for ci,c in enumerate(chunks):
+            t0=wt[c[0]][0]; nxt=wt[chunks[ci+1][0]][0] if ci+1<len(chunks) else None
+            t1=nxt if (nxt is not None and nxt-wt[c[-1]][1]<0.7) else wt[c[-1]][1]+0.25
+            starts=[wt[k][0] for k in c]+[t1]
+            txt="".join(f"{{\\kf{max(1,int(round((starts[q+1]-starts[q])*100)))}}}{words[k]} " for q,k in enumerate(c)).strip()
+            ass+=f"Dialogue: 0,{ts(off+t0)},{ts(off+t1)},Default,,0,0,0,,{{\\fad(60,40)}}{txt}\n"
     off+=d
 open(f"{B}/subs.ass","w").write(ass)
 
