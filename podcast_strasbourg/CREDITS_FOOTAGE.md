@@ -1,11 +1,13 @@
-# Crédits des images (à vérifier avant le rendu final)
+# Crédits des images
+
+Ligne affichée dans la carte de fin : « Footage: Pixabay and Pexels (free licenses); Wikimedia Commons: … by Rhododendrites (CC BY-SA 4.0), … by Natural Resources Wales (CC BY 3.0). »
 
 | Fichier | Source | Licence | Auteur / à citer |
 |---|---|---|---|
-| 02_forest.mp4 | Wikimedia Commons, « 20 ways to make your woodland walks more fun » (Natural Resources Wales) | CC BY 3.0 (d'après la fiche Commons ; à reconfirmer) | À compléter depuis la page du fichier |
+| 02_forest.mp4 | Wikimedia Commons, « 20 ways to make your woodland walks more fun » (Natural Resources Wales / Cyfoeth Naturiol Cymru, 17 mars 2022) | CC BY 3.0 | Natural Resources Wales — attribution obligatoire (dans la carte de fin) |
 | 02_concrete_traffic.mp4 | Pixabay, vidéo 23712-337108764 | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 | 03_birds.mp4 | Pixabay, vidéo 230060 (moineau) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
-| 03_thrush_park.mp4 | Wikimedia Commons, « Wood thrush in Central Park alternate with robin (16494) » (Central Park, New York, pas l'Orangerie) | CC BY-SA 4.0 (d'après la fiche Commons ; à reconfirmer) | À compléter depuis la page du fichier |
+| 03_thrush_park.mp4 | Wikimedia Commons, « Wood thrush in Central Park alternate with robin (16494) » (Central Park, New York, pas l'Orangerie) | CC BY-SA 4.0 | Rhododendrites (« Own work », 1er juin 2019) — attribution obligatoire (dans la carte de fin) |
 
 | 04_bees_butterflies.mp4 | Pixabay, vidéo 30470-387715996 (abeille sur lavande) | Licence Pixabay (attribution non requise) | Auteur à noter depuis la page Pixabay |
 
@@ -63,4 +65,4 @@
 | 03_orangerie_lake.mp4 | Pexels, vidéo 16336237 (lac du Parc de l'Orangerie, confirmé par Paul) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 | 03_orangerie_pond.mp4 | Pexels, vidéo 14045097 (étang et arbres d'automne au Parc de l'Orangerie, confirmé par Paul) | Licence Pexels (attribution non requise) | Auteur à noter depuis la page Pexels |
 
-Musique : « Lofi Hip Hop » d'arpmedia (Pixabay) — titre et auteur exacts à confirmer.
+Musique : « Sun Flower Fields » de SnoozyBeats (Pixabay, 291346), licence Pixabay.

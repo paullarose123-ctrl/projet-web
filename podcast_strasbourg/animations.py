@@ -195,15 +195,28 @@ def outro_card(W,H,t,dur,sources,author,credits=''):
         r=H*.25; x=W*(.8+.04*i)+math.sin(t+i)*30; y=H*(.2+.3*i); d.ellipse((x-r,y-r,x+r,y+r),fill=c+(150,))
     L=Image.new('RGBA',(W,H),(0,0,0,0)); f=font(H*.085)
     s=sticker("Thanks for listening!",f,INK,LIME,H*.04,-2); paste_c(L,scale(s,max(.01,elastic(t/.7))),W*.4,H*.14)
-    dd=ImageDraw.Draw(L); f2=font(H*.04,"Bold"); dd.text((W*.06,H*.3),"Sources",font=f2,fill=(120,100,60))
-    f3=font(H*.028,"Medium"); y=H*.38
-    for src in sources:
-        cur=""
-        for wd in src.split():
-            if tw(dd,cur+" "+wd,f3)[0]>W*.6 and cur: dd.text((W*.06,y),cur,font=f3,fill=INK);y+=H*.042;cur=wd
+    dd=ImageDraw.Draw(L); dd.rounded_rectangle((W*.035,H*.25,W*.965,H*.965),H*.03,fill=(255,253,247,238))
+    f2=font(H*.04,"Bold"); dd.text((W*.06,H*.27),"Sources",font=f2,fill=(120,100,60))
+    def wrap(txt,f,width,indent=0):
+        lines=[];cur=""
+        for wd in txt.split():
+            lim=width-(indent if lines else 0)
+            if tw(dd,cur+" "+wd,f)[0]>lim and cur: lines.append(cur);cur=wd
             else: cur=(cur+" "+wd).strip()
-        dd.text((W*.06,y),cur,font=f3,fill=INK); y+=H*.07
-    f4=font(H*.026,"Medium"); dd.text((W*.06,H*.92),f"Written, narrated and edited by {author}. "+credits,font=f4,fill=(110,122,116))
+        return lines+[cur]
+    # taille ajustée pour que toutes les références (APA, retrait suspendu) tiennent entre 0.34H et 0.83H
+    width=W*.86; sz=H*.03
+    while True:
+        f3=font(sz,"Medium"); lh=sz*1.32; blocks=[wrap(s,f3,width,sz*1.6) for s in sources]
+        need=sum(len(b) for b in blocks)*lh+(len(blocks)-1)*sz*.55
+        if need<=H*.49 or sz<H*.017: break
+        sz*=.95
+    y=H*.34
+    for b in blocks:
+        for k,line in enumerate(b): dd.text((W*.06+(sz*1.6 if k else 0),y),line,font=f3,fill=INK); y+=lh
+        y+=sz*.55
+    f4=font(H*.022,"Medium"); y=H*.86
+    for line in wrap(f"Written, narrated and edited by {author}. "+credits,f4,W*.88): dd.text((W*.06,y),line,font=f4,fill=(110,122,116)); y+=H*.03
     a=ease(t/.5)*ease((dur-t)/.6); im.alpha_composite(fade(L,a))
     if MASCOT:
         m=hedgehog(int(H*.5),t,"happy","wave"); k=back((t-.5)/.6,2.5)

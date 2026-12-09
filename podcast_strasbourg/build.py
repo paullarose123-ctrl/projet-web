@@ -21,7 +21,7 @@ def silence(d,out): run(["ffmpeg","-y","-loglevel","error","-f","lavfi","-i","an
 def sentences(text): return re.split(r"(?<=[.?!])\s+",text.strip())
 GAP=0.45   # silence entre deux phrases enregistrées séparément
 VFX="highpass=f=80,afftdn=nf=-40,deesser=i=0.4,acompressor=threshold=-21dB:ratio=3:attack=5:release=60:makeup=2"
-def loudnorm2(inp,out,I=-16):
+def loudnorm2(inp,out,I=-14):
     """Normalisation EBU R128 en 2 passes (précise même sur un fichier court)."""
     r=subprocess.run(["ffmpeg","-hide_banner","-i",inp,"-af",f"loudnorm=I={I}:TP=-1.5:LRA=11:print_format=json","-f","null","-"],capture_output=True,text=True).stderr
     m=json.loads(r[r.rindex("{"):r.rindex("}")+1])
@@ -161,7 +161,7 @@ def plan_shots(seg,d,off,grid_t,per,wt):
     return [(round(a,3),round(b,3),c) for a,b,c in shots]
 def segment_video(seg,i,d,voice_d,off=0.0,shots=(),env=None,wt=None):
     out=f"{B}/seg_{seg['id']}.mp4"; vd=d-2*pad
-    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,list(shots),wt,"v5-shots"],default=str).encode()).hexdigest()
+    ckey=hashlib.md5(json.dumps([seg,round(d,3),W,H,A.MASCOT,list(shots),wt,"v6-noflash"],default=str).encode()).hexdigest()
     if os.path.exists(out) and os.path.exists(out+".key") and open(out+".key").read()==ckey: print("  (déjà rendu)"); return out
     cuts=[a for a,_,_ in shots[1:]]; used={}
     inputs=[];filt=[];labels=[]
@@ -178,8 +178,7 @@ def segment_video(seg,i,d,voice_d,off=0.0,shots=(),env=None,wt=None):
         if not os.path.exists(p): lab+=f",drawtext=fontfile={FONT}:text='PLACEHOLDER  {c}':fontcolor=white@0.35:fontsize={H//20}:x=(w-tw)/2:y=h*0.45"
         else: lab+=",eq=saturation=1.15:contrast=1.06:brightness=-0.02"
         lab+=f",trim=duration={L:.3f},setpts=PTS-STARTPTS[v{k}]"; filt.append(lab); labels.append(f"[v{k}]")
-    flash="".join(f",drawbox=x=0:y=0:w=iw:h=ih:color=white@0.38:t=fill:enable='between(t,{c:.3f},{c+0.07:.3f})'" for c in cuts)
-    filt.append("".join(labels)+f"concat=n={len(shots)}:v=1:a=0,vignette=PI/6{flash},format=yuv420p[base]")
+    filt.append("".join(labels)+f"concat=n={len(shots)}:v=1:a=0,vignette=PI/6,format=yuv420p[base]")
     clips=shots
     cur="[base]"; n=len(shots); ovs=[]
     for o in seg.get("overlays",[]):
@@ -295,9 +294,9 @@ if mf:
     chain="".join(f"[{k}:a]" for k in range(1)) ; f="[0:a][1:a]acrossfade=d=4:c1=tri:c2=tri[x1];"+"".join(f"[x{k}][{k+1}:a]acrossfade=d=4:c1=tri:c2=tri[x{k+1}];" for k in range(1,n-1)) if n>1 else ""
     run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",f.rstrip(";").replace(f"[x{n-1}]","[ml]") if n>1 else "anull","-map","[ml]" if n>1 else "0:a","-c:a","pcm_s16le",f"{B}/music_long.wav"])
     run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-i",f"{B}/music_long.wav","-i",f"{B}/sfx.wav","-t",f"{total:.2f}","-filter_complex",
-     f"[0:a]asplit=2[vo][sc];[1:a]aformat=channel_layouts=stereo,loudnorm=I=-28:TP=-3,volume='1+0.6*(clip((t-{ta:.2f})/0.8,0,1)*clip(({tb:.2f}-t)/0.8,0,1)+clip((t-{oa:.2f})/0.8,0,1))':eval=frame,afade=t=in:d=2,afade=t=out:st={fadeout:.2f}:d=3[m];"
+     f"[0:a]asplit=2[vo][sc];[1:a]aformat=channel_layouts=stereo,loudnorm=I=-26:TP=-3,volume='1+0.6*(clip((t-{ta:.2f})/0.8,0,1)*clip(({tb:.2f}-t)/0.8,0,1)+clip((t-{oa:.2f})/0.8,0,1))':eval=frame,afade=t=in:d=2,afade=t=out:st={fadeout:.2f}:d=3[m];"
      f"[2:a]aformat=channel_layouts=stereo,volume=-9dB[fx];[m][fx]amix=inputs=2:normalize=0[bed];"
-     f"[bed][sc]sidechaincompress=threshold=0.08:ratio=2:attack=15:release=900:knee=4[duck];[vo]aformat=channel_layouts=stereo[vs];[vs][duck]amix=inputs=2:normalize=0,alimiter=limit=0.89:level=false[a]",
+     f"[bed][sc]sidechaincompress=threshold=0.08:ratio=2:attack=15:release=900:knee=4[duck];[vo]aformat=channel_layouts=stereo[vs];[vs][duck]amix=inputs=2:normalize=0,volume=1.5dB,alimiter=limit=0.89:level=false[a]",
      "-map","[a]","-c:a","pcm_s16le",f"{B}/mix.wav"])
 else:
     print(" (pas de assets/music.* -> voix seule)")
