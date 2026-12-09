@@ -20,6 +20,12 @@ missing_v=[];missing_c=[]
 def silence(d,out): run(["ffmpeg","-y","-loglevel","error","-f","lavfi","-i","anullsrc=r=44100:cl=mono","-t",f"{d:.3f}","-c:a","pcm_s16le",out])
 def sentences(text): return re.split(r"(?<=[.?!])\s+",text.strip())
 GAP=0.45   # silence entre deux phrases enregistrées séparément
+VFX="highpass=f=80,afftdn=nf=-40,deesser=i=0.4,acompressor=threshold=-21dB:ratio=3:attack=5:release=60:makeup=2"
+def loudnorm2(inp,out,I=-16):
+    """Normalisation EBU R128 en 2 passes (précise même sur un fichier court)."""
+    r=subprocess.run(["ffmpeg","-hide_banner","-i",inp,"-af",f"loudnorm=I={I}:TP=-1.5:LRA=11:print_format=json","-f","null","-"],capture_output=True,text=True).stderr
+    m=json.loads(r[r.rindex("{"):r.rindex("}")+1])
+    run(["ffmpeg","-y","-loglevel","error","-i",inp,"-af",f"loudnorm=I={I}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=44100","-ac","1","-c:a","pcm_s16le",out])
 TRIM="silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse"
 def voice_for(seg,i):
     """Voix d'un paragraphe. Deux façons d'enregistrer :
@@ -38,11 +44,13 @@ def voice_for(seg,i):
             else: silence(len(sx.split())/cfg["wpm"]*60,p); missing_v.append(f"{n}_{k+1}")
             dk=dur(p); times.append((t,t+dk)); seq.append(p); t+=dk+(GAP if k<len(sents)-1 else 0)
         ins=[];[ins.extend(["-i",p]) for p in seq]
-        fl="".join(f"[{k}:a]apad=pad_dur={GAP if k<len(seq)-1 else 0}[s{k}];" for k in range(len(seq)))+"".join(f"[s{k}]" for k in range(len(seq)))+f"concat=n={len(seq)}:v=0:a=1,loudnorm=I=-16:TP=-1.5,aresample=44100,adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}[a]"
-        run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",fl,"-map","[a]","-ac","1","-c:a","pcm_s16le",out])
+        fl="".join(f"[{k}:a]apad=pad_dur={GAP if k<len(seq)-1 else 0}[s{k}];" for k in range(len(seq)))+"".join(f"[s{k}]" for k in range(len(seq)))+f"concat=n={len(seq)}:v=0:a=1,{VFX}[a]"
+        run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",fl,"-map","[a]","-ac","1","-c:a","pcm_s16le",out+".fx.wav"])
+        loudnorm2(out+".fx.wav",out+".ln.wav")
+        run(["ffmpeg","-y","-loglevel","error","-i",out+".ln.wav","-af",f"adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}","-c:a","pcm_s16le",out])
         return out,dur(out),real>0,times
     if whole:
-        run(["ffmpeg","-y","-loglevel","error","-i",whole[0],"-ar","44100","-ac","1","-af","silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-16:TP=-1.5","-c:a","pcm_s16le",out+".raw.wav"])
+        run(["ffmpeg","-y","-loglevel","error","-i",whole[0],"-ar","44100","-ac","1","-af",TRIM+","+VFX,"-c:a","pcm_s16le",out+".fx.wav"]); loudnorm2(out+".fx.wav",out+".raw.wav")
         d=dur(out+".raw.wav")
         run(["ffmpeg","-y","-loglevel","error","-i",out+".raw.wav","-af",f"adelay={int(pad*1000)}:all=1,apad=pad_dur={pad}","-c:a","pcm_s16le",out]); return out,d+2*pad,True,None
     missing_v.append(n); d=len(seg["text"].split())/cfg["wpm"]*60; silence(d+2*pad,out); return out,d+2*pad,False,None
@@ -188,13 +196,14 @@ print("4/5 mixage audio + sound design")
 bs=next((offs[i]+pad for i,sg in enumerate(segs) if sg["id"].startswith("03")),None)
 sx=SFX.render(sfx_events+[(total-ol+0.1,"chime",.8)],total,(bs,bs+voices[2][1]-2*pad,1.0) if bs is not None and len(voices)>2 else None); SFX.write(f"{B}/sfx.wav",sx)
 if mf:
-    fadeout=total-3
+    fadeout=total-3; ta=offs[1]-tl if len(offs)>1 else 0; tb=ta+tl; oa=total-ol   # générique/outro : musique +4 dB (pas de voix)
     md=dur(mf[0]); n=int(total/(md-4))+2; ins=[];[ins.extend(["-i",mf[0]]) for _ in range(n)]
     chain="".join(f"[{k}:a]" for k in range(1)) ; f="[0:a][1:a]acrossfade=d=4:c1=tri:c2=tri[x1];"+"".join(f"[x{k}][{k+1}:a]acrossfade=d=4:c1=tri:c2=tri[x{k+1}];" for k in range(1,n-1)) if n>1 else ""
     run(["ffmpeg","-y","-loglevel","error",*ins,"-filter_complex",f.rstrip(";").replace(f"[x{n-1}]","[ml]") if n>1 else "anull","-map","[ml]" if n>1 else "0:a","-c:a","pcm_s16le",f"{B}/music_long.wav"])
     run(["ffmpeg","-y","-loglevel","error","-i",f"{B}/voice_full.wav","-i",f"{B}/music_long.wav","-i",f"{B}/sfx.wav","-t",f"{total:.2f}","-filter_complex",
-     f"[0:a]asplit=2[vo][sc];[1:a]aformat=channel_layouts=stereo,loudnorm=I=-20,volume={cfg['music_db']+20}dB,afade=t=in:d=2,afade=t=out:st={fadeout:.2f}:d=3[m];"
-     f"[m][sc]sidechaincompress=threshold=0.015:ratio=10:attack=30:release=600[duck];[vo]aformat=channel_layouts=stereo[vs];[2:a]aformat=channel_layouts=stereo,volume=-6dB[fx];[vs][duck][fx]amix=inputs=3:normalize=0,alimiter=limit=0.95[a]",
+     f"[0:a]asplit=2[vo][sc];[1:a]aformat=channel_layouts=stereo,loudnorm=I=-28:TP=-3,volume='1+0.6*(clip((t-{ta:.2f})/0.8,0,1)*clip(({tb:.2f}-t)/0.8,0,1)+clip((t-{oa:.2f})/0.8,0,1))':eval=frame,afade=t=in:d=2,afade=t=out:st={fadeout:.2f}:d=3[m];"
+     f"[2:a]aformat=channel_layouts=stereo,volume=-9dB[fx];[m][fx]amix=inputs=2:normalize=0[bed];"
+     f"[bed][sc]sidechaincompress=threshold=0.08:ratio=2:attack=15:release=900:knee=4[duck];[vo]aformat=channel_layouts=stereo[vs];[vs][duck]amix=inputs=2:normalize=0,alimiter=limit=0.89:level=false[a]",
      "-map","[a]","-c:a","pcm_s16le",f"{B}/mix.wav"])
 else:
     print(" (pas de assets/music.* -> voix seule)")
