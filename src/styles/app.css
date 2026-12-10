@@ -393,6 +393,15 @@
   fill: currentColor;
 }
 
+/* le choix de la langue : la pastille montre la langue en cours (FR ou EN) */
+.lang-btn {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
 /* musique coupée : icône barrée et atténuée */
 .icon-btn.is-off {
   color: var(--text-dim);

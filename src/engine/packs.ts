@@ -21,6 +21,7 @@ import {
 } from './cards';
 import { weightedPick, weightedPickCached, type Rng } from './random';
 import { isCardReleased, isReleased, releasedSeries, serieOf } from './series';
+import { tr } from '../i18n';
 
 /** Chances des cinq paliers d'espèces vivantes (les Icônes ont leur propre tirage). */
 export type Odds = Record<BaseRarityId, number>;
@@ -59,8 +60,12 @@ export const FREE_ODDS: Odds = { commune: 60, 'peu-commune': 26, rare: 10, epiqu
 
 export const FREE_PACK: PackDef = {
   id: 'gratuit',
-  name: 'Booster gratuit',
-  tagline: '5 cartes, un nouveau toutes les heures',
+  get name() {
+    return tr('Booster gratuit', 'Free booster');
+  },
+  get tagline() {
+    return tr('5 cartes, un nouveau toutes les heures', '5 cards, a new one every hour');
+  },
   price: 0,
   size: 5,
   odds: FREE_ODDS,
@@ -72,8 +77,12 @@ export const FREE_PACK: PackDef = {
 export const SHOP_PACKS: PackDef[] = [
   {
     id: 'decouverte',
-    name: 'Pack Découverte',
-    tagline: '5 cartes, mêmes chances que le booster gratuit',
+    get name() {
+      return tr('Pack Découverte', 'Discovery Pack');
+    },
+    get tagline() {
+      return tr('5 cartes, mêmes chances que le booster gratuit', '5 cards, same odds as the free booster');
+    },
     price: 600,
     size: 5,
     odds: FREE_ODDS,
@@ -82,8 +91,12 @@ export const SHOP_PACKS: PackDef[] = [
   },
   {
     id: 'pro',
-    name: 'Pack Pro',
-    tagline: '5 cartes dont 1 Rare ou mieux garantie',
+    get name() {
+      return tr('Pack Pro', 'Pro Pack');
+    },
+    get tagline() {
+      return tr('5 cartes dont 1 Rare ou mieux garantie', '5 cards with 1 Rare or better guaranteed');
+    },
     price: 2_500,
     size: 5,
     odds: { commune: 40, 'peu-commune': 32, rare: 19, epique: 7, legendaire: 2 },
@@ -93,8 +106,12 @@ export const SHOP_PACKS: PackDef[] = [
   },
   {
     id: 'elite',
-    name: 'Pack Élite',
-    tagline: '5 cartes dont 1 Épique ou mieux garantie',
+    get name() {
+      return tr('Pack Élite', 'Elite Pack');
+    },
+    get tagline() {
+      return tr('5 cartes dont 1 Épique ou mieux garantie', '5 cards with 1 Epic or better guaranteed');
+    },
     price: 10_000,
     size: 5,
     odds: { commune: 10, 'peu-commune': 35, rare: 38, epique: 13, legendaire: 4 },
@@ -104,8 +121,12 @@ export const SHOP_PACKS: PackDef[] = [
   },
   {
     id: 'icones',
-    name: 'Pack Icônes',
-    tagline: '3 cartes de toutes les séries : une Rare ou mieux, une Légendaire ou une Prime, et une Icône garantie (lion de l’Atlas, thylacine, grizzli du Mexique…)',
+    get name() {
+      return tr('Pack Icônes', 'Icons Pack');
+    },
+    get tagline() {
+      return tr('3 cartes de toutes les séries : une Rare ou mieux, une Légendaire ou une Prime, et une Icône garantie (lion de l’Atlas, thylacine, grizzli du Mexique…)', '3 cards from every series: one Rare or better, one Legendary or Prime, and a guaranteed Icon (Barbary lion, thylacine, Mexican grizzly…)');
+    },
     price: 600_000,
     size: 3,
     // trois cartes, chacune son tirage (voir openPack) : ICON_PACK_FIRST, puis Légendaire ou Prime, puis une Icône
@@ -116,8 +137,12 @@ export const SHOP_PACKS: PackDef[] = [
   },
   {
     id: 'prime',
-    name: 'Pack Prime',
-    tagline: '3 cartes dont 1 version Prime garantie : l’individu le plus célèbre d’une espèce vedette',
+    get name() {
+      return tr('Pack Prime', 'Prime Pack');
+    },
+    get tagline() {
+      return tr('3 cartes dont 1 version Prime garantie : l’individu le plus célèbre d’une espèce vedette', '3 cards with 1 guaranteed Prime version: the most famous individual of a star species');
+    },
     price: 250_000,
     size: 3,
     odds: { commune: 10, 'peu-commune': 35, rare: 40, epique: 12, legendaire: 3 },
@@ -127,8 +152,12 @@ export const SHOP_PACKS: PackDef[] = [
   },
   {
     id: 'legende',
-    name: 'Pack Légende',
-    tagline: '3 cartes dont 1 Légendaire garantie',
+    get name() {
+      return tr('Pack Légende', 'Legend Pack');
+    },
+    get tagline() {
+      return tr('3 cartes dont 1 Légendaire garantie', '3 cards with 1 Legendary guaranteed');
+    },
     price: 90_000,
     size: 3,
     odds: { commune: 0, 'peu-commune': 30, rare: 50, epique: 17, legendaire: 3 },
@@ -143,6 +172,13 @@ export const SHOP_PACKS: PackDef[] = [
 /** Booster gratuit de la Série 2 (Mexique), dès sa sortie : mêmes chances que celui de la Série 1. */
 export const FREE_PACK_MEXIQUE: PackDef = {
   ...FREE_PACK,
+  // (le nom et l'accroche, recopiés en getters : la copie figerait la langue du chargement)
+  get name() {
+    return tr('Booster gratuit', 'Free booster');
+  },
+  get tagline() {
+    return tr('5 cartes, un nouveau toutes les heures', '5 cards, a new one every hour');
+  },
   id: 'gratuit-mexique',
   serie: 2,
   tone: 'mexique',
@@ -151,6 +187,12 @@ export const FREE_PACK_MEXIQUE: PackDef = {
 /** Booster gratuit de la Série 3 (Hiver), dès sa sortie : mêmes chances aussi. */
 export const FREE_PACK_HIVER: PackDef = {
   ...FREE_PACK,
+  get name() {
+    return tr('Booster gratuit', 'Free booster');
+  },
+  get tagline() {
+    return tr('5 cartes, un nouveau toutes les heures', '5 cards, a new one every hour');
+  },
   id: 'gratuit-hiver',
   serie: 3,
   tone: 'hiver',
@@ -178,8 +220,8 @@ export function freePackById(id: string): PackDef | undefined {
 export function sportPack(sport: SportId, sportName: string): PackDef {
   return {
     id: `sport-${sport}`,
-    name: `Pack ${sportName}`,
-    tagline: `3 cartes, uniquement ${SPORTS[sport].group}`,
+    name: tr(`Pack ${sportName}`, `${sportName} Pack`),
+    tagline: tr(`3 cartes, uniquement ${SPORTS[sport].group}`, `3 cards, ${SPORTS[sport].group} only`),
     price: 4_000,
     size: 3,
     odds: { commune: 50, 'peu-commune': 30, rare: 14, epique: 4.8, legendaire: 1.2 },

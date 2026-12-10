@@ -1,5 +1,6 @@
 import type { Athlete } from './types';
 import { ATHLETES } from '../data/athletes';
+import { tr } from '../i18n';
 
 // Les séries de cartes. La première rassemble les animaux du monde ; les suivantes partent chacune à la découverte
 // d'un pays, une par mois. Une série sort à minuit (heure du joueur) le jour de sa sortie : avant, ses cartes ne
@@ -25,14 +26,36 @@ export interface SerieDef {
   teaser?: string;
 }
 
+// (noms et annonces en getters : ils suivent la langue du joueur)
 export const SERIES_LIST: SerieDef[] = [
-  { number: 1, name: 'Animaux du monde', release: new Date(2026, 0, 1) },
-  { number: 2, name: 'Mexique', country: 'MX', local: 'México', release: new Date(2026, 10, 1) },
+  {
+    number: 1,
+    get name() {
+      return tr('Animaux du monde', 'Animals of the World');
+    },
+    release: new Date(2026, 0, 1),
+  },
+  {
+    number: 2,
+    get name() {
+      return tr('Mexique', 'Mexico');
+    },
+    country: 'MX',
+    local: 'México',
+    release: new Date(2026, 10, 1),
+  },
   {
     number: 3,
-    name: 'Hiver',
+    get name() {
+      return tr('Hiver', 'Winter');
+    },
     release: new Date(2026, 11, 1),
-    teaser: 'Après le Mexique, cap sur le grand froid : les animaux qui vivent dans la neige et sur la glace, de l’ours polaire au harfang des neiges.',
+    get teaser() {
+      return tr(
+        'Après le Mexique, cap sur le grand froid : les animaux qui vivent dans la neige et sur la glace, de l’ours polaire au harfang des neiges.',
+        'After Mexico, off to the deep cold: the animals that live on snow and ice, from the polar bear to the snowy owl.',
+      );
+    },
   },
 ];
 
