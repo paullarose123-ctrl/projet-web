@@ -1996,3 +1996,31 @@
 .card.serie-4 .card__hills {
   display: none;
 }
+
+/* Série 4 : le nom du photographe en haut à droite de la photo, dans une étiquette sombre, avec un petit appareil */
+.card__photographe {
+  position: absolute;
+  right: calc(8% + 3.3em);
+  top: 6.3%;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 1.4em;
+  padding: 0 0.55em;
+  border-radius: 99px;
+  background: rgba(6, 26, 20, 0.78);
+  box-shadow: 0 0 0 0.08em var(--trim);
+  color: #f3f7ec;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.72em;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.card__photographe svg {
+  width: 1.1em;
+  height: 0.85em;
+  fill: var(--focus, var(--trim));
+}

@@ -88,6 +88,8 @@ export interface Athlete {
   nick?: string;
   /** nom scientifique, affiché en italique dans la fiche */
   latin?: string;
+  /** Série 4 · Photographes : le membre de la communauté qui a pris la photo, écrit sur la carte */
+  photographe?: string;
   /** race domestique (les races de chien) : pas d'estimation de population propre */
   race?: true;
   /** famille d'animaux */
