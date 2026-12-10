@@ -63,6 +63,11 @@ export function milieuCourt(athlete: Athlete): string {
   return tr(label, EN[label] ?? label);
 }
 
+/** Un mot de milieu (écrit en français dans le jeu), dans la langue du joueur. */
+export function milieuLabel(fr: string): string {
+  return tr(fr, EN[fr] ?? fr);
+}
+
 /** Le même mot, toujours en français : pour la logique du jeu (questions du duel, enclos de la réserve). */
 export function milieuCourtFr(athlete: Athlete): string {
   const text = athlete.role.toLowerCase();
