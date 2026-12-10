@@ -400,6 +400,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     hiver ? 'serie-3' : '',
     // les cartes des photographes : repères de mise au point verts dans les coins
     photographes ? 'serie-4' : '',
+    // une couleur de carte par photographe (classe ph-<nom>, voir card.css) ; sans couleur dédiée, le vert sapin
+    photographes && athlete.photographe ? `ph-${slugPhotographe(athlete.photographe)}` : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
     locked ? 'is-locked' : '',
@@ -604,4 +606,14 @@ function HabitatFacts({ especes }: { especes: number }) {
       </span>
     </div>
   );
+}
+
+/** « HD Wildpix » → « hd-wildpix » : le nom du photographe en classe CSS (Série 4). */
+function slugPhotographe(nom: string): string {
+  return nom
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }

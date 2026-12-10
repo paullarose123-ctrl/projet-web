@@ -1982,6 +1982,24 @@
   --hill-near: #0f3328;
 }
 
+/* une couleur de carte par photographe (classe ph-<nom> posée par Card.tsx). Maxim Seddini garde le vert sapin
+   ci-dessus. HD Wildpix : bleu paon, mise au point turquoise, bandeau du numéro bleu ciel et or des ocelles */
+.card.serie-4.ph-hd-wildpix {
+  --focus: #45dcd2;
+}
+
+.card.serie-4.ph-hd-wildpix:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #0f2f5c 0%, #17457f 38%, #20599a 68%, #123866 100%);
+  --panel: #040f22;
+  --trim: #8fd0ff;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ebf5ff 55%, #bfdcf5 100%);
+  --metal-edge: #020a18;
+  --plate-ink: #040f22;
+  --tier-bg: linear-gradient(90deg, #7fd6ff, #e2c072);
+  --tier-ink: #040f22;
+}
+
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */
 .card.serie-4 .card__bg::before {
   content: '';
