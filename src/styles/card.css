@@ -1933,7 +1933,7 @@
 
 
 /* ─── Série 4 · Photographes (maquette) : la carte vue dans un viseur. Repères de mise au point verts dans les
-   coins de la bordure, graduations de bague d'objectif au milieu des bords, et une forêt d'automne sur l'horizon de la photo ─── */
+   coins de la bordure, graduations de bague d'objectif au milieu des bords, et sous le nom l'échelle d'un objectif et un diaphragme ─── */
 .card.serie-4 {
   --focus: #5fe08a;
 }
@@ -1992,11 +1992,13 @@
   box-shadow: inset 0 0 0 0.08em rgba(255, 255, 255, 0.45);
 }
 
-/* l'horizon de la photo : une lisière de sapins, puis des feuillus ronds d'automne au premier plan */
+/* sous le nom, à la place des collines : l'échelle des distances graduée d'une bague d'objectif et, au bout, un
+   diaphragme (sa couronne, l'ouverture à six lamelles) ; un petit repère triangulaire au milieu de l'échelle */
 .card.serie-4 .card__hills::before {
-  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V19C14 16 26 20 40 18C54 16 70 19 100 17V30Z M4 19L6.5 10L9 19Z M9 19L11.5 7.5L14 19Z M15 19L17 12L19 19Z M74 18L76.5 9L79 18Z M80 18L83 6L86 18Z M87 18L89.5 10.5L92 18Z M93 18L95.5 12L98 18Z'/%3E%3C/svg%3E");
+  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V26.4H240V30ZM3.5 26.6V20.8H4.5V26.6ZM9.5 26.6V23.8H10.5V26.6ZM15.5 26.6V23.8H16.5V26.6ZM21.5 26.6V23.8H22.5V26.6ZM27.5 26.6V20.8H28.5V26.6ZM33.5 26.6V23.8H34.5V26.6ZM39.5 26.6V23.8H40.5V26.6ZM45.5 26.6V23.8H46.5V26.6ZM51.5 26.6V20.8H52.5V26.6ZM57.5 26.6V23.8H58.5V26.6ZM63.5 26.6V23.8H64.5V26.6ZM69.5 26.6V23.8H70.5V26.6ZM75.5 26.6V20.8H76.5V26.6ZM81.5 26.6V23.8H82.5V26.6ZM87.5 26.6V23.8H88.5V26.6ZM93.5 26.6V23.8H94.5V26.6ZM99.5 26.6V20.8H100.5V26.6ZM105.5 26.6V23.8H106.5V26.6ZM111.5 26.6V23.8H112.5V26.6ZM117.5 26.6V23.8H118.5V26.6ZM123.5 26.6V20.8H124.5V26.6ZM129.5 26.6V23.8H130.5V26.6ZM135.5 26.6V23.8H136.5V26.6ZM141.5 26.6V23.8H142.5V26.6ZM147.5 26.6V20.8H148.5V26.6ZM153.5 26.6V23.8H154.5V26.6ZM159.5 26.6V23.8H160.5V26.6ZM165.5 26.6V23.8H166.5V26.6ZM171.5 26.6V20.8H172.5V26.6ZM177.5 26.6V23.8H178.5V26.6ZM183.5 26.6V23.8H184.5V26.6ZM189.5 26.6V23.8H190.5V26.6ZM195.5 26.6V20.8H196.5V26.6ZM201.5 26.6V23.8H202.5V26.6ZM207.5 26.6V23.8H208.5V26.6ZM213.5 26.6V23.8H214.5V26.6ZM219.5 26.6V20.8H220.5V26.6ZM225.5 26.6V23.8H226.5V26.6ZM231.5 26.6V23.8H232.5V26.6ZM237.5 26.6V23.8H238.5V26.6Z'/%3E%3C/svg%3E");
 }
 
 .card.serie-4 .card__hills::after {
-  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V24C16 22 30 25 46 23C62 21 78 24 100 22V30Z M20 23.5A3 3 0 1 1 26 23.5Z M62 22.5A3.4 3.4 0 1 1 68.8 22.5Z M66.5 22.4A2.4 2.4 0 1 1 71.3 22.4Z'/%3E%3C/svg%3E");
+  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M216 14A10 10 0 1 0 236 14A10 10 0 1 0 216 14ZM230.25 15.14L227.14 18.25L222.89 17.11L221.75 12.86L224.86 9.75L229.11 10.89ZM229.82 15.02L227.95 21.98L228.82 22.21L230.68 15.26ZM227.02 17.82L220.07 19.68L220.30 20.55L227.26 18.68ZM223.21 16.79L218.12 11.70L217.48 12.34L222.57 17.43ZM222.18 12.98L224.05 6.02L223.18 5.79L221.32 12.74ZM224.98 10.18L231.93 8.32L231.70 7.45L224.74 9.32ZM228.79 11.21L233.88 16.30L234.52 15.66L229.43 10.57ZM117 30L120 25.4L123 30Z'/%3E%3C/svg%3E");
+  background: color-mix(in srgb, var(--trim) 55%, var(--hill-near));
 }
