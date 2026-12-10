@@ -203,8 +203,10 @@ export function Serie4Preview() {
         ))}
       </div>
       {/* une carte en grand, pour essayer la photo d'un membre */}
-      <div id="grande4">
-        <Card card={{ athleteId: 'aigle-royal', variant: 'base' }} size="xl" serie={4} />
+      <div id="grande4" style={{ display: 'flex', gap: 18 }}>
+        {['', 'h-boitier', 'h-pellicule', 'h-objectif'].map((v) => (
+          <Card key={v} card={{ athleteId: 'aigle-royal', variant: 'base' }} size="xl" serie={4} className={v} />
+        ))}
       </div>
       {picks.map((a) => (
         <Card key={a.id} card={{ athleteId: a.id, variant: 'base' }} size="lg" serie={4} />
