@@ -492,14 +492,9 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
 
           {/* en duel, le drapeau donnerait la réponse aux questions de continent */}
           {!tiny && !hideFacts && <Flag code={athlete.country} className="card__flag" />}
-          {/* Série 4 : le nom du photographe de la communauté, à côté du drapeau */}
+          {/* Série 4 : la signature du photographe de la communauté, à côté du drapeau */}
           {photographes && athlete.photographe && !compact && (
-            <span className="card__photographe">
-              <svg viewBox="0 0 16 12" aria-hidden="true">
-                <path d="M1 3.6Q1 2.4 2.2 2.4H4.4L5.6 .8H10.4L11.6 2.4H13.8Q15 2.4 15 3.6V10Q15 11.2 13.8 11.2H2.2Q1 11.2 1 10ZM8 3.8A2.9 2.9 0 1 0 8 9.6A2.9 2.9 0 1 0 8 3.8Z" fillRule="evenodd" />
-              </svg>
-              {athlete.photographe}
-            </span>
+            <span className="card__photographe">{athlete.photographe}</span>
           )}
 
           {/* le nom de la famille sur le rail de gauche, entre deux traits qui s'arrêtent avant ses lettres */}
