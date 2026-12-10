@@ -625,7 +625,7 @@ export function PackOpening() {
       {stage === 'cards' && cards[current] && (
         <div className="opening__cards opening__cards--single">
           <p className="opening__progress">
-            {opening.packName} · carte {current + 1} sur {cards.length}
+            {opening.packName} · {tr(`carte ${current + 1} sur ${cards.length}`, `card ${current + 1} of ${cards.length}`)}
           </p>
 
           {/* une seule carte, en grand : clic pour la retourner, puis pour passer à la suivante */}

@@ -80,7 +80,7 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
-          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> N° {collectionNumber(athlete)} · Série {serieOf(athlete)}
+          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> {tr('N°', 'No.')} {collectionNumber(athlete)} · {tr('Série', 'Series')} {serieOf(athlete)}
         </p>
         <p className="listing__tags">
           <OwnTag discovered={discovered} />
@@ -197,7 +197,8 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
-          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> N° {collectionNumber(athlete)} · Série {serieOf(athlete)} · {SPORTS[athlete.sport].name}
+          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> {tr('N°', 'No.')} {collectionNumber(athlete)} · {tr('Série', 'Series')} {serieOf(athlete)} ·{' '}
+          {SPORTS[athlete.sport].name}
         </p>
         <p className="listing__tags">
           <OwnTag discovered={discovered} />

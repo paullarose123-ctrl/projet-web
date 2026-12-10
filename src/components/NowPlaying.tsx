@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useGame } from '../store/game';
 import { currentTitle, nextTrack, onTrackChange } from '../audio/music';
 import { sfx } from '../audio/sfx';
+import { tr } from '../i18n';
 
 // « En écoute » : à chaque nouveau morceau de la radio (et quand on remet la musique), son titre s'affiche
 // quelques secondes, avec un bouton pour passer au suivant.
@@ -61,8 +62,8 @@ export function NowPlaying() {
       <button
         type="button"
         className="now-playing__next"
-        aria-label="Morceau suivant"
-        title="Morceau suivant"
+        aria-label={tr('Morceau suivant', 'Next track')}
+        title={tr('Morceau suivant', 'Next track')}
         onClick={() => {
           sfx.click();
           nextTrack();
