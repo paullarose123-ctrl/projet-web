@@ -1954,26 +1954,38 @@
 
 .card__viseur-corners {
   stroke: var(--focus);
-  stroke-width: 0.75;
-  filter: drop-shadow(0 0 0.6px rgba(20, 60, 35, 0.6));
+  stroke-width: 0.6;
+  filter: drop-shadow(0 0 0.8px rgba(95, 224, 138, 0.7));
 }
 
 .card__viseur-ticks {
-  stroke: color-mix(in srgb, var(--panel) 55%, transparent);
-  stroke-width: 0.3;
+  stroke: rgba(255, 248, 236, 0.45);
+  stroke-width: 0.25;
+}
+
+.card__viseur-leaf {
+  fill: #e0692e;
+  opacity: 0.85;
+}
+
+.card__viseur-leaf--ambre {
+  fill: #f6a14a;
 }
 
 /* pas de niveaux de rareté dans cette série : toutes les cartes portent le même habillage, la forêt d'automne du
    booster au petit matin. Bordure vert sapin, cadre presque noir, liserés du vert de la mise au
    point, collines vert foncé sous le nom */
 .card.serie-4:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  /* le lever du soleil du booster : une lueur pêche en haut, qui descend vers le vert profond de la forêt */
   --foil:
-    linear-gradient(172deg, #1b4a3c 0%, #2a6450 38%, #3b775b 68%, #1f4f3e 100%);
+    radial-gradient(70% 30% at 70% 0%, rgba(255, 214, 160, 0.75), rgba(232, 183, 138, 0.3) 45%, transparent 75%),
+    radial-gradient(60% 22% at 20% 100%, rgba(232, 150, 90, 0.25), transparent 70%),
+    linear-gradient(180deg, #4d7a62 0%, #2a5f4b 30%, #1b4a3c 62%, #0f3228 100%);
   --panel: #061a14;
-  --trim: #9fe7b4;
+  --trim: #a8e6bc;
   --metal: linear-gradient(180deg, #ffffff 0%, #ecfbef 55%, #c4efd0 100%);
   --metal-edge: #03100b;
-  --plate-ink: #061a14;
+  --plate-ink: #f3f7ec;
   --tier-bg: linear-gradient(90deg, #8ff0a4, #e8b78a);
   --tier-ink: #061a14;
   --hill-far: #2c5a46;
