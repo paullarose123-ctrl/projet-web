@@ -398,7 +398,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     mexique ? 'serie-2' : '',
     // les cartes de l'hiver : bordure de givre et flocons, glaçons sous le cadre, montagnes et sapins enneigés
     hiver ? 'serie-3' : '',
-    // les cartes des photographes : repères de mise au point verts dans les coins, échelle d'objectif et diaphragme sous le nom
+    // les cartes des photographes : repères de mise au point verts dans les coins
     photographes ? 'serie-4' : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
