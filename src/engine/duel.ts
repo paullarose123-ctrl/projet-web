@@ -1,7 +1,7 @@
 import type { Athlete, CardFace } from './types';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { releasedAthletes } from './series';
-import { milieuCourt } from '../data/milieux';
+import { milieuCourt, milieuCourtFr } from '../data/milieux';
 import { MESURES, formatLongevite, formatPoids, formatTaille } from '../data/mesures';
 import { CHIENS_DANS_LE_MONDE, POPULATIONS, formatPopulation } from '../data/populations';
 import { canBePrime, isHabitat } from './cards';
@@ -10,6 +10,7 @@ import { ENCYCLOPEDIE, REGIMES, RYTHMES, UICN, type Encyclo, type RegimeId, type
 import { makeUid, pick, shuffle, type Rng } from './random';
 import { DIVISION_COUNT } from './divisions';
 import { HARD_DIVISION } from './league';
+import { tr } from '../i18n';
 
 // Duel de records : un jeu de culture générale sur les animaux, avec leurs vraies mesures.
 // Un duel se joue en 5 manches ; chaque manche est une question tirée au sort : un record (le plus lourd, le plus
@@ -91,19 +92,45 @@ export type Theme =
 ;
 
 export const THEMES: Record<Theme, string> = {
-  poids: 'Poids',
-  taille: 'Taille',
-  longevite: 'Longévité',
-  population: 'Population',
-  menaces: 'Menaces',
-  continent: 'Continents',
-  classe: 'Classe',
-  regime: 'Régime',
-  rythme: 'Rythme de vie',
-  'vie-sociale': 'Vie sociale',
-  petits: 'Naissance',
-  vol: 'Vol',
-  milieu: 'Milieu de vie',
+  get poids() {
+    return tr('Poids', 'Weight');
+  },
+  get taille() {
+    return tr('Taille', 'Size');
+  },
+  get longevite() {
+    return tr('Longévité', 'Lifespan');
+  },
+  get population() {
+    return tr('Population', 'Population');
+  },
+  get menaces() {
+    return tr('Menaces', 'Threats');
+  },
+  get continent() {
+    return tr('Continents', 'Continents');
+  },
+  get classe() {
+    return tr('Classe', 'Class');
+  },
+  get regime() {
+    return tr('Régime', 'Diet');
+  },
+  get rythme() {
+    return tr('Rythme de vie', 'Daily rhythm');
+  },
+  get 'vie-sociale'() {
+    return tr('Vie sociale', 'Social life');
+  },
+  get petits() {
+    return tr('Naissance', 'Birth');
+  },
+  get vol() {
+    return tr('Vol', 'Flight');
+  },
+  get milieu() {
+    return tr('Milieu de vie', 'Habitat');
+  },
 };
 
 export interface RecordDef {
@@ -175,7 +202,7 @@ export function classeOf(a: Athlete): Classe {
   return CLASSE_DES_FAMILLES[a.sport] ?? 'autre';
 }
 
-const yesNo = (v: number) => (v ? 'Oui' : 'Non');
+const yesNo = (v: number) => (v ? tr('Oui', 'Yes') : tr('Non', 'No'));
 const continentQuestion = (id: Continent, where: string): RecordDef => ({
   id,
   theme: 'continent',
@@ -187,12 +214,18 @@ const continentQuestion = (id: Continent, where: string): RecordDef => ({
   format: (v, a) => `${yesNo(v)} · ${ouVitIl(a)}`,
 });
 
-const CONTINENT_NOMS: Record<Continent, string> = { afrique: 'Afrique', asie: 'Asie', amerique: 'Amérique', europe: 'Europe', oceanie: 'Océanie' };
+const CONTINENT_NOMS: Record<Continent, [string, string]> = {
+  afrique: ['Afrique', 'Africa'],
+  asie: ['Asie', 'Asia'],
+  amerique: ['Amérique', 'America'],
+  europe: ['Europe', 'Europe'],
+  oceanie: ['Océanie', 'Oceania'],
+};
 /** Où vit l'animal, pour la réponse : ses continents, ou la haute mer, ou l'Antarctique. */
 function ouVitIl(a: Athlete): string {
   const list = continentsOf(a);
-  if (list.length) return list.map((c) => CONTINENT_NOMS[c]).join(', ');
-  return a.country === 'AQ' ? 'Antarctique' : 'Haute mer';
+  if (list.length) return list.map((c) => tr(...CONTINENT_NOMS[c])).join(', ');
+  return a.country === 'AQ' ? tr('Antarctique', 'Antarctica') : tr('Haute mer', 'Open sea');
 }
 const classeQuestion = (id: Exclude<Classe, 'autre'>, name: string, precision = ''): RecordDef => ({
   id,
@@ -272,7 +305,7 @@ const milieuQuestion = (id: RecordId, name: string, desc: string, milieux: strin
   desc: `${desc} Le milieu est celui écrit sur la carte. Oui bat non.`,
   best: 'max',
   question: true,
-  value: (a) => (milieux.includes(milieuCourt(a)) || !!also?.(a) ? 1 : 0),
+  value: (a) => (milieux.includes(milieuCourtFr(a)) || !!also?.(a) ? 1 : 0),
   format: (v, a) => `${yesNo(v)} · ${milieuCourt(a)}`,
 });
 
@@ -558,7 +591,7 @@ export const RECORDS: Record<RecordId, RecordDef> = {
   // milieu de vie
   mer: milieuQuestion('mer', 'Vit en mer', 'Vit-il en mer : océan, récif ou abysses ?', ['Océan', 'Récif', 'Abysses'], (a) =>
     // un animal marin… sauf ceux des fleuves (dauphin rose)
-    (a.sport === 'marins' || a.sport === 'requins') && !['Rivières', 'Marais', 'Jungle'].includes(milieuCourt(a)),
+    (a.sport === 'marins' || a.sport === 'requins') && !['Rivières', 'Marais', 'Jungle'].includes(milieuCourtFr(a)),
   ),
   foret: milieuQuestion('foret', 'Vit en forêt', 'Vit-il en forêt ou dans la jungle ?', ['Forêt', 'Jungle']),
   montagne: milieuQuestion('montagne', 'Vit en montagne', 'Vit-il en montagne ?', ['Montagne']),
@@ -582,6 +615,62 @@ export const RECORD_ORDER = Object.keys(RECORDS) as RecordId[];
 export const MAX_QUESTIONS = 3;
 
 /** Les questions d'un thème. */
+/** Les questions en anglais : nom et explication. */
+const RECORDS_EN: Record<RecordId, [name: string, desc: string]> = {
+  lourd: ["The heaviest", "The weight of an adult: the heaviest wins."],
+  leger: ["The lightest", "The weight of an adult: the lightest wins."],
+  "plus-lourd-qu-un-humain": ["As heavy as a human", "Does an adult weigh 70 kg or more? Yes beats no."],
+  "moins-d-un-kilo": ["Weighs under a kilo", "Does an adult weigh less than a kilo? Yes beats no."],
+  grand: ["The biggest", "Its largest measurement (length, height or wingspan): the biggest wins."],
+  petit: ["The smallest", "Its largest measurement (length, height or wingspan): the smallest wins."],
+  "plus-grand-qu-un-humain": ["As big as a human", "Does its largest measurement (length, height or wingspan) reach 1.75 m or more? Yes beats no."],
+  vieux: ["Lives the longest", "Lifespan in the wild: the one that lives the longest wins."],
+  ephemere: ["Lives the shortest", "Lifespan in the wild: the one that lives the shortest wins."],
+  "plus-de-20-ans": ["Lives 20 years or more", "Does its lifespan in the wild reach 20 years or more? Yes beats no."],
+  nombreux: ["The most numerous", "The number of individuals still alive on Earth: the most numerous wins."],
+  rare: ["The rarest", "The number of individuals still alive: the rarest wins. An extinct species has none left."],
+  "plus-d-un-million": ["A million or more on Earth", "Are there at least a million individuals alive? Yes beats no."],
+  menace: ["The most threatened", "Its category on the IUCN Red List, from “least concern” to “extinct”: the most serious wins. A domestic or unevaluated animal is not on the scale."],
+  menacee: ["Is threatened", "Is the species listed as vulnerable, endangered or critically endangered on the IUCN Red List? Yes beats no."],
+  afrique: ["Lives in Africa", "Does the animal live in Africa (in the wild, or bred everywhere for a domestic animal)? Animals of the open sea live on no continent. Yes beats no."],
+  asie: ["Lives in Asia", "Does the animal live in Asia (in the wild, or bred everywhere for a domestic animal)? Animals of the open sea live on no continent. Yes beats no."],
+  amerique: ["Lives in America", "Does the animal live in America (in the wild, or bred everywhere for a domestic animal)? Animals of the open sea live on no continent. Yes beats no."],
+  europe: ["Lives in Europe", "Does the animal live in Europe (in the wild, or bred everywhere for a domestic animal)? Animals of the open sea live on no continent. Yes beats no."],
+  oceanie: ["Lives in Oceania", "Does the animal live in Oceania (in the wild, or bred everywhere for a domestic animal)? Animals of the open sea live on no continent. Yes beats no."],
+  "plusieurs-continents": ["Lives on several continents", "Does the animal live on at least two continents (in the wild, or bred everywhere for a domestic animal)? Yes beats no."],
+  mammifere: ["Is a mammal", "Is the animal a mammal? Yes beats no."],
+  oiseau: ["Is a bird", "Is the animal a bird? Yes beats no."],
+  reptile: ["Is a reptile", "Is the animal a reptile? Yes beats no."],
+  poisson: ["Is a fish", "Is the animal a fish? Sharks are, dolphins and whales are not. Yes beats no."],
+  amphibien: ["Is an amphibian", "Is the animal an amphibian? Frogs, toads, salamanders, newts… Yes beats no."],
+  insecte: ["Is an insect", "Is the animal an insect? Six legs: spiders, scorpions and centipedes are not. Yes beats no."],
+  carnivore: ["Is a carnivore", "Does it mostly eat other animals: meat, fish, krill or carrion (insect eaters do not count)? Yes beats no."],
+  herbivore: ["Eats plants", "Does it eat plants: grass, leaves, fruit, seeds, berries, nectar, algae…? It only needs to be part of its diet. Yes beats no."],
+  omnivore: ["Eats everything", "Is it an omnivore, eating both plants and animals? Yes beats no."],
+  insectivore: ["Eats insects", "Does it eat insects: ants, termites, caterpillars, larvae…? It only needs to be part of its diet. Yes beats no."],
+  piscivore: ["Eats fish", "Does it eat fish? It only needs to be part of its diet. Yes beats no."],
+  nocturne: ["Active at night", "Is it active at night: at night, at dawn and dusk, or both day and night? Yes beats no."],
+  diurne: ["Active by day", "Is it active by day (mostly by day, or both day and night)? Dawn and dusk do not count. Yes beats no."],
+  solitaire: ["Lives alone", "Does it live alone, outside the mating season and raising its young? Yes beats no."],
+  oeufs: ["Lays eggs", "Do its young hatch from a laid egg? Watch out for traps: the platypus lays eggs, some snakes and sharks do not. Yes beats no."],
+  vole: ["Can fly", "Does it fly, even a short distance (the hen flies a little, the ostrich never)? Gliding does not count: flying squirrel, flying fish. Yes beats no."],
+  groupe: ["Lives in a group", "Does it live in a group: herd, pack, colony, school… (a pair is not enough)? Yes beats no."],
+  mer: ["Lives at sea", "Does it live at sea: ocean, reef or deep sea? The habitat is the one written on the card. Yes beats no."],
+  foret: ["Lives in the forest", "Does it live in the forest or the jungle? The habitat is the one written on the card. Yes beats no."],
+  montagne: ["Lives in the mountains", "Does it live in the mountains? The habitat is the one written on the card. Yes beats no."],
+  "desert-savane": ["Lives where it is hot and dry", "Does it live in the desert or the savanna? The habitat is the one written on the card. Yes beats no."],
+  "eau-douce": ["Lives in fresh water", "Does it live in or by rivers, lakes, ponds or marshes? Yes beats no."],
+  cotes: ["Lives on the coast", "Does it live on the coast: beaches, rocks, estuaries or mangroves? The habitat is the one written on the card. Yes beats no."],
+};
+
+// le nom et l'explication de chaque question se relisent dans la langue du joueur
+for (const def of Object.values(RECORDS)) {
+  const fr = { name: def.name, desc: def.desc };
+  const en = RECORDS_EN[def.id];
+  Object.defineProperty(def, 'name', { get: () => tr(fr.name, en[0]), enumerable: true });
+  Object.defineProperty(def, 'desc', { get: () => tr(fr.desc, en[1]), enumerable: true });
+}
+
 export const RECORDS_BY_THEME = Object.fromEntries(
   (Object.keys(THEMES) as Theme[]).map((theme) => [theme, RECORD_ORDER.filter((id) => RECORDS[id].theme === theme)]),
 ) as Record<Theme, RecordId[]>;
@@ -697,7 +786,7 @@ export function createDuel(
   myCards: DuelCard[],
   division: number,
   rng: Rng,
-  myName = 'Mon équipe',
+  myName = tr('Mon équipe', 'My team'),
   friend?: { pseudo: string; cards: CardFace[] },
 ): DuelState {
   // contre un ami : les animaux de sa vitrine, complétés au hasard s'il en a moins de 5

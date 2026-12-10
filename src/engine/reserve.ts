@@ -1,7 +1,7 @@
 import type { Athlete, CardFace, OwnedCard, RarityId } from './types';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS } from '../data/sports';
-import { milieuCourt } from '../data/milieux';
+import { milieuCourtFr as milieuCourt } from '../data/milieux';
 import { rarityOf } from './cards';
 import { hashString, mulberry32 } from './random';
 

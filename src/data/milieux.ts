@@ -59,11 +59,12 @@ const EN: Record<string, string> = {
 
 /** Milieu en un mot pour le losange de la carte (déduit du milieu détaillé en français, écrit dans la langue du joueur). */
 export function milieuCourt(athlete: Athlete): string {
-  const label = milieuFr(athlete);
+  const label = milieuCourtFr(athlete);
   return tr(label, EN[label] ?? label);
 }
 
-function milieuFr(athlete: Athlete): string {
+/** Le même mot, toujours en français : pour la logique du jeu (questions du duel, enclos de la réserve). */
+export function milieuCourtFr(athlete: Athlete): string {
   const text = athlete.role.toLowerCase();
   for (const [label, re] of RULES) if (re.test(text)) return label;
   if (athlete.sport === 'marins' || athlete.sport === 'requins') return 'Océan';

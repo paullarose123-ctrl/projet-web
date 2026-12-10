@@ -8,6 +8,7 @@ import type { CardFace, OwnedCard } from '../engine/types';
 import { freshSession } from './account';
 import { useGame } from './game';
 import { useUi } from './ui';
+import { tr } from '../i18n';
 
 // Duels en direct entre amis : on défie un ami avec son équipe, il reçoit une notification et accepte avec la sienne,
 // puis les deux jouent chaque manche en même temps. Pendant un duel, le jeu relit l'état toutes les 1,5 s ; le reste
@@ -18,8 +19,8 @@ export const ABSENT_AFTER = 60_000;
 
 const message = (error: unknown) => {
   const text = error instanceof AccountError ? error.message : '';
-  if (/pas encore activé/.test(text)) return 'Les duels en direct ne sont pas encore activés sur le serveur du jeu.';
-  return text || 'Le duel en direct ne répond pas. Réessaie dans un moment.';
+  if (/pas encore activé/.test(text)) return tr('Les duels en direct ne sont pas encore activés sur le serveur du jeu.', 'Live duels are not enabled on the game server yet.');
+  return text || tr('Le duel en direct ne répond pas. Réessaie dans un moment.', 'The live duel is not responding. Try again in a moment.');
 };
 
 /** Les 5 animaux de mon équipe de duel (null si elle n'est pas complète). */
@@ -120,11 +121,11 @@ export const useLive = create<LiveState>()((set, get) => {
     if (before && before.id === next.id) {
       if (before.status === 'pending' && next.status === 'active') {
         sfx.fanfare();
-        useGame.getState().toast('gold', `${next.b} a accepté ton défi : que le duel commence !`);
-        notify(`${next.b} a accepté ton défi !`);
+        useGame.getState().toast('gold', tr(`${next.b} a accepté ton défi : que le duel commence !`, `${next.b} accepted your challenge: let the duel begin!`));
+        notify(tr(`${next.b} a accepté ton défi !`, `${next.b} accepted your challenge!`));
       }
       if (before.status === 'pending' && (next.status === 'declined' || next.status === 'cancelled')) {
-        if (next.aId === me && next.status === 'declined') useGame.getState().toast('info', `${next.b} a refusé le duel.`);
+        if (next.aId === me && next.status === 'declined') useGame.getState().toast('info', tr(`${next.b} a refusé le duel.`, `${next.b} declined the duel.`));
         set({ current: null });
         return;
       }
@@ -156,7 +157,7 @@ export const useLive = create<LiveState>()((set, get) => {
           if (current && current.status === 'pending' && current.aId === me && Date.now() - current.createdAt > INVITE_TTL) {
             // personne n'a répondu : le défi tombe
             await declineLive(session, current.id).catch(() => undefined);
-            useGame.getState().toast('info', `${current.b} n’a pas répondu au défi.`);
+            useGame.getState().toast('info', tr(`${current.b} n’a pas répondu au défi.`, `${current.b} did not answer the challenge.`));
             set({ current: null });
             return;
           }
@@ -172,7 +173,7 @@ export const useLive = create<LiveState>()((set, get) => {
             notified.add(invite.id);
             // la carte d'invitation (LiveDuel.tsx) sert de notification dans le jeu
             sfx.fanfare();
-            notify(`${invite.a} te défie en duel en direct !`);
+            notify(tr(`${invite.a} te défie en duel en direct !`, `${invite.a} challenges you to a live duel!`));
           }
           set({ invites });
           // un duel en cours (après un rechargement de la page) ou mon défi en attente : on le reprend
@@ -190,12 +191,12 @@ export const useLive = create<LiveState>()((set, get) => {
     challenge: async (friend) => {
       const game = useGame.getState();
       if (get().current && get().current!.status !== 'done') {
-        game.toast('error', 'Tu as déjà un duel en direct en cours.');
+        game.toast('error', tr('Tu as déjà un duel en direct en cours.', 'You already have a live duel in progress.'));
         return false;
       }
       const team = myTeam();
       if (!team) {
-        game.toast('error', `Compose d’abord ton équipe de ${TEAM_SIZE} animaux dans l’onglet Duel.`);
+        game.toast('error', tr(`Compose d’abord ton équipe de ${TEAM_SIZE} animaux dans l’onglet Duel.`, `First build your team of ${TEAM_SIZE} animals in the Duel tab.`));
         useUi.getState().setTab('matchs');
         return false;
       }
@@ -221,7 +222,7 @@ export const useLive = create<LiveState>()((set, get) => {
       const game = useGame.getState();
       const team = myTeam();
       if (!team) {
-        game.toast('error', `Compose d’abord ton équipe de ${TEAM_SIZE} animaux dans l’onglet Duel, puis accepte le défi.`);
+        game.toast('error', tr(`Compose d’abord ton équipe de ${TEAM_SIZE} animaux dans l’onglet Duel, puis accepte le défi.`, `First build your team of ${TEAM_SIZE} animals in the Duel tab, then accept the challenge.`));
         useUi.getState().setTab('matchs');
         return false;
       }
@@ -236,7 +237,7 @@ export const useLive = create<LiveState>()((set, get) => {
         kick();
         return true;
       } catch (error) {
-        game.toast('error', /indisponible/.test(message(error)) ? 'Ce défi n’est plus valable.' : message(error));
+        game.toast('error', /indisponible/.test(message(error)) ? tr('Ce défi n’est plus valable.', 'This challenge is no longer valid.') : message(error));
         set((s) => ({ invites: s.invites.filter((i) => i.id !== invite.id) }));
         return false;
       } finally {
