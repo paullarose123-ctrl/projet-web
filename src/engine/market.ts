@@ -4,6 +4,7 @@ import { releasedAthletes } from './series';
 import { SPORTS } from '../data/sports';
 import { REVERSE_CHANCE, baseValueOf, canBePrime, canBeReverse, displayName, dropWeight, isHabitat, rarityOf, roundPrice } from './cards';
 import { hashUnit, makeUid, pick, randInt, weightedPick, type Rng } from './random';
+import { tr } from '../i18n';
 
 // Marché d'échange simulé : des collectionneurs IA mettent des cartes en vente, enchérissent
 // et achètent les cartes du joueur. Tout est calculé à partir de l'heure, donc le marché
@@ -208,7 +209,7 @@ export function createMarket(t: number, rng: Rng): MarketState {
 // ───────────── Actualités du marché ─────────────
 
 function pct(factor: number): string {
-  return `${factor > 1 ? '+' : '−'}${Math.round(Math.abs(factor - 1) * 100)} %`;
+  return `${factor > 1 ? '+' : '−'}${Math.round(Math.abs(factor - 1) * 100)}${tr(' %', '%')}`;
 }
 
 export function createNews(rng: Rng, t: number): MarketNews {
@@ -218,19 +219,25 @@ export function createNews(rng: Rng, t: number): MarketNews {
     const sports = Object.values(SPORTS);
     const sport = pick(rng, sports);
     const factor = 1.1 + rng() * 0.12;
-    return { id: makeUid('n'), at: t, sport: sport.id, factor, duration, text: `Semaine ${sport.of} : ${sport.group} ${pct(factor)}` };
+    return { id: makeUid('n'), at: t, sport: sport.id, factor, duration, text: tr(`Semaine ${sport.of} : ${sport.group} ${pct(factor)}`, `${sport.name} week: ${sport.group} ${pct(factor)}`) };
   }
   if (roll < 0.26) {
     const factor = 1.12 + rng() * 0.1;
-    return { id: makeUid('n'), at: t, icons: true, factor, duration, text: `Les collectionneurs s’arrachent les espèces disparues : ${pct(factor)}` };
+    return { id: makeUid('n'), at: t, icons: true, factor, duration, text: tr(`Les collectionneurs s’arrachent les espèces disparues : ${pct(factor)}`, `Collectors are fighting over extinct species: ${pct(factor)}`) };
   }
   const athlete = weightedPick(rng, releasedAthletes(t), (a) => 0.2 + a.fame / 100);
   const up = rng() < 0.62;
   const factor = up ? 1.15 + rng() * 0.25 : 0.75 + rng() * 0.15;
   const name = displayName(athlete);
   const text = up
-    ? pick(rng, [`Ruée sur les cartes ${name} : ${pct(factor)}`, `La cote « ${name} » s’envole : ${pct(factor)}`, `Tout le monde veut la carte ${name} : ${pct(factor)}`])
-    : pick(rng, [`Les cartes ${name} se vendent moins cher : ${pct(factor)}`, `Trop de cartes ${name} sur le marché : ${pct(factor)}`]);
+    ? pick(
+        rng,
+        tr(
+          [`Ruée sur les cartes ${name} : ${pct(factor)}`, `La cote « ${name} » s’envole : ${pct(factor)}`, `Tout le monde veut la carte ${name} : ${pct(factor)}`],
+          [`Rush on ${name} cards: ${pct(factor)}`, `The “${name}” value is soaring: ${pct(factor)}`, `Everyone wants the ${name} card: ${pct(factor)}`],
+        ),
+      )
+    : pick(rng, tr([`Les cartes ${name} se vendent moins cher : ${pct(factor)}`, `Trop de cartes ${name} sur le marché : ${pct(factor)}`], [`${name} cards are selling for less: ${pct(factor)}`, `Too many ${name} cards on the market: ${pct(factor)}`]));
   return { id: makeUid('n'), at: t, athleteId: athlete.id, factor, duration, text };
 }
 
