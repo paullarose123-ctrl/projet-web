@@ -239,7 +239,7 @@ export function ShopScreen() {
           ))}
         </div>
         <div className="pack-grid pack-grid--single">
-          <PackTile pack={sportPack(sport, SPORTS[sport].name)} />
+          <PackTile pack={sportPack(sport)} />
         </div>
       </section>
     </div>

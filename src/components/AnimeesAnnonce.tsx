@@ -4,6 +4,7 @@ import { ANIMEES } from '../data/animees';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { useUi } from '../store/ui';
 import { sfx } from '../audio/sfx';
+import { tr } from '../i18n';
 
 // Annonce de l'accueil : les cinq cartes Animées arrivent dans la Série 1. Elle reste jusqu'à fin janvier, et le
 // joueur peut la fermer (retenu sur son appareil).
@@ -29,7 +30,7 @@ function hidden(): boolean {
 
 function names(): string {
   const list = FAN.map((id) => ATHLETES_BY_ID[id]?.last.toLowerCase() ?? id);
-  return `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}`;
+  return `${list.slice(0, -1).join(', ')} ${tr('et', 'and')} ${list[list.length - 1]}`;
 }
 
 export function AnimeesAnnonce({ look = 'eventail' }: { look?: AnnonceLook }) {
@@ -48,11 +49,19 @@ export function AnimeesAnnonce({ look = 'eventail' }: { look?: AnnonceLook }) {
 
   const text = (
     <div className="annonce-anim__text">
-      <p className="eyebrow">Nouveau · Série 1</p>
-      <h2 id={`annonce-anim-${look}`}>5 nouvelles cartes disponibles dans la Série 1</h2>
+      <p className="eyebrow">{tr('Nouveau · Série 1', 'New · Series 1')}</p>
+      <h2 id={`annonce-anim-${look}`}>{tr('5 nouvelles cartes disponibles dans la Série 1', '5 new cards available in Series 1')}</h2>
       <p className="annonce-anim__sub">
-        Les cartes <b>Animées</b> prennent vie en vidéo : {names()}. Elles sortent de <b>tous les packs payants</b> de la
-        boutique, encore plus rares qu’une Prime.
+        {tr(
+          <>
+            Les cartes <b>Animées</b> prennent vie en vidéo : {names()}. Elles sortent de <b>tous les packs payants</b> de la
+            boutique, encore plus rares qu’une Prime.
+          </>,
+          <>
+            <b>Animated</b> cards come to life on video: {names()}. They come out of <b>every paid pack</b> in the shop,
+            even rarer than a Prime.
+          </>,
+        )}
       </p>
       <div className="annonce-anim__cta">
         <button
@@ -63,10 +72,10 @@ export function AnimeesAnnonce({ look = 'eventail' }: { look?: AnnonceLook }) {
             setTab('boutique');
           }}
         >
-          Voir la boutique
+          {tr('Voir la boutique', 'Go to the shop')}
         </button>
         <button type="button" className="btn btn--ghost" onClick={() => setTab('collection')}>
-          Les voir dans l’album
+          {tr('Les voir dans l’album', 'See them in the album')}
         </button>
       </div>
     </div>
@@ -74,7 +83,7 @@ export function AnimeesAnnonce({ look = 'eventail' }: { look?: AnnonceLook }) {
 
   return (
     <section className={`annonce-anim annonce-anim--${look} cv`} aria-labelledby={`annonce-anim-${look}`}>
-      <button type="button" className="annonce-anim__close" aria-label="Fermer l’annonce" onClick={close}>
+      <button type="button" className="annonce-anim__close" aria-label={tr('Fermer l’annonce', 'Close the announcement')} onClick={close}>
         ×
       </button>
       {look === 'vitrine' ? (
@@ -121,7 +130,7 @@ function Vedette() {
       <div className="annonce-anim__star" key={FAN[index]}>
         <Card card={{ athleteId: FAN[index], variant: 'anime' }} size="md" style={W} />
       </div>
-      <div className="annonce-anim__dots" role="tablist" aria-label="Cartes Animées">
+      <div className="annonce-anim__dots" role="tablist" aria-label={tr('Cartes Animées', 'Animated cards')}>
         {FAN.map((id, i) => (
           <button
             key={id}

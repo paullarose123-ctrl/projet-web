@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PawShape } from './Logo';
+import { num, tr } from '../i18n';
 
 // La monnaie du jeu : les « crédits » (le composant garde son nom d'AthletiCards).
 // Une pièce couleur miel frappée de la patte du logo.
@@ -41,8 +42,8 @@ export function Balles({ value, className = '' }: { value: number; className?: s
   return (
     <span className={`balles ${className}${move ? ` is-${move.dir}` : ''}`} key={move?.key}>
       <BallIcon />
-      <span className="balles__value">{infinite ? '∞' : value.toLocaleString('fr-FR')}</span>
-      <span className="visually-hidden">{infinite ? ' crédits illimités' : ' crédits'}</span>
+      <span className="balles__value">{infinite ? '∞' : num(value)}</span>
+      <span className="visually-hidden">{infinite ? tr(' crédits illimités', ' unlimited credits') : tr(' crédits', ' credits')}</span>
     </span>
   );
 }

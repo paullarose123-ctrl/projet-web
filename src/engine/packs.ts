@@ -217,11 +217,15 @@ export function freePackById(id: string): PackDef | undefined {
 }
 
 /** Pack d'une seule famille : 3 cartes, jamais deux fois la même espèce (certaines familles sont petites). */
-export function sportPack(sport: SportId, sportName: string): PackDef {
+export function sportPack(sport: SportId): PackDef {
   return {
     id: `sport-${sport}`,
-    name: tr(`Pack ${sportName}`, `${sportName} Pack`),
-    tagline: tr(`3 cartes, uniquement ${SPORTS[sport].group}`, `3 cards, ${SPORTS[sport].group} only`),
+    get name() {
+      return tr(`Pack ${SPORTS[sport].name}`, `${SPORTS[sport].name} Pack`);
+    },
+    get tagline() {
+      return tr(`3 cartes, uniquement ${SPORTS[sport].group}`, `3 cards, ${SPORTS[sport].group} only`);
+    },
     price: 4_000,
     size: 3,
     odds: { commune: 50, 'peu-commune': 30, rare: 14, epique: 4.8, legendaire: 1.2 },

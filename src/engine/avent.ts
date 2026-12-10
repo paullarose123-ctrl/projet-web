@@ -1,7 +1,7 @@
 import { FREE_ODDS, FREE_PACK_HIVER, SHOP_PACKS, sportPack, type PackDef } from './packs';
-import { SPORTS } from '../data/sports';
 import type { BaseRarityId, SportId } from './types';
 import { earlyAccess } from './series';
+import { tr } from '../i18n';
 
 // Calendrier de l'Avent, sur l'accueil du 1er au 24 décembre (heure du joueur) : une case par jour, chacune avec son
 // cadeau. Seule la case du jour s'ouvre : une case oubliée reste fermée. Les cadeaux montent jusqu'au réveillon :
@@ -42,7 +42,7 @@ export const EMPTY_AVENT: AventState = { year: 0, opened: [] };
 export const AVENT_ENERGY_CREDITS = 3_000;
 
 const shop = (id: string): AventReward => ({ kind: 'pack', pack: SHOP_PACKS.find((pack) => pack.id === id)! });
-const family = (sport: SportId): AventReward => ({ kind: 'pack', pack: sportPack(sport, SPORTS[sport].name) });
+const family = (sport: SportId): AventReward => ({ kind: 'pack', pack: sportPack(sport) });
 
 /** Une carte de l'Hiver garantie : un « pack » d'une seule carte, de la rareté promise (ou une Prime). */
 function hiverCard(id: string, min: BaseRarityId, prime = false): AventReward {
@@ -50,8 +50,12 @@ function hiverCard(id: string, min: BaseRarityId, prime = false): AventReward {
     kind: 'pack',
     pack: {
       id: `avent-${id}`,
-      name: 'Cadeau de l’Avent',
-      tagline: 'Une carte de l’Hiver garantie',
+      get name() {
+        return tr('Cadeau de l’Avent', 'Advent gift');
+      },
+      get tagline() {
+        return tr('Une carte de l’Hiver garantie', 'A guaranteed Winter card');
+      },
       price: 0,
       size: 1,
       odds: FREE_ODDS,
@@ -63,31 +67,55 @@ function hiverCard(id: string, min: BaseRarityId, prime = false): AventReward {
   };
 }
 
+/** Une case : le cadeau en toutes lettres (et sa note, son titre court), en français et en anglais. */
+function gift(day: number, title: [string, string], reward: AventReward, more: { note?: [string, string]; short?: [string, string] } = {}): AventDay {
+  return {
+    day,
+    reward,
+    get title() {
+      return tr(...title);
+    },
+    get note() {
+      return more.note && tr(...more.note);
+    },
+    get short() {
+      return more.short && tr(...more.short);
+    },
+  };
+}
+
 export const AVENT: AventDay[] = [
-  { day: 1, title: 'Un booster de l’Hiver', short: 'Booster de l’Hiver', note: 'La Série 3 · Hiver sort aujourd’hui', reward: { kind: 'pack', pack: FREE_PACK_HIVER } },
-  { day: 2, title: '2 500 crédits', reward: { kind: 'credits', amount: 2_500 } },
-  { day: 3, title: 'Un Pack Pro', reward: shop('pro') },
-  { day: 4, title: '2 boosters gratuits', reward: { kind: 'boosters', count: 2 } },
-  { day: 5, title: 'L’énergie miracle au maximum', reward: { kind: 'energie' } },
-  { day: 6, title: 'Un Pack Élite', note: 'C’est la Saint-Nicolas', reward: shop('elite') },
-  { day: 7, title: '5 000 crédits', reward: { kind: 'credits', amount: 5_000 } },
-  { day: 8, title: 'Une Épique de l’Hiver', reward: hiverCard('epique', 'epique') },
-  { day: 9, title: 'Un Pack Ongulés', note: 'La famille des rennes', reward: family('ongules') },
-  { day: 10, title: '3 boosters gratuits', reward: { kind: 'boosters', count: 3 } },
-  { day: 11, title: 'Un Pack Ours', note: 'La famille de l’ours polaire', reward: family('ours') },
-  { day: 12, title: '8 000 crédits', reward: { kind: 'credits', amount: 8_000 } },
-  { day: 13, title: 'Une Légendaire de l’Hiver', note: 'La Sainte-Lucie, fête de la lumière', reward: hiverCard('legendaire', 'legendaire') },
-  { day: 14, title: 'Un Pack Oiseaux', note: 'La famille du rouge-gorge', reward: family('oiseaux') },
-  { day: 15, title: '12 000 crédits', reward: { kind: 'credits', amount: 12_000 } },
-  { day: 16, title: '5 boosters gratuits', reward: { kind: 'boosters', count: 5 } },
-  { day: 17, title: 'Un Pack Légende', reward: shop('legende') },
-  { day: 18, title: '20 000 crédits', reward: { kind: 'credits', amount: 20_000 } },
-  { day: 19, title: 'Un Pack Mammifères marins', note: 'Phoques, morses et bélugas', reward: family('marins') },
-  { day: 20, title: 'Une Prime de l’Hiver', note: 'Un animal célèbre', reward: hiverCard('prime', 'rare', true) },
-  { day: 21, title: '30 000 crédits', note: 'Le solstice d’hiver, la plus longue nuit', reward: { kind: 'credits', amount: 30_000 } },
-  { day: 22, title: 'Un Pack Prime', reward: shop('prime') },
-  { day: 23, title: '50 000 crédits', reward: { kind: 'credits', amount: 50_000 } },
-  { day: 24, title: 'Un Pack Icônes', note: 'Le grand cadeau du réveillon', reward: shop('icones') },
+  gift(1, ['Un booster de l’Hiver', 'A Winter booster'], { kind: 'pack', pack: FREE_PACK_HIVER }, {
+    short: ['Booster de l’Hiver', 'Winter booster'],
+    note: ['La Série 3 · Hiver sort aujourd’hui', 'Series 3 · Winter comes out today'],
+  }),
+  gift(2, ['2 500 crédits', '2,500 credits'], { kind: 'credits', amount: 2_500 }),
+  gift(3, ['Un Pack Pro', 'A Pro Pack'], shop('pro')),
+  gift(4, ['2 boosters gratuits', '2 free boosters'], { kind: 'boosters', count: 2 }),
+  gift(5, ['L’énergie miracle au maximum', 'Miracle energy at maximum'], { kind: 'energie' }),
+  gift(6, ['Un Pack Élite', 'An Elite Pack'], shop('elite'), { note: ['C’est la Saint-Nicolas', 'It is Saint Nicholas Day'] }),
+  gift(7, ['5 000 crédits', '5,000 credits'], { kind: 'credits', amount: 5_000 }),
+  gift(8, ['Une Épique de l’Hiver', 'A Winter Epic'], hiverCard('epique', 'epique')),
+  gift(9, ['Un Pack Ongulés', 'An Ungulates Pack'], family('ongules'), { note: ['La famille des rennes', 'The reindeer family'] }),
+  gift(10, ['3 boosters gratuits', '3 free boosters'], { kind: 'boosters', count: 3 }),
+  gift(11, ['Un Pack Ours', 'A Bears Pack'], family('ours'), { note: ['La famille de l’ours polaire', 'The polar bear family'] }),
+  gift(12, ['8 000 crédits', '8,000 credits'], { kind: 'credits', amount: 8_000 }),
+  gift(13, ['Une Légendaire de l’Hiver', 'A Winter Legendary'], hiverCard('legendaire', 'legendaire'), {
+    note: ['La Sainte-Lucie, fête de la lumière', 'Saint Lucy’s Day, the festival of light'],
+  }),
+  gift(14, ['Un Pack Oiseaux', 'A Birds Pack'], family('oiseaux'), { note: ['La famille du rouge-gorge', 'The robin family'] }),
+  gift(15, ['12 000 crédits', '12,000 credits'], { kind: 'credits', amount: 12_000 }),
+  gift(16, ['5 boosters gratuits', '5 free boosters'], { kind: 'boosters', count: 5 }),
+  gift(17, ['Un Pack Légende', 'A Legend Pack'], shop('legende')),
+  gift(18, ['20 000 crédits', '20,000 credits'], { kind: 'credits', amount: 20_000 }),
+  gift(19, ['Un Pack Mammifères marins', 'A Marine Mammals Pack'], family('marins'), { note: ['Phoques, morses et bélugas', 'Seals, walruses and belugas'] }),
+  gift(20, ['Une Prime de l’Hiver', 'A Winter Prime'], hiverCard('prime', 'rare', true), { note: ['Un animal célèbre', 'A famous animal'] }),
+  gift(21, ['30 000 crédits', '30,000 credits'], { kind: 'credits', amount: 30_000 }, {
+    note: ['Le solstice d’hiver, la plus longue nuit', 'The winter solstice, the longest night'],
+  }),
+  gift(22, ['Un Pack Prime', 'A Prime Pack'], shop('prime')),
+  gift(23, ['50 000 crédits', '50,000 credits'], { kind: 'credits', amount: 50_000 }),
+  gift(24, ['Un Pack Icônes', 'An Icons Pack'], shop('icones'), { note: ['Le grand cadeau du réveillon', 'The big Christmas Eve gift'] }),
 ];
 
 /** Place des cases dans le calendrier, mélangées comme sur un vrai calendrier de l'Avent. */

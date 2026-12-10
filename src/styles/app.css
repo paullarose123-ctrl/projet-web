@@ -393,13 +393,24 @@
   fill: currentColor;
 }
 
-/* le choix de la langue : la pastille montre la langue en cours (FR ou EN) */
+/* le choix de la langue : une pastille ronde au drapeau de l'autre langue (Royaume-Uni, ou France en anglais) */
 .lang-btn {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  overflow: hidden;
+  padding: 0;
+}
+
+.icon-btn.lang-btn .lang-btn__flag {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* les réglages des icônes au trait (.icon-btn svg) ne s'appliquent pas au drapeau */
+  fill: initial;
+  stroke: none;
+  stroke-width: initial;
+}
+
+.icon-btn.lang-btn .lang-btn__flag rect:last-child {
+  display: none;
 }
 
 /* musique coupée : icône barrée et atténuée */

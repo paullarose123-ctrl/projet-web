@@ -10,6 +10,7 @@ import { PackArt } from './PackArt';
 import { SportIcon } from './SportIcon';
 import { CardBackHiver } from './CardBackHiver';
 import { sfx } from '../audio/sfx';
+import { num, tr } from '../i18n';
 
 // Calendrier de l'Avent, sur l'accueil du 1er au 24 décembre (voir engine/avent.ts). Version simple (décembre 2026) :
 // un cadre comme les autres et 24 cases dans l'ordre ; la cérémonie du cadeau (Reveal) ne change pas.
@@ -26,10 +27,10 @@ type BoxState = 'open' | 'today' | 'missed' | 'later';
 function shortTitle(entry: AventDay): string {
   if (entry.short) return entry.short;
   const reward = entry.reward;
-  if (reward.kind === 'credits') return `${reward.amount.toLocaleString('fr-FR')} crédits`;
+  if (reward.kind === 'credits') return tr(`${num(reward.amount)} crédits`, `${num(reward.amount)} credits`);
   if (reward.kind === 'boosters') return `${reward.count} boosters`;
-  if (reward.kind === 'energie') return 'Énergie miracle';
-  if (reward.pack.id.startsWith('avent-')) return entry.title.replace(/^Une /, '');
+  if (reward.kind === 'energie') return tr('Énergie miracle', 'Miracle energy');
+  if (reward.pack.id.startsWith('avent-')) return entry.title.replace(/^(Une|A) /, '');
   return reward.pack.name;
 }
 
@@ -63,7 +64,7 @@ function BigGift({ entry }: { entry: AventDay }) {
         <BallIcon />
         <BallIcon />
         <BallIcon />
-        <b>+{reward.amount.toLocaleString('fr-FR')}</b>
+        <b>+{num(reward.amount)}</b>
       </span>
     );
   }
@@ -108,11 +109,11 @@ function Reveal({ day, onClaim }: { day: number; onClaim: () => void }) {
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
-  const action = reward.kind === 'pack' ? (reward.pack.size > 1 ? 'Ouvrir le pack' : 'Découvrir la carte') : 'Récupérer';
+  const action = reward.kind === 'pack' ? (reward.pack.size > 1 ? tr('Ouvrir le pack', 'Open the pack') : tr('Découvrir la carte', 'Reveal the card')) : tr('Récupérer', 'Claim');
   return createPortal(
-    <div className="avent-reveal" role="dialog" aria-modal="true" aria-label={`Calendrier de l’Avent, ${day} décembre`}>
+    <div className="avent-reveal" role="dialog" aria-modal="true" aria-label={tr(`Calendrier de l’Avent, ${day} décembre`, `Advent calendar, December ${day}`)}>
       <p className="avent-reveal__date">
-        Calendrier de l’Avent · {day === 1 ? '1er' : day} décembre
+        {tr(`Calendrier de l’Avent · ${day === 1 ? '1er' : day} décembre`, `Advent calendar · December ${day}`)}
       </p>
       <div className="avent-reveal__stage">
         <div className="avent-flip">
@@ -168,7 +169,7 @@ export function AdventCalendar() {
     openAvent(reveal);
     setReveal(null);
   };
-  const date = `${today === 1 ? '1er' : today} décembre`;
+  const date = tr(`${today === 1 ? '1er' : today} décembre`, `December ${today}`);
 
   return (
     <section className="panel avent-simple" aria-labelledby="avent-title">
@@ -178,18 +179,21 @@ export function AdventCalendar() {
             <svg viewBox="-12 -12 24 24" aria-hidden="true">
               <path d="M0-11L3.2-3.6L11-3.4L4.8 1.6L7 9.4L0 4.8L-7 9.4L-4.8 1.6L-11-3.4L-3.2-3.6Z" />
             </svg>
-            Calendrier de l’Avent
+            {tr('Calendrier de l’Avent', 'Advent calendar')}
           </h2>
           <p className="muted small">
             {doneToday
-              ? `${date} : ${shortTitle(entry)}. ${today < AVENT_DAYS ? 'Une autre case demain.' : 'Joyeux Noël !'}`
-              : `Une case par jour jusqu’au 24 décembre, chacune avec son cadeau.`}{' '}
-            {opened.length}/{AVENT_DAYS} ouvertes.
+              ? tr(
+                  `${date} : ${shortTitle(entry)}. ${today < AVENT_DAYS ? 'Une autre case demain.' : 'Joyeux Noël !'}`,
+                  `${date}: ${shortTitle(entry)}. ${today < AVENT_DAYS ? 'Another box tomorrow.' : 'Merry Christmas!'}`,
+                )
+              : tr('Une case par jour jusqu’au 24 décembre, chacune avec son cadeau.', 'One box a day until December 24, each with its gift.')}{' '}
+            {opened.length}/{AVENT_DAYS} {tr('ouvertes.', 'opened.')}
           </p>
         </div>
         {!doneToday && (
           <button type="button" className="btn btn--primary btn--sm" disabled={!!reveal} onClick={() => open(today)}>
-            Ouvrir la case du {date}
+            {tr(`Ouvrir la case du ${date}`, `Open the ${date} box`)}
           </button>
         )}
       </div>
@@ -198,12 +202,12 @@ export function AdventCalendar() {
           const state = stateOf(day.day);
           const label =
             state === 'open'
-              ? `${day.day} décembre : ${shortTitle(day)}`
+              ? tr(`${day.day} décembre : ${shortTitle(day)}`, `December ${day.day}: ${shortTitle(day)}`)
               : state === 'today'
-                ? `Ouvrir la case du ${day.day} décembre`
+                ? tr(`Ouvrir la case du ${day.day} décembre`, `Open the December ${day.day} box`)
                 : state === 'missed'
-                  ? `${day.day} décembre, passé`
-                  : `${day.day} décembre, à ouvrir ce jour-là`;
+                  ? tr(`${day.day} décembre, passé`, `December ${day.day}, missed`)
+                  : tr(`${day.day} décembre, à ouvrir ce jour-là`, `December ${day.day}, to open on that day`);
           return (
             <li key={day.day}>
               <button
@@ -227,7 +231,7 @@ export function AdventCalendar() {
                       </svg>
                     )}
                     <b>{day.day}</b>
-                    {state === 'today' && <small className="avent-case__today">Aujourd’hui</small>}
+                    {state === 'today' && <small className="avent-case__today">{tr('Aujourd’hui', 'Today')}</small>}
                   </>
                 )}
               </button>
