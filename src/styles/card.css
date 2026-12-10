@@ -1936,8 +1936,6 @@
    lumière floue d'un arrière-plan photographié), repères de mise au point verts dans les coins, graduations de bague
    d'objectif au milieu des bords, et une forêt d'automne sur l'horizon de la photo ─── */
 .card.serie-4 {
-  --hill-far: #3f6f5a;
-  --hill-near: #12352b;
   --focus: #5fe08a;
 }
 
@@ -1966,29 +1964,23 @@
   stroke-width: 0.3;
 }
 
-/* les couleurs de chaque rareté, avec le même code que les autres séries (vert, bleu, orange, violet, puis le coucher
-   de soleil), en lumières de photo de nature : sous-bois, lac, feuillage d'automne, crépuscule et heure dorée */
-.card.serie-4.r-commune:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  --foil: linear-gradient(172deg, #8fc6a0 0%, #bfe0c6 42%, #e3f2e4 72%, #a8d4b4 100%);
-}
-
-.card.serie-4.r-peu-commune:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  --foil: linear-gradient(172deg, #78b2dc 0%, #a6cdec 40%, #d8eafa 72%, #8fbfe4 100%);
-}
-
-.card.serie-4.r-rare:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  --foil: linear-gradient(172deg, #e58a45 0%, #f2a861 36%, #ffcf92 70%, #ef9e5e 100%);
-}
-
-.card.serie-4.r-epique:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  --foil: linear-gradient(172deg, #6f58c4 0%, #957fe0 42%, #bba9f2 78%, #9585dc 100%);
-  --plate-ink: #22184d;
-}
-
-.card.serie-4.r-legendaire:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+/* pas de niveaux de rareté dans cette série : toutes les cartes portent le même habillage, la forêt d'automne du
+   booster au petit matin. Bordure vert sapin où flotte le bokeh, cadre presque noir, liserés du vert de la mise au
+   point, collines vert foncé sous le nom */
+.card.serie-4:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
   --foil:
-    radial-gradient(42% 20% at 50% 96%, rgba(255, 242, 196, 0.95), transparent 70%),
-    linear-gradient(172deg, #6a5bb4 0%, #c98fb8 32%, #f3a98f 62%, #ffcf8e 85%, #ffe3a6 100%);
+    radial-gradient(60% 24% at 78% 4%, rgba(255, 226, 180, 0.35), transparent 70%),
+    radial-gradient(50% 20% at 20% 100%, rgba(232, 183, 138, 0.28), transparent 70%),
+    linear-gradient(172deg, #1b4a3c 0%, #2a6450 38%, #3b775b 68%, #1f4f3e 100%);
+  --panel: #061a14;
+  --trim: #9fe7b4;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ecfbef 55%, #c4efd0 100%);
+  --metal-edge: #03100b;
+  --plate-ink: #061a14;
+  --tier-bg: linear-gradient(90deg, #8ff0a4, #e8b78a);
+  --tier-ink: #061a14;
+  --hill-far: #2c5a46;
+  --hill-near: #0f3328;
 }
 
 /* le bokeh, sur toutes les cartes de la série : des disques de lumière floue, plus ou moins grands, qui ne gênent pas
