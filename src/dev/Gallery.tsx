@@ -202,8 +202,13 @@ export function Serie4Preview() {
           </div>
         ))}
       </div>
-      {picks.map((a) => (
-        <Card key={a.id} card={{ athleteId: a.id, variant: 'base' }} size="lg" serie={4} />
+      {/* trois pistes pour l'habillage : le viseur, la pellicule et le paysage peint */}
+      {['', 'v-pellicule', 'v-paysage'].map((v) => (
+        <div key={v} className="serie4-piste" id={`piste-${v || 'viseur'}`} style={{ display: 'flex', gap: 18 }}>
+          {picks.slice(0, 3).map((a) => (
+            <Card key={a.id} card={{ athleteId: a.id, variant: 'base' }} size="lg" serie={4} className={v} />
+          ))}
+        </div>
       ))}
     </div>
   );

@@ -252,7 +252,16 @@ const VISEUR = (() => {
   spots.forEach(([x, y], i) => {
     leaves[i % 2] += leaf(x + (rnd() - 0.5) * 1.2, y + (rnd() - 0.5) * 1.2, 1.5 + rnd() * 0.8, rnd() * Math.PI);
   });
-  return { corners, ticks, leaves };
+  // pellicule : perforations le long des deux bords, comme un film 35 mm
+  let holes = '';
+  for (let y = 4.5; y < 136; y += 3.6) holes += `M1.3 ${y}h1.9v1.5h-1.9ZM96.8 ${y}h1.9v1.5h-1.9Z`;
+  // paysage : une lisière de sapins tout le long du bas de la bordure, et quelques-uns qui montent sur les côtés
+  let pines = 'M0 140V134C20 133 40 135 60 134C78 133 90 135 100 134V140Z';
+  for (let x = -1, i = 0; x < 101; x += 2.6 + (i % 3) * 0.7, i++) {
+    const h = [5.5, 8, 4.5, 7, 6][i % 5];
+    pines += `M${pt(x - h * 0.32, 135.5)}L${pt(x, 135.5 - h)}L${pt(x + h * 0.32, 135.5)}Z`;
+  }
+  return { corners, ticks, leaves, holes, pines };
 })();
 
 function Viseur() {
@@ -260,6 +269,12 @@ function Viseur() {
     <svg className="card__viseur" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
       <path className="card__viseur-leaf" d={VISEUR.leaves[0]} />
       <path className="card__viseur-leaf card__viseur-leaf--ambre" d={VISEUR.leaves[1]} />
+      <path className="card__viseur-pines" d={VISEUR.pines} />
+      <path className="card__viseur-holes" d={VISEUR.holes} />
+      <text className="card__viseur-film" x="9" y="2.9">▸ 24</text>
+      <text className="card__viseur-film" x="72" y="2.9">ANIMALCARDS 400</text>
+      <text className="card__viseur-film" x="9" y="139.1">24A</text>
+      <text className="card__viseur-film" x="80" y="139.1">▸ 25</text>
       <path className="card__viseur-ticks" d={VISEUR.ticks} />
       <path className="card__viseur-corners" d={VISEUR.corners} />
     </svg>
