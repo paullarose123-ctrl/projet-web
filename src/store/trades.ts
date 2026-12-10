@@ -7,6 +7,7 @@ import { rarityOf } from '../engine/cards';
 import type { CardFace, OwnedCard } from '../engine/types';
 import { freshSession, useAccount } from './account';
 import { useGame } from './game';
+import { tr } from '../i18n';
 
 // Échanges de cartes entre amis, de même rareté. La carte proposée quitte la réserve tant que l'échange attend ;
 // elle revient si l'ami refuse ou si on annule. À l'acceptation, chacun reçoit la carte de l'autre.
@@ -29,8 +30,8 @@ export function copyToGive(collection: OwnedCard[], athleteId: string, reserved:
     .sort((a, b) => rank[a.variant] - rank[b.variant])[0];
 }
 
-const name = (id: string) => ATHLETES_BY_ID[id]?.last ?? 'une carte';
-const message = (error: unknown) => (error instanceof AccountError ? error.message : 'Les échanges ne répondent pas. Réessaie dans un moment.');
+const name = (id: string) => ATHLETES_BY_ID[id]?.last ?? tr('une carte', 'a card');
+const message = (error: unknown) => (error instanceof AccountError ? error.message : tr('Les échanges ne répondent pas. Réessaie dans un moment.', 'Trades are not responding. Try again in a moment.'));
 
 interface TradesState {
   trades: Trade[];
@@ -98,24 +99,24 @@ export const useTrades = create<TradesState>()((set, get) => ({
     if (!session) return false;
     const offered = game.collection.find((c) => c.uid === uid);
     if (!offered || !sameRarity(offered.athleteId, wantId)) {
-      game.toast('error', 'On ne peut échanger que deux cartes de même rareté.');
+      game.toast('error', tr('On ne peut échanger que deux cartes de même rareté.', 'You can only trade two cards of the same rarity.'));
       return false;
     }
     if (get().trades.filter((t) => t.fromId === session.userId && t.status === 'pending').length >= MAX_PENDING_TRADES) {
-      game.toast('error', `Tu as déjà ${MAX_PENDING_TRADES} propositions d’échange en attente.`);
+      game.toast('error', tr(`Tu as déjà ${MAX_PENDING_TRADES} propositions d’échange en attente.`, `You already have ${MAX_PENDING_TRADES} pending trade offers.`));
       return false;
     }
     // la carte proposée quitte la réserve le temps de l'échange
     const card = game.escrowCard(uid);
     if (!card) {
-      game.toast('error', 'Cette carte ne peut pas être échangée (elle est verrouillée ou dans ta réserve).');
+      game.toast('error', tr('Cette carte ne peut pas être échangée (elle est verrouillée ou dans ta réserve).', 'This card cannot be traded (it is locked or in your reserve).'));
       return false;
     }
     try {
       const trade = await proposeTrade(session, toId, card as CardFace, wantId);
       set((s) => ({ trades: [trade, ...s.trades] }));
       void useAccount.getState().saveNow();
-      game.toast('info', `Proposition envoyée à ${trade.to} : ${name(card.athleteId)} contre ${name(wantId)}.`);
+      game.toast('info', tr(`Proposition envoyée à ${trade.to} : ${name(card.athleteId)} contre ${name(wantId)}.`, `Offer sent to ${trade.to}: ${name(card.athleteId)} for ${name(wantId)}.`));
       return true;
     } catch (error) {
       useGame.getState().restoreCard(card);
@@ -130,7 +131,7 @@ export const useTrades = create<TradesState>()((set, get) => ({
     if (!session) return false;
     const mine = copyToGive(game.collection, trade.wantId, busyUids(game.reserve));
     if (!mine) {
-      game.toast('error', `Tu n’as pas de ${name(trade.wantId)} à donner (ou il est verrouillé, ou dans ta réserve).`);
+      game.toast('error', tr(`Tu n’as pas de ${name(trade.wantId)} à donner (ou il est verrouillé, ou dans ta réserve).`, `You have no ${name(trade.wantId)} to give (or it is locked, or in your reserve).`));
       return false;
     }
     const given = game.escrowCard(mine.uid);

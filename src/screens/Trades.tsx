@@ -12,6 +12,7 @@ import type { Trade } from '../account/trades';
 import { Card } from '../components/Card';
 import { busyUids } from '../engine/reserve';
 import { useNow, timeAgo } from '../hooks/useNow';
+import { locale, tr } from '../i18n';
 
 // Échanges entre amis : proposer une de ses cartes contre une espèce de même rareté, et répondre aux propositions.
 
@@ -20,7 +21,7 @@ function normalize(text: string): string {
 }
 
 const label = (face: CardFace) =>
-  `${ATHLETES_BY_ID[face.athleteId]?.last ?? '?'}${face.variant === 'prime' ? ' (Prime)' : face.variant === 'reverse' ? ' (Reverse)' : face.variant === 'anime' ? ' (Animée)' : ''}`;
+  `${ATHLETES_BY_ID[face.athleteId]?.last ?? '?'}${face.variant === 'prime' ? ' (Prime)' : face.variant === 'reverse' ? ' (Reverse)' : face.variant === 'anime' ? tr(' (Animée)', ' (Animated)') : ''}`;
 
 /** Fenêtre d'échange avec un ami : 1. la carte que je propose, 2. l'espèce que je veux en retour (même rareté). */
 export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose: () => void }) {
@@ -55,7 +56,7 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
     const showcase = new Set(friend.favorites.map((f) => f?.athleteId));
     const q = normalize(query.trim());
     return releasedAthletes().filter((a) => a.id !== offer.athleteId && sameRarity(a.id, offer.athleteId) && (!q || normalize(displayName(a)).includes(q))).sort(
-      (a, b) => Number(showcase.has(b.id)) - Number(showcase.has(a.id)) || Number(!!discovered[a.id]) - Number(!!discovered[b.id]) || a.last.localeCompare(b.last, 'fr'),
+      (a, b) => Number(showcase.has(b.id)) - Number(showcase.has(a.id)) || Number(!!discovered[a.id]) - Number(!!discovered[b.id]) || a.last.localeCompare(b.last, locale()),
     );
   }, [offer, friend.favorites, discovered, query]);
 
@@ -73,14 +74,14 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="trade-title" onClick={onClose}>
       <div className="modal__panel trade" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="modal__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="modal__close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
           ×
         </button>
-        <h2 id="trade-title">Échanger avec {friend.pseudo}</h2>
+        <h2 id="trade-title">{tr(`Échanger avec ${friend.pseudo}`, `Trade with ${friend.pseudo}`)}</h2>
         <ol className="trade__steps">
-          <li className={offer ? 'is-done' : 'is-current'}>Ta carte</li>
-          <li className={!offer ? '' : want ? 'is-done' : 'is-current'}>Contre quelle espèce</li>
-          <li className={want ? 'is-current' : ''}>Proposer</li>
+          <li className={offer ? 'is-done' : 'is-current'}>{tr('Ta carte', 'Your card')}</li>
+          <li className={!offer ? '' : want ? 'is-done' : 'is-current'}>{tr('Contre quelle espèce', 'For which species')}</li>
+          <li className={want ? 'is-current' : ''}>{tr('Proposer', 'Offer')}</li>
         </ol>
 
         {offer && (
@@ -96,7 +97,7 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
                   setQuery('');
                 }}
               >
-                Changer
+                {tr('Changer', 'Change')}
               </button>
             </div>
             <span className="trade__arrows" aria-hidden="true">
@@ -106,7 +107,7 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
               {want ? <Card card={{ athleteId: want, variant: 'base' }} size="sm" /> : <div className="trade__empty">?</div>}
               {want && (
                 <button type="button" className="btn btn--ghost btn--xs" onClick={() => setWant(null)}>
-                  Changer
+                  {tr('Changer', 'Change')}
                 </button>
               )}
             </div>
@@ -117,12 +118,18 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
           <>
             <p className="muted small">
               {offer
-                ? `Choisis une espèce ${rarity?.name.toLowerCase()} en retour : un échange se fait toujours entre cartes de même rareté. Celles de sa vitrine sont en premier.`
-                : 'Choisis la carte que tu proposes. Elle quitte tes cartes le temps que ton ami réponde, et revient s’il refuse.'}
+                ? tr(
+                    `Choisis une espèce ${rarity?.name.toLowerCase()} en retour : un échange se fait toujours entre cartes de même rareté. Celles de sa vitrine sont en premier.`,
+                    `Choose a ${rarity?.name.toLowerCase()} species in return: a trade is always between cards of the same rarity. Those in their showcase come first.`,
+                  )
+                : tr(
+                    'Choisis la carte que tu proposes. Elle quitte tes cartes le temps que ton ami réponde, et revient s’il refuse.',
+                    'Choose the card you are offering. It leaves your cards while your friend answers, and comes back if they decline.',
+                  )}
             </p>
             <label className="field">
-              <span className="visually-hidden">Chercher</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher un animal…" />
+              <span className="visually-hidden">{tr('Chercher', 'Search')}</span>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr('Chercher un animal…', 'Search for an animal…')} />
             </label>
             <div className="trade__grid">
               {!offer &&
@@ -135,21 +142,32 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
                 wanted.slice(0, 120).map((a) => (
                   <button key={a.id} type="button" className="trade__pick" onClick={() => setWant(a.id)}>
                     <Card card={{ athleteId: a.id, variant: 'base' }} size="xs" locked={!discovered[a.id]} />
-                    {showcase.has(a.id) ? <span className="trade__hint is-showcase">Sa vitrine</span> : !discovered[a.id] && <span className="trade__hint">Nouveau</span>}
+                    {showcase.has(a.id) ? (
+                      <span className="trade__hint is-showcase">{tr('Sa vitrine', 'Showcase')}</span>
+                    ) : (
+                      !discovered[a.id] && <span className="trade__hint">{tr('Nouveau', 'New')}</span>
+                    )}
                   </button>
                 ))}
             </div>
-            {!offer && !mine.length && <p className="muted">Aucune carte à proposer (les cartes verrouillées ne s’échangent pas).</p>}
+            {!offer && !mine.length && <p className="muted">{tr('Aucune carte à proposer (les cartes verrouillées ne s’échangent pas).', 'No card to offer (locked cards cannot be traded).')}</p>}
           </>
         )}
 
         {offer && want && (
           <div className="trade__confirm">
             <p>
-              Tu proposes <b>{label(offer)}</b> à {friend.pseudo} contre un exemplaire de <b>{ATHLETES_BY_ID[want].last}</b>.
+              {tr(
+                <>
+                  Tu proposes <b>{label(offer)}</b> à {friend.pseudo} contre un exemplaire de <b>{ATHLETES_BY_ID[want].last}</b>.
+                </>,
+                <>
+                  You offer <b>{label(offer)}</b> to {friend.pseudo} for a copy of <b>{ATHLETES_BY_ID[want].last}</b>.
+                </>,
+              )}
             </p>
             <button type="button" className="btn btn--primary btn--lg" disabled={busy} onClick={send}>
-              {busy ? 'Envoi…' : 'Proposer l’échange'}
+              {busy ? tr('Envoi…', 'Sending…') : tr('Proposer l’échange', 'Offer the trade')}
             </button>
           </div>
         )}
@@ -173,10 +191,10 @@ function TradeRow({ trade, me }: { trade: Trade; me: string }) {
   const canGive = received && !!copyToGive(collection, trade.wantId, busyUids(reserve));
 
   let status: string;
-  if (trade.status === 'pending') status = received ? `${other} te propose` : `En attente de ${other}`;
-  else if (trade.status === 'accepted') status = `Échange conclu avec ${other}`;
-  else if (trade.status === 'declined') status = received ? `Tu as refusé ${other}` : `${other} a refusé`;
-  else status = 'Annulé';
+  if (trade.status === 'pending') status = received ? tr(`${other} te propose`, `${other} offers you`) : tr(`En attente de ${other}`, `Waiting for ${other}`);
+  else if (trade.status === 'accepted') status = tr(`Échange conclu avec ${other}`, `Trade done with ${other}`);
+  else if (trade.status === 'declined') status = received ? tr(`Tu as refusé ${other}`, `You declined ${other}`) : tr(`${other} a refusé`, `${other} declined`);
+  else status = tr('Annulé', 'Cancelled');
 
   return (
     <li className={`trade-row is-${trade.status}`}>
@@ -190,25 +208,28 @@ function TradeRow({ trade, me }: { trade: Trade; me: string }) {
       <div className="trade-row__info">
         <b>{status}</b>
         <span className="muted small">
-          {received ? `${other} donne ${label(trade.offer)} et veut ${ATHLETES_BY_ID[trade.wantId]?.last}` : `Tu donnes ${label(trade.offer)} et tu veux ${ATHLETES_BY_ID[trade.wantId]?.last}`} ·{' '}
+          {received
+            ? tr(`${other} donne ${label(trade.offer)} et veut ${ATHLETES_BY_ID[trade.wantId]?.last}`, `${other} gives ${label(trade.offer)} and wants ${ATHLETES_BY_ID[trade.wantId]?.last}`)
+            : tr(`Tu donnes ${label(trade.offer)} et tu veux ${ATHLETES_BY_ID[trade.wantId]?.last}`, `You give ${label(trade.offer)} and want ${ATHLETES_BY_ID[trade.wantId]?.last}`)}{' '}
+          ·{' '}
           {timeAgo(trade.updatedAt, now)}
         </span>
-        {received && trade.status === 'pending' && !canGive && <span className="account__error small">Tu n’as pas de {ATHLETES_BY_ID[trade.wantId]?.last} disponible.</span>}
+        {received && trade.status === 'pending' && !canGive && <span className="account__error small">{tr(`Tu n’as pas de ${ATHLETES_BY_ID[trade.wantId]?.last} disponible.`, `You have no ${ATHLETES_BY_ID[trade.wantId]?.last} available.`)}</span>}
       </div>
       <div className="trade-row__actions">
         {trade.status === 'pending' && received && (
           <>
             <button type="button" className="btn btn--primary btn--sm" disabled={busy || !canGive} onClick={() => accept(trade)}>
-              Accepter
+              {tr('Accepter', 'Accept')}
             </button>
             <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => decline(trade)}>
-              Refuser
+              {tr('Refuser', 'Decline')}
             </button>
           </>
         )}
         {trade.status === 'pending' && !received && (
           <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => cancel(trade)}>
-            Annuler
+            {tr('Annuler', 'Cancel')}
           </button>
         )}
       </div>
@@ -229,13 +250,13 @@ export function TradesPanel() {
   return (
     <section className="panel" aria-labelledby="trades-title">
       <h2 id="trades-title">
-        Échanges <small>· entre amis, cartes de même rareté</small>
+        {tr('Échanges', 'Trades')} <small>{tr('· entre amis, cartes de même rareté', '· between friends, cards of the same rarity')}</small>
       </h2>
       {error && <p className="account__error">{error}</p>}
-      {!trades.length && <p className="muted">Aucun échange pour l’instant. Touche « Échanger » à côté d’un ami pour lui proposer une carte.</p>}
+      {!trades.length && <p className="muted">{tr('Aucun échange pour l’instant. Touche « Échanger » à côté d’un ami pour lui proposer une carte.', 'No trades yet. Tap “Trade” next to a friend to offer them a card.')}</p>}
       {received.length > 0 && (
         <>
-          <h3 className="friends__title">Propositions reçues</h3>
+          <h3 className="friends__title">{tr('Propositions reçues', 'Offers received')}</h3>
           <ul className="trade-list">
             {received.map((t) => (
               <TradeRow key={t.id} trade={t} me={me} />
@@ -245,7 +266,7 @@ export function TradesPanel() {
       )}
       {sent.length > 0 && (
         <>
-          <h3 className="friends__title">Mes propositions</h3>
+          <h3 className="friends__title">{tr('Mes propositions', 'My offers')}</h3>
           <ul className="trade-list">
             {sent.map((t) => (
               <TradeRow key={t.id} trade={t} me={me} />
@@ -255,7 +276,7 @@ export function TradesPanel() {
       )}
       {history.length > 0 && (
         <>
-          <h3 className="friends__title">Derniers échanges</h3>
+          <h3 className="friends__title">{tr('Derniers échanges', 'Latest trades')}</h3>
           <ul className="trade-list">
             {history.map((t) => (
               <TradeRow key={t.id} trade={t} me={me} />

@@ -25,6 +25,7 @@ import {
 import type { CardFace } from '../engine/types';
 import { reserveSnapshot } from '../engine/reserve';
 import { SAVE_VERSION, readSave, useGame, writeSave } from './game';
+import { tr } from '../i18n';
 
 // Compte du joueur : la session Supabase (gardée dans le navigateur) et la sauvegarde automatique.
 // En invité, la partie reste dans ce navigateur. Une fois connecté, elle est envoyée au compte SAVE_EVERY
@@ -197,7 +198,7 @@ async function reconcile(session: Session): Promise<'adopted' | 'kept' | 'busy'>
   await writeSave(remoteRaw);
   markSent(readSave());
   useAccount.setState({ syncedAt: remote.updatedAt, status: 'saved', lastSavedAt: Date.now(), error: null });
-  if (played) useGame.getState().toast('info', 'Progression mise à jour : ta partie de ton autre appareil est reprise.');
+  if (played) useGame.getState().toast('info', tr('Progression mise à jour : ta partie de ton autre appareil est reprise.', 'Progress updated: your game from your other device has been loaded.'));
   return 'adopted';
 }
 
@@ -295,7 +296,7 @@ async function adopt(session: Session, fresh: boolean): Promise<void> {
       await writeSave(JSON.stringify(remote.data));
       markSent(readSave());
       useAccount.setState({ status: 'saved', lastSavedAt: Date.parse(remote.updatedAt) || Date.now(), syncedAt: remote.updatedAt });
-      useGame.getState().toast('success', `Bon retour ${session.pseudo} ! Ta progression est rechargée.`);
+      useGame.getState().toast('success', tr(`Bon retour ${session.pseudo} ! Ta progression est rechargée.`, `Welcome back ${session.pseudo}! Your progress is reloaded.`));
       await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
       void useAccount.getState().refreshFriends();
       return;
@@ -306,7 +307,12 @@ async function adopt(session: Session, fresh: boolean): Promise<void> {
   await upload();
   await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
   void useAccount.getState().refreshFriends();
-  useGame.getState().toast('gold', fresh ? `Compte créé : bienvenue ${session.pseudo} ! Ta progression est sauvegardée.` : `Connecté : ta progression est sauvegardée dans ton compte.`);
+  useGame.getState().toast(
+    'gold',
+    fresh
+      ? tr(`Compte créé : bienvenue ${session.pseudo} ! Ta progression est sauvegardée.`, `Account created: welcome ${session.pseudo}! Your progress is saved.`)
+      : tr('Connecté : ta progression est sauvegardée dans ton compte.', 'Logged in: your progress is saved in your account.'),
+  );
 }
 
 export const useAccount = create<AccountState>()(
@@ -360,9 +366,9 @@ export const useAccount = create<AccountState>()(
         if (saved) {
           // la progression part avec le compte : le navigateur repart d'une partie neuve
           useGame.getState().resetGame();
-          useGame.getState().toast('info', 'Déconnecté. Ta progression t’attend dans ton compte.');
+          useGame.getState().toast('info', tr('Déconnecté. Ta progression t’attend dans ton compte.', 'Logged out. Your progress is waiting in your account.'));
         } else {
-          useGame.getState().toast('warn', 'Déconnecté, mais la dernière sauvegarde n’a pas pu partir : ta partie reste dans ce navigateur.');
+          useGame.getState().toast('warn', tr('Déconnecté, mais la dernière sauvegarde n’a pas pu partir : ta partie reste dans ce navigateur.', 'Logged out, but the last save could not go through: your game stays in this browser.'));
         }
       },
 
@@ -386,24 +392,24 @@ export const useAccount = create<AccountState>()(
       requestFriend: async (pseudo) => {
         try {
           const session = await freshSession();
-          if (!session) return { ok: false, text: 'Connecte-toi pour ajouter des amis.' };
+          if (!session) return { ok: false, text: tr('Connecte-toi pour ajouter des amis.', 'Log in to add friends.') };
           const profile = await findProfile(pseudo);
-          if (!profile) return { ok: false, text: 'Aucun joueur ne porte ce pseudo.' };
-          if (profile.id === session.userId) return { ok: false, text: 'C’est ton propre pseudo !' };
+          if (!profile) return { ok: false, text: tr('Aucun joueur ne porte ce pseudo.', 'No player has this username.') };
+          if (profile.id === session.userId) return { ok: false, text: tr('C’est ton propre pseudo !', 'That is your own username!') };
           const existing = get().friendships.find((f) => (f.fromId === profile.id && f.toId === session.userId) || (f.toId === profile.id && f.fromId === session.userId));
           if (existing?.status === 'accepted') return { ok: false, text: `${profile.pseudo} est déjà ton ami.` };
-          if (existing && existing.fromId === session.userId) return { ok: false, text: `Ta demande à ${profile.pseudo} attend sa réponse.` };
+          if (existing && existing.fromId === session.userId) return { ok: false, text: tr(`Ta demande à ${profile.pseudo} attend sa réponse.`, `Your request to ${profile.pseudo} is waiting for an answer.`) };
           if (existing) {
             // il nous avait déjà demandé : on accepte
             await acceptFriendRequest(session, profile.id);
             await get().refreshFriends();
-            return { ok: true, text: `${profile.pseudo} et toi êtes maintenant amis !` };
+            return { ok: true, text: tr(`${profile.pseudo} et toi êtes maintenant amis !`, `You and ${profile.pseudo} are now friends!`) };
           }
           await sendFriendRequest(session, profile.id);
           await get().refreshFriends();
-          return { ok: true, text: `Demande envoyée à ${profile.pseudo}. Vous serez amis dès que ta demande sera acceptée.` };
+          return { ok: true, text: tr(`Demande envoyée à ${profile.pseudo}. Vous serez amis dès que ta demande sera acceptée.`, `Request sent to ${profile.pseudo}. You will be friends as soon as it is accepted.`) };
         } catch (error) {
-          return { ok: false, text: error instanceof Error ? error.message : 'Demande impossible.' };
+          return { ok: false, text: error instanceof Error ? error.message : tr('Demande impossible.', 'Request failed.') };
         }
       },
 

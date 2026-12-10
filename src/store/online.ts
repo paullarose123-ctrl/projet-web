@@ -3,6 +3,7 @@ import { AccountError } from '../account/supabase';
 import { buyOnline, cancelOnline, fetchActive, fetchHistory, fetchMine, listOnline, markDone, type OnlineListing } from '../account/market';
 import { freshSession, useAccount } from './account';
 import { useGame } from './game';
+import { num, tr } from '../i18n';
 
 // Marché en ligne entre joueurs : les annonces de tout le monde, mes ventes, et le règlement dans la partie
 // (carte livrée à l'acheteur, graines versées au vendeur, carte rendue si elle n'est pas vendue).
@@ -28,7 +29,7 @@ interface OnlineState {
   cancel: (listing: OnlineListing) => Promise<boolean>;
 }
 
-const message = (error: unknown) => (error instanceof AccountError ? error.message : 'Le marché en ligne ne répond pas. Réessaie dans un moment.');
+const message = (error: unknown) => (error instanceof AccountError ? error.message : tr('Le marché en ligne ne répond pas. Réessaie dans un moment.', 'The online market is not responding. Try again in a moment.'));
 
 let syncing: Promise<void> | null = null;
 
@@ -98,24 +99,24 @@ export const useOnline = create<OnlineState>()((set, get) => ({
     const game = useGame.getState();
     const session = await freshSession().catch(() => null);
     if (!session) {
-      game.toast('error', 'Connecte-toi à ton compte pour vendre aux autres joueurs.');
+      game.toast('error', tr('Connecte-toi à ton compte pour vendre aux autres joueurs.', 'Log in to your account to sell to other players.'));
       return false;
     }
     if (get().mine.filter((l) => l.sellerId === session.userId && l.status === 'active').length >= ONLINE_MAX_LISTINGS) {
-      game.toast('error', `Tu as déjà ${ONLINE_MAX_LISTINGS} cartes en vente en ligne. Attends qu’une vente se termine.`);
+      game.toast('error', tr(`Tu as déjà ${ONLINE_MAX_LISTINGS} cartes en vente en ligne. Attends qu’une vente se termine.`, `You already have ${ONLINE_MAX_LISTINGS} cards for sale online. Wait for a sale to end.`));
       return false;
     }
     // la carte quitte la réserve pendant la vente ; elle revient si la mise en vente échoue
     const card = game.escrowCard(uid);
     if (!card) {
-      game.toast('error', 'Cette carte ne peut pas être vendue (elle est peut-être verrouillée).');
+      game.toast('error', tr('Cette carte ne peut pas être vendue (elle est peut-être verrouillée).', 'This card cannot be sold (it may be locked).'));
       return false;
     }
     try {
       const listing = await listOnline(session, card, price, hours);
       set((s) => ({ mine: [listing, ...s.mine], active: [listing, ...s.active] }));
       void useAccount.getState().saveNow();
-      game.toast('info', 'Ta carte est en vente : tous les joueurs peuvent l’acheter.');
+      game.toast('info', tr('Ta carte est en vente : tous les joueurs peuvent l’acheter.', 'Your card is for sale: every player can buy it.'));
       return true;
     } catch (error) {
       useGame.getState().restoreCard(card);
@@ -128,11 +129,11 @@ export const useOnline = create<OnlineState>()((set, get) => ({
     const game = useGame.getState();
     const session = await freshSession().catch(() => null);
     if (!session) {
-      game.toast('error', 'Connecte-toi à ton compte pour acheter aux autres joueurs.');
+      game.toast('error', tr('Connecte-toi à ton compte pour acheter aux autres joueurs.', 'Log in to your account to buy from other players.'));
       return false;
     }
     if (game.balles < listing.price) {
-      game.toast('error', `Il te manque ${(listing.price - game.balles).toLocaleString('fr-FR')} crédits`);
+      game.toast('error', tr(`Il te manque ${num(listing.price - game.balles)} crédits`, `You are ${num(listing.price - game.balles)} credits short`));
       return false;
     }
     set({ pending: listing.id });

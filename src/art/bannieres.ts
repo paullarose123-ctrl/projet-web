@@ -4,6 +4,7 @@ import { HERO_SCENE, SCREEN_SCENES } from './scenes';
 import { NOUVEAUX, arenaScene } from './arenes';
 import { HABITATS, HABITATS_HIVER, HABITATS_MEXIQUE } from '../data/habitats';
 import { isReleased } from '../engine/series';
+import { tr } from '../i18n';
 
 // Bannière du profil : le joueur choisit le paysage peint derrière sa photo et son pseudo, parmi les décors du jeu.
 // Les paysages des écrans et des duels sont libres ; ceux des cartes Habitat se débloquent quand on a découvert la carte.
@@ -45,7 +46,10 @@ const ARENES_NOMS: Array<[number, string]> = [
 
 const habitat = (a: Athlete): Banniere => ({
   id: a.id,
-  name: a.last,
+  // le nom de la carte Habitat, relu dans la langue du joueur
+  get name() {
+    return a.last;
+  },
   scene: a.habitat!.scene,
   groupe: 'habitat',
   habitat: a.id,
@@ -63,6 +67,51 @@ export const BANNIERES: Banniere[] = [
   ...NOUVEAUX.map((n, i): Banniere => ({ id: `decor-${i}`, name: n.name, scene: n.scene, groupe: 'duel' })),
   ...[...HABITATS, ...HABITATS_MEXIQUE, ...HABITATS_HIVER].filter((a) => a.habitat).map(habitat),
 ];
+
+/** Les noms des décors en anglais. */
+const NOMS_EN: Record<string, string> = {
+  "Prairie au matin": "Meadow in the morning",
+  "Lisière en automne": "Forest edge in autumn",
+  "Clair de lune sur la taïga": "Moonlight over the taiga",
+  "Forêt tropicale à l’aube": "Rainforest at dawn",
+  "Savane dorée": "Golden savanna",
+  "Sommets au couchant": "Peaks at sunset",
+  "Aurore sur la banquise": "Aurora over the pack ice",
+  "Haute mer et dauphins": "Open sea and dolphins",
+  "Jungle de nuit": "Jungle at night",
+  "Récif profond": "Deep reef",
+  "Savane pourpre": "Purple savanna",
+  "Marais au soleil couchant": "Marsh at sunset",
+  "Volcan et ciel de braise": "Volcano and ember sky",
+  "Océan sous les étoiles": "Ocean under the stars",
+  "Forêt au crépuscule": "Forest at dusk",
+  "Sommets à l’aube": "Peaks at dawn",
+  "Prairie aux lapins": "Rabbit meadow",
+  "Sous le récif": "Under the reef",
+  "Volcan et ptérosaures": "Volcano and pterosaurs",
+  "Aurore boréale": "Northern lights",
+  "Banquise au soleil de minuit": "Pack ice under the midnight sun",
+  "Grand canyon au couchant": "Grand canyon at sunset",
+  "Bambouseraie dans la brume": "Bamboo grove in the mist",
+  "Chute d’eau tropicale": "Tropical waterfall",
+  "Abysses lumineuses": "Glowing deep sea",
+  "Grotte aux cristaux": "Crystal cave",
+  "Lac de montagne": "Mountain lake",
+  "Forêt sous la neige": "Forest under snow",
+  "Cerisiers en fleurs": "Cherry blossoms",
+  "Désert de cactus": "Cactus desert",
+  "Bush australien": "Australian bush",
+  "Lagon aux méduses": "Jellyfish lagoon",
+  "Banc de poissons": "School of fish",
+  "Cerf sous les étoiles": "Deer under the stars",
+};
+
+// le nom des décors du jeu et des duels se relit dans la langue du joueur (les habitats ont déjà le leur)
+for (const b of BANNIERES) {
+  if (b.groupe === 'habitat') continue;
+  const fr = b.name;
+  Object.defineProperty(b, 'name', { get: () => tr(fr, NOMS_EN[fr] ?? fr), enumerable: true });
+}
 
 const BY_ID: Record<string, Banniere> = Object.fromEntries(BANNIERES.map((b) => [b.id, b]));
 
