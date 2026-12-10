@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 // Encyclopédie des espèces : ce qu'on découvre en touchant les petites icônes de la fiche d'une carte.
 // Pour chaque espèce : son régime et son menu, son rythme (jour ou nuit), sa vie de groupe, ses petits,
 // sa vitesse de pointe quand elle est connue, son statut sur la Liste rouge de l'UICN, ce qui la menace,
@@ -20,44 +21,129 @@ export type RegimeId =
   | 'recycleur';
 
 export const REGIMES: Record<RegimeId, string> = {
-  carnivore: 'Carnivore',
-  piscivore: 'Mangeur de poissons',
-  insectivore: 'Mangeur d’insectes',
-  herbivore: 'Herbivore',
-  frugivore: 'Mangeur de fruits',
-  nectarivore: 'Buveur de nectar',
-  omnivore: 'Omnivore',
-  charognard: 'Charognard',
-  filtreur: 'Mangeur de plancton',
-  hematophage: 'Buveur de sang',
-  recycleur: 'Recycleur de matière morte',
+  get carnivore() {
+    return tr('Carnivore', 'Carnivore');
+  },
+  get piscivore() {
+    return tr('Mangeur de poissons', 'Fish eater');
+  },
+  get insectivore() {
+    return tr('Mangeur d’insectes', 'Insect eater');
+  },
+  get herbivore() {
+    return tr('Herbivore', 'Herbivore');
+  },
+  get frugivore() {
+    return tr('Mangeur de fruits', 'Fruit eater');
+  },
+  get nectarivore() {
+    return tr('Buveur de nectar', 'Nectar drinker');
+  },
+  get omnivore() {
+    return tr('Omnivore', 'Omnivore');
+  },
+  get charognard() {
+    return tr('Charognard', 'Scavenger');
+  },
+  get filtreur() {
+    return tr('Mangeur de plancton', 'Plankton eater');
+  },
+  get hematophage() {
+    return tr('Buveur de sang', 'Blood drinker');
+  },
+  get recycleur() {
+    return tr('Recycleur de matière morte', 'Recycler of dead matter');
+  },
 };
 
 /** Moment de la journée où l'animal est actif. */
 export type Rythme = 'jour' | 'nuit' | 'crepuscule' | 'jour-nuit';
 
 export const RYTHMES: Record<Rythme, string> = {
-  jour: 'Actif le jour',
-  nuit: 'Actif la nuit',
-  crepuscule: 'Actif à l’aube et au crépuscule',
-  'jour-nuit': 'Actif de jour comme de nuit',
+  get jour() {
+    return tr('Actif le jour', 'Active by day');
+  },
+  get nuit() {
+    return tr('Actif la nuit', 'Active at night');
+  },
+  get crepuscule() {
+    return tr('Actif à l’aube et au crépuscule', 'Active at dawn and dusk');
+  },
+  get 'jour-nuit'() {
+    return tr('Actif de jour comme de nuit', 'Active day and night');
+  },
 };
 
 /** Catégories de la Liste rouge de l'UICN, plus les animaux domestiques et les groupes d'espèces (statuts variés). */
 export type Uicn = 'LC' | 'NT' | 'VU' | 'EN' | 'CR' | 'EW' | 'EX' | 'DD' | 'NE' | 'DOM' | 'GRP';
 
 export const UICN: Record<Uicn, { label: string; short: string }> = {
-  LC: { label: 'Préoccupation mineure', short: 'LC' },
-  NT: { label: 'Quasi menacée', short: 'NT' },
-  VU: { label: 'Vulnérable', short: 'VU' },
-  EN: { label: 'En danger', short: 'EN' },
-  CR: { label: 'En danger critique', short: 'CR' },
-  EW: { label: 'Éteinte à l’état sauvage', short: 'EW' },
-  EX: { label: 'Éteinte', short: 'EX' },
-  DD: { label: 'Données insuffisantes', short: 'DD' },
-  NE: { label: 'Non évaluée', short: 'NE' },
-  DOM: { label: 'Animal domestique', short: 'DOM' },
-  GRP: { label: 'Plusieurs espèces', short: '—' },
+  LC: {
+    get label() {
+      return tr('Préoccupation mineure', 'Least concern');
+    },
+    short: 'LC',
+  },
+  NT: {
+    get label() {
+      return tr('Quasi menacée', 'Near threatened');
+    },
+    short: 'NT',
+  },
+  VU: {
+    get label() {
+      return tr('Vulnérable', 'Vulnerable');
+    },
+    short: 'VU',
+  },
+  EN: {
+    get label() {
+      return tr('En danger', 'Endangered');
+    },
+    short: 'EN',
+  },
+  CR: {
+    get label() {
+      return tr('En danger critique', 'Critically endangered');
+    },
+    short: 'CR',
+  },
+  EW: {
+    get label() {
+      return tr('Éteinte à l’état sauvage', 'Extinct in the wild');
+    },
+    short: 'EW',
+  },
+  EX: {
+    get label() {
+      return tr('Éteinte', 'Extinct');
+    },
+    short: 'EX',
+  },
+  DD: {
+    get label() {
+      return tr('Données insuffisantes', 'Data deficient');
+    },
+    short: 'DD',
+  },
+  NE: {
+    get label() {
+      return tr('Non évaluée', 'Not evaluated');
+    },
+    short: 'NE',
+  },
+  DOM: {
+    get label() {
+      return tr('Animal domestique', 'Domestic animal');
+    },
+    short: 'DOM',
+  },
+  GRP: {
+    get label() {
+      return tr('Plusieurs espèces', 'Several species');
+    },
+    short: '—',
+  },
 };
 
 /** L'échelle de la Liste rouge, de la moins à la plus grave. */
