@@ -1,4 +1,5 @@
 import { hashString, mulberry32, pick, type Rng } from './random';
+import { tr } from '../i18n';
 
 // Objectifs du jour : chaque jour (à minuit, heure du joueur), trois défis tirés au sort, un par catégorie : ouvrir
 // des boosters, enrichir sa collection, jouer en duel. Le tirage ne dépend que de la date : tous les joueurs ont les
@@ -46,29 +47,42 @@ export interface DailyObjective {
 /** Récompense quand les trois objectifs du jour sont récupérés. */
 export const DAILY_BONUS = 3_000;
 
+/** Un objectif du jour : son titre en français et en anglais, relu dans la langue du joueur. */
+function daily(id: string, fr: string, en: string, count: DailyObjective['count'], goal: number, reward: number): DailyObjective {
+  return {
+    id,
+    get title() {
+      return tr(fr, en);
+    },
+    count,
+    goal,
+    reward,
+  };
+}
+
 const BOOSTERS: DailyObjective[] = [
-  { id: 'packs-2', title: 'Ouvrir 2 boosters', count: 'packs', goal: 2, reward: 600 },
-  { id: 'packs-3', title: 'Ouvrir 3 boosters', count: 'packs', goal: 3, reward: 900 },
-  { id: 'packs-5', title: 'Ouvrir 5 boosters', count: 'packs', goal: 5, reward: 1_500 },
+  daily('packs-2', 'Ouvrir 2 boosters', 'Open 2 boosters', 'packs', 2, 600),
+  daily('packs-3', 'Ouvrir 3 boosters', 'Open 3 boosters', 'packs', 3, 900),
+  daily('packs-5', 'Ouvrir 5 boosters', 'Open 5 boosters', 'packs', 5, 1_500),
 ];
 
 const COLLECTION: DailyObjective[] = [
-  { id: 'new-2', title: 'Trouver 2 nouvelles espèces', count: 'newSpecies', goal: 2, reward: 800 },
-  { id: 'new-4', title: 'Trouver 4 nouvelles espèces', count: 'newSpecies', goal: 4, reward: 1_400 },
-  { id: 'rare-1', title: 'Obtenir une carte Rare ou mieux', count: 'rare', goal: 1, reward: 1_000 },
-  { id: 'sell-3', title: 'Vendre 3 cartes au comptoir', count: 'quickSold', goal: 3, reward: 600 },
+  daily('new-2', 'Trouver 2 nouvelles espèces', 'Find 2 new species', 'newSpecies', 2, 800),
+  daily('new-4', 'Trouver 4 nouvelles espèces', 'Find 4 new species', 'newSpecies', 4, 1_400),
+  daily('rare-1', 'Obtenir une carte Rare ou mieux', 'Get a Rare card or better', 'rare', 1, 1_000),
+  daily('sell-3', 'Vendre 3 cartes au comptoir', 'Sell 3 cards at the counter', 'quickSold', 3, 600),
 ];
 
 /** Seulement une fois la Série 2 sortie. */
-const MEXIQUE: DailyObjective = { id: 'mexique-5', title: 'Obtenir 5 cartes du Mexique', count: 'mexique', goal: 5, reward: 900 };
+const MEXIQUE: DailyObjective = daily('mexique-5', 'Obtenir 5 cartes du Mexique', 'Get 5 cards from Mexico', 'mexique', 5, 900);
 
 /** Seulement une fois la Série 3 sortie. */
-const HIVER: DailyObjective = { id: 'hiver-5', title: 'Obtenir 5 cartes de l’Hiver', count: 'hiver', goal: 5, reward: 900 };
+const HIVER: DailyObjective = daily('hiver-5', 'Obtenir 5 cartes de l’Hiver', 'Get 5 Winter cards', 'hiver', 5, 900);
 
 const DUELS: DailyObjective[] = [
-  { id: 'play-2', title: 'Jouer 2 duels', count: 'played', goal: 2, reward: 700 },
-  { id: 'win-1', title: 'Gagner un duel', count: 'won', goal: 1, reward: 900 },
-  { id: 'win-2', title: 'Gagner 2 duels', count: 'won', goal: 2, reward: 1_600 },
+  daily('play-2', 'Jouer 2 duels', 'Play 2 duels', 'played', 2, 700),
+  daily('win-1', 'Gagner un duel', 'Win a duel', 'won', 1, 900),
+  daily('win-2', 'Gagner 2 duels', 'Win 2 duels', 'won', 2, 1_600),
 ];
 
 export const ALL_DAILY: DailyObjective[] = [...BOOSTERS, ...COLLECTION, MEXIQUE, HIVER, ...DUELS];

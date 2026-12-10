@@ -1,10 +1,10 @@
 import { usePresence } from '../store/presence';
+import { num, plural, tr } from '../i18n';
 
 // Les joueurs du moment : combien ont le jeu ouvert en ce moment, combien sont passés depuis minuit
 // (avec ou sans compte), et les comptes créés. Visible des seuls administrateurs ; caché tant que le serveur n'a
 // pas répondu.
 
-const plural = (n: number, word: string) => `${word}${n > 1 ? 's' : ''}`;
 
 export function OnlinePlayers({ compact = false, className = '' }: { compact?: boolean; className?: string }) {
   const online = usePresence((s) => s.online);
@@ -16,16 +16,19 @@ export function OnlinePlayers({ compact = false, className = '' }: { compact?: b
   // on compte au moins le joueur lui-même
   const now = Math.max(1, online);
   const day = Math.max(now, today);
-  const label = `${now} ${plural(now, 'joueur')} en ligne, ${day} ${plural(day, 'joueur')} aujourd’hui`;
+  const label = tr(
+    `${now} ${plural(now, 'joueur', 'joueurs')} en ligne, ${day} ${plural(day, 'joueur', 'joueurs')} aujourd’hui`,
+    `${now} ${plural(now, 'player', 'players')} online, ${day} ${plural(day, 'player', 'players')} today`,
+  );
 
   if (compact) {
     return (
       <span className={`players-online players-online--compact ${className}`} role="status" aria-label={label} title={label}>
         <span className="live-dot" aria-hidden="true" />
         <b key={now} className="players-online__count">
-          {now.toLocaleString('fr-FR')}
+          {num(now)}
         </b>
-        <span className="players-online__unit">en ligne</span>
+        <span className="players-online__unit">{tr('en ligne', 'online')}</span>
       </span>
     );
   }
@@ -35,26 +38,29 @@ export function OnlinePlayers({ compact = false, className = '' }: { compact?: b
       <span className="players-online__stat players-online__stat--live">
         <span className="live-dot" aria-hidden="true" />
         <b key={now} className="players-online__count">
-          {now.toLocaleString('fr-FR')}
+          {num(now)}
         </b>
-        <span className="players-online__unit">{plural(now, 'joueur')} en ligne</span>
+        <span className="players-online__unit">{tr(`${plural(now, 'joueur', 'joueurs')} en ligne`, `${plural(now, 'player', 'players')} online`)}</span>
       </span>
       <span className="players-online__sep" aria-hidden="true" />
-      <span className="players-online__stat" title="Joueurs venus au moins une fois depuis minuit">
+      <span className="players-online__stat" title={tr('Joueurs venus au moins une fois depuis minuit', 'Players who came at least once since midnight')}>
         <b key={day} className="players-online__count">
-          {day.toLocaleString('fr-FR')}
+          {num(day)}
         </b>
-        <span className="players-online__unit">aujourd’hui</span>
+        <span className="players-online__unit">{tr('aujourd’hui', 'today')}</span>
       </span>
       {accounts !== null && (
         <>
           <span className="players-online__sep" aria-hidden="true" />
-          <span className="players-online__stat" title={`Comptes créés : ${accountsToday ?? 0} depuis minuit, ${accountsWeek ?? 0} sur 7 jours`}>
+          <span className="players-online__stat" title={tr(`Comptes créés : ${accountsToday ?? 0} depuis minuit, ${accountsWeek ?? 0} sur 7 jours`, `Accounts created: ${accountsToday ?? 0} since midnight, ${accountsWeek ?? 0} over 7 days`)}>
             <b key={accounts} className="players-online__count">
-              {accounts.toLocaleString('fr-FR')}
+              {num(accounts)}
             </b>
             <span className="players-online__unit">
-              {plural(accounts, 'compte')} · +{accountsToday ?? 0} aujourd’hui · +{accountsWeek ?? 0} en 7 j
+              {tr(
+                `${plural(accounts, 'compte', 'comptes')} · +${accountsToday ?? 0} aujourd’hui · +${accountsWeek ?? 0} en 7 j`,
+                `${plural(accounts, 'account', 'accounts')} · +${accountsToday ?? 0} today · +${accountsWeek ?? 0} in 7 days`,
+              )}
             </span>
           </span>
         </>

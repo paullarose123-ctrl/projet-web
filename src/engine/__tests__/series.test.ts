@@ -8,7 +8,6 @@ import { encyclopedieOf } from '../../data/encyclopedie';
 import { MESURES } from '../../data/mesures';
 import { POPULATIONS } from '../../data/populations';
 import { mulberry32 } from '../random';
-import { SPORTS } from '../../data/sports';
 
 const OCT_31 = new Date(2026, 9, 31, 23, 59).getTime();
 const NOV_1 = new Date(2026, 10, 1, 0, 0, 1).getTime();
@@ -25,7 +24,7 @@ describe('Série 2 · Mexique', () => {
     for (let i = 0; i < times; i++) for (const card of openPack(pack, rng)) out.add(serieOf(ATHLETES_BY_ID[card.athleteId]));
     return [...out].sort();
   };
-  const PAID = [...SHOP_PACKS, sportPack('felins', SPORTS.felins.name)];
+  const PAID = [...SHOP_PACKS, sportPack('felins')];
 
   it('compte 115 cartes : espèces, Icônes et Habitats (le skiffia doré retiré)', () => {
     const cards = cardsOfSerie(2);
@@ -101,7 +100,7 @@ describe('Série 3 · Hiver', () => {
     for (let i = 0; i < times; i++) for (const card of openPack(pack, rng)) out.add(serieOf(ATHLETES_BY_ID[card.athleteId]));
     return [...out].sort();
   };
-  const PAID = [...SHOP_PACKS, sportPack('felins', SPORTS.felins.name)];
+  const PAID = [...SHOP_PACKS, sportPack('felins')];
 
   it('sort le 1er décembre : son booster gratuit rejoint ceux des deux autres séries', () => {
     expect(freePackChoices(NOV_30)).toEqual([FREE_PACK, FREE_PACK_MEXIQUE]);

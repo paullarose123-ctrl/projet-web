@@ -2,6 +2,7 @@ import type { SportId } from './types';
 import { ATHLETES } from '../data/athletes';
 import { SPORT_ORDER, SPORTS } from '../data/sports';
 import { serieDef, serieOf } from './series';
+import { tr } from '../i18n';
 
 // Badges de collection, gardés pour toujours une fois gagnés :
 // - une famille complétée dans l'album de la Série 1 (toutes ses espèces découvertes, sans compter ses Icônes, les
@@ -62,9 +63,9 @@ export interface EarnedBadge {
 export function newBadges(discovered: Record<string, number>, badges: Record<string, number>): EarnedBadge[] {
   const families = completedFamilies(discovered)
     .filter((sport) => !badges[sport])
-    .map((sport) => ({ id: sport, text: `Badge ${SPORTS[sport].name} : tu as complété la collection ${SPORTS[sport].of} !` }));
+    .map((sport) => ({ id: sport, text: tr(`Badge ${SPORTS[sport].name} : tu as complété la collection ${SPORTS[sport].of} !`, `${SPORTS[sport].name} badge: you completed the ${SPORTS[sport].of} collection!`) }));
   const series = completedSeries(discovered)
     .filter((number) => !badges[serieBadge(number)])
-    .map((number) => ({ id: serieBadge(number), text: `Badge ${serieDef(number).name} : tu as complété la Série ${number} !` }));
+    .map((number) => ({ id: serieBadge(number), text: tr(`Badge ${serieDef(number).name} : tu as complété la Série ${number} !`, `${serieDef(number).name} badge: you completed Series ${number}!`) }));
   return [...families, ...series];
 }

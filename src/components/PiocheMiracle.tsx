@@ -20,6 +20,7 @@ import { packScene } from './PackArt';
 import { RevealFx } from './RevealFx';
 import { Confetti, type ConfettiHandle } from './Confetti';
 import { SHOWER, confettiColors, glowOf, isSpecial, themeOf, tierOf } from '../overlays/PackOpening';
+import { tr } from '../i18n';
 
 // Pioche miracle, sur l'accueil : les boosters ouverts par d'autres collectionneurs (engine/pioche.ts). On choisit
 // un booster et ses 5 cartes arrivent en volant ; elles se retournent en cascade, filent au centre, tourbillonnent,
@@ -68,9 +69,9 @@ function Spark({ off = false, className = '' }: { off?: boolean; className?: str
 
 /** Coût d'une pioche : autant d'éclats que d'énergie, ou « Offerte ». */
 function Cost({ offer }: { offer: PiocheOffer }) {
-  if (offer.bonus) return <span className="pm-cost pm-cost--bonus">Offerte</span>;
+  if (offer.bonus) return <span className="pm-cost pm-cost--bonus">{tr('Offerte', 'Free')}</span>;
   return (
-    <span className="pm-cost" aria-label={`${offer.cost} énergie${offer.cost > 1 ? 's' : ''}`}>
+    <span className="pm-cost" aria-label={tr(`${offer.cost} énergie${offer.cost > 1 ? 's' : ''}`, `${offer.cost} energy`)}>
       {Array.from({ length: offer.cost }, (_, i) => (
         <Spark key={i} />
       ))}
@@ -82,7 +83,7 @@ function Cost({ offer }: { offer: PiocheOffer }) {
 function Back({ serie }: { serie: number }) {
   if (serie === 3) return <CardBackHiver />;
   if (serie === 2) return <CardBackMexique />;
-  return <CardBack label="Série 1" />;
+  return <CardBack label={tr('Série 1', 'Series 1')} />;
 }
 
 /** Jauge d'énergie : un éclat par point ; ceux que la pioche va coûter battent en attendant. */
@@ -112,9 +113,11 @@ export function PiocheMiracle() {
   return (
     <section className="panel pioche cv" aria-labelledby="pioche-title">
       <div className="pioche__head">
-        <h2 id="pioche-title">Pioche miracle</h2>
-        <span className="pioche__energy" aria-label={`Énergie miracle : ${energy} sur ${PIOCHE_MAX}`}>
-          <span className="pioche__timer">{energy >= PIOCHE_MAX ? 'Énergie pleine' : `+1 dans ${formatDuration((pioche?.nextAt ?? now) - now)}`}</span>
+        <h2 id="pioche-title">{tr('Pioche miracle', 'Miracle draw')}</h2>
+        <span className="pioche__energy" aria-label={tr(`Énergie miracle : ${energy} sur ${PIOCHE_MAX}`, `Miracle energy: ${energy} out of ${PIOCHE_MAX}`)}>
+          <span className="pioche__timer">
+            {energy >= PIOCHE_MAX ? tr('Énergie pleine', 'Energy full') : tr(`+1 dans ${formatDuration((pioche?.nextAt ?? now) - now)}`, `+1 in ${formatDuration((pioche?.nextAt ?? now) - now)}`)}
+          </span>
           <Gauge energy={energy} />
         </span>
       </div>
@@ -130,13 +133,13 @@ export function PiocheMiracle() {
               className={`pm-tile${done ? ' is-done' : ''}${short ? ' is-short' : ''}${offer.bonus ? ' is-bonus' : ''}`}
               style={{ '--n': n } as CSSProperties}
               disabled={done}
-              aria-label={`Booster de ${nameOf(offer, names)}${done ? ', déjà pioché' : ''}`}
+              aria-label={tr(`Booster de ${nameOf(offer, names)}${done ? ', déjà pioché' : ''}`, `${nameOf(offer, names)}'s booster${done ? ', already drawn' : ''}`)}
               onClick={() => {
                 sfx.click();
                 setOpen(offer);
               }}
             >
-              {fresh && !done && <span className="pm-tile__new">Nouveau</span>}
+              {fresh && !done && <span className="pm-tile__new">{tr('Nouveau', 'New')}</span>}
               <span className="pm-tile__fan" aria-hidden="true">
                 {offer.cards.map((card, i) => (
                   <span key={i} className="pm-tile__card" style={{ '--k': i - 2, '--lift': `${Math.abs(i - 2) * 4}px` } as CSSProperties}>
@@ -150,7 +153,7 @@ export function PiocheMiracle() {
                   {serieDef(offer.serie).name} · {timeAgo(offer.at, now)}
                 </small>
               </span>
-              {done ? <span className="pm-tile__done">Déjà pioché</span> : <Cost offer={offer} />}
+              {done ? <span className="pm-tile__done">{tr('Déjà pioché', 'Already drawn')}</span> : <Cost offer={offer} />}
               <span className="pm-tile__shine" aria-hidden="true" />
             </button>
           );
@@ -453,7 +456,7 @@ function PiocheOverlay({ offer, name, onClose }: { offer: PiocheOffer; name: str
       style={{ '--pm-w': `${w}px`, '--pm-h': `${h}px`, '--glow': glow } as CSSProperties}
       role="dialog"
       aria-modal="true"
-      aria-label={`Pioche miracle : booster de ${name}`}
+      aria-label={tr(`Pioche miracle : booster de ${name}`, `Miracle draw: ${name}'s booster`)}
     >
       <div className="pm-overlay__backdrop" aria-hidden="true">
         <Landscape className="pm-overlay__scene" scene={packScene(offer.serie === 3 ? 'hiver' : offer.serie === 2 ? 'mexique' : 'violet')} seed={`pioche ${offer.id}`} />
@@ -461,21 +464,25 @@ function PiocheOverlay({ offer, name, onClose }: { offer: PiocheOffer; name: str
       </div>
       <div className="pm-overlay__top">
         <h2 key={lit ? 'result' : phase === 'choose' ? 'choose' : mixing ? 'mix' : 'look'}>
-          {(phase === 'deal' || phase === 'look') && <>Le booster de {name}</>}
-          {mixing && <>Les cartes se mélangent…</>}
-          {phase === 'choose' && <>Choisis une carte !</>}
-          {phase === 'charge' && <>Et c’est…</>}
+          {(phase === 'deal' || phase === 'look') && tr(`Le booster de ${name}`, `${name}'s booster`)}
+          {mixing && tr('Les cartes se mélangent…', 'Shuffling the cards…')}
+          {phase === 'choose' && tr('Choisis une carte !', 'Pick a card!')}
+          {phase === 'charge' && tr('Et c’est…', 'And it’s…')}
           {(phase === 'reveal' || phase === 'done') && resultAthlete && <>{resultAthlete.last} !</>}
         </h2>
         {phase === 'done' && result && (
-          <span className={`pm-overlay__tag tag ${result.isNew ? 'tag--new' : 'tag--dupe'}`}>{result.isNew ? 'Nouveau' : 'Doublon'}</span>
+          <span className={`pm-overlay__tag tag ${result.isNew ? 'tag--new' : 'tag--dupe'}`}>{result.isNew ? tr('Nouveau', 'New') : tr('Doublon', 'Duplicate')}</span>
         )}
         <p className="muted small">
-          {(phase === 'deal' || phase === 'look') && `${serieDef(offer.serie).name} · ouvert ${timeAgo(offer.at, Date.now())} · meilleure carte : ${ATHLETES_BY_ID[best.athleteId].last}`}
-          {phase === 'choose' && 'Touche la carte que tu veux garder : l’une des cinq, au hasard.'}
-          {phase === 'done' && 'Voici ce que cachaient les autres cartes.'}
+          {(phase === 'deal' || phase === 'look') &&
+            tr(
+              `${serieDef(offer.serie).name} · ouvert ${timeAgo(offer.at, Date.now())} · meilleure carte : ${ATHLETES_BY_ID[best.athleteId].last}`,
+              `${serieDef(offer.serie).name} · opened ${timeAgo(offer.at, Date.now())} · best card: ${ATHLETES_BY_ID[best.athleteId].last}`,
+            )}
+          {phase === 'choose' && tr('Touche la carte que tu veux garder : l’une des cinq, au hasard.', 'Tap the card you want to keep: one of the five, at random.')}
+          {phase === 'done' && tr('Voici ce que cachaient les autres cartes.', 'Here is what the other cards were hiding.')}
         </p>
-        <span className="pm-overlay__energy" aria-label={`Énergie miracle : ${energy} sur ${PIOCHE_MAX}`}>
+        <span className="pm-overlay__energy" aria-label={tr(`Énergie miracle : ${energy} sur ${PIOCHE_MAX}`, `Miracle energy: ${energy} out of ${PIOCHE_MAX}`)}>
           <Gauge energy={energy} reserved={reserved} />
         </span>
       </div>
@@ -494,7 +501,7 @@ function PiocheOverlay({ offer, name, onClose }: { offer: PiocheOffer; name: str
             className={`pm-card${down[i] ? ' is-down' : ''}${chosen === i ? ' is-chosen' : ''}${chosen !== null && chosen !== i ? ' is-other' : ''}`}
             style={{ '--i': i, zIndex: chosen === i ? 8 : phase === 'gather' || phase === 'shuffle' ? 5 - i : 1 } as CSSProperties}
           >
-            <button type="button" className="pm-card__hit" disabled={phase !== 'choose'} aria-label={`Carte ${i + 1}`} onClick={() => void choose(i)}>
+            <button type="button" className="pm-card__hit" disabled={phase !== 'choose'} aria-label={tr(`Carte ${i + 1}`, `Card ${i + 1}`)} onClick={() => void choose(i)}>
               <span className="pm-card__bob">
                 <span className="pm-card__inner">
                   <span className="pm-card__front">
@@ -514,18 +521,22 @@ function PiocheOverlay({ offer, name, onClose }: { offer: PiocheOffer; name: str
         {phase === 'look' && (
           <>
             <button type="button" className="btn btn--primary btn--lg pm-go" disabled={!enough} onClick={() => void start()}>
-              Piocher {offer.bonus ? '· offerte' : `· ${offer.cost} énergie${offer.cost > 1 ? 's' : ''}`}
+              {tr(`Piocher ${offer.bonus ? '· offerte' : `· ${offer.cost} énergie${offer.cost > 1 ? 's' : ''}`}`, `Draw ${offer.bonus ? '· free' : `· ${offer.cost} energy`}`)}
             </button>
             <button type="button" className="btn btn--ghost" onClick={onClose}>
-              Retour
+              {tr('Retour', 'Back')}
             </button>
-            {!enough && <p className="small muted pm-overlay__short">Il te faut {offer.cost} énergies miracle : tu en as {energy}.</p>}
+            {!enough && (
+              <p className="small muted pm-overlay__short">
+                {tr(`Il te faut ${offer.cost} énergies miracle : tu en as ${energy}.`, `You need ${offer.cost} miracle energy: you have ${energy}.`)}
+              </p>
+            )}
           </>
         )}
         {phase === 'done' && result && (
           <>
             <button type="button" className="btn btn--primary btn--lg" onClick={onClose}>
-              Super !
+              {tr('Super !', 'Great!')}
             </button>
             <button
               type="button"
@@ -535,7 +546,7 @@ function PiocheOverlay({ offer, name, onClose }: { offer: PiocheOffer; name: str
                 openDetail({ card: result });
               }}
             >
-              Voir la carte
+              {tr('Voir la carte', 'See the card')}
             </button>
           </>
         )}

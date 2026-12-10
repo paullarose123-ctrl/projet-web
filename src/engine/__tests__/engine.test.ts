@@ -92,7 +92,7 @@ describe('boosters', () => {
   it('donne 3 espèces différentes dans chaque pack de famille, même les plus petites familles', () => {
     const rng = mulberry32(31);
     for (const sport of Object.keys(SPORTS) as SportId[]) {
-      const pack = sportPack(sport, SPORTS[sport].name);
+      const pack = sportPack(sport);
       for (let i = 0; i < 400; i++) {
         const cards = openPack(pack, rng);
         expect(cards).toHaveLength(3);

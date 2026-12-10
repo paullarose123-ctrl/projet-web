@@ -1,10 +1,11 @@
 import { LANG_READY, tr, useLang } from '../i18n';
 import { sfx } from '../audio/sfx';
+import { Flag } from './Flag';
 
 /**
- * Le choix de la langue, dans la barre du haut à côté de la musique et du son : une pastille ronde qui montre la langue
- * en cours (FR ou EN) et passe à l'autre d'un clic. Cachée tant que la traduction n'est pas finie (voir i18n.ts), sauf
- * pour l'essai avec ?lang=en dans l'adresse.
+ * Le choix de la langue, dans la barre du haut à côté de la musique et du son : une pastille ronde au drapeau de
+ * l'autre langue (le Royaume-Uni quand le jeu est en français, la France quand il est en anglais), qui y passe d'un
+ * clic. Cachée tant que la traduction n'est pas finie (voir i18n.ts), sauf pour l'essai avec ?lang=en dans l'adresse.
  */
 export function LangButton() {
   const lang = useLang((s) => s.lang);
@@ -20,11 +21,11 @@ export function LangButton() {
         sfx.click();
         setLang(next);
       }}
-      aria-label={tr('Langue : français. Passer en anglais', 'Language: English. Switch to French')}
+      aria-label={tr('Play in English', 'Jouer en français')}
       title={tr('Play in English', 'Jouer en français')}
-      lang={lang}
+      lang={next}
     >
-      {lang.toUpperCase()}
+      <Flag code={next === 'en' ? 'GB' : 'FR'} title={false} className="lang-btn__flag" />
     </button>
   );
 }
