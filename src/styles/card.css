@@ -1954,38 +1954,26 @@
 
 .card__viseur-corners {
   stroke: var(--focus);
-  stroke-width: 0.6;
-  filter: drop-shadow(0 0 0.8px rgba(95, 224, 138, 0.7));
+  stroke-width: 0.75;
+  filter: drop-shadow(0 0 0.6px rgba(20, 60, 35, 0.6));
 }
 
 .card__viseur-ticks {
-  stroke: rgba(255, 248, 236, 0.45);
-  stroke-width: 0.25;
-}
-
-.card__viseur-leaf {
-  fill: #e0692e;
-  opacity: 0.85;
-}
-
-.card__viseur-leaf--ambre {
-  fill: #f6a14a;
+  stroke: color-mix(in srgb, var(--panel) 55%, transparent);
+  stroke-width: 0.3;
 }
 
 /* pas de niveaux de rareté dans cette série : toutes les cartes portent le même habillage, la forêt d'automne du
    booster au petit matin. Bordure vert sapin, cadre presque noir, liserés du vert de la mise au
    point, collines vert foncé sous le nom */
 .card.serie-4:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  /* le lever du soleil du booster : une lueur pêche en haut, qui descend vers le vert profond de la forêt */
   --foil:
-    radial-gradient(70% 30% at 70% 0%, rgba(255, 214, 160, 0.75), rgba(232, 183, 138, 0.3) 45%, transparent 75%),
-    radial-gradient(60% 22% at 20% 100%, rgba(232, 150, 90, 0.25), transparent 70%),
-    linear-gradient(180deg, #4d7a62 0%, #2a5f4b 30%, #1b4a3c 62%, #0f3228 100%);
+    linear-gradient(172deg, #1b4a3c 0%, #2a6450 38%, #3b775b 68%, #1f4f3e 100%);
   --panel: #061a14;
-  --trim: #a8e6bc;
+  --trim: #9fe7b4;
   --metal: linear-gradient(180deg, #ffffff 0%, #ecfbef 55%, #c4efd0 100%);
   --metal-edge: #03100b;
-  --plate-ink: #f3f7ec;
+  --plate-ink: #061a14;
   --tier-bg: linear-gradient(90deg, #8ff0a4, #e8b78a);
   --tier-ink: #061a14;
   --hill-far: #2c5a46;
@@ -2009,69 +1997,4 @@
 
 .card.serie-4 .card__hills::after {
   --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V24C16 22 30 25 46 23C62 21 78 24 100 22V30Z M20 23.5A3 3 0 1 1 26 23.5Z M62 22.5A3.4 3.4 0 1 1 68.8 22.5Z M66.5 22.4A2.4 2.4 0 1 1 71.3 22.4Z'/%3E%3C/svg%3E");
-}
-
-/* ─── Série 4 · pistes à comparer (maquette, choisies dans l'aperçu #serie-4) ─── */
-.card__viseur-pines,
-.card__viseur-holes,
-.card__viseur-film {
-  display: none;
-}
-
-/* B · pellicule : la carte est une image sur un film 35 mm. Bordure noire ambrée, perforations des deux côtés,
-   numéros de vue imprimés en orange en haut et en bas */
-.card.serie-4.v-pellicule:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  --foil: linear-gradient(180deg, #2a2016 0%, #1a140e 50%, #2a2016 100%);
-  --panel: #120d09;
-  --trim: #f2b45a;
-  --metal: linear-gradient(180deg, #fff8ea 0%, #ffe2ac 55%, #f2b45a 100%);
-  --metal-edge: #0a0705;
-  --plate-ink: #fff3dc;
-  --tier-bg: linear-gradient(90deg, #f7c46c, #e8893a);
-  --tier-ink: #120d09;
-  --hill-far: #4a3a26;
-  --hill-near: #241a10;
-}
-
-.card.serie-4.v-pellicule .card__viseur-corners,
-.card.serie-4.v-pellicule .card__viseur-ticks,
-.card.serie-4.v-pellicule .card__viseur-leaf {
-  display: none;
-}
-
-.card.serie-4.v-pellicule .card__viseur-holes {
-  display: inline;
-  fill: #f6efe2;
-  opacity: 0.92;
-}
-
-.card.serie-4.v-pellicule .card__viseur-film {
-  display: inline;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 1.9px;
-  letter-spacing: 0.12px;
-  fill: #f28a2e;
-}
-
-.card.serie-4.v-pellicule .card__bg::before {
-  box-shadow: inset 0 0 0 0.08em rgba(255, 220, 160, 0.25);
-}
-
-/* C · paysage peint : la bordure est l'affiche du booster qui entoure la photo. Ciel du lever de soleil, une lisière
-   de sapins en bas et des feuilles qui tombent */
-.card.serie-4.v-paysage:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
-  --foil:
-    radial-gradient(45% 20% at 72% 8%, rgba(255, 243, 218, 0.95), rgba(255, 226, 180, 0.5) 40%, transparent 75%),
-    linear-gradient(180deg, #2c6a6c 0%, #6f9a86 30%, #e8b78a 62%, #d98a5a 82%, #8a4a2a 100%);
-}
-
-.card.serie-4.v-paysage .card__viseur-corners,
-.card.serie-4.v-paysage .card__viseur-ticks {
-  display: none;
-}
-
-.card.serie-4.v-paysage .card__viseur-pines {
-  display: inline;
-  fill: #061a14;
 }

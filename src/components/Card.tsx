@@ -231,50 +231,12 @@ const VISEUR = (() => {
     ticks += `M${50 + i * 2.4} ${y0}v${long ? 1.6 : 0.9}M${50 + i * 2.4} ${y1}v${long ? -1.6 : -0.9}`;
     ticks += `M${x0} ${70 + i * 2.4}h${long ? 1.6 : 0.9}M${x1} ${70 + i * 2.4}h${long ? -1.6 : -0.9}`;
   }
-  // feuilles d'automne qui tombent dans la bordure, comme sur le booster (deux teintes : roux et ambre)
-  let seed = 11;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  const leaf = (x: number, y: number, size: number, angle: number) => {
-    const [c, n] = [Math.cos(angle), Math.sin(angle)];
-    const p = (u: number, v: number) => pt(x + (u * c - v * n) * size, y + (u * n + v * c) * size);
-    return `M${p(-1, 0)}Q${p(0, -0.75)} ${p(1, 0)}Q${p(0, 0.75)} ${p(-1, 0)}Z`;
-  };
-  const leaves = ['', ''];
-  const spots: [number, number][] = [
-    [8, 1.2], [22, 2.4], [37, 1.0], [64, 2.2], [79, 1.1], [93, 2.6],
-    [1.6, 16], [2.4, 34], [1.2, 52], [2.6, 96], [1.4, 112], [2.2, 126],
-    [98.4, 22], [97.6, 44], [98.6, 88], [97.4, 104], [98.2, 122],
-    [14, 138.6], [30, 137.8], [58, 138.8], [72, 137.6], [86, 138.4],
-  ];
-  spots.forEach(([x, y], i) => {
-    leaves[i % 2] += leaf(x + (rnd() - 0.5) * 1.2, y + (rnd() - 0.5) * 1.2, 1.5 + rnd() * 0.8, rnd() * Math.PI);
-  });
-  // pellicule : perforations le long des deux bords, comme un film 35 mm
-  let holes = '';
-  for (let y = 4.5; y < 136; y += 3.6) holes += `M1.3 ${y}h1.9v1.5h-1.9ZM96.8 ${y}h1.9v1.5h-1.9Z`;
-  // paysage : une lisière de sapins tout le long du bas de la bordure, et quelques-uns qui montent sur les côtés
-  let pines = 'M0 140V134C20 133 40 135 60 134C78 133 90 135 100 134V140Z';
-  for (let x = -1, i = 0; x < 101; x += 2.6 + (i % 3) * 0.7, i++) {
-    const h = [5.5, 8, 4.5, 7, 6][i % 5];
-    pines += `M${pt(x - h * 0.32, 135.5)}L${pt(x, 135.5 - h)}L${pt(x + h * 0.32, 135.5)}Z`;
-  }
-  return { corners, ticks, leaves, holes, pines };
+  return { corners, ticks };
 })();
 
 function Viseur() {
   return (
     <svg className="card__viseur" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path className="card__viseur-leaf" d={VISEUR.leaves[0]} />
-      <path className="card__viseur-leaf card__viseur-leaf--ambre" d={VISEUR.leaves[1]} />
-      <path className="card__viseur-pines" d={VISEUR.pines} />
-      <path className="card__viseur-holes" d={VISEUR.holes} />
-      <text className="card__viseur-film" x="9" y="2.9">▸ 24</text>
-      <text className="card__viseur-film" x="72" y="2.9">ANIMALCARDS 400</text>
-      <text className="card__viseur-film" x="9" y="139.1">24A</text>
-      <text className="card__viseur-film" x="80" y="139.1">▸ 25</text>
       <path className="card__viseur-ticks" d={VISEUR.ticks} />
       <path className="card__viseur-corners" d={VISEUR.corners} />
     </svg>
