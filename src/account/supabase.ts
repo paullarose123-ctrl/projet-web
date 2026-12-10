@@ -2,6 +2,7 @@ import type { CardFace } from '../engine/types';
 import type { ReserveSnapshot } from '../engine/reserve';
 import { currentFace } from '../engine/cards';
 import { PSEUDO_EMAIL_DOMAIN, SUPABASE_KEY, SUPABASE_URL } from './config';
+import { tr } from '../i18n';
 
 // Petit client Supabase, sans bibliothèque : l'authentification (GoTrue) et deux tables (PostgREST).
 // - saves : la sauvegarde privée de chaque joueur (toute sa progression) ;
@@ -43,9 +44,9 @@ export const MIN_PASSWORD = 6;
 
 /** Ce qui ne va pas dans un pseudo, ou null s'il est valable. */
 export function pseudoProblem(pseudo: string): string | null {
-  if (pseudo.length < 3) return 'Ton pseudo doit faire au moins 3 caractères.';
-  if (pseudo.length > 20) return 'Ton pseudo doit faire 20 caractères au maximum.';
-  if (!PSEUDO.test(pseudo)) return 'Ton pseudo ne peut contenir que des lettres sans accent, des chiffres, « - » et « _ ».';
+  if (pseudo.length < 3) return tr('Ton pseudo doit faire au moins 3 caractères.', 'Your username must be at least 3 characters long.');
+  if (pseudo.length > 20) return tr('Ton pseudo doit faire 20 caractères au maximum.', 'Your username must be 20 characters at most.');
+  if (!PSEUDO.test(pseudo)) return tr('Ton pseudo ne peut contenir que des lettres sans accent, des chiffres, « - » et « _ ».', 'Your username can only contain letters without accents, numbers, “-” and “_”.');
   return null;
 }
 
@@ -60,7 +61,7 @@ interface Options {
 }
 
 export async function call<T>(path: string, { method = 'GET', body, token, prefer, keepalive }: Options = {}): Promise<T> {
-  if (!accountsEnabled()) throw new AccountError('Les comptes ne sont pas encore ouverts.');
+  if (!accountsEnabled()) throw new AccountError(tr('Les comptes ne sont pas encore ouverts.', 'Accounts are not open yet.'));
   const headers: Record<string, string> = { apikey: SUPABASE_KEY };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -74,7 +75,7 @@ export async function call<T>(path: string, { method = 'GET', body, token, prefe
       keepalive,
     });
   } catch {
-    throw new AccountError('Impossible de joindre le serveur. Vérifie ta connexion internet.');
+    throw new AccountError(tr('Impossible de joindre le serveur. Vérifie ta connexion internet.', 'Cannot reach the server. Check your internet connection.'));
   }
   const text = await response.text();
   const data = text ? (JSON.parse(text) as unknown) : null;
@@ -87,28 +88,28 @@ function explain(status: number, data: unknown): string {
   const info = (data ?? {}) as { error_code?: string; code?: string; msg?: string; message?: string; error_description?: string };
   const code = info.error_code ?? info.code ?? '';
   const text = `${info.msg ?? ''} ${info.message ?? ''} ${info.error_description ?? ''}`.toLowerCase();
-  if (code === 'user_already_exists' || code === 'email_exists' || text.includes('already registered')) return 'Ce pseudo est déjà pris. Choisis-en un autre.';
-  if (code === 'invalid_credentials' || text.includes('invalid login credentials')) return 'Pseudo ou mot de passe incorrect.';
-  if (code === 'weak_password' || text.includes('password should be')) return `Ton mot de passe est trop faible : au moins ${MIN_PASSWORD} caractères.`;
-  if (code === 'email_not_confirmed') return 'Ce compte attend une confirmation par e-mail : la confirmation doit être coupée dans Supabase.';
-  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || status === 429) return 'Trop d’essais d’un coup. Attends une minute et réessaie.';
-  if (code === 'signup_disabled') return 'Les inscriptions sont fermées pour le moment.';
-  if (code === 'PGRST205' || code === '42P01') return 'Cette fonction n’est pas encore activée sur le serveur du jeu.';
+  if (code === 'user_already_exists' || code === 'email_exists' || text.includes('already registered')) return tr('Ce pseudo est déjà pris. Choisis-en un autre.', 'This username is already taken. Choose another one.');
+  if (code === 'invalid_credentials' || text.includes('invalid login credentials')) return tr('Pseudo ou mot de passe incorrect.', 'Wrong username or password.');
+  if (code === 'weak_password' || text.includes('password should be')) return tr(`Ton mot de passe est trop faible : au moins ${MIN_PASSWORD} caractères.`, `Your password is too weak: at least ${MIN_PASSWORD} characters.`);
+  if (code === 'email_not_confirmed') return tr('Ce compte attend une confirmation par e-mail : la confirmation doit être coupée dans Supabase.', 'This account is waiting for an email confirmation: confirmation must be turned off in Supabase.');
+  if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || status === 429) return tr('Trop d’essais d’un coup. Attends une minute et réessaie.', 'Too many attempts at once. Wait a minute and try again.');
+  if (code === 'signup_disabled') return tr('Les inscriptions sont fermées pour le moment.', 'Sign-ups are closed for now.');
+  if (code === 'PGRST205' || code === '42P01') return tr('Cette fonction n’est pas encore activée sur le serveur du jeu.', 'This feature is not enabled on the game server yet.');
   // erreurs levées par les fonctions du marché en ligne (supabase/schema.sql)
   if (code === 'P0001') {
-    if (text.includes('indisponible')) return 'Trop tard : cette carte ou cet échange n’est plus disponible.';
-    if (text.includes('trop d')) return 'Tu as déjà 15 cartes en vente en ligne. Attends qu’une vente se termine.';
-    if (text.includes('pas ami')) return 'Vous devez être amis pour échanger des cartes.';
-    if (text.includes('trop d’échanges') || text.includes("trop d'échanges")) return 'Tu as déjà 10 propositions d’échange en attente.';
-    if (text.includes('profil')) return 'Ton profil n’est pas encore enregistré. Réessaie dans un instant.';
-    if (text.includes('non connect')) return 'Ta session a expiré. Reconnecte-toi.';
-    return 'Cette annonce n’est pas valable.';
+    if (text.includes('indisponible')) return tr('Trop tard : cette carte ou cet échange n’est plus disponible.', 'Too late: this card or trade is no longer available.');
+    if (text.includes('trop d')) return tr('Tu as déjà 15 cartes en vente en ligne. Attends qu’une vente se termine.', 'You already have 15 cards for sale online. Wait for a sale to end.');
+    if (text.includes('pas ami')) return tr('Vous devez être amis pour échanger des cartes.', 'You must be friends to trade cards.');
+    if (text.includes('trop d’échanges') || text.includes("trop d'échanges")) return tr('Tu as déjà 10 propositions d’échange en attente.', 'You already have 10 pending trade offers.');
+    if (text.includes('profil')) return tr('Ton profil n’est pas encore enregistré. Réessaie dans un instant.', 'Your profile is not saved yet. Try again in a moment.');
+    if (text.includes('non connect')) return tr('Ta session a expiré. Reconnecte-toi.', 'Your session has expired. Log in again.');
+    return tr('Cette annonce n’est pas valable.', 'This listing is not valid.');
   }
-  if (code === 'PGRST202') return 'Le marché en ligne n’est pas encore activé sur le serveur du jeu.';
-  if (code === '23514') return 'Le prix doit être compris entre 10 et 100 000 000 crédits.';
-  if (code === '23505') return 'Ce pseudo est déjà pris. Choisis-en un autre.';
-  if (status === 401 || status === 403) return 'Ta session a expiré. Reconnecte-toi.';
-  return 'Le serveur a répondu par une erreur. Réessaie dans un moment.';
+  if (code === 'PGRST202') return tr('Le marché en ligne n’est pas encore activé sur le serveur du jeu.', 'The online market is not enabled on the game server yet.');
+  if (code === '23514') return tr('Le prix doit être compris entre 10 et 100 000 000 crédits.', 'The price must be between 10 and 100,000,000 credits.');
+  if (code === '23505') return tr('Ce pseudo est déjà pris. Choisis-en un autre.', 'This username is already taken. Choose another one.');
+  if (status === 401 || status === 403) return tr('Ta session a expiré. Reconnecte-toi.', 'Your session has expired. Log in again.');
+  return tr('Le serveur a répondu par une erreur. Réessaie dans un moment.', 'The server answered with an error. Try again in a moment.');
 }
 
 interface AuthResponse {
@@ -121,7 +122,7 @@ interface AuthResponse {
 function toSession(data: AuthResponse, fallbackPseudo: string): Session {
   if (!data.access_token || !data.refresh_token || !data.user) {
     // le compte est créé mais Supabase attend une confirmation par e-mail (impossible avec un pseudo)
-    throw new AccountError('Le compte attend une confirmation par e-mail : il faut couper « Confirm email » dans Supabase.');
+    throw new AccountError(tr('Le compte attend une confirmation par e-mail : il faut couper « Confirm email » dans Supabase.', 'The account is waiting for an email confirmation: “Confirm email” must be turned off in Supabase.'));
   }
   return {
     accessToken: data.access_token,

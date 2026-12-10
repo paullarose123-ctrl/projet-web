@@ -21,6 +21,7 @@ import { releasedSeries } from '../engine/series';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { SaisonHead } from '../components/Saison';
 import { setFluidite, useFluidite, type Fluidite } from '../fluidite';
+import { locale, num, tr } from '../i18n';
 
 // Écran Profil : le compte du joueur (création, connexion, sauvegarde), sa vitrine de cartes préférées,
 // ses badges de collection, et ses amis (demandes d'ami à accepter) : leur photo, leur vitrine et un duel contre elle.
@@ -32,12 +33,12 @@ function normalize(text: string): string {
 /** « à l’instant », « il y a 3 min », « il y a 2 h »… */
 function ago(time: number, now: number): string {
   const s = Math.max(0, Math.round((now - time) / 1000));
-  if (s < 45) return 'à l’instant';
+  if (s < 45) return tr('à l’instant', 'just now');
   const min = Math.round(s / 60);
-  if (min < 60) return `il y a ${min} min`;
+  if (min < 60) return tr(`il y a ${min} min`, `${min} min ago`);
   const h = Math.round(min / 60);
-  if (h < 48) return `il y a ${h} h`;
-  return `il y a ${Math.round(h / 24)} jours`;
+  if (h < 48) return tr(`il y a ${h} h`, `${h} h ago`);
+  return tr(`il y a ${Math.round(h / 24)} jours`, `${Math.round(h / 24)} days ago`);
 }
 
 function AccountForm() {
@@ -57,8 +58,8 @@ function AccountForm() {
     const name = pseudo.trim();
     const issue =
       pseudoProblem(name) ??
-      (password.length < MIN_PASSWORD ? `Ton mot de passe doit faire au moins ${MIN_PASSWORD} caractères.` : null) ??
-      (mode === 'register' && password !== confirm ? 'Les deux mots de passe ne sont pas pareils.' : null);
+      (password.length < MIN_PASSWORD ? tr(`Ton mot de passe doit faire au moins ${MIN_PASSWORD} caractères.`, `Your password must be at least ${MIN_PASSWORD} characters long.`) : null) ??
+      (mode === 'register' && password !== confirm ? tr('Les deux mots de passe ne sont pas pareils.', 'The two passwords do not match.') : null);
     setProblem(issue);
     if (issue) return;
     const ok = mode === 'register' ? await register(name, password) : await login(name, password);
@@ -71,25 +72,31 @@ function AccountForm() {
   const error = problem ?? serverError;
   return (
     <section className="panel account">
-      <h2>{mode === 'register' ? 'Crée ton compte' : 'Connecte-toi'}</h2>
+      <h2>{mode === 'register' ? tr('Crée ton compte', 'Create your account') : tr('Connecte-toi', 'Log in')}</h2>
       <p className="muted">
         {mode === 'register'
           ? packsOpened > 0
-            ? 'Choisis un pseudo et un mot de passe : ta progression actuelle sera gardée dans ton compte, et tu la retrouveras sur n’importe quel appareil.'
-            : 'Choisis un pseudo et un mot de passe : ta progression sera sauvegardée, et tu la retrouveras sur n’importe quel appareil.'
-          : 'La partie de ce navigateur sera remplacée par celle de ton compte.'}
+            ? tr(
+                'Choisis un pseudo et un mot de passe : ta progression actuelle sera gardée dans ton compte, et tu la retrouveras sur n’importe quel appareil.',
+                'Choose a username and a password: your current progress will be kept in your account, and you will find it on any device.',
+              )
+            : tr(
+                'Choisis un pseudo et un mot de passe : ta progression sera sauvegardée, et tu la retrouveras sur n’importe quel appareil.',
+                'Choose a username and a password: your progress will be saved, and you will find it on any device.',
+              )
+          : tr('La partie de ce navigateur sera remplacée par celle de ton compte.', 'The game in this browser will be replaced by the one in your account.')}
       </p>
-      <div className="segmented account__modes" role="tablist" aria-label="Compte">
+      <div className="segmented account__modes" role="tablist" aria-label={tr('Compte', 'Account')}>
         <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'is-active' : ''} onClick={() => setMode('register')}>
-          Nouveau compte
+          {tr('Nouveau compte', 'New account')}
         </button>
         <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'is-active' : ''} onClick={() => setMode('login')}>
-          J’ai déjà un compte
+          {tr('J’ai déjà un compte', 'I already have an account')}
         </button>
       </div>
       <form className="account__form" onSubmit={submit} noValidate>
         <label className="field">
-          <span>Pseudo</span>
+          <span>{tr('Pseudo', 'Username')}</span>
           <input
             value={pseudo}
             onChange={(e) => setPseudo(e.target.value)}
@@ -97,22 +104,22 @@ function AccountForm() {
             autoCapitalize="none"
             spellCheck={false}
             maxLength={20}
-            placeholder="ex. Explorateur_42"
+            placeholder={tr('ex. Explorateur_42', 'e.g. Explorer_42')}
           />
         </label>
         <label className="field">
-          <span>Mot de passe</span>
+          <span>{tr('Mot de passe', 'Password')}</span>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-            placeholder={`${MIN_PASSWORD} caractères minimum`}
+            placeholder={tr(`${MIN_PASSWORD} caractères minimum`, `${MIN_PASSWORD} characters minimum`)}
           />
         </label>
         {mode === 'register' && (
           <label className="field">
-            <span>Encore le mot de passe</span>
+            <span>{tr('Encore le mot de passe', 'Password again')}</span>
             <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
           </label>
         )}
@@ -122,9 +129,11 @@ function AccountForm() {
           </p>
         )}
         <button type="submit" className="btn btn--primary btn--lg" disabled={busy}>
-          {busy ? 'Un instant…' : mode === 'register' ? 'Créer mon compte' : 'Me connecter'}
+          {busy ? tr('Un instant…', 'One moment…') : mode === 'register' ? tr('Créer mon compte', 'Create my account') : tr('Me connecter', 'Log in')}
         </button>
-        {mode === 'register' && <p className="muted small">Retiens bien ton mot de passe : sans adresse e-mail, il ne peut pas être récupéré.</p>}
+        {mode === 'register' && (
+          <p className="muted small">{tr('Retiens bien ton mot de passe : sans adresse e-mail, il ne peut pas être récupéré.', 'Remember your password: without an email address, it cannot be recovered.')}</p>
+        )}
       </form>
     </section>
   );
@@ -143,28 +152,28 @@ function AccountStatus() {
 
   return (
     <section className="panel account">
-      <h2>Mon compte</h2>
+      <h2>{tr('Mon compte', 'My account')}</h2>
       <p>
-        Connecté en tant que <b>{session.pseudo}</b>.
+        {tr('Connecté en tant que', 'Logged in as')} <b>{session.pseudo}</b>.
       </p>
       <p className={`account__sync account__sync--${status}`} aria-live="polite">
         <i aria-hidden="true" />
         {status === 'saving'
-          ? 'Sauvegarde en cours…'
+          ? tr('Sauvegarde en cours…', 'Saving…')
           : status === 'error'
-            ? `Sauvegarde en attente : ${error ?? 'le serveur ne répond pas'}`
+            ? tr(`Sauvegarde en attente : ${error ?? 'le serveur ne répond pas'}`, `Save pending: ${error ?? 'the server is not responding'}`)
             : lastSavedAt
-              ? `Progression sauvegardée ${ago(lastSavedAt, now)}`
-              : 'Ta progression se sauvegarde toute seule.'}
+              ? tr(`Progression sauvegardée ${ago(lastSavedAt, now)}`, `Progress saved ${ago(lastSavedAt, now)}`)
+              : tr('Ta progression se sauvegarde toute seule.', 'Your progress saves itself.')}
       </p>
       <div className="btn-row">
         <button type="button" className="btn btn--ghost" onClick={() => void saveNow()} disabled={status === 'saving'}>
-          Sauvegarder maintenant
+          {tr('Sauvegarder maintenant', 'Save now')}
         </button>
         {confirmLogout ? (
           <>
             <button type="button" className="btn btn--danger" onClick={() => void logout()} disabled={busy}>
-              Oui, me déconnecter
+              {tr('Oui, me déconnecter', 'Yes, log me out')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmLogout(false)}>
               Annuler
@@ -172,11 +181,13 @@ function AccountStatus() {
           </>
         ) : (
           <button type="button" className="btn btn--ghost" onClick={() => setConfirmLogout(true)}>
-            Se déconnecter
+            {tr('Se déconnecter', 'Log out')}
           </button>
         )}
       </div>
-      {confirmLogout && <p className="muted small">Ta progression part avec ton compte : ce navigateur repartira d’une partie neuve.</p>}
+      {confirmLogout && (
+        <p className="muted small">{tr('Ta progression part avec ton compte : ce navigateur repartira d’une partie neuve.', 'Your progress leaves with your account: this browser will start a new game.')}</p>
+      )}
     </section>
   );
 }
@@ -207,13 +218,13 @@ function Picker({ slot, onClose }: { slot: number; onClose: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="picker-title" onClick={onClose}>
       <div className="modal__panel picker" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="modal__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="modal__close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
           ×
         </button>
-        <h2 id="picker-title">Choisis une carte pour ta vitrine</h2>
+        <h2 id="picker-title">{tr('Choisis une carte pour ta vitrine', 'Choose a card for your showcase')}</h2>
         <label className="field">
-          <span className="visually-hidden">Chercher</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher une espèce…" autoFocus />
+          <span className="visually-hidden">{tr('Chercher', 'Search')}</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr('Chercher une espèce…', 'Search for a species…')} autoFocus />
         </label>
         {cards.length ? (
           <div className="picker__grid">
@@ -230,7 +241,9 @@ function Picker({ slot, onClose }: { slot: number; onClose: () => void }) {
             ))}
           </div>
         ) : (
-          <p className="muted">{collection.length ? 'Aucune carte ne correspond.' : 'Ta réserve est vide : ouvre un booster pour commencer ta collection.'}</p>
+          <p className="muted">
+            {collection.length ? tr('Aucune carte ne correspond.', 'No card matches.') : tr('Ta réserve est vide : ouvre un booster pour commencer ta collection.', 'You have no cards yet: open a booster to start your collection.')}
+          </p>
         )}
       </div>
     </div>
@@ -248,9 +261,9 @@ function Showcase() {
   return (
     <section className="panel">
       <h2>
-        Ma vitrine <small>· mes {FAVORITES_SIZE} cartes préférées</small>
+        {tr('Ma vitrine', 'My showcase')} <small>{tr(`· mes ${FAVORITES_SIZE} cartes préférées`, `· my ${FAVORITES_SIZE} favorite cards`)}</small>
       </h2>
-      <p className="muted small">Elles s’affichent sur ton profil, que les autres joueurs peuvent voir avec ton pseudo.</p>
+      <p className="muted small">{tr('Elles s’affichent sur ton profil, que les autres joueurs peuvent voir avec ton pseudo.', 'They show on your profile, which other players can see with your username.')}</p>
       <div className="vitrine">
         {Array.from({ length: FAVORITES_SIZE }, (_, slot) => {
           const card = byUid.get(favorites[slot] ?? '');
@@ -259,17 +272,17 @@ function Showcase() {
               <Card card={card} size="sm" tilt onClick={() => openDetail({ card })} />
               <div className="vitrine__actions">
                 <button type="button" className="btn btn--ghost btn--xs" onClick={() => setPicking(slot)}>
-                  Changer
+                  {tr('Changer', 'Change')}
                 </button>
-                <button type="button" className="btn btn--ghost btn--xs" onClick={() => setFavorite(slot, null)} aria-label="Retirer de la vitrine">
-                  Retirer
+                <button type="button" className="btn btn--ghost btn--xs" onClick={() => setFavorite(slot, null)} aria-label={tr('Retirer de la vitrine', 'Remove from the showcase')}>
+                  {tr('Retirer', 'Remove')}
                 </button>
               </div>
             </div>
           ) : (
             <button key={slot} type="button" className="vitrine__empty" onClick={() => setPicking(slot)}>
               <span aria-hidden="true">+</span>
-              Choisir une carte
+              {tr('Choisir une carte', 'Choose a card')}
             </button>
           );
         })}
@@ -289,9 +302,14 @@ function Badges() {
   return (
     <section className="panel" id="mes-badges">
       <h2>
-        Mes badges <small>· {earned}/{SPORT_ORDER.length + countries.length}</small>
+        {tr('Mes badges', 'My badges')} <small>· {earned}/{SPORT_ORDER.length + countries.length}</small>
       </h2>
-      <p className="muted small">Découvre toutes les espèces d’une famille (les Icônes ne sont pas obligatoires) pour gagner son badge. Il est à toi pour toujours.</p>
+      <p className="muted small">
+        {tr(
+          'Découvre toutes les espèces d’une famille (les Icônes ne sont pas obligatoires) pour gagner son badge. Il est à toi pour toujours.',
+          'Discover every species in a family (Icons are not required) to earn its badge. It is yours forever.',
+        )}
+      </p>
       <div className="badges">
         {countries.map((def) => {
           const earnedAt = badges[serieBadge(def.number)];
@@ -299,9 +317,13 @@ function Badges() {
           return (
             <div key={def.number} className={`badges__item${earnedAt ? ' is-earned' : ''}`}>
               <SerieBadge number={def.number} name={def.local ?? def.name} earned={!!earnedAt} />
-              <span className="badges__name">Série {def.number}</span>
+              <span className="badges__name">
+                {tr('Série', 'Series')} {def.number}
+              </span>
               <span className="badges__state">
-                {earnedAt ? `Obtenu le ${new Date(earnedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : `${owned}/${total} espèces`}
+                {earnedAt
+                  ? tr(`Obtenu le ${new Date(earnedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, `Earned on ${new Date(earnedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`)
+                  : tr(`${owned}/${total} espèces`, `${owned}/${total} species`)}
               </span>
             </div>
           );
@@ -314,7 +336,9 @@ function Badges() {
               <FamilyBadge sport={sport} earned={!!earnedAt} />
               <span className="badges__name">{SPORTS[sport].name}</span>
               <span className="badges__state">
-                {earnedAt ? `Obtenu le ${new Date(earnedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : `${owned}/${total} espèces`}
+                {earnedAt
+                  ? tr(`Obtenu le ${new Date(earnedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, `Earned on ${new Date(earnedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`)
+                  : tr(`${owned}/${total} espèces`, `${owned}/${total} species`)}
               </span>
             </div>
           );
@@ -344,38 +368,38 @@ function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: ()
         <div className="friend__who">
           <b>{profile.pseudo}</b>
           <span className="muted small">
-            {faces.length} carte{faces.length > 1 ? 's' : ''} dans sa vitrine
+            {tr(`${faces.length} carte${faces.length > 1 ? 's' : ''} dans sa vitrine`, `${faces.length} card${faces.length === 1 ? '' : 's'} in their showcase`)}
           </span>
         </div>
         <div className="friend__actions">
           {faces.length > 0 && (
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-              {open ? 'Cacher' : 'Sa vitrine'}
+              {open ? tr('Cacher', 'Hide') : tr('Sa vitrine', 'Showcase')}
             </button>
           )}
           {profile.reserve && (
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setVisiting(true)} title="Visiter sa réserve et lui envoyer des visiteurs">
-              Sa réserve
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setVisiting(true)} title={tr('Visiter sa réserve et lui envoyer des visiteurs', 'Visit their reserve and send them visitors')}>
+              {tr('Sa réserve', 'Their reserve')}
             </button>
           )}
-          <button type="button" className="btn btn--gold btn--sm" onClick={() => setTrading(true)} title="Lui proposer une de tes cartes contre une des siennes, de même rareté">
-            Échanger
+          <button type="button" className="btn btn--gold btn--sm" onClick={() => setTrading(true)} title={tr('Lui proposer une de tes cartes contre une des siennes, de même rareté', 'Offer one of your cards for one of theirs, of the same rarity')}>
+            {tr('Échanger', 'Trade')}
           </button>
           <button
             type="button"
             className="btn btn--primary btn--sm"
             disabled={liveBusy}
             onClick={() => void challengeLive({ id: profile.id, pseudo: profile.pseudo })}
-            title="Il reçoit une notification ; s’il accepte, vous jouez le même duel en même temps, chacun avec son équipe"
+            title={tr('Il reçoit une notification ; s’il accepte, vous jouez le même duel en même temps, chacun avec son équipe', 'They get a notification; if they accept, you play the same duel at the same time, each with your own team')}
           >
-            Duel en direct
+            {tr('Duel en direct', 'Live duel')}
           </button>
           {confirmRemove ? (
             <button type="button" className="btn btn--danger btn--sm" onClick={onRemove}>
-              Retirer ?
+              {tr('Retirer ?', 'Remove?')}
             </button>
           ) : (
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmRemove(true)} aria-label={`Retirer ${profile.pseudo} de mes amis`}>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmRemove(true)} aria-label={tr(`Retirer ${profile.pseudo} de mes amis`, `Remove ${profile.pseudo} from my friends`)}>
               ×
             </button>
           )}
@@ -396,28 +420,28 @@ function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: ()
 
 /** Demande d'ami reçue ou envoyée : le joueur et les boutons pour répondre ou annuler. */
 function RequestRow({ profile, received, onAccept, onRemove }: { profile?: PublicProfile; received: boolean; onAccept: () => void; onRemove: () => void }) {
-  const pseudo = profile?.pseudo ?? 'Joueur';
+  const pseudo = profile?.pseudo ?? tr('Joueur', 'Player');
   return (
     <li className="friend">
       <div className="friend__head">
         <Avatar athleteId={profile?.avatar} pseudo={pseudo} className="avatar--player" />
         <div className="friend__who">
           <b>{pseudo}</b>
-          <span className="muted small">{received ? 'veut être ton ami' : 'n’a pas encore répondu'}</span>
+          <span className="muted small">{received ? tr('veut être ton ami', 'wants to be your friend') : tr('n’a pas encore répondu', 'has not answered yet')}</span>
         </div>
         <div className="friend__actions">
           {received ? (
             <>
               <button type="button" className="btn btn--primary btn--sm" onClick={onAccept}>
-                Accepter
+                {tr('Accepter', 'Accept')}
               </button>
               <button type="button" className="btn btn--ghost btn--sm" onClick={onRemove}>
-                Refuser
+                {tr('Refuser', 'Decline')}
               </button>
             </>
           ) : (
             <button type="button" className="btn btn--ghost btn--sm" onClick={onRemove}>
-              Annuler
+              {tr('Annuler', 'Cancel')}
             </button>
           )}
         </div>
@@ -446,8 +470,8 @@ function Friends() {
   if (!session) {
     return (
       <section className="panel">
-        <h2>Mes amis</h2>
-        <p className="muted">Crée ton compte ou connecte-toi pour envoyer des demandes d’ami.</p>
+        <h2>{tr('Mes amis', 'My friends')}</h2>
+        <p className="muted">{tr('Crée ton compte ou connecte-toi pour envoyer des demandes d’ami.', 'Create your account or log in to send friend requests.')}</p>
       </section>
     );
   }
@@ -473,16 +497,21 @@ function Friends() {
   return (
     <section className="panel">
       <h2>
-        Mes amis <small>· {friends.length}</small>
+        {tr('Mes amis', 'My friends')} <small>· {friends.length}</small>
       </h2>
-      <p className="muted small">Envoie une demande d’ami avec un pseudo. Une fois acceptée, tu vois sa photo et sa vitrine, tu peux le défier en duel (en direct ou contre sa vitrine) et échanger des cartes avec lui.</p>
+      <p className="muted small">
+        {tr(
+          'Envoie une demande d’ami avec un pseudo. Une fois acceptée, tu vois sa photo et sa vitrine, tu peux le défier en duel (en direct ou contre sa vitrine) et échanger des cartes avec lui.',
+          'Send a friend request with a username. Once accepted, you see their photo and showcase, you can challenge them to a duel (live or against their showcase) and trade cards with them.',
+        )}
+      </p>
       <form className="search-player" onSubmit={add}>
         <label className="field field--grow">
-          <span className="visually-hidden">Pseudo de l’ami</span>
-          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} placeholder="Pseudo de ton ami" autoCapitalize="none" spellCheck={false} maxLength={20} />
+          <span className="visually-hidden">{tr('Pseudo de l’ami', 'Friend’s username')}</span>
+          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} placeholder={tr('Pseudo de ton ami', 'Your friend’s username')} autoCapitalize="none" spellCheck={false} maxLength={20} />
         </label>
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          Envoyer une demande
+          {tr('Envoyer une demande', 'Send a request')}
         </button>
       </form>
       {message && <p className={message.ok ? 'muted' : 'account__error'}>{message.text}</p>}
@@ -490,7 +519,7 @@ function Friends() {
 
       {received.length > 0 && (
         <>
-          <h3 className="friends__title">Demandes reçues</h3>
+          <h3 className="friends__title">{tr('Demandes reçues', 'Requests received')}</h3>
           <ul className="friends">
             {received.map((f) => (
               <RequestRow key={f.fromId} profile={profiles[f.fromId]} received onAccept={() => void acceptFriend(f.fromId)} onRemove={() => void removeFriend(f.fromId, f.toId)} />
@@ -506,12 +535,12 @@ function Friends() {
           ))}
         </ul>
       ) : (
-        <p className="muted">Pas encore d’amis : demande leur pseudo à tes copains !</p>
+        <p className="muted">{tr('Pas encore d’amis : demande leur pseudo à tes copains !', 'No friends yet: ask your friends for their usernames!')}</p>
       )}
 
       {sent.length > 0 && (
         <>
-          <h3 className="friends__title">Demandes envoyées</h3>
+          <h3 className="friends__title">{tr('Demandes envoyées', 'Requests sent')}</h3>
           <ul className="friends">
             {sent.map((f) => (
               <RequestRow key={f.toId} profile={profiles[f.toId]} received={false} onAccept={() => undefined} onRemove={() => void removeFriend(f.fromId, f.toId)} />
@@ -523,10 +552,10 @@ function Friends() {
   );
 }
 
-const GROUPES: Array<[BanniereGroupe, string, string]> = [
-  ['jeu', 'Les paysages du jeu', 'Les affiches des écrans de l’accueil, de la collection, du marché…'],
-  ['duel', 'Les décors de duel', 'Les terrains de la Ligue des naturalistes et des duels.'],
-  ['habitat', 'Les habitats', 'Débloqués quand tu découvres la carte Habitat dans un booster.'],
+const GROUPES = (): Array<[BanniereGroupe, string, string]> => [
+  ['jeu', tr('Les paysages du jeu', 'The game’s landscapes'), tr('Les affiches des écrans de l’accueil, de la collection, du marché…', 'The posters of the home, collection and market screens…')],
+  ['duel', tr('Les décors de duel', 'The duel settings'), tr('Les terrains de la Ligue des naturalistes et des duels.', 'The grounds of the Naturalists’ League and the duels.')],
+  ['habitat', tr('Les habitats', 'The habitats'), tr('Débloqués quand tu découvres la carte Habitat dans un booster.', 'Unlocked when you discover the Habitat card in a booster.')],
 ];
 
 /** Choix de la bannière du profil : un des décors du jeu (les habitats, une fois leur carte découverte). */
@@ -544,14 +573,15 @@ function BannerPicker({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="banner-title" onClick={onClose}>
       <div className="modal__panel picker banner-picker" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="modal__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="modal__close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
           ×
         </button>
-        <h2 id="banner-title">Choisis ta bannière</h2>
+        <h2 id="banner-title">{tr('Choisis ta bannière', 'Choose your banner')}</h2>
         <p className="muted small">
-          Le paysage derrière ta photo et ton pseudo.{session ? ' Tes amis le voient aussi dans leur liste d’amis.' : ''}
+          {tr('Le paysage derrière ta photo et ton pseudo.', 'The landscape behind your photo and username.')}
+          {session ? tr(' Tes amis le voient aussi dans leur liste d’amis.', ' Your friends see it too in their friends list.') : ''}
         </p>
-        {GROUPES.map(([groupe, title, hint]) => {
+        {GROUPES().map(([groupe, title, hint]) => {
           const list = choices.filter((b) => b.groupe === groupe);
           const open = list.filter((b) => banniereLibre(b, discovered)).length;
           return (
@@ -576,14 +606,14 @@ function BannerPicker({ onClose }: { onClose: () => void }) {
                       className={`banner-choice${current === b.id ? ' is-active' : ''}${free ? '' : ' is-locked'}`}
                       disabled={!free}
                       onClick={() => choose(b)}
-                      title={free ? b.name : `${b.name} : découvre la carte Habitat pour la débloquer`}
+                      title={free ? b.name : tr(`${b.name} : découvre la carte Habitat pour la débloquer`, `${b.name}: discover the Habitat card to unlock it`)}
                     >
                       <Landscape className="banner-choice__art" scene={b.scene} seed={`profil ${b.id}`} maxWidth={420} />
                       <span className="banner-choice__name">
                         {free ? '' : '🔒 '}
                         {free ? b.name : '???'}
                       </span>
-                      {current === b.id && <span className="banner-choice__check" aria-label="Bannière actuelle">✓</span>}
+                      {current === b.id && <span className="banner-choice__check" aria-label={tr('Bannière actuelle', 'Current banner')}>✓</span>}
                     </button>
                   );
                 })}
@@ -608,7 +638,7 @@ function AvatarPicker({ onClose }: { onClose: () => void }) {
     return Object.keys(discovered)
       .map((id) => ATHLETES_BY_ID[id])
       .filter((a) => a && photoCredit(a.id) && (!q || normalize(a.last).includes(q)))
-      .sort((a, b) => a.last.localeCompare(b.last, 'fr'));
+      .sort((a, b) => a.last.localeCompare(b.last, locale()));
   }, [discovered, query]);
   const choose = (id: string) => {
     setAvatar(id);
@@ -618,19 +648,19 @@ function AvatarPicker({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="avatar-title" onClick={onClose}>
       <div className="modal__panel picker" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="modal__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="modal__close" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
           ×
         </button>
-        <h2 id="avatar-title">Choisis ta photo de profil</h2>
-        <p className="muted small">Parmi les animaux que tu as découverts : plus ta collection grandit, plus tu as de choix.</p>
+        <h2 id="avatar-title">{tr('Choisis ta photo de profil', 'Choose your profile photo')}</h2>
+        <p className="muted small">{tr('Parmi les animaux que tu as découverts : plus ta collection grandit, plus tu as de choix.', 'From the animals you have discovered: the bigger your collection, the more choice you have.')}</p>
         <label className="field">
-          <span className="visually-hidden">Chercher</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Chercher un animal…" />
+          <span className="visually-hidden">{tr('Chercher', 'Search')}</span>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr('Chercher un animal…', 'Search for an animal…')} />
         </label>
         <div className="avatar-grid">
           <button type="button" className={avatar ? '' : 'is-active'} onClick={() => choose('')}>
             <Avatar pseudo={pseudo} />
-            Mon initiale
+            {tr('Mon initiale', 'My initial')}
           </button>
           {choices.map((a) => (
             <button key={a.id} type="button" className={avatar === a.id ? 'is-active' : ''} onClick={() => choose(a.id)}>
@@ -639,7 +669,7 @@ function AvatarPicker({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        {!choices.length && <p className="muted">Ouvre des boosters pour découvrir des animaux : leurs photos apparaîtront ici.</p>}
+        {!choices.length && <p className="muted">{tr('Ouvre des boosters pour découvrir des animaux : leurs photos apparaîtront ici.', 'Open boosters to discover animals: their photos will show up here.')}</p>}
       </div>
     </div>
   );
@@ -661,27 +691,29 @@ export function ProfileScreen() {
       <header className="screen__head screen__head--art profile-head">
         <Landscape className="screen__art" scene={banner.scene} seed={`profil ${banner.id}`} />
         <SaisonHead seed="profil" />
-        <button type="button" className="profile-head__banner" onClick={() => setPickingBanner(true)} aria-label="Changer ma bannière">
+        <button type="button" className="profile-head__banner" onClick={() => setPickingBanner(true)} aria-label={tr('Changer ma bannière', 'Change my banner')}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
             <rect x="3" y="5" width="18" height="14" rx="2.5" />
             <path d="M3 16l5-5 4 4 3-3 6 6" />
             <circle cx="16.5" cy="9" r="1.6" />
           </svg>
-          <span className="profile-head__banner-label">Changer la bannière</span>
+          <span className="profile-head__banner-label">{tr('Changer la bannière', 'Change the banner')}</span>
         </button>
         <div className="profile-id">
-          <button type="button" className="profile-id__photo" onClick={() => setPicking(true)} aria-label="Changer ma photo de profil">
+          <button type="button" className="profile-id__photo" onClick={() => setPicking(true)} aria-label={tr('Changer ma photo de profil', 'Change my profile photo')}>
             <Avatar athleteId={avatar} pseudo={session?.pseudo} className="avatar--big" />
             <span className="profile-id__edit" aria-hidden="true">
               ✎
             </span>
           </button>
           <div>
-            <p className="eyebrow">Profil</p>
-            <h1>{session ? session.pseudo : 'Invité'}</h1>
+            <p className="eyebrow">{tr('Profil', 'Profile')}</p>
+            <h1>{session ? session.pseudo : tr('Invité', 'Guest')}</h1>
             <p className="muted">
-              {discovered.toLocaleString('fr-FR')} espèce{discovered > 1 ? 's' : ''} découverte{discovered > 1 ? 's' : ''} · {cards.toLocaleString('fr-FR')} carte
-              {cards > 1 ? 's' : ''} · {packs.toLocaleString('fr-FR')} booster{packs > 1 ? 's' : ''} ouvert{packs > 1 ? 's' : ''}
+              {tr(
+                `${num(discovered)} espèce${discovered > 1 ? 's' : ''} découverte${discovered > 1 ? 's' : ''} · ${num(cards)} carte${cards > 1 ? 's' : ''} · ${num(packs)} booster${packs > 1 ? 's' : ''} ouvert${packs > 1 ? 's' : ''}`,
+                `${num(discovered)} species discovered · ${num(cards)} card${cards === 1 ? '' : 's'} · ${num(packs)} booster${packs === 1 ? '' : 's'} opened`,
+              )}
             </p>
           </div>
         </div>
@@ -696,8 +728,8 @@ export function ProfileScreen() {
         )
       ) : (
         <section className="panel">
-          <h2>Comptes : bientôt</h2>
-          <p className="muted">Les comptes arrivent très vite. En attendant, ta partie est gardée dans ce navigateur.</p>
+          <h2>{tr('Comptes : bientôt', 'Accounts: coming soon')}</h2>
+          <p className="muted">{tr('Les comptes arrivent très vite. En attendant, ta partie est gardée dans ce navigateur.', 'Accounts are coming very soon. In the meantime, your game is kept in this browser.')}</p>
         </section>
       )}
       <Showcase />
@@ -709,10 +741,10 @@ export function ProfileScreen() {
   );
 }
 
-const FLUIDITE: Array<[Fluidite, string]> = [
-  ['leger', 'Légères'],
-  ['complet', 'Complètes'],
-  ['auto', 'Automatique'],
+const FLUIDITE = (): Array<[Fluidite, string]> => [
+  ['leger', tr('Légères', 'Light')],
+  ['complet', tr('Complètes', 'Full')],
+  ['auto', tr('Automatique', 'Automatic')],
 ];
 
 /** Réglage des animations : allégées sur un téléphone lent (détecté tout seul en automatique). */
@@ -721,17 +753,17 @@ function AnimationsPanel() {
   const state =
     choice === 'auto'
       ? lite
-        ? 'Allégées : ton appareil a l’air un peu lent, le jeu reste fluide.'
-        : 'Complètes : ton appareil suit sans problème.'
+        ? tr('Allégées : ton appareil a l’air un peu lent, le jeu reste fluide.', 'Light: your device seems a little slow, the game stays smooth.')
+        : tr('Complètes : ton appareil suit sans problème.', 'Full: your device keeps up with no problem.')
       : lite
-        ? 'Allégées : moins d’effets, un jeu plus fluide. Choisis « Complètes » pour tous les effets.'
-        : 'Complètes : tous les effets.';
+        ? tr('Allégées : moins d’effets, un jeu plus fluide. Choisis « Complètes » pour tous les effets.', 'Light: fewer effects, a smoother game. Choose “Full” for every effect.')
+        : tr('Complètes : tous les effets.', 'Full: every effect.');
   return (
     <section className="panel">
       <h2>Animations</h2>
       <p className="muted small">{state}</p>
-      <div className="btn-row" role="radiogroup" aria-label="Animations">
-        {FLUIDITE.map(([id, label]) => (
+      <div className="btn-row" role="radiogroup" aria-label={tr('Animations', 'Animations')}>
+        {FLUIDITE().map(([id, label]) => (
           <button key={id} type="button" role="radio" aria-checked={choice === id} className={`btn btn--sm ${choice === id ? 'btn--primary' : 'btn--ghost'}`} onClick={() => setFluidite(id)}>
             {label}
           </button>
