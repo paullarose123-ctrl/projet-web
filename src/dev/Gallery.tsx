@@ -7,6 +7,8 @@ import { RARITIES, collectionNumber, isIcon, rarityOf, rarityScore } from '../en
 import { FREE_PACK, SHOP_PACKS, sportPack } from '../engine/packs';
 import { PackArt } from '../components/PackArt';
 import { CardBack } from '../components/CardBack';
+import { CardBackHiver } from '../components/CardBackHiver';
+import { CardBackPhotographes } from '../components/CardBackPhotographes';
 import { MEXICO_SCENES, MexicoBackdrop, type MexicoScene } from '../components/MexicoBackdrop';
 import { DivisionBadge } from '../components/DivisionBadge';
 import { DIVISION_NUMBERS } from '../engine/divisions';
@@ -192,6 +194,14 @@ export function Serie4Preview() {
     .filter((a): a is NonNullable<typeof a> => !!a);
   return (
     <div id="serie4" style={{ padding: 24, display: 'flex', flexWrap: 'wrap', gap: 18, background: '#0e1510' }}>
+      {/* les dos, de la Série 1 à la Série 4, puis le dos de la Série 4 à côté d'une carte */}
+      <div id="dos4" style={{ display: 'flex', gap: 18, padding: 8 }}>
+        {[<CardBack key="1" />, <CardBackHiver key="3" />, <CardBackPhotographes key="4" />].map((back, i) => (
+          <div key={i} style={{ width: 250, height: 350 }}>
+            {back}
+          </div>
+        ))}
+      </div>
       {picks.map((a) => (
         <Card key={a.id} card={{ athleteId: a.id, variant: 'base' }} size="lg" serie={4} />
       ))}

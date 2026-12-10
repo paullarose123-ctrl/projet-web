@@ -3955,6 +3955,45 @@
   opacity: 0.75;
 }
 
+/* dos de la Série 4 : le filet crème est posé par-dessus l'image du booster, et les réglages de l'appareil
+   s'affichent en bas, sous le renard, comme sur l'écran d'un reflex */
+.card-back--photographes {
+  background: #061a14;
+}
+
+.card-back__frame {
+  inset: 3.4% 3.4% 2.4%;
+  border: 0.45cqw solid rgba(255, 248, 236, 0.55);
+  border-radius: 3.4cqw;
+  pointer-events: none;
+}
+
+.card-back__exif {
+  top: auto;
+  bottom: 9%;
+  left: 12%;
+  right: 12%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 3cqw;
+  letter-spacing: 0.12em;
+  color: rgba(255, 248, 236, 0.8);
+  z-index: 2;
+}
+
+.card-back__exif i {
+  display: inline-block;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  margin-right: 0.6em;
+  border-radius: 50%;
+  background: #ff5a4e;
+  vertical-align: 0.15em;
+}
+
 .tag {
   position: absolute;
   bottom: -10px;
