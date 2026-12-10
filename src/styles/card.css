@@ -1997,18 +1997,53 @@
   display: none;
 }
 
-/* Série 4 : le photographe signe sa photo, à la main, en blanc, en haut à droite à gauche du drapeau */
+/* Série 4 : le photographe signe sa photo en italique blanc, en haut à droite, à gauche du drapeau.
+   Trois pistes à comparer dans #serie-4 : A (Fraunces, la police des noms), B (Cormorant Garamond),
+   C (Playfair Display, précédé d'un petit « photo » en capitales) */
 .card__photographe {
   position: absolute;
-  right: calc(8% + 2.45em);
-  top: 5.4%;
+  right: calc(8% + 3.9em);
+  top: 5.6%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  height: 1.67em;
+  align-items: center;
   color: #ffffff;
-  font-family: 'Great Vibes', 'Fraunces', cursive;
-  font-size: 1.25em;
-  line-height: 1;
+  font-family: var(--font-card);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.8em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  opacity: 0.95;
-  text-shadow: 0 0.04em 0.25em rgba(0, 0, 0, 0.65);
-  transform: rotate(-4deg);
+  text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.7);
   z-index: 2;
+}
+
+.card__photographe small {
+  display: none;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.6em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.card.sig-b .card__photographe {
+  font-family: 'Cormorant Garamond', var(--font-card);
+  font-weight: 600;
+  font-size: 0.98em;
+  letter-spacing: 0.02em;
+  right: calc(8% + 3.2em);
+}
+
+.card.sig-c .card__photographe {
+  font-family: 'Playfair Display', var(--font-card);
+  font-size: 0.8em;
+}
+
+.card.sig-c .card__photographe small {
+  display: inline;
 }
