@@ -34,8 +34,11 @@ import { accountsEnabled } from './account/supabase';
 import { Landscape } from './components/PackScene';
 import { SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
 import { Snowfall } from './components/Snowfall';
+import { LangButton } from './components/LangButton';
+import { tr, useLang } from './i18n';
 
-const NAV: Array<{ id: Tab; label: string; icon: ReactNode }> = [
+// les libellés passent par des getters : ils se relisent dans la langue du joueur à chaque rendu
+const NAV: Array<{ id: Tab; readonly label: string; icon: ReactNode }> = [
   {
     id: 'boosters',
     label: 'Boosters',
@@ -48,13 +51,17 @@ const NAV: Array<{ id: Tab; label: string; icon: ReactNode }> = [
   },
   {
     id: 'reserve',
-    label: 'Réserve',
+    get label() {
+      return tr('Réserve', 'Reserve');
+    },
     // le panneau en bois à l'entrée d'une réserve
     icon: <path d="M12,21 V3.5 M5,6 H16.5 L19,8.5 L16.5,11 H5 Z M19,13.5 H8 L5.5,16 L8,18.5 H19 Z" />,
   },
   {
     id: 'mercato',
-    label: 'Marché',
+    get label() {
+      return tr('Marché', 'Market');
+    },
     icon: <path d="M4,8 H18 M14,4 L18,8 L14,12 M20,16 H6 M10,12 L6,16 L10,20" />,
   },
   {
@@ -64,7 +71,9 @@ const NAV: Array<{ id: Tab; label: string; icon: ReactNode }> = [
   },
   {
     id: 'boutique',
-    label: 'Boutique',
+    get label() {
+      return tr('Boutique', 'Shop');
+    },
     icon: <path d="M5,8 H19 L18,20 H6 Z M9,8 V6 A3,3 0 0 1 15,6 V8" />,
   },
 ];
@@ -94,7 +103,7 @@ function Topbar() {
 
   return (
     <header className="topbar">
-      <button type="button" className="brand" onClick={() => setTab('boosters')} aria-label="AnimalCards, retour aux boosters">
+      <button type="button" className="brand" onClick={() => setTab('boosters')} aria-label={tr('AnimalCards, retour aux boosters', 'AnimalCards, back to boosters')}>
         <Logo className="brand__logo" withPaw />
         {/* sur téléphone, la feuille du logo devient une citrouille pendant Halloween, une calavera pendant le Jour des
             morts ; à Noël, le vrai logo reste */}
@@ -109,26 +118,39 @@ function Topbar() {
       <SaisonGarland />
       <div className="topbar__right">
         <OnlinePlayers compact className="chip" />
-        <button type="button" className="chip chip--packs" onClick={() => setTab('boosters')} title="Boosters gratuits disponibles">
+        <button type="button" className="chip chip--packs" onClick={() => setTab('boosters')} title={tr('Boosters gratuits disponibles', 'Free boosters available')}>
           <span className={`chip__pack${freePacks > 0 ? ' is-ready' : ''}`}>
             <MiniPack />
           </span>
           <b>{freePacks}</b>
-          <span className="chip__timer">{full ? 'plein' : formatDuration(nextFreePackAt - now)}</span>
+          <span className="chip__timer">{full ? tr('plein', 'full') : formatDuration(nextFreePackAt - now)}</span>
         </button>
         <Balles value={balles} className="chip chip--balles" />
         <button
           type="button"
           className={`chip chip--profile${tab === 'profil' ? ' is-active' : ''}${pseudo ? '' : ' is-guest'}`}
           onClick={() => setTab('profil')}
-          aria-label={pseudo ? `Profil de ${pseudo}${requests ? `, ${requests} demande${requests > 1 ? 's' : ''} en attente` : ''}` : 'Profil : crée ton compte'}
-          title={syncError ? 'La dernière sauvegarde n’est pas partie' : pseudo ? `Profil de ${pseudo}` : 'Crée ton compte pour sauvegarder ta progression'}
+          aria-label={
+            pseudo
+              ? tr(
+                  `Profil de ${pseudo}${requests ? `, ${requests} demande${requests > 1 ? 's' : ''} en attente` : ''}`,
+                  `${pseudo}'s profile${requests ? `, ${requests} pending request${requests > 1 ? 's' : ''}` : ''}`,
+                )
+              : tr('Profil : crée ton compte', 'Profile: create your account')
+          }
+          title={
+            syncError
+              ? tr('La dernière sauvegarde n’est pas partie', 'The last save did not go through')
+              : pseudo
+                ? tr(`Profil de ${pseudo}`, `${pseudo}'s profile`)
+                : tr('Crée ton compte pour sauvegarder ta progression', 'Create your account to save your progress')
+          }
         >
           <Avatar athleteId={avatar} pseudo={pseudo} />
-          <span className="chip__pseudo">{pseudo ?? 'Profil'}</span>
+          <span className="chip__pseudo">{pseudo ?? tr('Profil', 'Profile')}</span>
           {syncError && <i className="chip__alert" aria-hidden="true" />}
           {requests > 0 && (
-            <i className="badge chip__badge" title={`${requests} demande${requests > 1 ? 's' : ''} en attente`}>
+            <i className="badge chip__badge" title={tr(`${requests} demande${requests > 1 ? 's' : ''} en attente`, `${requests} pending request${requests > 1 ? 's' : ''}`)}>
               {requests}
             </i>
           )}
@@ -138,9 +160,9 @@ function Topbar() {
           className={`icon-btn${musicOff || muted ? ' is-off' : ''}`}
           onClick={toggleMusic}
           disabled={muted}
-          aria-label={musicOff ? 'Activer la musique' : 'Couper la musique'}
+          aria-label={musicOff ? tr('Activer la musique', 'Turn music on') : tr('Couper la musique', 'Turn music off')}
           aria-pressed={!musicOff}
-          title={muted ? 'Le son est coupé' : musicOff ? 'Activer la musique' : 'Couper la musique'}
+          title={muted ? tr('Le son est coupé', 'Sound is off') : musicOff ? tr('Activer la musique', 'Turn music on') : tr('Couper la musique', 'Turn music off')}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9,18 V6 L19,4 V16" />
@@ -159,7 +181,7 @@ function Topbar() {
               sfx.click();
             }
           }}
-          aria-label={muted ? 'Activer le son' : 'Couper le son'}
+          aria-label={muted ? tr('Activer le son', 'Turn sound on') : tr('Couper le son', 'Turn sound off')}
           aria-pressed={!muted}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -167,6 +189,7 @@ function Topbar() {
             {muted ? <path d="M17,9 L22,14 M22,9 L17,14" /> : <path d="M16.5,8.5 A5,5 0 0 1 16.5,15.5 M19,6 A8.5,8.5 0 0 1 19,18" />}
           </svg>
         </button>
+        <LangButton />
       </div>
     </header>
   );
@@ -184,7 +207,7 @@ function BottomNav() {
     return rate === 0 ? s.collection.length > 0 : billetterieFull(s.reserve, rate, Date.now());
   });
   return (
-    <nav className="bottomnav" aria-label="Navigation principale" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+    <nav className="bottomnav" aria-label={tr('Navigation principale', 'Main navigation')} style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {items.map((item) => (
         <button
           key={item.id}
@@ -225,6 +248,10 @@ export function App() {
   // couleurs du jeu : celles du Jour des morts (rose, turquoise, nuit indigo), sauf à Halloween (orange) et à Noël
   // (nuit bleue, rouge et or) qui ont les leurs, avec leurs décors de fête (voir components/Saison.tsx)
   const season = useSeason();
+  const lang = useLang((s) => s.lang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   useEffect(() => {
     const root = document.documentElement.classList;
     root.toggle('saison-fete', true);
@@ -302,7 +329,8 @@ export function App() {
   }, [tick]);
 
   return (
-    <div className="app">
+    // la clé de langue redessine tout le jeu quand le joueur change de langue (voir i18n.ts)
+    <div className="app" key={lang}>
       {/* fond de page : un sous-bois sous les étoiles (sous la lune de chaque fête en saison ; enneigé à Noël), fixe
           derrière le contenu */}
       <Landscape

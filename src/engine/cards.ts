@@ -5,20 +5,22 @@ import { SPORT_ORDER } from '../data/sports';
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
 import { CHIENS_DANS_LE_MONDE, POPULATIONS } from '../data/populations';
 import { clamp } from './random';
+import { tr } from '../i18n';
 
 // ───────────── Raretés ─────────────
 // La rareté mélange deux choses : la célébrité de l'espèce (fame) et sa rareté dans la nature (le nombre
 // d'individus encore vivants). Le lion reste Légendaire parce qu'il est très connu ET en déclin ; le loup
 // d'Éthiopie, peu connu mais dont il reste 500 individus, monte ; le moineau, partout, reste commun.
+// (les noms passent par des getters : ils se relisent dans la langue du joueur)
 export const RARITIES: Record<RarityId, Rarity> = {
-  commune: { id: 'commune', name: 'Commune', minScore: 0, baseValue: 150, order: 0 },
-  'peu-commune': { id: 'peu-commune', name: 'Peu commune', minScore: 43, baseValue: 450, order: 1 },
+  commune: { id: 'commune', get name() { return tr('Commune', 'Common'); }, minScore: 0, baseValue: 150, order: 0 },
+  'peu-commune': { id: 'peu-commune', get name() { return tr('Peu commune', 'Uncommon'); }, minScore: 43, baseValue: 450, order: 1 },
   rare: { id: 'rare', name: 'Rare', minScore: 58, baseValue: 1_500, order: 2 },
-  epique: { id: 'epique', name: 'Épique', minScore: 72, baseValue: 6_000, order: 3 },
-  legendaire: { id: 'legendaire', name: 'Légendaire', minScore: 80, baseValue: 25_000, order: 4 },
+  epique: { id: 'epique', get name() { return tr('Épique', 'Epic'); }, minScore: 72, baseValue: 6_000, order: 3 },
+  legendaire: { id: 'legendaire', get name() { return tr('Légendaire', 'Legendary'); }, minScore: 80, baseValue: 25_000, order: 4 },
   // les Icônes (espèces disparues) forment un palier à part, au-dessus de Légendaire : on y entre par l'extinction,
   // pas par le score
-  icone: { id: 'icone', name: 'Icône', minScore: 101, baseValue: 100_000, order: 5 },
+  icone: { id: 'icone', get name() { return tr('Icône', 'Icon'); }, minScore: 101, baseValue: 100_000, order: 5 },
 };
 
 /** Les cinq paliers des espèces vivantes, du plus courant au plus rare (chances des boosters). */
@@ -225,7 +227,7 @@ export function quickSellValue(athlete: Athlete, variant: Variant = 'base'): num
 
 export function getAthlete(id: string): Athlete {
   const athlete = ATHLETES_BY_ID[id];
-  if (!athlete) throw new Error(`Animal inconnu : ${id}`);
+  if (!athlete) throw new Error(`Unknown animal: ${id}`);
   return athlete;
 }
 
