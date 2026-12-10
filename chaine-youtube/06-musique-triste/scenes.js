@@ -262,7 +262,7 @@ function buildScenes() {
   scene('s9_empathie', at('d2', 'Et'), sc9); scene('s10_boucle', at('fin', 'Mais'), sc10); scene('s11_question', at('fin2', 'Alors'), sc11);
   OUTRO = outro; const tc0 = T.danger + 0.05, tc1 = at('d2', 'Et'); CREAM = t => t > tc0 && t < tc1;
   // événements de bruitage (instants des images)
-  ev(0.05, 'wind', 1.5); ev(0.3, 'step', 1); ev(T.lances - 0.05, 'whoosh', 0.4); ev(T.lances, 'tap', 1); ev(T.lances + 0.25, 'play', 1); ev(T.pourquoi, 'question', 1);
+  ev(0.05, 'wind', 1.5); { const t2 = at('i2', 'Et'); for (let q = 0.5; q < t2 - 0.2; q += 0.5) ev(q, 'step', 0.7); const t10 = at('fin', 'Mais'), t11 = at('fin2', 'Alors'); for (let q = t10 + 0.3; q < t11 - 0.1; q += 0.357) ev(q, 'step', 0.5); } ev(T.lances - 0.05, 'whoosh', 0.4); ev(T.lances, 'tap', 1); ev(T.lances + 0.25, 'play', 1); ev(T.pourquoi, 'question', 1);
   ev(T.joie, 'chime', 0.8); ev(T.larmes, 'drop', 1); ev(w('a3', 'chercheurs'), 'pop', 1); ev(T.etonn, 'reveal', 1);
   ev(w('b1', 'plus'), 'whoosh', 0.3); for (let i = 0; i < 6; i++) ev(T.moitie - 1.4 + i * 0.35, 'tick', 0.7); ev(T.moitie + 0.4, 'ding', 1);
   ev(T.nostal, 'swell', 1); ev(T.nostal + 0.4, 'sparkle', 1);
