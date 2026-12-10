@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { WinterScene } from '../art/hiver';
 import { Logo } from './Logo';
+import { tr } from '../i18n';
 
 // Dos des cartes de la Série 3 (Hiver), dans le langage des autres dos : une nuit polaire,
 // avec la pleine lune, les sommets et les sapins enneigés (art/hiver.tsx).
@@ -17,7 +18,7 @@ export function CardBackHiver({ className = '' }: { className?: string }) {
       <div className="card-back__gloss" />
       <div className="card-back__crest">
         <Logo />
-        <small>Série 3 · Hiver</small>
+        <small>{tr('Série 3 · Hiver', 'Series 3 · Winter')}</small>
       </div>
     </div>
   );

@@ -13,10 +13,11 @@ import { sfx } from '../audio/sfx';
 import { isReleased, releasedSeries } from '../engine/series';
 import { useNow } from '../hooks/useNow';
 import { SaisonHead } from '../components/Saison';
+import { num, tr } from '../i18n';
 
 function percent(value: number): string {
-  if (value > 0 && value < 0.0001) return '< 0,01 %';
-  return `${(value * 100).toLocaleString('fr-FR', { maximumFractionDigits: value < 0.01 ? 2 : 1 })} %`;
+  if (value > 0 && value < 0.0001) return tr('< 0,01 %', '< 0.01%');
+  return tr(`${num(value * 100, { maximumFractionDigits: value < 0.01 ? 2 : 1 })} %`, `${num(value * 100, { maximumFractionDigits: value < 0.01 ? 2 : 1 })}%`);
 }
 
 /** Part de chaque série sortie après la première dans un pack. */
@@ -29,7 +30,7 @@ function SerieShares({ pack }: { pack: PackDef }) {
           <li key={def.number} className={`rarity-row rarity-row--serie-${def.number}`}>
             <span className="rarity-dot" />
             <span>
-              Carte {def.number === 2 ? 'du Mexique' : 'de l’Hiver'} (Série {def.number})
+              {tr(`Carte ${def.number === 2 ? 'du Mexique' : 'de l’Hiver'} (Série ${def.number})`, `${def.number === 2 ? 'Mexico' : 'Winter'} card (Series ${def.number})`)}
             </span>
             <b>{percent(serieOdds(pack, def.number))}</b>
           </li>
@@ -43,7 +44,7 @@ function AnimeeRow({ pack }: { pack: PackDef }) {
   return (
     <li className="rarity-row rarity-row--anime">
       <span className="rarity-dot" />
-      <span>Version Animée (vidéo)</span>
+      <span>{tr('Version Animée (vidéo)', 'Animated version (video)')}</span>
       <b>{percent(animeOdds(pack))}</b>
     </li>
   );
@@ -55,8 +56,8 @@ function IconPackOdds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
   const total = first.reduce((sum, [, odds]) => sum + odds, 0);
   return (
     <details className="odds">
-      <summary>Chances par carte</summary>
-      <p className="small muted">1re carte : une Rare ou mieux</p>
+      <summary>{tr('Chances par carte', 'Odds per card')}</summary>
+      <p className="small muted">{tr('1re carte : une Rare ou mieux', '1st card: a Rare or better')}</p>
       <ul>
         {first
           .slice()
@@ -70,11 +71,11 @@ function IconPackOdds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
           ))}
         <AnimeeRow pack={pack} />
       </ul>
-      <p className="small muted">2e carte : une Légendaire, ou une version Prime</p>
+      <p className="small muted">{tr('2e carte : une Légendaire, ou une version Prime', '2nd card: a Legendary, or a Prime version')}</p>
       <ul>
         <li className="rarity-row rarity-row--prime">
           <span className="rarity-dot" />
-          <span>Version Prime</span>
+          <span>{tr('Version Prime', 'Prime version')}</span>
           <b>{percent(ICON_PACK_PRIME_CHANCE)}</b>
         </li>
         <li className="rarity-row rarity-row--legendaire">
@@ -83,7 +84,9 @@ function IconPackOdds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
           <b>{percent(1 - ICON_PACK_PRIME_CHANCE)}</b>
         </li>
       </ul>
-      <p className="small muted">3e carte : une Icône, parmi les {iconPool(pack).length} espèces disparues de toutes les séries</p>
+      <p className="small muted">
+        {tr(`3e carte : une Icône, parmi les ${iconPool(pack).length} espèces disparues de toutes les séries`, `3rd card: an Icon, among the ${iconPool(pack).length} extinct species of every series`)}
+      </p>
       {mixed && (
         <ul>
           <SerieShares pack={pack} />
@@ -99,7 +102,7 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
   const prime = primeOdds(pack);
   return (
     <details className="odds">
-      <summary>Chances par carte</summary>
+      <summary>{tr('Chances par carte', 'Odds per card')}</summary>
       <ul>
         {RARITY_ORDER.slice()
           .reverse()
@@ -114,7 +117,7 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
         {prime > 0 && (
           <li className="rarity-row rarity-row--prime">
             <span className="rarity-dot" />
-            <span>Version Prime</span>
+            <span>{tr('Version Prime', 'Prime version')}</span>
             <b>{percent(prime)}</b>
           </li>
         )}
@@ -122,14 +125,14 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
         {iconOdds(pack) > 0 && (
           <li className="rarity-row rarity-row--icone">
             <span className="rarity-dot" />
-            <span>Icône (espèce disparue)</span>
+            <span>{tr('Icône (espèce disparue)', 'Icon (extinct species)')}</span>
             <b>{percent(iconOdds(pack))}</b>
           </li>
         )}
         {reverseOdds(pack) > 0 && (
           <li className="rarity-row rarity-row--reverse">
             <span className="rarity-dot" />
-            <span>Version Reverse</span>
+            <span>{tr('Version Reverse', 'Reverse version')}</span>
             <b>{percent(reverseOdds(pack))}</b>
           </li>
         )}
@@ -138,7 +141,7 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
         {habitatOdds(pack) > 0 && !isIconPack(pack) && (
           <li className="rarity-row rarity-row--habitat">
             <span className="rarity-dot" />
-            <span>Carte Habitat</span>
+            <span>{tr('Carte Habitat', 'Habitat card')}</span>
             <b>{percent(habitatOdds(pack))}</b>
           </li>
         )}
@@ -146,11 +149,15 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
       {pack.guaranteed && (
         <p className="small muted">
           {pack.guaranteed.prime
-            ? `Dernière carte : une version Prime garantie, parmi les ${primePool(pack).length} individus célèbres.`
-            : `Dernière carte : ${RARITIES[pack.guaranteed.min].name} ou mieux garantie.`}
+            ? tr(`Dernière carte : une version Prime garantie, parmi les ${primePool(pack).length} individus célèbres.`, `Last card: a guaranteed Prime version, among the ${primePool(pack).length} famous individuals.`)
+            : tr(`Dernière carte : ${RARITIES[pack.guaranteed.min].name} ou mieux garantie.`, `Last card: ${RARITIES[pack.guaranteed.min].name} or better guaranteed.`)}
         </p>
       )}
-      {!isIconPack(pack) && <p className="small muted">Seules les espèces vedettes existent en version Prime : un individu célèbre (Laïka, Keiko, Knut…).</p>}
+      {!isIconPack(pack) && (
+        <p className="small muted">
+          {tr('Seules les espèces vedettes existent en version Prime : un individu célèbre (Laïka, Keiko, Knut…).', 'Only star species exist in a Prime version: a famous individual (Laika, Keiko, Knut…).')}
+        </p>
+      )}
     </details>
   );
 }
@@ -169,7 +176,14 @@ function PackTile({ pack }: { pack: PackDef }) {
         name={pack.name}
         sport={pack.sport}
         size={pack.size}
-        guarantee={pack.guaranteed && (isIconPack(pack) ? '1 Icône garantie' : pack.guaranteed.prime ? '1 Prime garantie' : `1 ${RARITIES[pack.guaranteed.min].name} garantie`)}
+        guarantee={
+          pack.guaranteed &&
+          (isIconPack(pack)
+            ? tr('1 Icône garantie', '1 Icon guaranteed')
+            : pack.guaranteed.prime
+              ? tr('1 Prime garantie', '1 Prime guaranteed')
+              : tr(`1 ${RARITIES[pack.guaranteed.min].name} garantie`, `1 ${RARITIES[pack.guaranteed.min].name} guaranteed`))
+        }
       />
       <div className="pack-tile__body">
         <h3>{pack.name}</h3>
@@ -183,9 +197,9 @@ function PackTile({ pack }: { pack: PackDef }) {
             if (buy(pack.id)) sfx.whoosh();
           }}
         >
-          Acheter <Balles value={pack.price} />
+          {tr('Acheter', 'Buy')} <Balles value={pack.price} />
         </button>
-        {!affordable && <p className="small muted">Il te manque {(pack.price - balles).toLocaleString('fr-FR')} crédits.</p>}
+        {!affordable && <p className="small muted">{tr(`Il te manque ${num(pack.price - balles)} crédits.`, `You are ${num(pack.price - balles)} credits short.`)}</p>}
       </div>
     </article>
   );
@@ -204,13 +218,17 @@ export function ShopScreen() {
         <Landscape className="screen__art" scene={SCREEN_SCENES.boutique} seed="boutique" />
         <SaisonHead seed="boutique" />
         <div>
-          <p className="eyebrow">Boutique</p>
+          <p className="eyebrow">{tr('Boutique', 'Shop')}</p>
           <h1>Packs</h1>
           <p className="muted">
-            Tu as <Balles value={balles} />. Gagne des crédits en vendant sur le marché, en jouant des duels de records et en remplissant les objectifs.
+            {tr('Tu as', 'You have')} <Balles value={balles} />.{' '}
+            {tr(
+              'Gagne des crédits en vendant sur le marché, en jouant des duels de records et en remplissant les objectifs.',
+              'Earn credits by selling on the market, playing records duels and completing goals.',
+            )}
             {hiver
-              ? ' Les packs mêlent les cartes des trois séries : Animaux du monde, Mexique et Hiver.'
-              : mexique && ' Les packs mêlent les cartes de la Série 1 et de la Série 2 · Mexique.'}
+              ? tr(' Les packs mêlent les cartes des trois séries : Animaux du monde, Mexique et Hiver.', ' Packs mix cards from all three series: Animals of the World, Mexico and Winter.')
+              : mexique && tr(' Les packs mêlent les cartes de la Série 1 et de la Série 2 · Mexique.', ' Packs mix cards from Series 1 and Series 2 · Mexico.')}
           </p>
         </div>
       </header>
@@ -220,9 +238,14 @@ export function ShopScreen() {
         ))}
       </div>
       <section className="panel">
-        <h2>Packs par famille</h2>
-        <p className="muted small">3 cartes d’une seule famille, jamais deux fois la même espèce, pour compléter ton album plus vite. Les espèces disparues de chaque famille (ses Icônes) y sortent très rarement : le Pack Icônes en garantit une.</p>
-        <div className="sport-tabs" role="tablist" aria-label="Choisir une famille">
+        <h2>{tr('Packs par famille', 'Packs by family')}</h2>
+        <p className="muted small">
+          {tr(
+            '3 cartes d’une seule famille, jamais deux fois la même espèce, pour compléter ton album plus vite. Les espèces disparues de chaque famille (ses Icônes) y sortent très rarement : le Pack Icônes en garantit une.',
+            '3 cards from a single family, never the same species twice, to complete your album faster. Each family’s extinct species (its Icons) come out very rarely: the Icons Pack guarantees one.',
+          )}
+        </p>
+        <div className="sport-tabs" role="tablist" aria-label={tr('Choisir une famille', 'Choose a family')}>
           {SPORT_ORDER.map((id) => (
             <button
               key={id}

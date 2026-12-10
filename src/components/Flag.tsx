@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { isEn } from '../i18n';
 
 // Drapeaux dessinés en SVG (viewBox 30×20) : les emoji drapeaux ne s'affichent pas sous Windows.
 
@@ -26,8 +27,32 @@ export const COUNTRY_NAMES: Record<string, string> = {
 
 let regionNames: Intl.DisplayNames | null | undefined;
 
-/** Nom du pays en français : la liste ci-dessus, sinon celui que connaît le navigateur. */
+/** Les noms que le navigateur ne connaît pas, en anglais. */
+const SPECIAL_EN: Record<string, string> = {
+  'GB-ENG': 'England',
+  'GB-SCT': 'Scotland',
+  'GB-WLS': 'Wales',
+  'GB-NIR': 'Northern Ireland',
+  XK: 'Kosovo',
+  XO: 'Oceans',
+  XW: 'Several continents',
+  AQ: 'Antarctica',
+};
+
+let regionNamesEn: Intl.DisplayNames | null | undefined;
+
+/** Nom du pays dans la langue du joueur : en français la liste ci-dessus, sinon celui que connaît le navigateur. */
 export function countryName(code: string): string {
+  if (isEn()) {
+    if (SPECIAL_EN[code]) return SPECIAL_EN[code];
+    try {
+      regionNamesEn ??= new Intl.DisplayNames(['en'], { type: 'region' });
+      return regionNamesEn.of(code) ?? code;
+    } catch {
+      regionNamesEn = null;
+      return code;
+    }
+  }
   if (COUNTRY_NAMES[code]) return COUNTRY_NAMES[code];
   try {
     regionNames ??= new Intl.DisplayNames(['fr'], { type: 'region' });

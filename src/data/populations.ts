@@ -1,4 +1,5 @@
 import type { Athlete } from '../engine/types';
+import { locale, tr } from '../i18n';
 
 // Nombre d'individus encore vivants sur Terre, estimation arrondie (ordre de grandeur pour les espèces très
 // abondantes ou mal recensées). Population sauvage pour les espèces sauvages ; population mondiale, élevage compris,
@@ -633,7 +634,7 @@ export const CHIENS_DANS_LE_MONDE = 900_000_000;
 const DOMESTIQUES = new Set(['dromadaire', 'lama', 'yak', 'alpaga']);
 
 // espace insécable ordinaire : l'espace fine de toLocaleString n'existe pas dans toutes les polices
-const fr = (n: number, digits = 0) => n.toLocaleString('fr-FR', { maximumFractionDigits: digits }).replace(/ /g, ' ');
+const fr = (n: number, digits = 0) => n.toLocaleString(locale(), { maximumFractionDigits: digits }).replace(/ /g, ' ');
 const SUPERSCRIPT = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 /** « 23 000 », « 1,5 M », « 26 Md », « 2·10¹⁶ » (au-delà de mille milliards). */
@@ -641,7 +642,7 @@ export function formatPopulation(n: number): string {
   if (n < 10_000) return fr(Math.round(n / 10) * 10 || n);
   if (n < 1_000_000) return fr(Math.round(n / 1000) * 1000);
   if (n < 1e9) return `${fr(n / 1e6, n < 1e7 ? 1 : 0)} M`;
-  if (n < 1e12) return `${fr(n / 1e9, n < 1e10 ? 1 : 0)} Md`;
+  if (n < 1e12) return `${fr(n / 1e9, n < 1e10 ? 1 : 0)} ${tr('Md', 'B')}`;
   const exp = Math.floor(Math.log10(n));
   const mantissa = Math.round(n / 10 ** exp);
   const sup = String(exp)
@@ -662,9 +663,9 @@ export interface PopulationAffichee {
 /** Population restante d'une espèce, ou null (carte Habitat, race de chien, espèce sans estimation). */
 export function populationOf(athlete: Athlete): PopulationAffichee | null {
   if (athlete.habitat || athlete.race) return null;
-  if (athlete.retired) return { value: 'Éteint', label: 'Population', extinct: true };
+  if (athlete.retired) return { value: tr('Éteint', 'Extinct'), label: 'Population', extinct: true };
   const n = POPULATIONS[athlete.id];
   if (n == null) return null;
   const domestic = athlete.sport === 'ferme' || DOMESTIQUES.has(athlete.id);
-  return { value: formatPopulation(n), label: domestic ? 'Population mondiale' : 'Population sauvage', extinct: false };
+  return { value: formatPopulation(n), label: domestic ? tr('Population mondiale', 'World population') : tr('Population sauvage', 'Wild population'), extinct: false };
 }

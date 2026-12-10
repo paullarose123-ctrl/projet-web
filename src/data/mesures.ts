@@ -1,3 +1,4 @@
+import { locale, tr } from '../i18n';
 // Mesures des espèces, affichées sur les cartes : valeurs typiques d'un adulte (mâle quand les sexes diffèrent
 // beaucoup), arrondies. [poids en kg, taille en m, sens de la taille, longévité en années (dans la nature)].
 // Sens : L = longueur du museau au bout de la queue, H = hauteur (au garrot, ou debout pour les grands singes
@@ -681,10 +682,10 @@ export const MESURES: Record<string, Mesure> = {
   'otarie-du-japon': [490, 2.4, 'L', null],
 };
 
-const SENS_LABEL: Record<Sens, string> = { L: 'Longueur', H: 'Hauteur', E: 'Envergure' };
+const SENS_LABEL: Record<Sens, [string, string]> = { L: ['Longueur', 'Length'], H: ['Hauteur', 'Height'], E: ['Envergure', 'Wingspan'] };
 
 /** « 1,5 » plutôt que « 1.5 », sans décimale inutile */
-const fr = (n: number, digits = 1) => n.toLocaleString('fr-FR', { maximumFractionDigits: digits });
+const fr = (n: number, digits = 1) => n.toLocaleString(locale(), { maximumFractionDigits: digits });
 
 export function formatPoids(kg: number): string {
   if (kg >= 1000) return `${fr(kg / 1000, kg < 10000 ? 1 : 0)} t`;
@@ -701,18 +702,20 @@ export function formatTaille(m: number): string {
 }
 
 export function formatLongevite(ans: number): string {
-  if (ans >= 2) return `${fr(ans, 0)} ans`;
-  if (ans >= 1) return `${fr(ans, 1)} an${ans >= 1.5 ? 's' : ''}`;
+  if (ans >= 2) return tr(`${fr(ans, 0)} ans`, `${fr(ans, 0)} years`);
+  if (ans >= 1) return tr(`${fr(ans, 1)} an${ans >= 1.5 ? 's' : ''}`, `${fr(ans, 1)} year${ans >= 1.5 ? 's' : ''}`);
   const mois = Math.round(ans * 12);
-  if (mois >= 1) return `${mois} mois`;
+  if (mois >= 1) return tr(`${mois} mois`, `${mois} month${mois > 1 ? 's' : ''}`);
   const jours = Math.round(ans * 365);
-  return `${jours} jour${jours > 1 ? 's' : ''}`;
+  return tr(`${jours} jour${jours > 1 ? 's' : ''}`, `${jours} day${jours > 1 ? 's' : ''}`);
 }
 
 export interface MesuresAffichees {
   poids?: string;
   taille?: string;
   tailleLabel: string;
+  /** sens de la taille : longueur, hauteur ou envergure (l'icône de la carte) */
+  sens: Sens;
   longevite?: string;
 }
 
@@ -724,7 +727,8 @@ export function mesuresOf(id: string): MesuresAffichees | null {
   return {
     poids: poids != null ? formatPoids(poids) : undefined,
     taille: taille != null ? formatTaille(taille) : undefined,
-    tailleLabel: SENS_LABEL[sens],
+    tailleLabel: tr(...SENS_LABEL[sens]),
+    sens,
     longevite: longevite != null ? formatLongevite(longevite) : undefined,
   };
 }

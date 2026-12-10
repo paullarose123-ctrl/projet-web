@@ -15,6 +15,7 @@ import { Landscape } from '../components/PackScene';
 import { WorldMap } from '../components/WorldMap';
 import { SCREEN_SCENES } from '../art/scenes';
 import { SaisonHead } from '../components/Saison';
+import { num, tr } from '../i18n';
 
 type Sort = 'number' | 'rarity' | 'recent' | 'name';
 
@@ -26,7 +27,7 @@ function MoreButton({ shown, total, onMore }: { shown: number; total: number; on
   return (
     <div className="more">
       <button type="button" className="btn btn--ghost" onClick={onMore}>
-        Afficher plus ({(total - shown).toLocaleString('fr-FR')} restantes)
+        {tr(`Afficher plus (${num(total - shown)} restantes)`, `Show more (${num(total - shown)} left)`)}
       </button>
     </div>
   );
@@ -158,8 +159,8 @@ function Club() {
   if (!collection.length) {
     return (
       <div className="empty">
-        <p>Tu n’as encore aucune carte.</p>
-        <p className="muted">Ouvre un booster gratuit pour accueillir tes premiers animaux.</p>
+        <p>{tr('Tu n’as encore aucune carte.', 'You have no cards yet.')}</p>
+        <p className="muted">{tr('Ouvre un booster gratuit pour accueillir tes premiers animaux.', 'Open a free booster to welcome your first animals.')}</p>
       </div>
     );
   }
@@ -170,16 +171,19 @@ function Club() {
         <section className="panel dupes-panel" aria-labelledby="dupes-title">
           <div>
             <h2 id="dupes-title">
-              {extraCopies.length} doublon{extraCopies.length > 1 ? 's' : ''} vendable{extraCopies.length > 1 ? 's' : ''}
+              {tr(
+                `${extraCopies.length} doublon${extraCopies.length > 1 ? 's' : ''} vendable${extraCopies.length > 1 ? 's' : ''}`,
+                `${extraCopies.length} duplicate${extraCopies.length > 1 ? 's' : ''} to sell`,
+              )}
             </h2>
             <p className="muted">
-              Un exemplaire de chaque carte est toujours conservé dans ton album. Valeur au comptoir :{' '}
+              {tr('Un exemplaire de chaque carte est toujours conservé dans ton album. Valeur au comptoir :', 'One copy of each card always stays in your album. Counter value:')}{' '}
               <span className="dupes-panel__value">+{formatBalles(extrasValue)}</span>
             </p>
           </div>
           {!confirmDupes ? (
             <button type="button" className="btn btn--gold" onClick={() => setConfirmDupes(true)}>
-              Tout vendre (+{formatBalles(extrasValue)})
+              {tr('Tout vendre', 'Sell all')} (+{formatBalles(extrasValue)})
             </button>
           ) : (
             <span className="btn-row">
@@ -191,10 +195,10 @@ function Club() {
                   setConfirmDupes(false);
                 }}
               >
-                Confirmer la vente
+                {tr('Confirmer la vente', 'Confirm the sale')}
               </button>
               <button type="button" className="btn btn--ghost" onClick={() => setConfirmDupes(false)}>
-                Annuler
+                {tr('Annuler', 'Cancel')}
               </button>
             </span>
           )}
@@ -202,9 +206,9 @@ function Club() {
       )}
 
       {released.length > 1 && (
-        <div className="chips" role="group" aria-label="Série">
+        <div className="chips" role="group" aria-label={tr('Série', 'Series')}>
           <button type="button" className={`chip-filter${serie === 0 ? ' is-active' : ''}`} aria-pressed={serie === 0} onClick={() => setSerie(0)}>
-            Toutes les séries
+            {tr('Toutes les séries', 'All series')}
           </button>
           {released.map((def) => {
             const [done, total] = serieProgress(discovered, def.number);
@@ -216,7 +220,7 @@ function Club() {
                 aria-pressed={serie === def.number}
                 onClick={() => setSerie(def.number)}
               >
-                Série {def.number} · {def.name}{' '}
+                {tr('Série', 'Series')} {def.number} · {def.name}{' '}
                 <small>
                   {done}/{total}
                 </small>
@@ -225,7 +229,7 @@ function Club() {
           })}
         </div>
       )}
-      <div className="chips chips--compact" role="group" aria-label="Rareté">
+      <div className="chips chips--compact" role="group" aria-label={tr('Rareté', 'Rarity')}>
         <button
           type="button"
           className={`chip-filter${rarity === '' && finish === '' ? ' is-active' : ''}`}
@@ -235,7 +239,7 @@ function Club() {
             setFinish('');
           }}
         >
-          Toutes
+          {tr('Toutes', 'All')}
         </button>
         {RARITY_TIERS.slice()
           .reverse()
@@ -273,13 +277,13 @@ function Club() {
 
       <div className="filters filters--sticky" role="search">
         <label className="field field--grow">
-          <span className="visually-hidden">Rechercher un animal</span>
-          <input id="club-search" type="search" placeholder="Rechercher une espèce" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <span className="visually-hidden">{tr('Rechercher un animal', 'Search for an animal')}</span>
+          <input id="club-search" type="search" placeholder={tr('Rechercher une espèce', 'Search for a species')} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <label className="field">
-          <span className="visually-hidden">Famille</span>
+          <span className="visually-hidden">{tr('Famille', 'Family')}</span>
           <select id="club-sport" value={sport} onChange={(e) => setSport(e.target.value as SportId | '')}>
-            <option value="">Toutes les familles</option>
+            <option value="">{tr('Toutes les familles', 'All families')}</option>
             {SPORT_ORDER.map((id) => (
               <option key={id} value={id}>
                 {SPORTS[id].name}
@@ -288,22 +292,22 @@ function Club() {
           </select>
         </label>
         <label className="field">
-          <span className="visually-hidden">Trier</span>
+          <span className="visually-hidden">{tr('Trier', 'Sort')}</span>
           <select id="club-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="number">Tri : numéro</option>
-            <option value="rarity">Tri : plus rares</option>
-            <option value="recent">Tri : plus récentes</option>
-            <option value="name">Tri : nom</option>
+            <option value="number">{tr('Tri : numéro', 'Sort: number')}</option>
+            <option value="rarity">{tr('Tri : plus rares', 'Sort: rarest')}</option>
+            <option value="recent">{tr('Tri : plus récentes', 'Sort: newest')}</option>
+            <option value="name">{tr('Tri : nom', 'Sort: name')}</option>
           </select>
         </label>
         <label className="toggle">
           <input id="club-dupes" type="checkbox" checked={dupesOnly} onChange={(e) => setDupesOnly(e.target.checked)} />
-          <span>Doublons seulement</span>
+          <span>{tr('Doublons seulement', 'Duplicates only')}</span>
         </label>
       </div>
 
       <p className="muted small">
-        {groups.length} carte{groups.length > 1 ? 's' : ''} affichée{groups.length > 1 ? 's' : ''}
+        {tr(`${groups.length} carte${groups.length > 1 ? 's' : ''} affichée${groups.length > 1 ? 's' : ''}`, `${groups.length} card${groups.length === 1 ? '' : 's'} shown`)}
       </p>
       <div className="card-grid">
         {groups.slice(0, limit).map((group) => {
@@ -312,10 +316,10 @@ function Club() {
             <div key={group.key} className="card-cell">
               <Card card={card} size="sm" tilt onClick={() => openDetail({ card })} />
               {group.cards.length > 1 && <span className="count-badge">×{group.cards.length}</span>}
-              {group.cards.some((c) => team.includes(c.uid)) && <span className="team-badge">Équipe</span>}
-              {group.cards.some((c) => reserved.has(c.uid)) && <span className="team-badge team-badge--reserve">{group.cards.some((c) => inPens.has(c.uid)) ? 'Réserve' : 'Expédition'}</span>}
+              {group.cards.some((c) => team.includes(c.uid)) && <span className="team-badge">{tr('Équipe', 'Team')}</span>}
+              {group.cards.some((c) => reserved.has(c.uid)) && <span className="team-badge team-badge--reserve">{group.cards.some((c) => inPens.has(c.uid)) ? tr('Réserve', 'Reserve') : tr('Expédition', 'Expedition')}</span>}
               {group.cards.some((c) => c.locked) && (
-                <span className="lock-badge" aria-label="Verrouillée">
+                <span className="lock-badge" aria-label={tr('Verrouillée', 'Locked')}>
                   <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M4,7 V5 A4,4 0 0 1 12,5 V7 M3,7 H13 V14 H3 Z" />
                   </svg>
@@ -367,7 +371,7 @@ function AnimeeTab({ active, done, total, onClick }: { active: boolean; done: nu
         <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" strokeWidth={1.8} />
         <path d="M10 9 L15.5 12 L10 15 Z" fill="currentColor" />
       </svg>
-      <span>Animées</span>
+      <span>{tr('Animées', 'Animated')}</span>
       <small>
         {done}/{total}
       </small>
@@ -422,7 +426,7 @@ function Album() {
   return (
     <>
       {released.length > 1 && (
-        <div className="serie-switch" role="tablist" aria-label="Séries de l’album">
+        <div className="serie-switch" role="tablist" aria-label={tr('Séries de l’album', 'Album series')}>
           {released.map((def) => {
             const [done, total] = serieProgress(discovered, def.number);
             return (
@@ -434,10 +438,12 @@ function Album() {
                 className={`serie-switch__tab serie-switch__tab--${def.number}${serie === def.number ? ' is-active' : ''}`}
                 onClick={() => setSerie(def.number)}
               >
-                <b>Série {def.number}</b>
+                <b>
+                  {tr('Série', 'Series')} {def.number}
+                </b>
                 <span>{def.name}</span>
                 <small>
-                  {done}/{total} espèces
+                  {done}/{total} {tr('espèces', 'species')}
                 </small>
               </button>
             );
@@ -446,11 +452,13 @@ function Album() {
       )}
       {serie > 1 && (
         <p className="serie-goal muted small">
-          Toutes les espèces de la Série {serie} ({serieOwned}/{serieTotal}, sans ses{' '}
-          {cardsOfSerie(serie).some((a) => a.retired && !a.habitat) ? 'Icônes ni ses ' : ''}Habitats) donnent le badge {serieDef(serie).name}.
+          {tr(
+            `Toutes les espèces de la Série ${serie} (${serieOwned}/${serieTotal}, sans ses ${cardsOfSerie(serie).some((a) => a.retired && !a.habitat) ? 'Icônes ni ses ' : ''}Habitats) donnent le badge ${serieDef(serie).name}.`,
+            `All the species of Series ${serie} (${serieOwned}/${serieTotal}, without its ${cardsOfSerie(serie).some((a) => a.retired && !a.habitat) ? 'Icons or ' : ''}Habitats) earn the ${serieDef(serie).name} badge.`,
+          )}
         </p>
       )}
-      <div className="sport-tabs" role="tablist" aria-label="Familles de l’album">
+      <div className="sport-tabs" role="tablist" aria-label={tr('Familles de l’album', 'Album families')}>
         {families.map((id) => {
           const all = cards.filter((a) => a.sport === id && !a.habitat);
           const done = all.filter((a) => discovered[a.id]).length;
@@ -484,18 +492,18 @@ function Album() {
       </div>
       <div className="album-head">
         <h2>
-          {sport === 'habitats' ? 'Habitats' : sport === 'animees' ? 'Animées' : SPORTS[sport].name} <small>{owned}/{athletes.length}</small>
+          {sport === 'habitats' ? 'Habitats' : sport === 'animees' ? tr('Animées', 'Animated') : SPORTS[sport].name} <small>{owned}/{athletes.length}</small>
         </h2>
         <span className="meter">
           <span className="meter__fill" style={{ width: `${(owned / Math.max(1, athletes.length)) * 100}%` }} />
         </span>
       </div>
-      <div className="segmented segmented--sm album-own" role="tablist" aria-label="Cartes à afficher">
+      <div className="segmented segmented--sm album-own" role="tablist" aria-label={tr('Cartes à afficher', 'Cards to show')}>
         {(
           [
-            ['all', 'Toutes'],
-            ['owned', `Possédées · ${owned}`],
-            ['missing', `Manquantes · ${athletes.length - owned}`],
+            ['all', tr('Toutes', 'All')],
+            ['owned', tr(`Possédées · ${owned}`, `Owned · ${owned}`)],
+            ['missing', tr(`Manquantes · ${athletes.length - owned}`, `Missing · ${athletes.length - owned}`)],
           ] as const
         ).map(([id, label]) => (
           <button key={id} type="button" role="tab" aria-selected={own === id} className={own === id ? 'is-active' : ''} onClick={() => setOwn(id)}>
@@ -538,29 +546,30 @@ export function CollectionScreen() {
         <SaisonHead seed="collection" />
         <div>
           <p className="eyebrow">Collection</p>
-          <h1>Ma collection</h1>
+          <h1>{tr('Ma collection', 'My collection')}</h1>
           <div className="coll-progress">
             <p className="coll-progress__line">
               <span>
-                <b>{found}</b>/ {total} cartes découvertes
+                <b>{found}</b>/ {total} {tr('cartes découvertes', 'cards discovered')}
               </span>
-              <span className="coll-progress__pct">{pct} %</span>
+              <span className="coll-progress__pct">{tr(`${pct} %`, `${pct}%`)}</span>
             </p>
             <span className="meter">
               <span className="meter__fill" style={{ width: `${pct}%` }} />
             </span>
           </div>
         </div>
-        <div className="segmented" role="tablist" aria-label="Vue de la collection">
+        <div className="segmented" role="tablist" aria-label={tr('Vue de la collection', 'Collection view')}>
           <button type="button" role="tab" aria-selected={view === 'album'} className={view === 'album' ? 'is-active' : ''} onClick={() => setView('album')}>
             Album
           </button>
           <button type="button" role="tab" aria-selected={view === 'club'} className={view === 'club' ? 'is-active' : ''} onClick={() => setView('club')}>
-            Mes cartes<span className="hide-phone"> · Doublons</span>
+            {tr('Mes cartes', 'My cards')}
+            <span className="hide-phone">{tr(' · Doublons', ' · Duplicates')}</span>
             {extras > 0 && <span className="tab-count">{extras}</span>}
           </button>
           <button type="button" role="tab" aria-selected={view === 'carte'} className={view === 'carte' ? 'is-active' : ''} onClick={() => setView('carte')}>
-            Carte du monde
+            {tr('Carte du monde', 'World map')}
           </button>
         </div>
       </header>

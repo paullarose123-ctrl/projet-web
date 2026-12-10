@@ -6,6 +6,7 @@ import { Logo } from './Logo';
 import { PackArtMexique } from './PackArtMexique';
 import { PackArtHiver } from './PackArtHiver';
 import { PackScene, isLight, type SceneDef } from './PackScene';
+import { tr } from '../i18n';
 
 // Booster en affiche illustrée, imprimée sur un sachet plastique : un paysage peint propre à chaque pack
 // (PackScene), un filet de cadre, le logo dans le ciel et le nom en serif italique sur le premier plan sombre.
@@ -170,16 +171,19 @@ interface PackArtProps {
 
 export function PackArt({ tone, name, title: customTitle, sport, size = 5, guarantee, className = '' }: PackArtProps) {
   const scene = packScene(tone, sport);
-  const kicker = name.startsWith('Booster') ? 'Booster' : 'Pack';
-  const short = name.replace(/^Pack /, '').replace(/^Booster /, '');
+  // « Booster gratuit », « Pack Découverte » ; en anglais « Free booster », « Discovery Pack »
+  const kicker = /booster/i.test(name) ? 'Booster' : 'Pack';
+  const short = name.replace(/^(Pack|Booster) /, '').replace(/ (Pack|booster)$/i, '');
+  const free = short === 'gratuit' || short === 'Free';
+  const line = tr(`${size} carte${size > 1 ? 's' : ''}`, `${size} card${size > 1 ? 's' : ''}`);
   const title = customTitle ?? short.charAt(0).toUpperCase() + short.slice(1);
   // la Série 2 a son propre sachet : la pyramide de Teotihuacan au soleil couchant
   if (tone === 'mexique') {
-    return <PackArtMexique className={className} kicker={kicker} name={customTitle ?? (short === 'gratuit' ? 'Mexique' : title)} line={guarantee ?? `${size} carte${size > 1 ? 's' : ''}`} />;
+    return <PackArtMexique className={className} kicker={kicker} name={customTitle ?? (free ? tr('Mexique', 'Mexico') : title)} line={guarantee ?? line} />;
   }
   // la Série 3 aussi : la nuit polaire sous l'aurore
   if (tone === 'hiver') {
-    return <PackArtHiver className={className} kicker={kicker} name={customTitle ?? (short === 'gratuit' ? 'Hiver' : title)} line={guarantee ?? `${size} carte${size > 1 ? 's' : ''}`} />;
+    return <PackArtHiver className={className} kicker={kicker} name={customTitle ?? (free ? tr('Hiver', 'Winter') : title)} line={guarantee ?? line} />;
   }
   // les packs de la boutique (et ceux par famille) n'ont pas de « Série 1 », et leur pastille donne seulement le nombre de cartes
   const shopPack = tone !== 'bronze';
@@ -198,11 +202,11 @@ export function PackArt({ tone, name, title: customTitle, sport, size = 5, guara
         <div className="pack-art__logo">
           <Logo />
         </div>
-        {!shopPack && <div className="pack-art__series">Série 1</div>}
+        {!shopPack && <div className="pack-art__series">{tr('Série 1', 'Series 1')}</div>}
         <div className="pack-art__kicker">{kicker}</div>
         <div className="pack-art__name">{title}</div>
         <div className="pack-art__line">
-          <span>{(!shopPack && guarantee) || `${size} carte${size > 1 ? 's' : ''}`}</span>
+          <span>{(!shopPack && guarantee) || line}</span>
         </div>
         <div className="pack-art__pillow" />
         <Plastic seed={name} />

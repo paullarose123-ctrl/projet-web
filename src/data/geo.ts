@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 // Régions de la carte du monde : chaque pays emblématique des espèces (code du drapeau), son identifiant
 // ISO 3166 numérique dans le tracé world-atlas, et la position de son repère [longitude, latitude].
 // Le Royaume-Uni regroupe l'Angleterre et l'Écosse ; « Océans » et « Plusieurs continents » n'ont qu'un repère.
@@ -49,7 +50,15 @@ export const REGIONS: Region[] = [
   { key: 'CM', codes: ['CM'], iso: '120', at: [12.5, 5.7] },
   { key: 'ES', codes: ['ES'], iso: '724', at: [-3.7, 40.2] },
   { key: 'AQ', codes: ['AQ'], iso: '010', at: [20, -78] },
-  { key: 'GB', codes: ['GB-ENG', 'GB-SCT', 'GB-WLS'], iso: '826', at: [-2.5, 54], name: 'Royaume-Uni' },
+  {
+    key: 'GB',
+    codes: ['GB-ENG', 'GB-SCT', 'GB-WLS'],
+    iso: '826',
+    at: [-2.5, 54],
+    get name() {
+      return tr('Royaume-Uni', 'United Kingdom');
+    },
+  },
   { key: 'NA', codes: ['NA'], iso: '516', at: [17.5, -22.5] },
   { key: 'GA', codes: ['GA'], iso: '266', at: [11.6, -0.8] },
   { key: 'ET', codes: ['ET'], iso: '231', at: [39.5, 8.6] },

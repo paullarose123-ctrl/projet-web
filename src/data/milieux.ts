@@ -1,4 +1,5 @@
 import type { Athlete } from '../engine/types';
+import { tr } from '../i18n';
 
 // Milieu de vie en un mot, écrit dans le losange de la carte au-dessus du numéro (« Ville », « Campagne », « Océan »…).
 // Il se déduit du milieu détaillé de l'espèce (la plaque du bas de la carte). L'ordre compte : un pigeon des villes
@@ -33,8 +34,36 @@ const RULES: Array<[string, RegExp]> = [
   ['Forêt', w('forêts?|boisés?|boisées?|honshū|cát tiên|appalaches|taïga|boréale|bambous|eucalyptus|pinèdes|bois|chênes|białowieża|parcs|feuilles|californie')],
 ];
 
-/** Milieu en un mot pour le losange de la carte. */
+/** Les mêmes mots en anglais. */
+const EN: Record<string, string> = {
+  'Forêt': 'Forest',
+  'Partout': 'Everywhere',
+  'Ville': 'City',
+  'Campagne': 'Countryside',
+  'Récif': 'Reef',
+  'Abysses': 'Deep sea',
+  'Glaces': 'Ice',
+  'Océan': 'Ocean',
+  'Côtes': 'Coast',
+  'Montagne': 'Mountain',
+  'Désert': 'Desert',
+  'Savane': 'Savanna',
+  'Jungle': 'Jungle',
+  'Marais': 'Marsh',
+  'Rivières': 'Rivers',
+  'Prairie': 'Grassland',
+  'Îles': 'Islands',
+  'Sous terre': 'Underground',
+  'Nature': 'Wild',
+};
+
+/** Milieu en un mot pour le losange de la carte (déduit du milieu détaillé en français, écrit dans la langue du joueur). */
 export function milieuCourt(athlete: Athlete): string {
+  const label = milieuFr(athlete);
+  return tr(label, EN[label] ?? label);
+}
+
+function milieuFr(athlete: Athlete): string {
   const text = athlete.role.toLowerCase();
   for (const [label, re] of RULES) if (re.test(text)) return label;
   if (athlete.sport === 'marins' || athlete.sport === 'requins') return 'Océan';

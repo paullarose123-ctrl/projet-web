@@ -13,6 +13,7 @@ import { PackScene } from './PackScene';
 import { serieOf } from '../engine/series';
 import { animeeVideo } from '../data/animees';
 import { CardVideo } from './CardVideo';
+import { tr } from '../i18n';
 
 // Carte au style « cadre de naturaliste » : palette de booster selon le palier (forêt, cimes, savane…),
 // cadre sombre avec un onglet en haut à gauche, losange avec le numéro de collection, famille écrite à la verticale,
@@ -315,7 +316,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
-  const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? 'Animée' : icon ? 'Icône' : milieuCourt(athlete);
+  const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? tr('Animée', 'Animated') : icon ? tr('Icône', 'Icon') : milieuCourt(athlete);
   // le losange porte le numéro de la carte dans l'album
   const number = collectionNumber(athlete);
   const subtitle = [athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
@@ -380,8 +381,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     .join(' ');
 
   const ariaLabel = habitat
-    ? `${athlete.last}, carte Habitat n° ${number}, ${athlete.role}`
-    : `${displayName(athlete)}, ${rarity.name}${prime ? ' Prime' : ''}${reverse ? ' Reverse' : ''}${anime ? ' Animée' : ''}, n° ${number}`;
+    ? tr(`${athlete.last}, carte Habitat n° ${number}, ${athlete.role}`, `${athlete.last}, Habitat card no. ${number}, ${athlete.role}`)
+    : `${displayName(athlete)}, ${rarity.name}${prime ? ' Prime' : ''}${reverse ? ' Reverse' : ''}${anime ? tr(' Animée', ' Animated') : ''}, ${tr('n°', 'no.')} ${number}`;
 
   return (
     <div
@@ -452,7 +453,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
             <span className="card__tier" style={tier.length > 7 ? { fontSize: `${(0.86 * 6.6) / tier.length}em` } : undefined}>
               <i>{tier}</i>
             </span>
-            <span className="card__rating" title={`Carte n° ${number}`}>
+            <span className="card__rating" title={tr(`Carte n° ${number}`, `Card no. ${number}`)}>
               <b className="metal-text">{number}</b>
             </span>
           </div>
@@ -532,16 +533,16 @@ function FactIcon({ d }: { d: string }) {
  * (les petites cartes gardent le poids et la population).
  */
 function Facts({ mesures, population, compact }: { mesures: MesuresAffichees | null; population: PopulationAffichee | null; compact: boolean }) {
-  const sens = mesures?.tailleLabel === 'Hauteur' ? 'H' : mesures?.tailleLabel === 'Envergure' ? 'E' : 'L';
+  const sens = mesures?.sens ?? 'L';
   const items: Array<{ key: string; icon: string; value: string; label: string; extinct?: boolean }> = [];
-  if (mesures?.poids) items.push({ key: 'poids', icon: FACT_ICONS.poids, value: mesures.poids, label: 'Poids' });
+  if (mesures?.poids) items.push({ key: 'poids', icon: FACT_ICONS.poids, value: mesures.poids, label: tr('Poids', 'Weight') });
   if (!compact && mesures?.taille) items.push({ key: 'taille', icon: FACT_ICONS[sens], value: mesures.taille, label: mesures.tailleLabel });
   if (population)
     items.push({
       key: 'pop',
       icon: population.extinct ? FACT_ICONS.eteint : FACT_ICONS.pop,
       value: population.value,
-      label: population.extinct ? 'Espèce éteinte' : `${population.label} estimée`,
+      label: population.extinct ? tr('Espèce éteinte', 'Extinct species') : tr(`${population.label} estimée`, `Estimated ${population.label.toLowerCase()}`),
       extinct: population.extinct,
     });
   if (!items.length) return null;
@@ -560,10 +561,10 @@ function Facts({ mesures, population, compact }: { mesures: MesuresAffichees | n
 /** Bandeau d'une carte Habitat : le nombre d'espèces du jeu qui y vivent (la superficie est dans la fiche). */
 function HabitatFacts({ especes }: { especes: number }) {
   return (
-    <div className="card__facts" aria-label={especes > 1 ? `${especes} espèces du jeu y vivent` : `${especes} espèce du jeu y vit`}>
-      <span className="card__fact" title="Espèces du jeu qui y vivent">
+    <div className="card__facts" aria-label={tr(especes > 1 ? `${especes} espèces du jeu y vivent` : `${especes} espèce du jeu y vit`, `${especes} species from the game live here`)}>
+      <span className="card__fact" title={tr('Espèces du jeu qui y vivent', 'Species from the game that live here')}>
         <FactIcon d={FACT_ICONS.especes} />
-        {especes} espèce{especes > 1 ? 's' : ''}
+        {tr(`${especes} espèce${especes > 1 ? 's' : ''}`, `${especes} species`)}
       </span>
     </div>
   );
