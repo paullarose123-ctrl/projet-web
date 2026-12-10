@@ -11,6 +11,7 @@ import { Card } from './Card';
 import { QuestionIcon } from './QuestionIcon';
 import { DIVISION_PASTELS } from './DivisionBadge';
 import { Landscape } from './PackScene';
+import { tr } from '../i18n';
 
 // Le terrain du duel de records, comme une table de jeu de cartes : un décor tiré pour chaque match en fond, l'équipe adverse
 // en haut, ta main de 5 animaux en bas, et au milieu les deux socles et la question de la manche.
@@ -67,7 +68,7 @@ function SoundButtons() {
         className={`board__sound-btn${musicOff || muted ? ' is-off' : ''}`}
         onClick={toggleMusic}
         disabled={muted}
-        aria-label={musicOff ? 'Activer la musique' : 'Couper la musique'}
+        aria-label={musicOff ? tr('Activer la musique', 'Turn music on') : tr('Couper la musique', 'Turn music off')}
         aria-pressed={!musicOff}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -77,7 +78,7 @@ function SoundButtons() {
           {(musicOff || muted) && <path d="M3,3 L21,21" />}
         </svg>
       </button>
-      <button type="button" className={`board__sound-btn${muted ? ' is-off' : ''}`} onClick={toggleMute} aria-label={muted ? 'Activer le son' : 'Couper le son'} aria-pressed={!muted}>
+      <button type="button" className={`board__sound-btn${muted ? ' is-off' : ''}`} onClick={toggleMute} aria-label={muted ? tr('Activer le son', 'Turn sound on') : tr('Couper le son', 'Turn sound off')} aria-pressed={!muted}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4,9 H8 L13,5 V19 L8,15 H4 Z" />
           {muted ? <path d="M17,9 L22,14 M22,9 L17,14" /> : <path d="M16.5,8.5 A5,5 0 0 1 16.5,15.5 M19,6 A8.5,8.5 0 0 1 19,18" />}
@@ -136,7 +137,9 @@ export function DuelBoard({
   const oppCard = reveal ? match.opp.cards[reveal.opp] : null;
   const rounds = Math.max(ROUNDS, match.records.length);
   const ask = askOf(record);
-  const roundLabel = sudden ? `Manche décisive (${MAX_TIEBREAKS} au plus)` : `Manche ${roundIndex + 1} sur ${ROUNDS}`;
+  const roundLabel = sudden
+    ? tr(`Manche décisive (${MAX_TIEBREAKS} au plus)`, `Deciding round (${MAX_TIEBREAKS} at most)`)
+    : tr(`Manche ${roundIndex + 1} sur ${ROUNDS}`, `Round ${roundIndex + 1} of ${ROUNDS}`);
   const announcing = !reveal && !match.finished && announced !== match.round;
 
   // l'annonce : un souffle quand elle arrive ; Échap ou un toucher la replient
@@ -180,7 +183,7 @@ export function DuelBoard({
                 <Card card={oppCard} size="sm" hideFacts style={w(W_SOCLE)} />
               </div>
             ) : (
-              <span className="socle__wait">{selected === null ? 'L’adversaire attend' : 'Prêt'}</span>
+              <span className="socle__wait">{selected === null ? tr('L’adversaire attend', 'Your opponent is waiting') : tr('Prêt', 'Ready')}</span>
             )}
             {reveal && oppCard && <Value card={oppCard} log={reveal} who="opp" />}
           </div>
@@ -189,11 +192,11 @@ export function DuelBoard({
           {!reveal &&
             (!confirmAbandon ? (
               <button type="button" className="btn btn--abandon btn--sm" onClick={() => setConfirmAbandon(true)}>
-                Abandonner
+                {tr('Abandonner', 'Give up')}
               </button>
             ) : (
               <button type="button" className="btn btn--danger btn--sm" onClick={onAbandon}>
-                Confirmer (aucune récompense)
+                {tr('Confirmer (aucune récompense)', 'Confirm (no reward)')}
               </button>
             ))}
         </div>
@@ -201,7 +204,7 @@ export function DuelBoard({
 
       {/* la question, au milieu du terrain */}
       <div className={`board__question${reveal ? ` is-${reveal.winner}` : ''}`} key={`q${roundIndex}`}>
-        <ol className="board__rounds" aria-label="Manches">
+        <ol className="board__rounds" aria-label={tr('Manches', 'Rounds')}>
           {Array.from({ length: rounds }, (_, i) => {
             const done = i < match.log.length && (!reveal || i <= reveal.round);
             return <li key={i} className={done ? `is-${match.log[i].winner}` : i === roundIndex ? 'is-current' : ''} />;
@@ -215,7 +218,7 @@ export function DuelBoard({
         <h2 className="board__record">{ask.question}</h2>
         {reveal ? (
           <p className="board__verdict" role="status">
-            {reveal.winner === 'me' ? 'Manche gagnée !' : reveal.winner === 'opp' ? 'Manche perdue' : 'Égalité parfaite'}
+            {reveal.winner === 'me' ? tr('Manche gagnée !', 'Round won!') : reveal.winner === 'opp' ? tr('Manche perdue', 'Round lost') : tr('Égalité parfaite', 'Perfect tie')}
           </p>
         ) : (
           <>
@@ -227,7 +230,7 @@ export function DuelBoard({
 
       {/* l'annonce de la question, en grand sur le terrain flouté ; un toucher la replie dans le panneau du milieu */}
       {announcing && (
-        <button type="button" className="announce" key={`a${match.round}`} onClick={() => setAnnounced(match.round)} aria-label={`${roundLabel} : ${ask.question} Toucher pour choisir ton animal`}>
+        <button type="button" className="announce" key={`a${match.round}`} onClick={() => setAnnounced(match.round)} aria-label={tr(`${roundLabel} : ${ask.question} Toucher pour choisir ton animal`, `${roundLabel}: ${ask.question} Tap to choose your animal`)}>
           <span className="announce__card">
             <span className="announce__round">{roundLabel}</span>
             <span className="announce__badge">
@@ -237,7 +240,7 @@ export function DuelBoard({
             <span className="announce__ask">{ask.question}</span>
             <span className="announce__rule">{ask.rule}</span>
             {ask.more && <span className="announce__more">{ask.more}</span>}
-            <span className="announce__hint">Touche pour choisir ton animal</span>
+            <span className="announce__hint">{tr('Touche pour choisir ton animal', 'Tap to choose your animal')}</span>
           </span>
         </button>
       )}
@@ -254,12 +257,12 @@ export function DuelBoard({
                 key={`m${reveal ? reveal.me : selected}`}
                 onClick={() => !reveal && setSelected(null)}
                 disabled={!!reveal}
-                aria-label={reveal ? ATHLETES_BY_ID[myCard.athleteId].last : `Reprendre ${ATHLETES_BY_ID[myCard.athleteId].last}`}
+                aria-label={reveal ? ATHLETES_BY_ID[myCard.athleteId].last : tr(`Reprendre ${ATHLETES_BY_ID[myCard.athleteId].last}`, `Take back ${ATHLETES_BY_ID[myCard.athleteId].last}`)}
               >
                 <Card card={myCard} size="sm" hideFacts style={w(W_SOCLE)} />
               </button>
             ) : (
-              <span className="socle__wait">Pose un animal de ta main</span>
+              <span className="socle__wait">{tr('Pose un animal de ta main', 'Place an animal from your hand')}</span>
             )}
             {reveal && myCard && <Value card={myCard} log={reveal} who="me" />}
           </div>
@@ -267,7 +270,7 @@ export function DuelBoard({
         <div className="board__aside">
           {reveal ? (
             <button type="button" className="btn btn--primary board__go" onClick={onNext}>
-              {match.finished ? 'Résultat' : 'Suivante'}
+              {match.finished ? tr('Résultat', 'Result') : tr('Suivante', 'Next')}
             </button>
           ) : (
             <button
@@ -280,14 +283,14 @@ export function DuelBoard({
                 setSelected(null);
               }}
             >
-              Jouer
+              {tr('Jouer', 'Play')}
             </button>
           )}
         </div>
       </div>
 
       {/* en bas : ta main de 5 animaux */}
-      <div className="board__row board__row--hand" role="group" aria-label="Ta main">
+      <div className="board__row board__row--hand" role="group" aria-label={tr('Ta main', 'Your hand')}>
         {match.me.cards.map((card, i) => {
           const used = !isFree(match, 'me', i) && reveal?.me !== i;
           const placed = (reveal ? reveal.me : selected) === i;
