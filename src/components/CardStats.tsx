@@ -8,6 +8,7 @@ import { populationOf } from '../data/populations';
 import { Flag, countryName } from './Flag';
 import { Encyclopedie } from './Encyclopedie';
 import { encyclopedieOf } from '../data/encyclopedie';
+import { num, tr } from '../i18n';
 
 // Fiche express d'une carte, à l'ouverture des boosters : de vraies informations sur l'espèce.
 // Nom scientifique, mesures d'un adulte, population restante, une anecdote, l'histoire de l'individu
@@ -29,13 +30,13 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   const facts: Array<[string, string]> = [];
-  if (mesures?.poids) facts.push(['Poids', mesures.poids]);
+  if (mesures?.poids) facts.push([tr('Poids', 'Weight'), mesures.poids]);
   if (mesures?.taille) facts.push([mesures.tailleLabel, mesures.taille]);
-  if (mesures?.longevite) facts.push(['Longévité', mesures.longevite]);
-  if (population) facts.push([population.extinct ? 'Statut' : population.label, population.extinct ? 'Espèce éteinte' : population.value]);
+  if (mesures?.longevite) facts.push([tr('Longévité', 'Lifespan'), mesures.longevite]);
+  if (population) facts.push([population.extinct ? tr('Statut', 'Status') : population.label, population.extinct ? tr('Espèce éteinte', 'Extinct species') : population.value]);
   const vitesse = habitat ? undefined : encyclopedieOf(athlete.id)?.vitesse;
-  if (vitesse) facts.push(['Vitesse max', `${vitesse.kmh.toLocaleString('fr-FR')} km/h`]);
-  if (habitat) facts.push(['Superficie', habitat.superficie]);
+  if (vitesse) facts.push([tr('Vitesse max', 'Top speed'), `${num(vitesse.kmh)} km/h`]);
+  if (habitat) facts.push([tr('Superficie', 'Area'), habitat.superficie]);
   const inhabitants = habitat?.especes.map((id) => ATHLETES_BY_ID[id]).filter(Boolean) ?? [];
 
   return (
@@ -51,7 +52,7 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
             <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
             {prime && <span className="chip-rarity chip-rarity--prime">Prime{athlete.prime ? ` ${athlete.prime.year}` : ''}</span>}
             {reverse && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
-            {card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
+            {card.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">{tr('Animée', 'Animated')}</span>}
             {habitat && <span className="chip-rarity chip-rarity--habitat">Habitat</span>}
           </div>
           <h3 className="card-stats__name">{displayName(athlete)}</h3>
@@ -67,7 +68,7 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
         </div>
         <div className="card-stats__ovr">
           <b>{collectionNumber(athlete)}</b>
-          <span>N°</span>
+          <span>{tr('N°', 'No.')}</span>
         </div>
       </header>
 
@@ -90,7 +91,7 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
       )}
 
       <p className="card-stats__story">
-        <span className="card-stats__label">Le savais-tu ?</span>
+        <span className="card-stats__label">{tr('Le savais-tu ?', 'Did you know?')}</span>
         {athlete.fact}
       </p>
 
@@ -100,7 +101,7 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
         <>
           {habitat.protection && <p className="muted small card-stats__protection">{habitat.protection}</p>}
           <p className="card-stats__story">
-            <span className="card-stats__label">Ils y vivent</span>
+            <span className="card-stats__label">{tr('Ils y vivent', 'Who lives here')}</span>
             {inhabitants.map((a) => a.last).join(', ')}.
           </p>
         </>

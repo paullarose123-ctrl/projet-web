@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { EAGLE, area, bird, circle, draw, hashString, hills, mix, mulberry32, peaks, spots } from '../art/kit';
 import { agave, cardon, nopal, pyramid, ridgeSnow, volcano } from '../art/mexique';
 import { Logo } from './Logo';
+import { tr } from '../i18n';
 
 // Dos des cartes de la Série 2 (Mexique), dans le langage du dos de la série 1 : la même affiche de crépuscule,
 // au Mexique. Le soleil se couche derrière la pyramide du Soleil de Teotihuacan, entre le Popocatépetl qui fume
@@ -138,7 +139,7 @@ export function CardBackMexique({ className = '' }: { className?: string }) {
       <div className="card-back__gloss" />
       <div className="card-back__crest">
         <Logo />
-        <small>Série 2 · México</small>
+        <small>{tr('Série 2 · México', 'Series 2 · México')}</small>
       </div>
     </div>
   );
