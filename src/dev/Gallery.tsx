@@ -183,3 +183,18 @@ export function DivisionBadges() {
     </div>
   );
 }
+
+/** Aperçu des cartes de la Série 4 · Photographes (#serie-4) : des cartes existantes, une par rareté, habillées en Série 4. */
+export function Serie4Preview() {
+  const order = ['commune', 'peu-commune', 'rare', 'epique', 'legendaire'];
+  const picks = order
+    .map((r) => ATHLETES.find((a) => !a.habitat && !isIcon(a) && (a.serie ?? 1) === 1 && rarityOf(a).id === r && ['renard-roux', 'loup', 'lynx', 'harfang', 'cerf', 'ecureuil-roux', 'martin-pecheur', 'tigre', 'lion', 'ours-brun', 'panda', 'orque'].includes(a.id)) ?? ATHLETES.find((a) => !a.habitat && !isIcon(a) && rarityOf(a).id === r))
+    .filter((a): a is NonNullable<typeof a> => !!a);
+  return (
+    <div id="serie4" style={{ padding: 24, display: 'flex', flexWrap: 'wrap', gap: 18, background: '#0e1510' }}>
+      {picks.map((a) => (
+        <Card key={a.id} card={{ athleteId: a.id, variant: 'base' }} size="lg" serie={4} />
+      ))}
+    </div>
+  );
+}

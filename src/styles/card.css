@@ -1930,3 +1930,92 @@
 .card.serie-3 .card__hills::after {
   --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V24C14 21 28 25 42 23C56 21 70 25 84 22C92 21 96 22 100 21V30Z M10 23.5L12.4 17L14.8 23.5Z M15 23.6L16.8 19.2L18.6 23.6Z M58 22.5L60.6 15.5L63.2 22.5Z'/%3E%3C/svg%3E");
 }
+
+
+/* ─── Série 4 · Photographes (maquette) : la carte vue dans un viseur. Bordure semée de bokeh (les disques de
+   lumière floue d'un arrière-plan photographié), repères de mise au point verts dans les coins, graduations de bague
+   d'objectif au milieu des bords, et une forêt d'automne sur l'horizon de la photo ─── */
+.card.serie-4 {
+  --hill-far: #3f6f5a;
+  --hill-near: #12352b;
+  --focus: #5fe08a;
+}
+
+.card.serie-4 .card__inner {
+  transform: scale(0.95);
+}
+
+.card__viseur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: square;
+}
+
+.card__viseur-corners {
+  stroke: var(--focus);
+  stroke-width: 0.75;
+  filter: drop-shadow(0 0 0.6px rgba(20, 60, 35, 0.6));
+}
+
+.card__viseur-ticks {
+  stroke: color-mix(in srgb, var(--panel) 55%, transparent);
+  stroke-width: 0.3;
+}
+
+/* les couleurs de chaque rareté, avec le même code que les autres séries (vert, bleu, orange, violet, puis le coucher
+   de soleil), en lumières de photo de nature : sous-bois, lac, feuillage d'automne, crépuscule et heure dorée */
+.card.serie-4.r-commune:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil: linear-gradient(172deg, #8fc6a0 0%, #bfe0c6 42%, #e3f2e4 72%, #a8d4b4 100%);
+}
+
+.card.serie-4.r-peu-commune:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil: linear-gradient(172deg, #78b2dc 0%, #a6cdec 40%, #d8eafa 72%, #8fbfe4 100%);
+}
+
+.card.serie-4.r-rare:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil: linear-gradient(172deg, #e58a45 0%, #f2a861 36%, #ffcf92 70%, #ef9e5e 100%);
+}
+
+.card.serie-4.r-epique:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil: linear-gradient(172deg, #6f58c4 0%, #957fe0 42%, #bba9f2 78%, #9585dc 100%);
+  --plate-ink: #22184d;
+}
+
+.card.serie-4.r-legendaire:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    radial-gradient(42% 20% at 50% 96%, rgba(255, 242, 196, 0.95), transparent 70%),
+    linear-gradient(172deg, #6a5bb4 0%, #c98fb8 32%, #f3a98f 62%, #ffcf8e 85%, #ffe3a6 100%);
+}
+
+/* le bokeh, sur toutes les cartes de la série : des disques de lumière floue, plus ou moins grands, qui ne gênent pas
+   la lecture parce qu'ils restent dans la bordure */
+.card.serie-4 .card__bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.6) 0 0.7em, rgba(255, 255, 255, 0.2) 0.62em, transparent 0.7em),
+    radial-gradient(circle at 88% 14%, rgba(255, 255, 255, 0.45) 0 1.1em, rgba(255, 255, 255, 0.15) 1.2em, transparent 1.3em),
+    radial-gradient(circle at 4% 42%, rgba(255, 255, 255, 0.35) 0 0.45em, transparent 0.55em),
+    radial-gradient(circle at 97% 56%, rgba(255, 255, 255, 0.4) 0 0.6em, rgba(255, 255, 255, 0.14) 0.68em, transparent 0.76em),
+    radial-gradient(circle at 6% 80%, rgba(255, 255, 255, 0.4) 0 0.8em, rgba(255, 255, 255, 0.12) 0.9em, transparent 0.98em),
+    radial-gradient(circle at 92% 92%, rgba(255, 255, 255, 0.5) 0 0.5em, transparent 0.6em),
+    radial-gradient(circle at 40% 97%, rgba(255, 255, 255, 0.3) 0 0.4em, transparent 0.5em),
+    radial-gradient(circle at 62% 3%, rgba(255, 255, 255, 0.35) 0 0.38em, transparent 0.48em),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 40%, rgba(0, 0, 0, 0.06));
+  box-shadow: inset 0 0 0 0.08em rgba(255, 255, 255, 0.6);
+}
+
+/* l'horizon de la photo : une lisière de sapins, puis des feuillus ronds d'automne au premier plan */
+.card.serie-4 .card__hills::before {
+  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V19C14 16 26 20 40 18C54 16 70 19 100 17V30Z M4 19L6.5 10L9 19Z M9 19L11.5 7.5L14 19Z M15 19L17 12L19 19Z M74 18L76.5 9L79 18Z M80 18L83 6L86 18Z M87 18L89.5 10.5L92 18Z M93 18L95.5 12L98 18Z'/%3E%3C/svg%3E");
+}
+
+.card.serie-4 .card__hills::after {
+  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V24C16 22 30 25 46 23C62 21 78 24 100 22V30Z M20 23.5A3 3 0 1 1 26 23.5Z M62 22.5A3.4 3.4 0 1 1 68.8 22.5Z M66.5 22.4A2.4 2.4 0 1 1 71.3 22.4Z'/%3E%3C/svg%3E");
+}

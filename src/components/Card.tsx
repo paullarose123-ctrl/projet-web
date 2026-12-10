@@ -219,6 +219,30 @@ const GIVRE = (() => {
   return d;
 })();
 
+// Série 4 · Photographes : la carte vue dans un viseur. Quatre repères de mise au point verts dans les coins de la
+// bordure et, au milieu des bords, les petites graduations d'une bague d'objectif.
+const VISEUR = (() => {
+  const l = 5.2;
+  const [x0, y0, x1, y1] = [1.7, 1.7, 98.3, 138.3];
+  let corners = `M${x0} ${y0 + l}V${y0}H${x0 + l}M${x1 - l} ${y0}H${x1}V${y0 + l}M${x1} ${y1 - l}V${y1}H${x1 - l}M${x0 + l} ${y1}H${x0}V${y1 - l}`;
+  let ticks = '';
+  for (let i = -3; i <= 3; i++) {
+    const long = i % 3 === 0;
+    ticks += `M${50 + i * 2.4} ${y0}v${long ? 1.6 : 0.9}M${50 + i * 2.4} ${y1}v${long ? -1.6 : -0.9}`;
+    ticks += `M${x0} ${70 + i * 2.4}h${long ? 1.6 : 0.9}M${x1} ${70 + i * 2.4}h${long ? -1.6 : -0.9}`;
+  }
+  return { corners, ticks };
+})();
+
+function Viseur() {
+  return (
+    <svg className="card__viseur" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+      <path className="card__viseur-ticks" d={VISEUR.ticks} />
+      <path className="card__viseur-corners" d={VISEUR.corners} />
+    </svg>
+  );
+}
+
 function Givre() {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
@@ -307,6 +331,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const cardSerie = serie ?? serieOf(athlete);
   const mexique = cardSerie === 2;
   const hiver = cardSerie === 3;
+  const photographes = cardSerie === 4;
   const photo = usePhoto(athlete);
   const showPhoto = !!photo.src && !photoFailed;
   const useMini = compact && !!photo.mini && !miniFailed;
@@ -368,6 +393,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     mexique ? 'serie-2' : '',
     // les cartes de l'hiver : bordure de givre et flocons, glaçons sous le cadre, montagnes et sapins enneigés
     hiver ? 'serie-3' : '',
+    // les cartes des photographes : bordure en bokeh, repères de mise au point verts dans les coins, forêt sur l'horizon
+    photographes ? 'serie-4' : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
     locked ? 'is-locked' : '',
@@ -409,6 +436,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
         <div className="card__bg" />
         {mexique && <Greca />}
         {hiver && <Givre />}
+        {photographes && <Viseur />}
 
         {/* le cadre et tout ce qu'il porte (réduit sur les cartes du Mexique, pour élargir la bordure) */}
         <div className="card__inner">
