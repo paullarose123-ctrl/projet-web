@@ -1,7 +1,7 @@
 import { VISEUR_SCENE } from '../art/photographes';
 import { Logo } from './Logo';
 
-// Dos des cartes de la Série 4 (Photographes), dans le langage des autres dos : l'image du booster, la forêt
+// Dos des cartes de la Série 4 (Photographes), dans le langage des autres dos : le décor du booster sans son renard, la forêt
 // d'automne vue dans le viseur, avec en bas les réglages de l'appareil comme sur l'écran d'un reflex.
 
 export function CardBackPhotographes({ className = '' }: { className?: string }) {
