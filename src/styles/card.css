@@ -1997,18 +1997,14 @@
   display: none;
 }
 
-/* Série 4 : le photographe signe sa photo en italique blanc, en haut à droite, à gauche du drapeau.
-   Trois pistes à comparer dans #serie-4 : A (Fraunces, la police des noms), B (Cormorant Garamond),
-   C (Playfair Display, précédé d'un petit « photo » en capitales) */
+/* Série 4 : le nom du photographe, en italique blanc (la police des noms), en haut à droite à gauche du drapeau */
 .card__photographe {
   position: absolute;
   right: calc(8% + 3.9em);
   top: 5.6%;
   display: flex;
-  align-items: baseline;
-  gap: 0.45em;
-  height: 1.67em;
   align-items: center;
+  height: 1.67em;
   color: #ffffff;
   font-family: var(--font-card);
   font-style: italic;
@@ -2018,32 +2014,4 @@
   white-space: nowrap;
   text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.7);
   z-index: 2;
-}
-
-.card__photographe small {
-  display: none;
-  font-family: var(--font-body);
-  font-style: normal;
-  font-weight: 600;
-  font-size: 0.6em;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  opacity: 0.75;
-}
-
-.card.sig-b .card__photographe {
-  font-family: 'Cormorant Garamond', var(--font-card);
-  font-weight: 600;
-  font-size: 0.98em;
-  letter-spacing: 0.02em;
-  right: calc(8% + 3.2em);
-}
-
-.card.sig-c .card__photographe {
-  font-family: 'Playfair Display', var(--font-card);
-  font-size: 0.8em;
-}
-
-.card.sig-c .card__photographe small {
-  display: inline;
 }

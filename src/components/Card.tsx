@@ -494,10 +494,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           {!tiny && !hideFacts && <Flag code={athlete.country} className="card__flag" />}
           {/* Série 4 : le nom du photographe de la communauté, en italique, à côté du drapeau */}
           {photographes && athlete.photographe && !compact && (
-            <span className="card__photographe">
-              <small>Photo</small>
-              {athlete.photographe}
-            </span>
+            <span className="card__photographe">{athlete.photographe}</span>
           )}
 
           {/* le nom de la famille sur le rail de gauche, entre deux traits qui s'arrêtent avant ses lettres */}
