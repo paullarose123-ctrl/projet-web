@@ -222,14 +222,19 @@ const GIVRE = (() => {
 // Série 4 · Photographes : la carte vue dans un viseur. Quatre repères de mise au point verts dans les coins de la
 // bordure et, au milieu des bords, les petites graduations d'une bague d'objectif.
 const VISEUR = (() => {
-  const l = 5.2;
-  const [x0, y0, x1, y1] = [1.7, 1.7, 98.3, 138.3];
-  let corners = `M${x0} ${y0 + l}V${y0}H${x0 + l}M${x1 - l} ${y0}H${x1}V${y0 + l}M${x1} ${y1 - l}V${y1}H${x1 - l}M${x0 + l} ${y1}H${x0}V${y1 - l}`;
+  // les coins se tiennent au milieu de la bordure, entre le bord de la carte et le cadre, et s'arrondissent comme elle
+  const [l, r] = [6.5, 1.6];
+  const [x0, y0, x1, y1] = [3, 3, 97, 137];
+  const corners =
+    `M${x0} ${y0 + l}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}H${x0 + l}` +
+    `M${x1 - l} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y0 + l}` +
+    `M${x1} ${y1 - l}V${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}H${x1 - l}` +
+    `M${x0 + l} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${y1 - l}`;
   let ticks = '';
   for (let i = -3; i <= 3; i++) {
     const long = i % 3 === 0;
-    ticks += `M${50 + i * 2.4} ${y0}v${long ? 1.6 : 0.9}M${50 + i * 2.4} ${y1}v${long ? -1.6 : -0.9}`;
-    ticks += `M${x0} ${70 + i * 2.4}h${long ? 1.6 : 0.9}M${x1} ${70 + i * 2.4}h${long ? -1.6 : -0.9}`;
+    ticks += `M${50 + i * 2.4} ${y0 - 0.6}v${long ? 1.4 : 0.8}M${50 + i * 2.4} ${y1 + 0.6}v${long ? -1.4 : -0.8}`;
+    ticks += `M${x0 - 0.6} ${70 + i * 2.4}h${long ? 1.4 : 0.8}M${x1 + 0.6} ${70 + i * 2.4}h${long ? -1.4 : -0.8}`;
   }
   return { corners, ticks };
 })();
