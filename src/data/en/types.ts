@@ -9,3 +9,15 @@ export interface CardEn {
   s?: string;
   o?: string;
 }
+
+/** Une fiche « En savoir plus » en anglais : m = menu, s = vie de groupe, p = petits, d = le savais-tu, v = précision sur la
+ * vitesse, t = menaces, n = note sur le statut. */
+export interface EncycloEn {
+  m: string;
+  s: string;
+  p: string;
+  d: string;
+  v?: string;
+  t?: string;
+  n?: string;
+}
