@@ -65,12 +65,12 @@ function s5(t, u) {
   const x0 = 42, bw = 14, gap = 5.4, y = 560, h = 120, ap = sm(prog(u, 0, 0.4));
   label('UNE JOURNÉE', 270, 300, 14, C.greyL, ap, 4);
   for (let i = 0; i < 24; i++) {
-    const x = x0 + i * (bw + gap), lit = i >= 9 && i < 17, k = lit ? eo(prog(t, T.huit - 0.1 + (i - 9) * 0.07, T.huit + 0.25 + (i - 9) * 0.07)) : 0;
+    const x = x0 + i * (bw + gap), lit = i >= 9 && i < 17, k = lit ? eo(prog(t, T.huit - 0.65 + (i - 9) * 0.06, T.huit - 0.3 + (i - 9) * 0.06)) : 0;
     X.save(); X.globalAlpha = ap; nrect(x, y - h, bw, h, lit && k > 0.1 ? C.amb : '#21304c', lit && k > 0.1 ? 3 : 2, 1, 4); if (lit && k > 0) { X.globalAlpha = ap * k; X.fillStyle = 'rgba(255,179,71,0.35)'; X.fillRect(x + 1, y - h * k, bw - 2, h * k); } X.restore();
   }
   for (const [i, s] of [[0, '0 H'], [12, '12 H'], [23, '24 H']]) label(s, x0 + i * (bw + gap) + bw / 2, y + 34, 12, C.grey, ap, 1.5);
   label('PARIS · DÉCEMBRE', 270, y + 80, 14, C.ambL, sm(prog(t, T.huit, T.huit + 0.4)), 3);
-  giant('8 H', t, T.huit, C.amb, { y: 410, size: 150 });
+  giant('8 H', t, T.huit - 0.12, C.amb, { y: 410, size: 150 });
 }
 // ───────────────────────── 6. MÉLATONINE ─────────────────────────
 function s6(t, u) {
@@ -157,7 +157,7 @@ function buildScenes() {
   CREAM = () => false;
   ev(T.fain1, 'hit', 1); ev(T.trompes, 'whoosh', 0.5); ev(T.trompes + 0.15, 'slash', 1); ev(T.coup, 'glow', 1);
   ev(T.alarm, 'alarm', 1.2); ev(T.leves, 'whoosh', 0.3); ev(T.nuit1, 'hit', 1.1); for (let q = at('a2', 'Tu') + 0.4; q < at('a3', 'À') - 0.1; q += 0.5) ev(q, 'step', 0.6); ev(T.nuit2, 'hit', 1.1);
-  for (let i = 0; i < 8; i++) ev(T.huit - 0.1 + i * 0.07, 'bar', 0.7); ev(T.huit, 'hit', 1.3); ev(T.melato, 'hit', 0.9); ev(T.melato + 0.05, 'drone', 1); ev(T.heure, 'hit', 1.1); ev(at('c1', 'Et'), 'flame', 1);
+  for (let i = 0; i < 8; i++) ev(T.huit - 0.65 + i * 0.06, 'bar', 0.7); ev(T.huit - 0.12, 'hit', 1.3); ev(T.melato, 'hit', 0.9); ev(T.melato + 0.05, 'drone', 1); ev(T.heure, 'hit', 1.1); ev(at('c1', 'Et'), 'flame', 1);
   ev(T.agenda, 'hit', 1); ev(T.sors, 'door', 1); ev(T.dehors, 'hit', 1); ev(T.dehors + 0.1, 'glow', 1); ev(T.nuages, 'chime', 0.8); ev(T.medecin, 'hit', 0.7);
   ev(T.fain2, 'hit', 1); ev(T.fain2 + 0.5, 'slash', 1); ev(T.hiver, 'frost', 1.4); ev(T.hiver, 'hit', 1.5); ev(T.hiver + 0.1, 'chime', 1);
 }

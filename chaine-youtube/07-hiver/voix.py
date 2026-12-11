@@ -60,7 +60,7 @@ SCRIPT = [
     ("c3", 0.35, "C'est ton agenda qui les ignore."),
     ("d1", 0.12, "Alors demain, sors dehors dès le matin."),
     ("d2", 0.35, "Même sous les nuages."),
-    ("e1", 0.45, "Et si ça devient lourd, chaque année, parles-en à un médecin: ça s'appelle la dépression saisonnière."),
+    ("e1", 0.45, "Et si ça devient lourd, chaque année, va en parler à un médecin: ça s'appelle la dépression saisonnière."),
     ("f1", 0.50, "Tu n'es pas fainéant."),
     ("f2", 0.00, "Tu es en hiver."),
 ]
