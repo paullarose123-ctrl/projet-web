@@ -9,4 +9,6 @@ solo_*.html
 !build/ext/
 build/ext/*
 !build/ext/cml928/
+!build/ext/cml1770/
 build/ext/cml928/prises/
+build/ext/cml1770/prises/
