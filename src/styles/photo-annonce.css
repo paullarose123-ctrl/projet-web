@@ -87,7 +87,7 @@
   gap: 8px;
 }
 
-.photo-annonce__card .card {
+.photo-annonce__card .photo-annonce__img {
   position: relative;
   z-index: 1;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.4));
@@ -121,17 +121,17 @@
 }
 
 /* éventail : les cartes inclinées, à moitié derrière le booster ; le nom du photographe reste droit, devant
-   (rotate et translate, pas transform : la carte garde son effet de relief au survol) */
+   (rotate et translate : à part du reste) */
 .photo-annonce--eventail .photo-annonce__trio {
   gap: 0;
 }
 
-.photo-annonce--eventail .photo-annonce__card--vert .card {
+.photo-annonce--eventail .photo-annonce__card--vert .photo-annonce__img {
   rotate: -9deg;
   translate: 14% 4%;
 }
 
-.photo-annonce--eventail .photo-annonce__card--bleu .card {
+.photo-annonce--eventail .photo-annonce__card--bleu .photo-annonce__img {
   rotate: 9deg;
   translate: -14% 4%;
 }
@@ -144,53 +144,23 @@
   translate: 8% 0;
 }
 
-/* la carte verte et la carte bleue, aux couleurs des cartes Commune et Peu commune */
-.card.photo-card.photo-card--vert {
-  --foil:
-    radial-gradient(55% 22% at 82% 6%, rgba(246, 255, 232, 0.9), transparent 70%),
-    linear-gradient(172deg, #3f9a6a 0%, #7fc79a 38%, #cfe8bf 72%, #a6d3a0 100%);
-  --panel: #0c2a1c;
-  --trim: #a8dcb5;
-  --metal: linear-gradient(180deg, #ffffff 0%, #f0fff0 55%, #cfe8bf 100%);
-  --metal-edge: #05170e;
-  --plate-ink: #0c2a1c;
-  --tier-bg: linear-gradient(90deg, #7fc79a, #e3f7cf);
-  --tier-ink: #0c2a1c;
-  --hill-far: #1e5034;
-  --hill-near: #143a26;
-}
-
-.card.photo-card.photo-card--bleu {
-  --foil:
-    radial-gradient(50% 20% at 20% 6%, rgba(255, 255, 255, 0.9), transparent 70%),
-    linear-gradient(172deg, #4f9fe0 0%, #8cc3f0 35%, #d5ecff 72%, #b7cdea 100%);
-  --panel: #132748;
-  --trim: #bcd8f7;
-  --metal: linear-gradient(180deg, #ffffff 0%, #eef6ff 55%, #cfe4fb 100%);
-  --metal-edge: #07122a;
-  --plate-ink: #132748;
-  --tier-bg: linear-gradient(90deg, #79b7ec, #e3f2ff);
-  --tier-ink: #132748;
-  --hill-far: #24406e;
-  --hill-near: #1b3359;
-}
-
-/* le viseur dessiné sur le sachet */
-.pack-art__viseur {
-  position: absolute;
-  inset: 0;
+/* les images : les cartes et le booster tels que dessinés pour la série */
+.photo-annonce__img {
+  display: block;
   width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: rgba(246, 255, 232, 0.75);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  pointer-events: none;
+  height: auto;
+}
+
+.photo-annonce__card .photo-annonce__img {
+  width: var(--photo-card-w);
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: calc(var(--photo-card-w) * 0.07);
 }
 
 @media (min-width: 760px) {
   .photo-annonce {
-    --photo-card-w: 118px;
+    --photo-card-w: 132px;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 28px;
     padding: 28px 30px;
