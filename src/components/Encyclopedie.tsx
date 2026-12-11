@@ -81,7 +81,8 @@ function rythmeIcon(rythme: Rythme) {
 
 /** Œuf pour les animaux qui pondent, sinon une mère et son petit. */
 function petitsIcon(petits: string) {
-  if (/ponte|œuf|pond/i.test(petits)) return svg(<path d="M12,3 C8,3 5.5,9 5.5,13.5 A6.5,6.5 0 0 0 18.5,13.5 C18.5,9 16,3 12,3 Z" />);
+  // le français ou l'anglais : « Ponte de 2 œufs », « Lays 2 eggs »
+  if (/ponte|œuf|pond|\blay(s|ing)?\b|\beggs?\b|spawn/i.test(petits)) return svg(<path d="M12,3 C8,3 5.5,9 5.5,13.5 A6.5,6.5 0 0 0 18.5,13.5 C18.5,9 16,3 12,3 Z" />);
   return svg(
     <>
       <circle cx={8.5} cy={7} r={3} />

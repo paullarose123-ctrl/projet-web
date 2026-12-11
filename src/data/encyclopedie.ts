@@ -1,4 +1,5 @@
-import { tr } from '../i18n';
+import { isEn, tr } from '../i18n';
+import { ENCYCLO_EN } from './en/encyclo';
 // Encyclopédie des espèces : ce qu'on découvre en touchant les petites icônes de la fiche d'une carte.
 // Pour chaque espèce : son régime et son menu, son rythme (jour ou nuit), sa vie de groupe, ses petits,
 // sa vitesse de pointe quand elle est connue, son statut sur la Liste rouge de l'UICN, ce qui la menace,
@@ -868,5 +869,17 @@ export const ENCYCLOPEDIE: Record<string, Encyclo> = {
 
 /** La fiche encyclopédique d'une espèce (rien pour les cartes Habitat). */
 export function encyclopedieOf(id: string): Encyclo | undefined {
-  return ENCYCLOPEDIE[id];
+  const fr = ENCYCLOPEDIE[id];
+  const en = ENCYCLO_EN[id];
+  if (!fr || !en || !isEn()) return fr;
+  return {
+    ...fr,
+    menu: en.m,
+    social: en.s,
+    petits: en.p,
+    savais: en.d,
+    ...(fr.vitesse && { vitesse: { ...fr.vitesse, ...(en.v && { note: en.v }) } }),
+    ...(en.t && { menaces: en.t }),
+    ...(en.n && { note: en.n }),
+  };
 }
