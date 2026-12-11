@@ -8,16 +8,10 @@ export type PhotoLook = 'eventail' | 'ligne';
 
 const BASE = import.meta.env.BASE_URL;
 
-function PhotoCard({ src, alt, tone, author }: { src: string; alt: string; tone: 'vert' | 'bleu'; author: string }) {
+function PhotoCard({ src, alt, tone }: { src: string; alt: string; tone: 'vert' | 'bleu' }) {
   return (
     <figure className={`photo-annonce__card photo-annonce__card--${tone}`}>
       <img className="photo-annonce__img" src={`${BASE}photos/annonce/${src}`} alt={alt} loading="lazy" decoding="async" />
-      <figcaption>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 8h3l2-2.5h6L17 8h3v11H4Z M12 10.5a3.5 3.5 0 1 0 0.01 0" />
-        </svg>
-        {author}
-      </figcaption>
     </figure>
   );
 }
@@ -36,11 +30,11 @@ export function PhotoAnnonce({ look = 'eventail' }: { look?: PhotoLook }) {
         </p>
       </div>
       <div className="photo-annonce__trio">
-        <PhotoCard src="aigle-steppes-maxim-seddini.webp" alt={tr('Aigle des steppes, photo de Maxim Seddini', 'Steppe eagle, photo by Maxim Seddini')} tone="vert" author="Maxim Seddini" />
+        <PhotoCard src="aigle-steppes-maxim-seddini.webp" alt={tr('Aigle des steppes, photo de Maxim Seddini', 'Steppe eagle, photo by Maxim Seddini')} tone="vert" />
         <div className="photo-annonce__pack">
           <img className="photo-annonce__img" src={`${BASE}photos/annonce/booster-objectif-nature.webp`} alt={tr('Booster Objectif nature', 'Objectif nature booster')} loading="lazy" decoding="async" />
         </div>
-        <PhotoCard src="paon-hd-wildpix.webp" alt={tr('Paon bleu, photo de HD Wildpix', 'Indian peafowl, photo by HD Wildpix')} tone="bleu" author="HD Wildpix" />
+        <PhotoCard src="paon-hd-wildpix.webp" alt={tr('Paon bleu, photo de HD Wildpix', 'Indian peafowl, photo by HD Wildpix')} tone="bleu" />
       </div>
     </section>
   );
