@@ -94,8 +94,8 @@ function s7(t, u) {
   const L = [[90, GY + 6, 1.0, 0], [165, GY + 38, 1.05, 1], [380, GY + 38, 1.05, 2], [455, GY + 6, 1.0, 3]];
   for (const [x, y, s, i] of L) lying(x, y, s, { col: C.acc, t, ph: i * 1.7, alpha: 0.9 });
   for (let i = 0; i < 3; i++) { const k = frac(t * 0.4 + i / 3); X.globalAlpha = Math.sin(Math.PI * k) * 0.8; text('Z', 120 + i * 130 + (i % 2) * 150, GY - 40 - k * 70, 20, C.acc, { weight: 900 }); X.globalAlpha = 1; }
-  clockN(270, 330, 40, 6, 0, C.ivD);
-  giant('+1 H', t, T.heure, C.amb, { y: 215, size: 120 });
+  clockN(270, 455, 40, 6, 0, C.ivD);
+  giant('+1 H', t, T.heure, C.amb, { y: 330, size: 120 });
 }
 // ───────────────────────── 8. AGENDA ─────────────────────────
 function s8(t, u) {
@@ -107,7 +107,7 @@ function s8(t, u) {
   label('TON CORPS', cx, cy + R + 44, 16, C.acc, 1, 3);
   const k = eob(prog(u, 0.1, 0.6)); X.save(); X.translate(390, 480); X.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k); fillRR(-80, -100, 160, 200, 12, '#0d1322'); nrect(-80, -100, 160, 200, C.amb, 3, 1, 12); fillRR(-80, -100, 160, 44, 12, 'rgba(255,179,71,0.22)'); label('LUNDI', 0, -66, 24, C.amb, 1, 3); digits('7 H', 0, 6, 64, C.amb); label('TOUJOURS', 0, 68, 16, C.ambL, 1, 3); X.restore();
   label('TON AGENDA', 390, 480 + 140, 16, C.amb, sm(prog(t, T.agenda - 0.3, T.agenda)), 3);
-  giant('AGENDA', t, T.agenda, C.amb, { y: 250, size: 92 });
+  giant('AGENDA', t, T.agenda, C.amb, { y: 292, size: 92 });
 }
 // ───────────────────────── 9. DEHORS ─────────────────────────
 function s9(t, u) {
@@ -120,7 +120,7 @@ function s9(t, u) {
   const door = 1 - op * 0.82; poly([[310, GY - 300], [310 + 170 * door, GY - 292], [310 + 170 * door, GY - 8], [310, GY]], 'rgba(10,20,40,0.95)'); npoly([[310, GY - 300], [310 + 170 * door, GY - 292], [310 + 170 * door, GY - 8], [310, GY]], C.acc, 3, 1, true);
   const wx = lerp(110, 300, eio(prog(t, T.sors + 0.1, T.dehors + 0.5)));
   stick(wx, GY, 1.5, { walk: t > T.sors ? 1 : 0, ph: (t - T.sors) / MAN.T, col: C.acc, t, slump: 0.4 * (1 - op), hands: undefined });
-  const cl = sm(prog(t, T.nuages - 0.1, T.nuages + 0.4)); if (cl > 0) { withAlpha(cl, () => { glow(150, 190, 150, 'rgba(255,200,110,0.5)', 1); disc(150, 190, 26, 'rgba(255,214,140,0.95)'); for (const [x, y, w] of [[110, 205, 90], [180, 225, 80], [60, 235, 70]]) neon(() => { X.moveTo(x - w / 2, y); X.arc(x - w * 0.22, y, w * 0.22, Math.PI, 0); X.arc(x + w * 0.02, y - 6, w * 0.26, Math.PI, 0); X.arc(x + w * 0.3, y, w * 0.2, Math.PI, 0); X.lineTo(x + w / 2, y); X.closePath(); }, C.ivD, 2.6); }); }
+  const cl = sm(prog(t, T.nuages - 0.1, T.nuages + 0.4)); if (cl > 0) { withAlpha(cl, () => { glow(150, 385, 150, 'rgba(255,200,110,0.5)', 1); disc(150, 385, 26, 'rgba(255,214,140,0.95)'); for (const [x, y, w] of [[110, 400, 90], [180, 420, 80], [60, 430, 70]]) neon(() => { X.moveTo(x - w / 2, y); X.arc(x - w * 0.22, y, w * 0.22, Math.PI, 0); X.arc(x + w * 0.02, y - 6, w * 0.26, Math.PI, 0); X.arc(x + w * 0.3, y, w * 0.2, Math.PI, 0); X.lineTo(x + w / 2, y); X.closePath(); }, C.ivD, 2.6); }); }
   giant('DEHORS', t, T.dehors, C.amb, { y: 330, size: 104 });
 }
 // ───────────────────────── 10. MÉDECIN ─────────────────────────
@@ -130,7 +130,7 @@ function s10(t, u) {
   const k = eob(prog(u, 0.05, 0.5)); X.save(); X.translate(270, 480); X.scale(k, k);
   ncirc(0, 0, 120, C.acc, 3.6); const cp = 20; neon(() => { X.moveTo(-cp, -62); X.lineTo(cp, -62); X.lineTo(cp, -cp); X.lineTo(62, -cp); X.lineTo(62, cp); X.lineTo(cp, cp); X.lineTo(cp, 62); X.lineTo(-cp, 62); X.lineTo(-cp, cp); X.lineTo(-62, cp); X.lineTo(-62, -cp); X.lineTo(-cp, -cp); X.closePath(); }, C.acc, 4);
   X.restore();
-  giant('MÉDECIN', t, T.medecin, C.white, { y: 255, size: 86 });
+  giant('MÉDECIN', t, T.medecin, C.white, { y: 290, size: 86 });
   label('DÉPRESSION SAISONNIÈRE', 270, 680, 18, C.ambL, sm(prog(t, T.depress - 0.1, T.depress + 0.4)), 4);
 }
 // ───────────────────────── 11. HIVER ─────────────────────────
