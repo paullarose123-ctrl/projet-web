@@ -24,13 +24,13 @@ function s1(t, u) {
 // ───────────────────────── 2. PAS TOI : la fenêtre noire ─────────────────────────
 function s2(t, u) {
   bgNeon(t, { fy: GY, rgb: '127,216,255' });
-  X.save(); X.globalAlpha = 0.4; X.font = '900 70px Nunito, Arial, sans-serif'; X.textAlign = 'center'; X.fillStyle = C.red; X.fillText('FAINÉANT', 270, 300); X.restore();
-  const sl = prog(t, T.trompes - 0.05, T.trompes + 0.25); nline(120, 300 - 22, lerp(120, 420, eo(sl)), 300 - 22, C.red, 5, sl > 0 ? 1 : 0);
+  X.save(); X.globalAlpha = 0.4; X.font = '900 70px Nunito, Arial, sans-serif'; X.textAlign = 'center'; X.fillStyle = C.red; X.fillText('FAINÉANT', 270, 345); X.restore();
+  const sl = prog(t, T.trompes - 0.05, T.trompes + 0.25); nline(120, 345 - 24, lerp(120, 420, eo(sl)), 345 - 24, C.red, 5, sl > 0 ? 1 : 0);
   const wp = prog(t, T.coup - 0.1, T.coup + 0.45);
-  withAlpha(sm(wp), () => { windowN(300, 330, 190, 250, t, { moon: true, stars: 14 }); glow(395, 455, 200, 'rgba(255,179,71,0.12)', 1); });
+  withAlpha(sm(wp), () => { windowN(300, 440, 190, 250, t, { moon: true, stars: 14 }); glow(395, 565, 200, 'rgba(255,179,71,0.12)', 1); });
   const turn = wp > 0 ? 1 : -1;
   stick(180, GY, 1.55, { dir: 1, col: C.amb, t, hands: wp > 0 ? [[58, -146 + 6 * Math.sin(t * 6)], [4, -112]] : [[12, -126], [4, -112]], head: wp > 0 ? 0 : 0.28, slump: wp > 0 ? 0.1 : 0.6 });
-  giant('PAS TOI', t, T.trompes, C.white, { y: 205, size: 70, t1: T.coup + 0.1, core: '#ffffff' });
+  giant('PAS TOI', t, T.trompes, C.white, { y: 262, size: 70, t1: T.coup + 0.1, core: '#ffffff' });
 }
 // ───────────────────────── 3. NUIT : le réveil ─────────────────────────
 function s3(t, u) {

@@ -82,7 +82,7 @@ GROUPES = [
 PRONONCE = {}
 START = 0.20      # début de la première syllabe
 ENTRE = 0.06      # respiration ajoutée à la pause voulue entre deux paragraphes
-PAUSE_K = 0.78    # facteur sur toutes les pauses voulues de SCRIPT
+PAUSE_K = 0.62    # facteur sur toutes les pauses voulues de SCRIPT
 OUT_SR = 48000
 PONCT = ".,:;!?…"
 

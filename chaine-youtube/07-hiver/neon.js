@@ -1,7 +1,7 @@
 'use strict';
 /* neon.js : le décor néon (traits lumineux : un cœur blanc, un halo coloré) et le bonhomme filaire ; les mots géants. Unités de 540 × 960. */
 function neon(pathFn, col, w = 3, a = 1) {
-  X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
+  X.save(); X.lineCap = 'round'; X.lineJoin = 'round'; const A0 = X.globalAlpha; a *= A0;
   for (const [k, al] of [[5.2, 0.05], [3.2, 0.1], [1.8, 0.28]]) { X.globalAlpha = a * al; X.lineWidth = w * k; X.strokeStyle = col; X.beginPath(); pathFn(); X.stroke(); }
   X.globalAlpha = a; X.lineWidth = w; X.strokeStyle = col; X.beginPath(); pathFn(); X.stroke();
   X.globalAlpha = a * 0.85; X.lineWidth = Math.max(1, w * 0.38); X.strokeStyle = '#ffffff'; X.beginPath(); pathFn(); X.stroke();
