@@ -1,6 +1,7 @@
 import type { Athlete, ArchetypeId, SportId } from '../engine/types';
 import { HABITATS, HABITATS_HIVER, HABITATS_MEXIQUE } from './habitats.ts';
 import { CONTINENTS_MULTIPLES, MILIEU_CORRIGE, PAYS_PRINCIPAL } from './repartition.ts';
+import { localize } from './en/index.ts';
 
 // Base des espèces animales (le fichier garde son nom d'AthletiCards).
 // - fame (0-100) : célébrité de l'espèce. Elle fixe la rareté.
@@ -852,11 +853,14 @@ const HIVER: Athlete[] = [
 ].map(hv);
 
 // une espèce présente sur plusieurs continents porte le logo « Plusieurs continents » (XW) au lieu d'un drapeau
-export const ATHLETES: Athlete[] = [...CURATED, ...RECENT_ICONS, ...HABITATS, ...MEXIQUE, ...HABITATS_MEXIQUE, ...HIVER, ...HABITATS_HIVER].map((a) => ({
-  ...a,
-  // drapeau : un globe si l'espèce vit sur plusieurs continents, sinon le pays où elle est la plus présente
-  country: CONTINENTS_MULTIPLES[a.id] ? 'XW' : (PAYS_PRINCIPAL[a.id] ?? a.country),
-  role: MILIEU_CORRIGE[a.id] ?? a.role,
-}));
+// chaque carte devient bilingue : ses textes se relisent dans la langue du joueur (voir data/en)
+export const ATHLETES: Athlete[] = [...CURATED, ...RECENT_ICONS, ...HABITATS, ...MEXIQUE, ...HABITATS_MEXIQUE, ...HIVER, ...HABITATS_HIVER].map((a) =>
+  localize({
+    ...a,
+    // drapeau : un globe si l'espèce vit sur plusieurs continents, sinon le pays où elle est la plus présente
+    country: CONTINENTS_MULTIPLES[a.id] ? 'XW' : (PAYS_PRINCIPAL[a.id] ?? a.country),
+    role: MILIEU_CORRIGE[a.id] ?? a.role,
+  }),
+);
 
 export const ATHLETES_BY_ID: Record<string, Athlete> = Object.fromEntries(ATHLETES.map((athlete) => [athlete.id, athlete]));

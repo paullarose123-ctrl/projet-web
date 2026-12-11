@@ -19,7 +19,7 @@ import { packScene } from '../components/PackArt';
 import { Landscape } from '../components/PackScene';
 import { Flag, countryName } from '../components/Flag';
 import { Balles } from '../components/Balles';
-import { photoCredit } from '../photos';
+import { licenseName, photoCredit } from '../photos';
 import { ANIMEES } from '../data/animees';
 import { useOnline, ONLINE_HOURS } from '../store/online';
 import { useAccount } from '../store/account';
@@ -390,7 +390,7 @@ export function CardDetail() {
               <a href={photoCredit(face.athleteId)!.page} target="_blank" rel="noreferrer">
                 {photoCredit(face.athleteId)!.author}
               </a>
-              , {photoCredit(face.athleteId)!.license}
+              , {licenseName(photoCredit(face.athleteId)!.license)}
               {photoSite(photoCredit(face.athleteId)!.page)}
               {photoCredit(face.athleteId)!.cutout ? tr(' (détourée)', ' (cut out)') : ''}
             </p>
@@ -401,7 +401,7 @@ export function CardDetail() {
               <a href={ANIMEES[face.athleteId].page} target="_blank" rel="noreferrer">
                 {ANIMEES[face.athleteId].author}
               </a>
-              , {ANIMEES[face.athleteId].license} (Pexels)
+              , {licenseName(ANIMEES[face.athleteId].license)} (Pexels)
             </p>
           )}
         </div>
