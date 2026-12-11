@@ -1,0 +1,204 @@
+/* ───────────── Annonce de l'accueil : la Série Photographe arrive bientôt ─────────────
+   Un bandeau vert forêt, de la couleur du sachet de la série : au milieu le booster, de chaque côté une carte avec le
+   nom de son photographe (la carte verte de Maxim, la carte bleue de HD Production). */
+
+.photo-annonce {
+  --photo-card-w: 96px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  padding: 24px 22px;
+  border-radius: 24px;
+  border: 1px solid rgba(190, 232, 196, 0.28);
+  background:
+    radial-gradient(55% 120% at 80% 50%, rgba(207, 232, 191, 0.14), transparent 70%),
+    radial-gradient(ellipse at 25% 15%, #1f5a3c, #0c2a1c 72%);
+  box-shadow: inset 0 1px 0 rgba(232, 222, 196, 0.06), 0 18px 40px rgba(3, 10, 6, 0.4);
+}
+
+/* filet de cadre, comme sur les autres bannières */
+.photo-annonce::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border: 1px solid rgba(246, 255, 232, 0.14);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.photo-annonce__text {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.photo-annonce .eyebrow {
+  color: #b8e6a6;
+}
+
+.photo-annonce .eyebrow::before {
+  background: linear-gradient(90deg, #7fcf8f, #e3f7cf);
+  box-shadow: none;
+}
+
+.photo-annonce h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.6vw, 2.15rem);
+  background: linear-gradient(180deg, #ffffff 30%, #d9f2c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.3));
+}
+
+.photo-annonce__sub {
+  margin: 0;
+  max-width: 56ch;
+  color: #cfe3d3;
+}
+
+/* le trio : une carte, le booster, une carte */
+.photo-annonce__trio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.photo-annonce__pack {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: calc(var(--photo-card-w) * 1.18);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+}
+
+.photo-annonce__card {
+  flex: none;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.photo-annonce__card .card {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.4));
+}
+
+/* le nom du photographe, sous sa carte */
+.photo-annonce__card figcaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: rgba(6, 20, 13, 0.7);
+  border: 1px solid rgba(207, 232, 191, 0.3);
+  position: relative;
+  z-index: 3;
+  color: #f6ffe8;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.photo-annonce__card figcaption svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+/* éventail : les cartes inclinées, à moitié derrière le booster ; le nom du photographe reste droit, devant
+   (rotate et translate, pas transform : la carte garde son effet de relief au survol) */
+.photo-annonce--eventail .photo-annonce__trio {
+  gap: 0;
+}
+
+.photo-annonce--eventail .photo-annonce__card--vert .card {
+  rotate: -9deg;
+  translate: 14% 4%;
+}
+
+.photo-annonce--eventail .photo-annonce__card--bleu .card {
+  rotate: 9deg;
+  translate: -14% 4%;
+}
+
+.photo-annonce--eventail .photo-annonce__card--vert figcaption {
+  translate: -8% 0;
+}
+
+.photo-annonce--eventail .photo-annonce__card--bleu figcaption {
+  translate: 8% 0;
+}
+
+/* la carte verte et la carte bleue, aux couleurs des cartes Commune et Peu commune */
+.card.photo-card.photo-card--vert {
+  --foil:
+    radial-gradient(55% 22% at 82% 6%, rgba(246, 255, 232, 0.9), transparent 70%),
+    linear-gradient(172deg, #3f9a6a 0%, #7fc79a 38%, #cfe8bf 72%, #a6d3a0 100%);
+  --panel: #0c2a1c;
+  --trim: #a8dcb5;
+  --metal: linear-gradient(180deg, #ffffff 0%, #f0fff0 55%, #cfe8bf 100%);
+  --metal-edge: #05170e;
+  --plate-ink: #0c2a1c;
+  --tier-bg: linear-gradient(90deg, #7fc79a, #e3f7cf);
+  --tier-ink: #0c2a1c;
+  --hill-far: #1e5034;
+  --hill-near: #143a26;
+}
+
+.card.photo-card.photo-card--bleu {
+  --foil:
+    radial-gradient(50% 20% at 20% 6%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(172deg, #4f9fe0 0%, #8cc3f0 35%, #d5ecff 72%, #b7cdea 100%);
+  --panel: #132748;
+  --trim: #bcd8f7;
+  --metal: linear-gradient(180deg, #ffffff 0%, #eef6ff 55%, #cfe4fb 100%);
+  --metal-edge: #07122a;
+  --plate-ink: #132748;
+  --tier-bg: linear-gradient(90deg, #79b7ec, #e3f2ff);
+  --tier-ink: #132748;
+  --hill-far: #24406e;
+  --hill-near: #1b3359;
+}
+
+/* le viseur dessiné sur le sachet */
+.pack-art__viseur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(246, 255, 232, 0.75);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+@media (min-width: 760px) {
+  .photo-annonce {
+    --photo-card-w: 118px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px;
+    padding: 28px 30px;
+  }
+}
+
+@media (max-width: 420px) {
+  .photo-annonce {
+    --photo-card-w: 84px;
+  }
+}
