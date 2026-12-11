@@ -1,0 +1,174 @@
+/* ───────────── Annonce de l'accueil : la Série Photographe arrive bientôt ─────────────
+   Un bandeau vert forêt, de la couleur du sachet de la série : au milieu le booster, de chaque côté une carte avec le
+   nom de son photographe (la carte verte de Maxim, la carte bleue de HD Production). */
+
+.photo-annonce {
+  --photo-card-w: 96px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  padding: 24px 22px;
+  border-radius: 24px;
+  border: 1px solid rgba(190, 232, 196, 0.28);
+  background:
+    radial-gradient(55% 120% at 80% 50%, rgba(207, 232, 191, 0.14), transparent 70%),
+    radial-gradient(ellipse at 25% 15%, #1f5a3c, #0c2a1c 72%);
+  box-shadow: inset 0 1px 0 rgba(232, 222, 196, 0.06), 0 18px 40px rgba(3, 10, 6, 0.4);
+}
+
+/* filet de cadre, comme sur les autres bannières */
+.photo-annonce::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border: 1px solid rgba(246, 255, 232, 0.14);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.photo-annonce__text {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.photo-annonce .eyebrow {
+  color: #b8e6a6;
+}
+
+.photo-annonce .eyebrow::before {
+  background: linear-gradient(90deg, #7fcf8f, #e3f7cf);
+  box-shadow: none;
+}
+
+.photo-annonce h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.6vw, 2.15rem);
+  background: linear-gradient(180deg, #ffffff 30%, #d9f2c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.3));
+}
+
+.photo-annonce__sub {
+  margin: 0;
+  max-width: 56ch;
+  color: #cfe3d3;
+}
+
+/* le trio : une carte, le booster, une carte */
+.photo-annonce__trio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.photo-annonce__pack {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: calc(var(--photo-card-w) * 1.18);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+}
+
+.photo-annonce__card {
+  flex: none;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.photo-annonce__card .photo-annonce__img {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.4));
+}
+
+/* le nom du photographe, sous sa carte */
+.photo-annonce__card figcaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: rgba(6, 20, 13, 0.7);
+  border: 1px solid rgba(207, 232, 191, 0.3);
+  position: relative;
+  z-index: 3;
+  color: #f6ffe8;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.photo-annonce__card figcaption svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+/* éventail : les cartes inclinées, à moitié derrière le booster ; le nom du photographe reste droit, devant
+   (rotate et translate : à part du reste) */
+.photo-annonce--eventail .photo-annonce__trio {
+  gap: 0;
+}
+
+.photo-annonce--eventail .photo-annonce__card--vert .photo-annonce__img {
+  rotate: -9deg;
+  translate: 14% 4%;
+}
+
+.photo-annonce--eventail .photo-annonce__card--bleu .photo-annonce__img {
+  rotate: 9deg;
+  translate: -14% 4%;
+}
+
+.photo-annonce--eventail .photo-annonce__card--vert figcaption {
+  translate: -8% 0;
+}
+
+.photo-annonce--eventail .photo-annonce__card--bleu figcaption {
+  translate: 8% 0;
+}
+
+/* les images : les cartes et le booster tels que dessinés pour la série */
+.photo-annonce__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-annonce__card .photo-annonce__img {
+  width: var(--photo-card-w);
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+  border-radius: calc(var(--photo-card-w) * 0.07);
+}
+
+@media (min-width: 760px) {
+  .photo-annonce {
+    --photo-card-w: 132px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 28px;
+    padding: 28px 30px;
+  }
+}
+
+@media (max-width: 420px) {
+  .photo-annonce {
+    --photo-card-w: 84px;
+  }
+}

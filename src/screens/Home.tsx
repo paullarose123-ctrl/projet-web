@@ -1,4 +1,5 @@
 import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
+import { PhotoAnnonce, type PhotoLook } from '../components/PhotoAnnonce';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
 import { useUi } from '../store/ui';
@@ -10,11 +11,7 @@ import { Landscape } from '../components/PackScene';
 import { HERO_SCENE_HALLOWEEN } from '../art/scenes';
 import { AdventCalendar } from '../components/Avent';
 import { Card } from '../components/Card';
-import { CardBackMexique } from '../components/CardBackMexique';
-import { PackArtMexique } from '../components/PackArtMexique';
-import { PackArtHiver } from '../components/PackArtHiver';
-import { CardBackHiver } from '../components/CardBackHiver';
-import { cardsOfSerie, currentSerie, isReleased, nextSerie, releasedAthletes, releasedSeries, serieDef, type SerieDef } from '../engine/series';
+import { cardsOfSerie, currentSerie, isReleased, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
 import { Balles } from '../components/Balles';
 import { PiocheMiracle } from '../components/PiocheMiracle';
 import { sfx } from '../audio/sfx';
@@ -23,7 +20,10 @@ import { accountsEnabled } from '../account/supabase';
 import { OnlinePlayers } from '../components/OnlinePlayers';
 import { SaisonBanner, SaisonHead, useSeason } from '../components/Saison';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dailyProgress, nextMidnight } from '../engine/daily';
-import { locale, tr } from '../i18n';
+import { tr } from '../i18n';
+
+/** l'annonce de la Série Photographe : cartes en éventail, ou alignées avec ?photo=ligne (pour comparer) */
+const PHOTO_LOOK: PhotoLook = typeof location !== 'undefined' && new URLSearchParams(location.search).get('photo') === 'ligne' ? 'ligne' : 'eventail';
 
 /** Combien de temps l'invitation à créer un compte reste masquée après un clic sur sa croix : un jour. */
 const INVITE_HIDE_MS = 24 * 3_600_000;
@@ -74,22 +74,6 @@ function AccountInvite() {
   );
 }
 
-/** Le mois d'une date, dans la langue du joueur (« décembre », « December »). */
-function monthOf(date: Date): string {
-  return date.toLocaleDateString(locale(), { month: 'long' });
-}
-
-/** Ce que contient une série : « 425 espèces, 30 Habitats et 20 Icônes ». */
-function serieContents(serie: SerieDef): string {
-  const cards = cardsOfSerie(serie.number);
-  const species = cards.filter((a) => !a.habitat).length;
-  const habitats = cards.filter((a) => a.habitat).length;
-  const icons = cards.filter((a) => a.retired && !a.habitat).length;
-  // une série sans Icône (l'Hiver) : « 95 espèces et 6 Habitats »
-  if (!icons) return tr(`${species} espèces et ${habitats} Habitats`, `${species} species and ${habitats} Habitats`);
-  return tr(`${species} espèces, ${habitats} Habitats et ${icons} Icônes`, `${species} species, ${habitats} Habitats and ${icons} Icons`);
-}
-
 /** La même chose en court, pour les tuiles des séries : « 424 espèces · 26 Habitats · 25 Icônes ». */
 function serieContentsShort(serie: SerieDef): string {
   const cards = cardsOfSerie(serie.number);
@@ -101,138 +85,6 @@ function serieContentsShort(serie: SerieDef): string {
 
 /** Une série est « Nouveau » pendant les 45 jours qui suivent sa sortie. */
 const NEW_FOR_MS = 45 * 86_400_000;
-
-/**
- * Extensions : avant la sortie d'une série, son compte à rebours ; une fois sortie, son annonce (ses boosters et une
- * de ses cartes). Puis la frise des séries : celles qui sont sorties, la prochaine, la suivante.
- */
-function ExpansionBanner() {
-  const now = useNow(1000);
-  const setTab = useUi((s) => s.setTab);
-  const freePacks = useGame((s) => s.freePacks);
-  const openFreePack = useGame((s) => s.openFreePack);
-  const current = currentSerie(now);
-  const next = nextSerie(now);
-  const released = releasedSeries(now);
-  const timeline = [
-    ...released.map((serie) => ({ serie: serie.number, label: tr('disponible', 'available'), state: 'live' })),
-    ...(next ? [{ serie: next.number, label: monthOf(next.release), state: 'next' }] : []),
-    { serie: (next ?? current).number + 1, label: tr('bientôt', 'soon'), state: 'later' },
-  ];
-  // la série mise en avant : la prochaine (son compte à rebours), sinon la dernière sortie
-  const hiver = (next ?? current).number === 3;
-  return (
-    <section className={`expansion cv${hiver ? ' expansion--hiver' : ''}`} aria-labelledby="expansion-title">
-      <div className="expansion__text">
-        <p className="eyebrow">{tr('Extensions', 'Expansions')}</p>
-        {next ? <Countdown current={current} next={next} now={now} /> : (
-          <>
-            <h2 id="expansion-title">
-              {tr(`La Série ${current.number} · ${current.name} est arrivée`, `Series ${current.number} · ${current.name} is here`)}
-            </h2>
-            <p className="expansion__sub">
-              {tr(
-                `${serieContents(current)} à collectionner : leur booster gratuit attend sur l’accueil avec ceux des autres séries, et leurs cartes sortent aussi de tous les packs de la boutique. Chaque série a son album.`,
-                `${serieContents(current)} to collect: their free booster waits on the home screen next to the other series, and their cards also come out of every pack in the shop. Each series has its own album.`,
-              )}
-            </p>
-            <div className="expansion__cta">
-              <button
-                type="button"
-                className={`btn btn--primary ${boosterButton(current.number)}`}
-                disabled={freePacks <= 0}
-                onClick={() => {
-                  sfx.whoosh();
-                  openFreePack(current.number);
-                }}
-              >
-                {tr(`Ouvrir un booster ${current.name}`, `Open a ${current.name} booster`)}
-              </button>
-              <button type="button" className="btn btn--ghost" onClick={() => setTab('collection')}>
-                {tr(`Album de la Série ${current.number}`, `Series ${current.number} album`)}
-              </button>
-            </div>
-          </>
-        )}
-        <ol className="expansion__timeline">
-          {timeline.map((step) => (
-            <li key={step.serie} className={`is-${step.state}`}>
-              <i aria-hidden="true" />
-              <b>{tr('Série', 'Series')} {step.serie}</b>
-              <span>{step.label}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      {/* la série mise en avant : deux de ses boosters, et devant eux un dos de carte qui garde son mystère (avant sa
-          sortie) ou une de ses cartes (après) : l'aigle royal, emblème du drapeau mexicain, ou le harfang des neiges */}
-      <div className="expansion__teaser" aria-hidden="true">
-        <div className="expansion__pack expansion__pack--left">{hiver ? <PackArtHiver /> : <PackArtMexique />}</div>
-        <div className="expansion__pack expansion__pack--right">{hiver ? <PackArtHiver /> : <PackArtMexique />}</div>
-        <div className="expansion__card">
-          {next ? (
-            <>
-              {hiver ? <CardBackHiver /> : <CardBackMexique />}
-              <span className="expansion__mystery">?</span>
-            </>
-          ) : (
-            // la carte à la largeur de son cadre (112 px), sinon elle en déborde et se retrouve coupée
-            <Card card={{ athleteId: hiver ? 'hv-harfang' : 'mx-aigle-royal', variant: 'base' }} size="sm" style={{ ['--card-w' as string]: '112px' }} />
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Compte à rebours de la prochaine série. */
-function Countdown({ current, next, now }: { current: SerieDef; next: SerieDef; now: number }) {
-  const release = next.release;
-  const left = Math.max(0, release.getTime() - now);
-  const days = Math.floor(left / 86_400_000);
-  const hours = Math.floor((left % 86_400_000) / 3_600_000);
-  const minutes = Math.floor((left % 3_600_000) / 60_000);
-  const seconds = Math.floor((left % 60_000) / 1000);
-  return (
-    <>
-      <h2 id="expansion-title">
-        {tr(`La Série ${next.number} · ${next.name} arrive en ${monthOf(release)}`, `Series ${next.number} · ${next.name} arrives in ${monthOf(release)}`)}
-      </h2>
-      <p className="expansion__sub">
-        {next.teaser ? `${next.teaser} ` : ''}
-        {tr(
-          <>
-            La <b>Série {current.number} · {current.name}</b> est disponible : {serieContents(current)}.
-          </>,
-          <>
-            <b>Series {current.number} · {current.name}</b> is available: {serieContents(current)}.
-          </>,
-        )}
-        {!next.teaser &&
-          tr(
-            ' Les prochaines séries partiront chacune à la découverte d’un pays : ses espèces, ses habitats et son booster.',
-            ' Each upcoming series will explore a country: its species, its habitats and its booster.',
-          )}
-      </p>
-      <div className="expansion__countdown" aria-label={tr(`Série ${next.number} dans ${days} jours et ${hours} heures`, `Series ${next.number} in ${days} days and ${hours} hours`)}>
-        <span className="expansion__next">{tr(`Série ${next.number} · le 1er ${monthOf(release)}`, `Series ${next.number} · ${monthOf(release)} 1st`)}</span>
-        <div className="countdown">
-          {[
-            [days, tr('jours', 'days')],
-            [hours, 'h'],
-            [minutes, 'min'],
-            [seconds, 's'],
-          ].map(([value, unit]) => (
-            <span key={unit} className="countdown__cell">
-              <b>{String(value).padStart(2, '0')}</b>
-              <small>{unit}</small>
-            </span>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
 
 /**
  * Les boosters gratuits : le compteur en haut, puis une tuile par série sortie, chacune avec son sachet, ce qu'elle
@@ -563,7 +415,8 @@ export function HomeScreen() {
       <AdventCalendar />
       <PiocheMiracle />
       <SaisonBanner />
-      <ExpansionBanner />
+      {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée de l'Hiver) */}
+      <PhotoAnnonce look={PHOTO_LOOK} />
       <OnlinePlayers />
       <RecentPulls />
       {/* les sources et les droits : du texte important, en noir pour bien se lire */}
