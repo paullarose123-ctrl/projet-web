@@ -14,3 +14,8 @@ Vidéo : « L'homme qui a vendu la tour Eiffel » (Victor Lustig, Paris 1925), s
 4. Rendu : `VOIX=ia PY=<python> ./rendu.sh lustig-tour-eiffel.mp4`, puis `production/verif_final.py`.
 5. Livraison (mp4 ≤ 30 Mo), titre et description TikTok, README/CONCEPT.
 Voir `PROCEDURE.md` pour les commandes. Économie d'usage : ne pas lancer plus de 3 agents à la fois, committer souvent, ne pas relire les gros fichiers.
+
+## Version voix B (refaite à la demande de l'auteur)
+Même film, même script, mêmes pauses : seule la voix change (CML-TTS 1770, celle des vidéos 6 et 7, au lieu de CML-TTS 928). `build/voix_b.sh` refait la voix ; `build/ext/cml1770/` garde les paragraphes retenus ; `build/timeline.*` est maintenant celle de la voix B (voix 57,4 s, film 63,5 s au lieu de 65,5 s). L'ancienne timeline (voix 928) reste dans l'historique git (`build/ext/cml928/`).
+Rendu : `lustig-tour-eiffel-voix-b.mp4` (63,5 s, 15,6 Mo, −13,9 LUFS, crête vraie −2,6 dBFS, 179/180 mots relus à leur place ; seul écart : « À » lu « A »). Deux plans durent 0,76 et 0,79 s (limite 0,8 s) : sans conséquence visible.
+Voix synthétique : étiquette « contenu généré par IA » ; crédit « Kyutai TTS, voix CML-TTS (CC-BY 4.0) ».
