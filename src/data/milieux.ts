@@ -70,7 +70,7 @@ export function milieuLabel(fr: string): string {
 
 /** Le même mot, toujours en français : pour la logique du jeu (questions du duel, enclos de la réserve). */
 export function milieuCourtFr(athlete: Athlete): string {
-  const text = athlete.role.toLowerCase();
+  const text = (athlete.roleFr ?? athlete.role).toLowerCase();
   for (const [label, re] of RULES) if (re.test(text)) return label;
   if (athlete.sport === 'marins' || athlete.sport === 'requins') return 'Océan';
   if (athlete.sport === 'ferme') return 'Campagne';

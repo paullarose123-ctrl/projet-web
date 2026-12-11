@@ -80,8 +80,10 @@ export interface Athlete {
   id: string;
   /** vide pour les animaux : tout le nom est dans « last » */
   first: string;
-  /** nom commun de l'espèce (« Lion », « Grand requin blanc ») */
+  /** nom commun de l'espèce (« Lion », « Grand requin blanc »), dans la langue du joueur */
   last: string;
+  /** le nom en français, quelle que soit la langue (logique du jeu, dessins de la Réserve) */
+  readonly lastFr?: string;
   /** prénom d'abord même dans un pays où le nom de famille se dit en premier (hérité d'AthletiCards) */
   westernName?: boolean;
   /** surnom (« Roi des animaux ») */
@@ -92,8 +94,10 @@ export interface Athlete {
   race?: true;
   /** famille d'animaux */
   sport: SportId;
-  /** milieu de vie affiché sur la carte (période géologique pour la préhistoire) */
+  /** milieu de vie affiché sur la carte, dans la langue du joueur */
   role: string;
+  /** le milieu de vie en français, quelle que soit la langue (questions du duel, enclos de la Réserve) */
+  readonly roleFr?: string;
   archetype: ArchetypeId;
   /** pays emblématique de l'espèce (pays de découverte pour les fossiles) */
   country: string;

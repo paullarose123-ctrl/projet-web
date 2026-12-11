@@ -603,7 +603,7 @@ export const RECORDS: Record<RecordId, RecordDef> = {
     desc: 'Vit-il dans ou au bord des rivières, des fleuves, des lacs, des étangs ou des marais ? Oui bat non.',
     best: 'max',
     question: true,
-    value: (a) => (EAU_DOUCE.test(a.role) ? 1 : 0),
+    value: (a) => (EAU_DOUCE.test(a.roleFr ?? a.role) ? 1 : 0),
     format: (v, a) => `${yesNo(v)} · ${a.role}`,
   },
   cotes: milieuQuestion('cotes', 'Vit sur les côtes', 'Vit-il sur les côtes : plages, rochers, estuaires ou mangroves ?', ['Côtes']),

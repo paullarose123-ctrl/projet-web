@@ -245,7 +245,7 @@ export function displayName(athlete: Athlete): string {
 /** Ligne des années d'une Icône : « Disparu en 1681 ». */
 export function extinctionLabel(athlete: Athlete): string {
   if (!athlete.died) return '';
-  return athlete.born ? `${athlete.born}–${athlete.died}` : `Disparu en ${athlete.died}`;
+  return athlete.born ? `${athlete.born}–${athlete.died}` : tr(`Disparu en ${athlete.died}`, `Extinct in ${athlete.died}`);
 }
 
 export function athletesByRarity(): Record<RarityId, Athlete[]> {

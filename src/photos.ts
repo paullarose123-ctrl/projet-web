@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import credits from './data/photos.json';
 import type { Athlete } from './engine/types';
+import { isEn } from './i18n';
 
 // Photos des animaux : fichiers de Wikimedia Commons (licences libres), récupérés par
 // scripts/photos/telecharger-photos.mjs. Chaque photo garde son auteur et sa licence.
@@ -88,4 +89,9 @@ export function usePhoto(athlete: Athlete): { src?: string; mini?: string; cutou
   }
   if (!loaded) loadPhoto(athlete.id);
   return { src: loaded, cutout: credit.cutout };
+}
+
+/** Le nom de la licence dans la langue du joueur : « Licence Pixabay » devient « Pixabay License » en anglais. */
+export function licenseName(license: string): string {
+  return isEn() ? license.replace(/^Licence (.+)$/, '$1 License') : license;
 }
