@@ -50,3 +50,9 @@ Et toi, tu ressembles à qui ?
 2. Vérifier les positions des personnalités étrangères citées.
 3. Afficher « positions connues au [date] » ; refaire ou retirer si Le Pen perd son éligibilité (Bardella) ou si les chiffrages changent.
 4. Risques : diffamation (ne rien affirmer qui ne soit sourcé et daté), équité des trois portraits, voix IA étiquetée.
+
+## Options plus parlantes (demande de l'auteur : Le Pen–Meloni validé)
+- **Lisnard → Javier Milei** (recommandé) : la presse le range parmi les « émules de Milei en France » (LCP) ; Milei a réagi à sa candidature en associant sa « tronçonneuse » à la « broyeuse à papier » de Lisnard (Sud Radio). « Mais » : Lisnard vise ≈ 200 Md€ d'économies (≈ 12 % d'une dépense publique d'environ 1 700 Md€, à vérifier), reste dans l'UE, garde la répartition pour deux tiers des pensions ; il se dit « libéral réformiste » et récuse « ultralibéral ». Autre option : Thatcher.
+- **Mélenchon → Bernie Sanders** (recommandé) : proximité personnelle documentée (rencontre à New York, Corbyn et Sanders décrits comme « cousins » idéologiques par un biographe) ; programme : Smic, impôt sur la fortune, retraite. « Mais » : sortie du commandement intégré de l'OTAN, désobéissance aux traités. Autre option, très actuelle : **Zohran Mamdani** (maire de New York) que Mélenchon et son entourage (Manon Aubry : « homologue américain ») ont salué ; comparaison jugée fragile par Brut et The Spectator (échelle municipale).
+- Écartés : comparaisons-insinuations (Chávez, Trump, etc.) qui ne reposent pas sur les programmes.
+- À vérifier avant script : amplitude réelle des coupes de Milei, positions de Sanders (OTAN, salaire minimum), de Meloni (Ukraine, budget).
