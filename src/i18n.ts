@@ -9,10 +9,10 @@ import { create } from 'zustand';
 export type Lang = 'fr' | 'en';
 
 /**
- * Tant que la traduction n'est pas finie, le bouton de langue reste caché et le jeu reste en français ; l'anglais
- * s'essaie avec ?lang=en dans l'adresse (non retenu).
+ * Le bouton de langue est visible, et un navigateur qui n'est pas en français arrive en anglais. (À false, le bouton se
+ * cache et le jeu reste en français ; l'anglais s'essaie alors avec ?lang=en dans l'adresse.)
  */
-export const LANG_READY = false;
+export const LANG_READY = true;
 
 const KEY = 'animalcards:lang';
 
