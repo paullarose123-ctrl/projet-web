@@ -2000,6 +2000,23 @@
   --tier-ink: #040f22;
 }
 
+/* tom_wildphotography : bordeaux, mise au point corail */
+.card.serie-4.ph-tom-wildphotography {
+  --focus: #ff8a7a;
+}
+
+.card.serie-4.ph-tom-wildphotography:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #4a0f1c 0%, #6e1a2b 38%, #8c2a3a 68%, #521322 100%);
+  --panel: #16050a;
+  --trim: #ffb3a8;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ffeef0 55%, #f2c4c8 100%);
+  --metal-edge: #16050a;
+  --plate-ink: #16050a;
+  --tier-bg: linear-gradient(90deg, #ff9a8a, #f6e2c8);
+  --tier-ink: #16050a;
+}
+
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */
 .card.serie-4 .card__bg::before {
   content: '';
@@ -2030,6 +2047,7 @@
   font-size: 0.8em;
   letter-spacing: 0.01em;
   white-space: nowrap;
-  text-shadow: 0 0.04em 0.3em rgba(0, 0, 0, 0.7);
+  /* deux ombres : le nom reste lisible même sur un ciel très clair */
+  text-shadow: 0 0 0.12em rgba(0, 0, 0, 0.6), 0 0.04em 0.3em rgba(0, 0, 0, 0.7);
   z-index: 2;
 }
