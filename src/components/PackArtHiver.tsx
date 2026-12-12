@@ -2,13 +2,14 @@ import { useId, type CSSProperties } from 'react';
 import { HIVER_NEAR, WinterScene } from '../art/hiver';
 import { Logo } from './Logo';
 import { Plastic } from './PackArt';
+import { tr } from '../i18n';
 
 // Booster de la Série 3 (Hiver), sur le même sachet que les autres boosters : une nuit polaire,
 // la pleine lune derrière les sommets, des sapins enneigés (art/hiver.tsx).
 
 const styleFor = (name: string) => ({ '--near': HIVER_NEAR, '--ink': '#f4f9ff', '--pk-title': `${Math.min(15, 128 / Math.max(name.length, 7))}cqw` }) as CSSProperties;
 
-export function PackArtHiver({ className = '', kicker = 'Édition spéciale', name = 'Hiver', line = '5 cartes' }: { className?: string; kicker?: string; name?: string; line?: string }) {
+export function PackArtHiver({ className = '', kicker = tr('Édition spéciale', 'Special edition'), name = tr('Hiver', 'Winter'), line = tr('5 cartes', '5 cards') }: { className?: string; kicker?: string; name?: string; line?: string }) {
   const id = `pah${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <div className={`pack-art pack-art--hiver ${className}`} style={styleFor(name)}>
@@ -30,7 +31,7 @@ export function PackArtHiver({ className = '', kicker = 'Édition spéciale', na
         <div className="pack-art__logo">
           <Logo />
         </div>
-        <div className="pack-art__series">Série 3 · Hiver</div>
+        <div className="pack-art__series">{tr('Série 3 · Hiver', 'Series 3 · Winter')}</div>
         <div className="pack-art__kicker">{kicker}</div>
         <div className="pack-art__name">{name}</div>
         <div className="pack-art__line">

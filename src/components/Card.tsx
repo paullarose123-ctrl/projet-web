@@ -13,6 +13,7 @@ import { PackScene } from './PackScene';
 import { serieOf } from '../engine/series';
 import { animeeVideo } from '../data/animees';
 import { CardVideo } from './CardVideo';
+import { tr } from '../i18n';
 
 // Carte au style « cadre de naturaliste » : palette de booster selon le palier (forêt, cimes, savane…),
 // cadre sombre avec un onglet en haut à gauche, losange avec le numéro de collection, famille écrite à la verticale,
@@ -146,46 +147,68 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
 
 // Frise aztèque des cartes de la Série 2 (Mexique) : la greca escalonada des palais de Mitla, un escalier qui monte
 // et finit en crochet, répétée tout autour de la carte dans la bordure, avec un losange à degrés dans chaque coin.
-// Le cadre de ces cartes est réduit à 95 % (voir card.css) : la bordure fait alors 6 unités sur 100.
-const GRECA = (() => {
+// Deux tailles : la bordure moyenne des cartes ordinaires (cadre réduit à 97,5 %, entre la Série 1 et l'ancienne
+// bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas), et la bordure large des Icônes et des Prime, dont le
+// cadre est réduit à 95 % comme en Série 1 (voir card.css) : elle fait alors 6 unités sur 100.
+interface Bordure {
+  /** épaisseur de la bordure : haut, droite, bas, gauche */
+  bands: [number, number, number, number];
+  /** hauteur du motif */
+  motif: number;
+  /** longueur visée d'un motif le long du bord */
+  repeat: number;
+  /** distance au bord où la frise s'arrête, de chaque côté des coins */
+  corner: number;
+  /** pas du losange des coins */
+  cornerSize: number;
+  /** centre des losanges des coins : distance au bord gauche (et droit), au haut, au bas */
+  cornerAt: [number, number, number];
+}
+
+const BORDURE_LARGE: Bordure = { bands: [5.97, 5.92, 6.35, 5.92], motif: 3.6, repeat: 6.7, corner: 6.4, cornerSize: 0.5, cornerAt: [3.3, 3.3, 3.4] };
+const BORDURE_MOYENNE: Bordure = { bands: [4.29, 4.76, 4.68, 4.76], motif: 2.75, repeat: 5.1, corner: 5.1, cornerSize: 0.4, cornerAt: [2.5, 2.3, 2.45] };
+
+function greca({ bands: [top, right, bottom, left], motif, repeat, corner, cornerSize, cornerAt: [cx, ct, cb] }: Bordure): string {
   // un motif en 8 × 4 cases : de 0 (bord de la carte) à 4 (côté du cadre)
   const STEP = [
     [0, 4], [0, 3.3], [1, 3.3], [1, 2.3], [2, 2.3], [2, 1.3], [3, 1.3], [3, 0.3], [7.4, 0.3], [7.4, 3], [4.6, 3], [4.6, 1.6],
     [5.9, 1.6], [5.9, 2.3], [6.6, 2.3], [6.6, 1], [3.9, 1], [3.9, 2], [2.9, 2], [2.9, 3], [1.9, 3], [1.9, 4],
   ];
-  const HEIGHT = 3.6;
   // chaque côté, dans le sens des aiguilles d'une montre : départ, direction, vers l'intérieur, épaisseur de la bordure
   const sides = [
-    { from: [6.4, 0], along: [1, 0], inward: [0, 1], length: 87.2, band: 5.97 },
-    { from: [100, 6.4], along: [0, 1], inward: [-1, 0], length: 127.2, band: 5.92 },
-    { from: [93.6, 140], along: [-1, 0], inward: [0, -1], length: 87.2, band: 6.35 },
-    { from: [0, 133.6], along: [0, -1], inward: [1, 0], length: 127.2, band: 5.92 },
+    { from: [corner, 0], along: [1, 0], inward: [0, 1], length: 100 - 2 * corner, band: top },
+    { from: [100, corner], along: [0, 1], inward: [-1, 0], length: 140 - 2 * corner, band: right },
+    { from: [100 - corner, 140], along: [-1, 0], inward: [0, -1], length: 100 - 2 * corner, band: bottom },
+    { from: [0, 140 - corner], along: [0, -1], inward: [1, 0], length: 140 - 2 * corner, band: left },
   ];
   let d = '';
   for (const side of sides) {
-    const count = Math.round(side.length / 6.7);
+    const count = Math.round(side.length / repeat);
     const cell = side.length / count / 8;
-    const outer = (side.band - HEIGHT) / 2;
+    const outer = (side.band - motif) / 2;
     for (let i = 0; i < count; i++) {
       d += STEP.map(([a, b], k) => {
         const u = i * 8 * cell + a * cell;
-        const v = outer + (b * HEIGHT) / 4;
+        const v = outer + (b * motif) / 4;
         return `${k ? 'L' : 'M'}${pt(side.from[0] + u * side.along[0] + v * side.inward[0], side.from[1] + u * side.along[1] + v * side.inward[1])}`;
       }).join('');
       d += 'Z';
     }
   }
-  // les coins : un losange à degrés, percé d'un carré
-  for (const [x, y] of [[3.3, 3.3], [96.7, 3.3], [96.7, 136.6], [3.3, 136.6]]) {
-    d += steppedDiamond(x, y, 0.5);
-    d += `M${pt(x - 0.25, y - 0.25)}v0.5h0.5v-0.5Z`;
+  // les coins : un losange à degrés, percé d'un carré, au milieu de la bordure
+  const h = cornerSize / 2;
+  for (const [x, y] of [[cx, ct], [100 - cx, ct], [100 - cx, 140 - cb], [cx, 140 - cb]]) {
+    d += steppedDiamond(x, y, cornerSize);
+    d += `M${pt(x - h, y - h)}v${cornerSize}h${cornerSize}v${-cornerSize}Z`;
   }
   return d;
-})();
+}
+
+const GRECA = { moyenne: greca(BORDURE_MOYENNE), large: greca(BORDURE_LARGE) };
 
 // Frise de givre des cartes de la Série 3 (Hiver) : des flocons à six branches tout autour de la carte, dans la
-// bordure, et un plus grand flocon dans chaque coin. Comme au Mexique, le cadre est réduit pour élargir la bordure.
-const GIVRE = (() => {
+// bordure, et un plus grand flocon dans chaque coin. Les mêmes deux tailles de bordure qu'au Mexique.
+function givre(large: boolean): string {
   const flake = (x: number, y: number, r: number) => {
     let d = '';
     for (let i = 0; i < 6; i++) {
@@ -201,30 +224,35 @@ const GIVRE = (() => {
     }
     return d;
   };
+  // flocons au milieu de la bordure : haut, droite, bas, gauche
+  const [top, right, bottom, left] = large ? [3, 3, 3, 3] : [2.15, 2.4, 2.35, 2.4];
+  const [big, small, corner, gap, end] = large ? [1.15, 0.9, 2.1, 7, 10] : [1, 0.78, 1.75, 5.8, 8];
   let d = '';
-  const band = 3;
   for (const [from, to, fixed, horizontal] of [
-    [10, 90, band, true],
-    [10, 90, 140 - band, true],
-    [11, 129, band, false],
-    [11, 129, 100 - band, false],
+    [end, 100 - end, top, true],
+    [end, 100 - end, 140 - bottom, true],
+    [end + 1, 140 - end - 1, 100 - right, false],
+    [end + 1, 140 - end - 1, left, false],
   ] as [number, number, number, boolean][]) {
-    const count = Math.round((to - from) / 7);
+    const count = Math.round((to - from) / gap);
     for (let i = 0; i <= count; i++) {
       const u = from + ((to - from) * i) / count;
-      d += horizontal ? flake(u, fixed, i % 2 ? 0.9 : 1.15) : flake(fixed, u, i % 2 ? 0.9 : 1.15);
+      d += horizontal ? flake(u, fixed, i % 2 ? small : big) : flake(fixed, u, i % 2 ? small : big);
     }
   }
-  for (const [x, y] of [[3.6, 3.6], [96.4, 3.6], [96.4, 136.4], [3.6, 136.4]]) d += flake(x, y, 2.1);
+  const c = large ? [3.6, 3.6, 3.6, 3.6] : [2.9, 2.9, 2.9, 2.9];
+  for (const [x, y] of [[c[0], c[1]], [100 - c[2], c[1]], [100 - c[2], 140 - c[3]], [c[0], 140 - c[3]]]) d += flake(x, y, corner);
   return d;
-})();
+}
 
 // Série 4 · Photographes : la carte vue dans un viseur. Quatre repères de mise au point verts dans les coins de la
 // bordure et, au milieu des bords, les petites graduations d'une bague d'objectif.
 const VISEUR = (() => {
   // les coins se tiennent au milieu de la bordure, entre le bord de la carte et le cadre, et s'arrondissent comme elle
-  const [l, r] = [6.5, 1.6];
-  const [x0, y0, x1, y1] = [3, 3, 97, 137];
+  // bordure « entre-deux » (cadre réduit à 97,5 %, comme les séries 2 et 3) : 4,8 unités sur les côtés, 4,3 en haut,
+  // 4,7 en bas
+  const [l, r] = [5.5, 1.4];
+  const [x0, y0, x1, y1] = [2.4, 2.15, 97.6, 137.65];
   const corners =
     `M${x0} ${y0 + l}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}H${x0 + l}` +
     `M${x1 - l} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y0 + l}` +
@@ -248,10 +276,12 @@ function Viseur() {
   );
 }
 
-function Givre() {
+const GIVRE = { moyenne: givre(false), large: givre(true) };
+
+function Givre({ large }: { large: boolean }) {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={GIVRE} />
+      <path d={large ? GIVRE.large : GIVRE.moyenne} />
     </svg>
   );
 }
@@ -307,10 +337,10 @@ function Ferns() {
   );
 }
 
-function Greca() {
+function Greca({ large }: { large: boolean }) {
   return (
     <svg className="card__greca" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={GRECA} fillRule="evenodd" />
+      <path d={large ? GRECA.large : GRECA.moyenne} fillRule="evenodd" />
     </svg>
   );
 }
@@ -342,10 +372,12 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   const habitat = athlete.habitat;
+  // bordure large (cadre réduit à 95 %) des Icônes et des Prime, comme en Série 1 ; les autres cartes ont la bordure moyenne
+  const largeBorder = prime || (icon && !reverse && !habitat);
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
-  const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? 'Animée' : icon ? 'Icône' : milieuCourt(athlete);
+  const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? tr('Animée', 'Animated') : icon ? tr('Icône', 'Icon') : milieuCourt(athlete);
   // le losange porte le numéro de la carte dans l'album
   const number = collectionNumber(athlete);
   const subtitle = [athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
@@ -414,8 +446,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     .join(' ');
 
   const ariaLabel = habitat
-    ? `${athlete.last}, carte Habitat n° ${number}, ${athlete.role}`
-    : `${displayName(athlete)}, ${rarity.name}${prime ? ' Prime' : ''}${reverse ? ' Reverse' : ''}${anime ? ' Animée' : ''}, n° ${number}`;
+    ? tr(`${athlete.last}, carte Habitat n° ${number}, ${athlete.role}`, `${athlete.last}, Habitat card no. ${number}, ${athlete.role}`)
+    : `${displayName(athlete)}, ${rarity.name}${prime ? ' Prime' : ''}${reverse ? ' Reverse' : ''}${anime ? tr(' Animée', ' Animated') : ''}, ${tr('n°', 'no.')} ${number}`;
 
   return (
     <div
@@ -441,8 +473,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     >
       <div className="card__body">
         <div className="card__bg" />
-        {mexique && <Greca />}
-        {hiver && <Givre />}
+        {mexique && <Greca large={largeBorder} />}
+        {hiver && <Givre large={largeBorder} />}
         {photographes && <Viseur />}
 
         {/* le cadre et tout ce qu'il porte (réduit sur les cartes du Mexique, pour élargir la bordure) */}
@@ -487,7 +519,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
             <span className="card__tier" style={tier.length > 7 ? { fontSize: `${(0.86 * 6.6) / tier.length}em` } : undefined}>
               <i>{tier}</i>
             </span>
-            <span className="card__rating" title={`Carte n° ${number}`}>
+            <span className="card__rating" title={tr(`Carte n° ${number}`, `Card no. ${number}`)}>
               <b className="metal-text">{number}</b>
             </span>
           </div>
@@ -571,16 +603,16 @@ function FactIcon({ d }: { d: string }) {
  * (les petites cartes gardent le poids et la population).
  */
 function Facts({ mesures, population, compact }: { mesures: MesuresAffichees | null; population: PopulationAffichee | null; compact: boolean }) {
-  const sens = mesures?.tailleLabel === 'Hauteur' ? 'H' : mesures?.tailleLabel === 'Envergure' ? 'E' : 'L';
+  const sens = mesures?.sens ?? 'L';
   const items: Array<{ key: string; icon: string; value: string; label: string; extinct?: boolean }> = [];
-  if (mesures?.poids) items.push({ key: 'poids', icon: FACT_ICONS.poids, value: mesures.poids, label: 'Poids' });
+  if (mesures?.poids) items.push({ key: 'poids', icon: FACT_ICONS.poids, value: mesures.poids, label: tr('Poids', 'Weight') });
   if (!compact && mesures?.taille) items.push({ key: 'taille', icon: FACT_ICONS[sens], value: mesures.taille, label: mesures.tailleLabel });
   if (population)
     items.push({
       key: 'pop',
       icon: population.extinct ? FACT_ICONS.eteint : FACT_ICONS.pop,
       value: population.value,
-      label: population.extinct ? 'Espèce éteinte' : `${population.label} estimée`,
+      label: population.extinct ? tr('Espèce éteinte', 'Extinct species') : tr(`${population.label} estimée`, `Estimated ${population.label.toLowerCase()}`),
       extinct: population.extinct,
     });
   if (!items.length) return null;
@@ -599,10 +631,10 @@ function Facts({ mesures, population, compact }: { mesures: MesuresAffichees | n
 /** Bandeau d'une carte Habitat : le nombre d'espèces du jeu qui y vivent (la superficie est dans la fiche). */
 function HabitatFacts({ especes }: { especes: number }) {
   return (
-    <div className="card__facts" aria-label={especes > 1 ? `${especes} espèces du jeu y vivent` : `${especes} espèce du jeu y vit`}>
-      <span className="card__fact" title="Espèces du jeu qui y vivent">
+    <div className="card__facts" aria-label={tr(especes > 1 ? `${especes} espèces du jeu y vivent` : `${especes} espèce du jeu y vit`, `${especes} species from the game live here`)}>
+      <span className="card__fact" title={tr('Espèces du jeu qui y vivent', 'Species from the game that live here')}>
         <FactIcon d={FACT_ICONS.especes} />
-        {especes} espèce{especes > 1 ? 's' : ''}
+        {tr(`${especes} espèce${especes > 1 ? 's' : ''}`, `${especes} species`)}
       </span>
     </div>
   );

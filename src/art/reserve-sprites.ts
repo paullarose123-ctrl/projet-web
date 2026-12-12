@@ -362,7 +362,7 @@ export function lookOf(a: Athlete): Look {
   const base = { type, ...DEFAULTS_FOR_SHEET[type] };
   const own = LOOKS[a.id.replace(/^(mx|hv)-/, '')];
   if (own) return { ...base, ...own, type };
-  const name = `${a.first} ${a.last}`.toLowerCase();
+  const name = `${a.first} ${a.lastFr ?? a.last}`.toLowerCase();
   const color = NAME_COLORS.find(([re]) => re.test(name))?.[1];
   const look: Look = color ? { ...base, A: color } : base;
   if (/tacheté|léopard|ocellé/.test(name)) return { ...look, pattern: 'spots', P: '#2a2220' };

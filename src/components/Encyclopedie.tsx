@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { REGIMES, RYTHMES, UICN, UICN_ECHELLE, encyclopedieOf, type Encyclo, type Rythme, type Uicn } from '../data/encyclopedie';
+import { num, tr } from '../i18n';
 
 // « En savoir plus » dans la fiche d'une carte : une rangée de petites icônes (menu, vitesse, jour ou nuit,
 // vie de groupe, petits, protection, anecdote) ; on en touche une pour déplier son panneau.
@@ -80,7 +81,8 @@ function rythmeIcon(rythme: Rythme) {
 
 /** Œuf pour les animaux qui pondent, sinon une mère et son petit. */
 function petitsIcon(petits: string) {
-  if (/ponte|œuf|pond/i.test(petits)) return svg(<path d="M12,3 C8,3 5.5,9 5.5,13.5 A6.5,6.5 0 0 0 18.5,13.5 C18.5,9 16,3 12,3 Z" />);
+  // le français ou l'anglais : « Ponte de 2 œufs », « Lays 2 eggs »
+  if (/ponte|œuf|pond|\blay(s|ing)?\b|\beggs?\b|spawn/i.test(petits)) return svg(<path d="M12,3 C8,3 5.5,9 5.5,13.5 A6.5,6.5 0 0 0 18.5,13.5 C18.5,9 16,3 12,3 Z" />);
   return svg(
     <>
       <circle cx={8.5} cy={7} r={3} />
@@ -93,32 +95,60 @@ function petitsIcon(petits: string) {
 
 /** Libellé court sous chaque icône, et titre du panneau. */
 const LABELS: Record<Topic, string> = {
-  menu: 'Menu',
-  vitesse: 'Vitesse',
-  rythme: 'Jour/nuit',
-  social: 'Groupe',
-  petits: 'Petits',
-  protection: 'Statut',
-  savais: 'Anecdote',
+  get menu() {
+    return tr('Menu', 'Diet');
+  },
+  get vitesse() {
+    return tr('Vitesse', 'Speed');
+  },
+  get rythme() {
+    return tr('Jour/nuit', 'Day/night');
+  },
+  get social() {
+    return tr('Groupe', 'Group');
+  },
+  get petits() {
+    return tr('Petits', 'Young');
+  },
+  get protection() {
+    return tr('Statut', 'Status');
+  },
+  get savais() {
+    return tr('Anecdote', 'Fun fact');
+  },
 };
 
 const TITLES: Record<Topic, string> = {
-  menu: 'Au menu',
-  vitesse: 'Vitesse de pointe',
-  rythme: 'Plutôt du jour ou de la nuit ?',
-  social: 'Vie de groupe',
-  petits: 'Les petits',
-  protection: 'Statut de l’espèce',
-  savais: 'Encore une anecdote',
+  get menu() {
+    return tr('Au menu', 'On the menu');
+  },
+  get vitesse() {
+    return tr('Vitesse de pointe', 'Top speed');
+  },
+  get rythme() {
+    return tr('Plutôt du jour ou de la nuit ?', 'Day or night?');
+  },
+  get social() {
+    return tr('Vie de groupe', 'Social life');
+  },
+  get petits() {
+    return tr('Les petits', 'The young');
+  },
+  get protection() {
+    return tr('Statut de l’espèce', 'Species status');
+  },
+  get savais() {
+    return tr('Encore une anecdote', 'One more fun fact');
+  },
 };
 
 /** Comparaison avec Usain Bolt, l'humain le plus rapide. */
 function versBolt(kmh: number): string {
   const ratio = kmh / BOLT_KMH;
-  if (ratio >= 1.95) return `${(Math.round(ratio * 10) / 10).toLocaleString('fr-FR')} fois plus rapide qu’Usain Bolt`;
-  if (ratio > 1.05) return 'Plus rapide qu’Usain Bolt';
-  if (ratio >= 0.95) return 'Aussi rapide qu’Usain Bolt';
-  return 'Moins rapide qu’Usain Bolt';
+  if (ratio >= 1.95) return tr(`${num(Math.round(ratio * 10) / 10)} fois plus rapide qu’Usain Bolt`, `${num(Math.round(ratio * 10) / 10)} times faster than Usain Bolt`);
+  if (ratio > 1.05) return tr('Plus rapide qu’Usain Bolt', 'Faster than Usain Bolt');
+  if (ratio >= 0.95) return tr('Aussi rapide qu’Usain Bolt', 'As fast as Usain Bolt');
+  return tr('Moins rapide qu’Usain Bolt', 'Slower than Usain Bolt');
 }
 
 function Vitesse({ kmh, note, name }: NonNullable<Encyclo['vitesse']> & { name: string }) {
@@ -126,10 +156,10 @@ function Vitesse({ kmh, note, name }: NonNullable<Encyclo['vitesse']> & { name: 
   return (
     <div className="encyclo__speed">
       <p className="encyclo__big">
-        {kmh.toLocaleString('fr-FR')} <small>km/h</small>
+        {num(kmh)} <small>km/h</small>
       </p>
       {note && <p className="muted small">{note.charAt(0).toUpperCase() + note.slice(1)}</p>}
-      <div className="encyclo__bars" role="img" aria-label={`${kmh} km/h, contre ${BOLT_KMH} km/h pour Usain Bolt`}>
+      <div className="encyclo__bars" role="img" aria-label={tr(`${kmh} km/h, contre ${BOLT_KMH} km/h pour Usain Bolt`, `${kmh} km/h, against ${BOLT_KMH} km/h for Usain Bolt`)}>
         <span className="encyclo__barlabel">{name}</span>
         <span className="encyclo__track">
           <span className="encyclo__bar encyclo__bar--animal" style={{ width: `${(kmh / max) * 100}%` }} />
@@ -140,7 +170,8 @@ function Vitesse({ kmh, note, name }: NonNullable<Encyclo['vitesse']> & { name: 
         </span>
       </div>
       <p className="small">
-        <b>{versBolt(kmh)}</b> <span className="muted">(le sprinteur le plus rapide du monde, environ {BOLT_KMH} km/h en pointe)</span>
+        <b>{versBolt(kmh)}</b>{' '}
+        <span className="muted">{tr(`(le sprinteur le plus rapide du monde, environ ${BOLT_KMH} km/h en pointe)`, `(the fastest sprinter in the world, about ${BOLT_KMH} km/h at top speed)`)}</span>
       </p>
     </div>
   );
@@ -152,9 +183,9 @@ function Protection({ uicn, menaces, note }: Pick<Encyclo, 'uicn' | 'menaces' | 
     <div className="encyclo__uicn">
       <p className={`encyclo__status encyclo__status--${uicn.toLowerCase()}`}>
         <b>{UICN[uicn].label}</b>
-        {onScale && <span className="muted small"> · Liste rouge de l’UICN</span>}
+        {onScale && <span className="muted small">{tr(' · Liste rouge de l’UICN', ' · IUCN Red List')}</span>}
       </p>
-      <ol className={`uicn-scale${onScale ? '' : ' is-off'}`} aria-label="Échelle de la Liste rouge, de la moins à la plus grave">
+      <ol className={`uicn-scale${onScale ? '' : ' is-off'}`} aria-label={tr('Échelle de la Liste rouge, de la moins à la plus grave', 'Red List scale, from least to most serious')}>
         {UICN_ECHELLE.map((code) => (
           <li key={code} className={`uicn-scale__step uicn-scale__step--${code.toLowerCase()}${code === uicn ? ' is-current' : ''}`} title={UICN[code].label}>
             {code}
@@ -164,7 +195,7 @@ function Protection({ uicn, menaces, note }: Pick<Encyclo, 'uicn' | 'menaces' | 
       {note && <p className="muted small">{note}</p>}
       {menaces && (
         <p className="small">
-          <b>{uicn === 'EX' || uicn === 'EW' ? 'Pourquoi l’espèce a disparu : ' : 'Menaces : '}</b>
+          <b>{uicn === 'EX' || uicn === 'EW' ? tr('Pourquoi l’espèce a disparu : ', 'Why the species died out: ') : tr('Menaces : ', 'Threats: ')}</b>
           {menaces}
         </p>
       )}
@@ -212,8 +243,8 @@ export function Encyclopedie({ athleteId, name }: { athleteId: string; name: str
   const icon = (topic: Topic) => (topic === 'rythme' ? rythmeIcon(e.rythme) : topic === 'petits' ? petitsIcon(e.petits) : ICONS[topic]);
 
   return (
-    <section className="encyclo" aria-label="En savoir plus sur cette espèce">
-      <p className="box-label">En savoir plus</p>
+    <section className="encyclo" aria-label={tr('En savoir plus sur cette espèce', 'Learn more about this species')}>
+      <p className="box-label">{tr('En savoir plus', 'Learn more')}</p>
       <div className="encyclo__icons" role="tablist" style={{ ['--n' as string]: topics.length }}>
         {topics.map((topic) => (
           <button
@@ -238,7 +269,7 @@ export function Encyclopedie({ athleteId, name }: { athleteId: string; name: str
           <Panel topic={open} e={e} name={name} />
         </div>
       ) : (
-        <p className="encyclo__hint muted small">Touche une icône pour découvrir comment vit cet animal.</p>
+        <p className="encyclo__hint muted small">{tr('Touche une icône pour découvrir comment vit cet animal.', 'Tap an icon to find out how this animal lives.')}</p>
       )}
     </section>
   );

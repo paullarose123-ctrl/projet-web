@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useGame, type Toast } from '../store/game';
 import { sfx } from '../audio/sfx';
+import { tr } from '../i18n';
 
 function ToastItem({ toast }: { toast: Toast }) {
   const dismiss = useGame((s) => s.dismissToast);
@@ -13,7 +14,7 @@ function ToastItem({ toast }: { toast: Toast }) {
   return (
     <div className={`toast toast--${toast.kind}`} role={toast.kind === 'error' ? 'alert' : 'status'}>
       <span>{toast.text}</span>
-      <button type="button" onClick={() => dismiss(toast.id)} aria-label="Fermer la notification">
+      <button type="button" onClick={() => dismiss(toast.id)} aria-label={tr('Fermer la notification', 'Close the notification')}>
         ×
       </button>
     </div>

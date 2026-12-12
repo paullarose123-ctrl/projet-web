@@ -1,9 +1,10 @@
 import type { Athlete, CardFace, OwnedCard, RarityId } from './types';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS } from '../data/sports';
-import { milieuCourt } from '../data/milieux';
+import { milieuCourtFr as milieuCourt } from '../data/milieux';
 import { rarityOf } from './cards';
 import { hashString, mulberry32 } from './random';
+import { tr } from '../i18n';
 
 // Ma Réserve : le joueur installe ses animaux dans des enclos, un par milieu de vie, et ils attirent des visiteurs.
 // Chaque visiteur paie son ticket (1 crédit) à la billetterie, qui se remplit même hors connexion jusqu'à
@@ -43,14 +44,56 @@ export interface EnclosDef {
 
 /** Les enclos, dans l'ordre où on les débloque. */
 export const ENCLOS: EnclosDef[] = [
-  { id: 'foret', name: 'Forêt', milieux: ['Forêt'], price: 0 },
-  { id: 'savane', name: 'Savane', milieux: ['Savane', 'Prairie', 'Désert'], price: 0 },
-  { id: 'ferme', name: 'Ferme', milieux: ['Campagne', 'Ville', 'Partout'], price: 1_000 },
-  { id: 'marais', name: 'Marais', milieux: ['Marais', 'Rivières'], price: 1_500 },
-  { id: 'banquise', name: 'Banquise', milieux: ['Glaces'], price: 2_500 },
+  {
+    id: 'foret',
+    get name() {
+      return tr('Forêt', 'Forest');
+    },
+    milieux: ['Forêt'],
+    price: 0,
+  },
+  {
+    id: 'savane',
+    get name() {
+      return tr('Savane', 'Savanna');
+    },
+    milieux: ['Savane', 'Prairie', 'Désert'],
+    price: 0,
+  },
+  {
+    id: 'ferme',
+    get name() {
+      return tr('Ferme', 'Farm');
+    },
+    milieux: ['Campagne', 'Ville', 'Partout'],
+    price: 1_000,
+  },
+  {
+    id: 'marais',
+    get name() {
+      return tr('Marais', 'Marsh');
+    },
+    milieux: ['Marais', 'Rivières'],
+    price: 1_500,
+  },
+  {
+    id: 'banquise',
+    get name() {
+      return tr('Banquise', 'Pack ice');
+    },
+    milieux: ['Glaces'],
+    price: 2_500,
+  },
   { id: 'jungle', name: 'Jungle', milieux: ['Jungle', 'Îles'], price: 4_000 },
   { id: 'aquarium', name: 'Aquarium', milieux: ['Océan', 'Récif', 'Abysses', 'Côtes'], price: 6_000 },
-  { id: 'montagne', name: 'Montagne', milieux: ['Montagne'], price: 10_000 },
+  {
+    id: 'montagne',
+    get name() {
+      return tr('Montagne', 'Mountain');
+    },
+    milieux: ['Montagne'],
+    price: 10_000,
+  },
 ];
 
 export const ENCLOS_BY_ID = Object.fromEntries(ENCLOS.map((e) => [e.id, e])) as Record<EnclosId, EnclosDef>;
@@ -280,15 +323,20 @@ function installed(state: ReserveState, cardOf: (uid: string) => CardFace | unde
 export function requestText(r: ReserveRequest): string {
   switch (r.kind) {
     case 'famille':
-      return `Une famille aimerait voir ${r.need} animaux de la famille ${SPORTS[r.sport as keyof typeof SPORTS]?.name ?? r.sport} dans la réserve.`;
+      return tr(
+        `Une famille aimerait voir ${r.need} animaux de la famille ${SPORTS[r.sport as keyof typeof SPORTS]?.name ?? r.sport} dans la réserve.`,
+        `A family would like to see ${r.need} animals from the ${SPORTS[r.sport as keyof typeof SPORTS]?.name ?? r.sport} family in the reserve.`,
+      );
     case 'enclos':
-      return `Une classe en sortie veut voir ${r.need} animaux dans l’enclos ${ENCLOS_BY_ID[r.enclos].name}.`;
+      return tr(`Une classe en sortie veut voir ${r.need} animaux dans l’enclos ${ENCLOS_BY_ID[r.enclos].name}.`, `A school trip wants to see ${r.need} animals in the ${ENCLOS_BY_ID[r.enclos].name} enclosure.`);
     case 'rarete':
-      return r.rarity === 'legendaire' ? 'Un photographe cherche un animal Légendaire dans la réserve.' : 'Un photographe cherche un animal Épique ou Légendaire dans la réserve.';
+      return r.rarity === 'legendaire'
+        ? tr('Un photographe cherche un animal Légendaire dans la réserve.', 'A photographer is looking for a Legendary animal in the reserve.')
+        : tr('Un photographe cherche un animal Épique ou Légendaire dans la réserve.', 'A photographer is looking for an Epic or Legendary animal in the reserve.');
     case 'reverse':
-      return 'Une collectionneuse rêve de voir une carte Reverse installée dans un enclos.';
+      return tr('Une collectionneuse rêve de voir une carte Reverse installée dans un enclos.', 'A collector dreams of seeing a Reverse card placed in an enclosure.');
     case 'taux':
-      return `Le guide attend une grosse journée : ${r.need} visiteurs par heure.`;
+      return tr(`Le guide attend une grosse journée : ${r.need} visiteurs par heure.`, `The guide expects a big day: ${r.need} visitors per hour.`);
   }
 }
 
@@ -376,9 +424,27 @@ export interface ExpeditionDef {
 }
 
 export const EXPEDITIONS: ExpeditionDef[] = [
-  { id: 'balade', name: 'Balade', hours: 1, cardChance: 0, packChance: 0.1, packs: { decouverte: 1 } },
+  {
+    id: 'balade',
+    get name() {
+      return tr('Balade', 'Stroll');
+    },
+    hours: 1,
+    cardChance: 0,
+    packChance: 0.1,
+    packs: { decouverte: 1 },
+  },
   { id: 'exploration', name: 'Exploration', hours: 4, cardChance: 0.3, packChance: 0.25, packs: { decouverte: 70, pro: 30 } },
-  { id: 'grande', name: 'Grande expédition', hours: 8, cardChance: 0.75, packChance: 0.4, packs: { decouverte: 40, pro: 40, elite: 19, legende: 1 } },
+  {
+    id: 'grande',
+    get name() {
+      return tr('Grande expédition', 'Great expedition');
+    },
+    hours: 8,
+    cardChance: 0.75,
+    packChance: 0.4,
+    packs: { decouverte: 40, pro: 40, elite: 19, legende: 1 },
+  },
 ];
 
 /** Le pack rapporté d'une expédition, ou null (`rng` : tirage entre 0 et 1). */

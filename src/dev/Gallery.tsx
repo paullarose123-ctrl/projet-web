@@ -109,7 +109,7 @@ export function Gallery() {
         ))}
       </section>
       <section id="boosters" style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
-        {[FREE_PACK, ...SHOP_PACKS, ...SPORT_ORDER.map((id) => sportPack(id, SPORTS[id].name))].map((pack) => (
+        {[FREE_PACK, ...SHOP_PACKS, ...SPORT_ORDER.map((id) => sportPack(id))].map((pack) => (
           <div key={pack.id} style={{ width: 190 }}>
             <PackArt
               tone={pack.tone}

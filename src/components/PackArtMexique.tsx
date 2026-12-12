@@ -3,6 +3,7 @@ import { EAGLE, area, bird, circle, draw, ellipse, hashString, hills, mix, mulbe
 import { agave, cardon, nopal, pyramid, ridgeSnow, volcano } from '../art/mexique';
 import { Logo } from './Logo';
 import { Plastic } from './PackArt';
+import { tr } from '../i18n';
 
 // Booster de la Série 2 (Mexique), sur le même sachet que les boosters de la série 1 (PackArt) : la pyramide du
 // Soleil de Teotihuacan se découpe sur le soleil couchant, entre le Popocatépetl qui fume et l'Iztaccíhuatl
@@ -93,7 +94,7 @@ interface PackArtMexiqueProps {
   line?: string;
 }
 
-export function PackArtMexique({ className = '', kicker = 'Édition spéciale', name = 'Mexique', line = '5 cartes' }: PackArtMexiqueProps) {
+export function PackArtMexique({ className = '', kicker = tr('Édition spéciale', 'Special edition'), name = tr('Mexique', 'Mexico'), line = tr('5 cartes', '5 cards') }: PackArtMexiqueProps) {
   const id = `pam${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   art ??= trace();
   const mist = (y0: number, y1: number, opacity: number) => <rect x={-2} y={y0} width={W + 4} height={y1 - y0} fill={`url(#${id}-mist)`} opacity={opacity} />;
@@ -162,7 +163,7 @@ export function PackArtMexique({ className = '', kicker = 'Édition spéciale', 
         <div className="pack-art__logo">
           <Logo />
         </div>
-        <div className="pack-art__series">Série 2 · México</div>
+        <div className="pack-art__series">{tr('Série 2 · México', 'Series 2 · México')}</div>
         <div className="pack-art__kicker">{kicker}</div>
         <div className="pack-art__name">{name}</div>
         <div className="pack-art__line">

@@ -1,4 +1,5 @@
 import { DIVISION_COUNT, TOP_DIVISION } from './divisions';
+import { locale } from '../i18n';
 
 // Règles de la Ligue des naturalistes : points, promotions, relégations, bonus de série et saisons mensuelles.
 // - Victoire +3, nul +1, défaite −2 (un duel contre un ami ne compte pas).
@@ -66,7 +67,7 @@ export function seasonKey(now: number = Date.now()): string {
 /** Nom de la saison : « novembre 2026 ». */
 export function seasonLabel(key: string): string {
   const [year, month] = key.split('-').map(Number);
-  return new Date(year, month - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return new Date(year, month - 1, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
 }
 
 /** Jours restants avant la fin de la saison (le dernier jour compte pour 1). */

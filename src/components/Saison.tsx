@@ -3,6 +3,7 @@ import { circle, ellipse, f, mulberry32, poly, type Pt, type Rng } from '../art/
 import { seasonAt, type Season } from '../engine/season';
 import { useNow } from '../hooks/useNow';
 import { Calavera, Glow, Marigolds, candle, monarch, timing } from './MexicoBackdrop';
+import { tr } from '../i18n';
 
 // Décors des fêtes d'automne (voir engine/season.ts) :
 // - Halloween, du 20 au 31 octobre : une guirlande de cempasúchil sous la barre du haut, des citrouilles qui luisent,
@@ -370,22 +371,24 @@ export function SaisonBanner() {
       </svg>
       {season === 'muertos' ? (
         <div className="hw-banner__text">
-          <p className="eyebrow">Día de Muertos · Jour des morts</p>
-          <h2 id="hw-title">Le Mexique fête ses morts</h2>
+          <p className="eyebrow">{tr('Día de Muertos · Jour des morts', 'Día de Muertos · Day of the Dead')}</p>
+          <h2 id="hw-title">{tr('Le Mexique fête ses morts', 'Mexico celebrates its dead')}</h2>
           <p className="muted">
-            Jusqu’au 7 novembre, le jeu se pare de papel picado, de cempasúchil, de bougies et de calaveras, et la radio passe
-            quatre morceaux mexicains : « Huapango du cempasúchil », « Bolero de la Catrina », « Son jarocho du Papaloapan » et
-            « Danzón des monarques ». La Série 2 · Mexique est arrivée : ouvre son booster gratuit !
+            {tr(
+              'Jusqu’au 7 novembre, le jeu se pare de papel picado, de cempasúchil, de bougies et de calaveras, et la radio passe quatre morceaux mexicains : « Huapango du cempasúchil », « Bolero de la Catrina », « Son jarocho du Papaloapan » et « Danzón des monarques ». La Série 2 · Mexique est arrivée : ouvre son booster gratuit !',
+              'Until November 7, the game is decked out with papel picado, cempasúchil, candles and calaveras, and the radio plays four Mexican tracks: “Cempasúchil huapango”, “Bolero of La Catrina”, “Papaloapan son jarocho” and “Danzón of the monarchs”. Series 2 · Mexico is here: open its free booster!',
+            )}
           </p>
         </div>
       ) : (
         <div className="hw-banner__text">
           <p className="eyebrow">Halloween</p>
-          <h2 id="hw-title">La nuit des citrouilles</h2>
+          <h2 id="hw-title">{tr('La nuit des citrouilles', 'Night of the pumpkins')}</h2>
           <p className="muted">
-            Jusqu’au 31 octobre, le jeu se pare d’orange et de citrouilles, et la radio ne joue que ses trois morceaux
-            d’Halloween : « Nuit des citrouilles », « Valse des calaveras » et « Bal des squelettes ». Le 1er novembre, place au
-            Jour des morts mexicain et à la Série 2 · Mexique.
+            {tr(
+              'Jusqu’au 31 octobre, le jeu se pare d’orange et de citrouilles, et la radio ne joue que ses trois morceaux d’Halloween : « Nuit des citrouilles », « Valse des calaveras » et « Bal des squelettes ». Le 1er novembre, place au Jour des morts mexicain et à la Série 2 · Mexique.',
+              'Until October 31, the game is decked out in orange and pumpkins, and the radio only plays its three Halloween tracks: “Night of the pumpkins”, “Waltz of the calaveras” and “Skeletons’ ball”. On November 1, make way for the Mexican Day of the Dead and Series 2 · Mexico.',
+            )}
           </p>
         </div>
       )}

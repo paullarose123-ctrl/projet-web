@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tr } from '../i18n';
 
 /** Heure courante, rafraîchie à intervalle régulier (compte à rebours, enchères). */
 export function useNow(intervalMs = 1000): number {
@@ -21,8 +22,8 @@ export function formatDuration(ms: number): string {
 
 export function timeAgo(at: number, now: number): string {
   const min = Math.floor((now - at) / 60_000);
-  if (min < 1) return 'à l’instant';
-  if (min < 60) return `il y a ${min} min`;
+  if (min < 1) return tr('à l’instant', 'just now');
+  if (min < 60) return tr(`il y a ${min} min`, `${min} min ago`);
   const h = Math.floor(min / 60);
-  return `il y a ${h} h`;
+  return tr(`il y a ${h} h`, `${h} h ago`);
 }

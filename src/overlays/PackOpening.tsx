@@ -26,6 +26,7 @@ import { accountsEnabled } from '../account/supabase';
 import { watchScene } from '../fluidite';
 import { setCovered } from '../components/CardVideo';
 import { Snowfall } from '../components/Snowfall';
+import { tr } from '../i18n';
 
 // pack : le sachet attend ; charging : il se charge et tremble ; tearing : il se déchire et les cartes sortent
 type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'summary';
@@ -292,15 +293,15 @@ function buzzOnce(pattern: number | number[]) {
 
 /** Étiquette sous une carte révélée : Reverse, Nouvel habitat, sinon Nouveau ou Doublon (Habitats compris). */
 function CardTag({ card }: { card: CardFace & { isNew?: boolean } }) {
-  if (ATHLETES_BY_ID[card.athleteId].habitat && card.isNew) return <span className="tag tag--habitat">Nouvel habitat</span>;
+  if (ATHLETES_BY_ID[card.athleteId].habitat && card.isNew) return <span className="tag tag--habitat">{tr('Nouvel habitat', 'New habitat')}</span>;
   if (card.variant === 'reverse') return <span className="tag tag--reverse">Reverse</span>;
-  return <span className={`tag ${card.isNew ? 'tag--new' : 'tag--dupe'}`}>{card.isNew ? 'Nouveau' : 'Doublon'}</span>;
+  return <span className={`tag ${card.isNew ? 'tag--new' : 'tag--dupe'}`}>{card.isNew ? tr('Nouveau', 'New') : tr('Doublon', 'Duplicate')}</span>;
 }
 
 /** Dos de la carte : celui de sa série (le Mexique pour la Série 2, l'Hiver pour la Série 3). */
 function BackOf({ serie, mixed = false }: { serie: number; mixed?: boolean }) {
   if (serie === 3) return <CardBackHiver />;
-  return serie === 2 ? <CardBackMexique /> : <CardBack label={mixed ? null : 'Série 1'} />;
+  return serie === 2 ? <CardBackMexique /> : <CardBack label={mixed ? null : tr('Série 1', 'Series 1')} />;
 }
 
 export function PackOpening() {
@@ -520,7 +521,7 @@ export function PackOpening() {
   const dupes = cards.filter((c) => !c.isNew && c.variant !== 'reverse');
   const ownedDupes = dupes.filter((c) => collection.some((o) => o.uid === c.uid && !o.locked));
   const dupesValue = ownedDupes.reduce((sum, c) => sum + quickSellValue(ATHLETES_BY_ID[c.athleteId], c.variant), 0);
-  const isFree = opening.packName === 'Booster gratuit';
+  const isFree = opening.packName === 'Booster gratuit' || opening.packName === 'Free booster';
   const serie = opening.serie ?? 1;
   // dos et tranches du sachet aux couleurs de son paysage
   const palette = packScene(opening.tone, opening.sport).palette;
@@ -563,7 +564,7 @@ export function PackOpening() {
             ref={packRef}
             className={`opening__pack3d${rip > 0 && stage === 'pack' ? ' is-ripping' : ''}`}
             onClick={onPackClick}
-            aria-label={`Ouvrir le ${opening.packName}`}
+            aria-label={tr(`Ouvrir le ${opening.packName}`, `Open the ${opening.packName}`)}
             style={{ ['--pack-near' as string]: palette.near, ['--pack-far' as string]: palette.far, ['--rip' as string]: rip }}
           >
             {/* sachet en volume : face avant (corps + bande du haut qui s'arrache), face arrière, tranches */}
@@ -617,14 +618,14 @@ export function PackOpening() {
             </span>
           </button>
           <div className="opening__flash" aria-hidden="true" />
-          <p className="opening__hint">{stage === 'pack' ? 'Glisse sur le haut du pack pour le déchirer, ou touche-le' : ''}</p>
+          <p className="opening__hint">{stage === 'pack' ? tr('Glisse sur le haut du pack pour le déchirer, ou touche-le', 'Swipe across the top of the pack to tear it, or tap it') : ''}</p>
         </div>
       )}
 
       {stage === 'cards' && cards[current] && (
         <div className="opening__cards opening__cards--single">
           <p className="opening__progress">
-            {opening.packName} · carte {current + 1} sur {cards.length}
+            {opening.packName} · {tr(`carte ${current + 1} sur ${cards.length}`, `card ${current + 1} of ${cards.length}`)}
           </p>
 
           {/* une seule carte, en grand : clic pour la retourner, puis pour passer à la suivante */}
@@ -640,7 +641,7 @@ export function PackOpening() {
                   onClick={advance}
                   role="button"
                   tabIndex={-1}
-                  aria-label={flipped ? 'Carte suivante' : 'Retourner la carte'}
+                  aria-label={flipped ? tr('Carte suivante', 'Next card') : tr('Retourner la carte', 'Flip the card')}
                 >
                   {/* inclinaison qui suit la souris, flottement lent, puis retournement en 3D */}
                   <div className="stage-card__tilt tilt3d">
@@ -665,10 +666,10 @@ export function PackOpening() {
 
           <p className="opening__hint opening__hint--cards">
             {revealed <= current
-              ? 'Touche la carte pour la retourner'
+              ? tr('Touche la carte pour la retourner', 'Tap the card to flip it')
               : current < cards.length - 1
-                ? 'Touche pour la carte suivante'
-                : 'Touche pour voir le récapitulatif'}
+                ? tr('Touche pour la carte suivante', 'Tap for the next card')
+                : tr('Touche pour voir le récapitulatif', 'Tap to see the summary')}
           </p>
 
           {/* les cartes du paquet en miniature : révélées, en cours, à venir */}
@@ -682,10 +683,10 @@ export function PackOpening() {
 
           <div className="opening__actions">
             <button type="button" className={`btn btn--primary btn--lg ${boosterButton(serie)}`} onClick={advance} disabled={leaving}>
-              {revealed <= current ? 'Retourner' : current < cards.length - 1 ? 'Suivante' : 'Récapitulatif'}
+              {revealed <= current ? tr('Retourner', 'Flip') : current < cards.length - 1 ? tr('Suivante', 'Next') : tr('Récapitulatif', 'Summary')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={revealAll} disabled={revealed >= cards.length}>
-              Tout révéler
+              {tr('Tout révéler', 'Reveal all')}
             </button>
           </div>
           {revealed > current && (
@@ -698,7 +699,7 @@ export function PackOpening() {
                       className="btn btn--ghost btn--sm"
                       onClick={() => openDetail({ card: collection.find((c) => c.uid === cards[current].uid)! })}
                     >
-                      Fiche complète
+                      {tr('Fiche complète', 'Full card')}
                     </button>
                   </div>
                 )}
@@ -714,14 +715,24 @@ export function PackOpening() {
         <div className="opening__summary" role="dialog" aria-modal="true" aria-labelledby="summary-heading">
           <h2 id="summary-heading">{opening.packName}</h2>
           <p className="muted">
-            {cards.filter((c) => c.isNew).length} nouvelle{cards.filter((c) => c.isNew).length > 1 ? 's' : ''} carte
-            {cards.filter((c) => c.isNew).length > 1 ? 's' : ''} · {dupes.length} doublon{dupes.length > 1 ? 's' : ''}
+            {tr(
+              `${cards.filter((c) => c.isNew).length} nouvelle${cards.filter((c) => c.isNew).length > 1 ? 's' : ''} carte${cards.filter((c) => c.isNew).length > 1 ? 's' : ''} · ${dupes.length} doublon${dupes.length > 1 ? 's' : ''}`,
+              `${cards.filter((c) => c.isNew).length} new card${cards.filter((c) => c.isNew).length === 1 ? '' : 's'} · ${dupes.length} duplicate${dupes.length === 1 ? '' : 's'}`,
+            )}
           </p>
           {guest && (
             <div className="save-alert" role="alert">
               <p>
-                <b>Tes cartes ne sont pas encore sauvegardées !</b> Crée un compte gratuit (un pseudo, un mot de passe) pour ne jamais les perdre et les
-                retrouver sur tous tes appareils.
+                {tr(
+                  <>
+                    <b>Tes cartes ne sont pas encore sauvegardées !</b> Crée un compte gratuit (un pseudo, un mot de passe) pour ne jamais les perdre et
+                    les retrouver sur tous tes appareils.
+                  </>,
+                  <>
+                    <b>Your cards are not saved yet!</b> Create a free account (a username, a password) so you never lose them and find them on all your
+                    devices.
+                  </>,
+                )}
               </p>
               <button
                 type="button"
@@ -731,7 +742,7 @@ export function PackOpening() {
                   setTab('profil');
                 }}
               >
-                Créer mon compte
+                {tr('Créer mon compte', 'Create my account')}
               </button>
             </div>
           )}
@@ -762,7 +773,7 @@ export function PackOpening() {
                   setSoldDupes(true);
                 }}
               >
-                Vendre les doublons ({formatBalles(dupesValue)})
+                {tr('Vendre les doublons', 'Sell the duplicates')} ({formatBalles(dupesValue)})
               </button>
             )}
             {isFree && freePacks > 0 && (
@@ -774,11 +785,11 @@ export function PackOpening() {
                   openFreePack(serie);
                 }}
               >
-                Ouvrir le suivant ({freePacks})
+                {tr('Ouvrir le suivant', 'Open the next one')} ({freePacks})
               </button>
             )}
             <button type="button" className="btn btn--ghost" onClick={close}>
-              Terminer
+              {tr('Terminer', 'Done')}
             </button>
           </div>
           {focusCard && (
@@ -787,7 +798,7 @@ export function PackOpening() {
                 {focusOwned && (
                   <div className="card-stats__actions">
                     <button type="button" className="btn btn--ghost btn--sm" onClick={() => openDetail({ card: focusOwned })}>
-                      Fiche complète
+                      {tr('Fiche complète', 'Full card')}
                     </button>
                   </div>
                 )}

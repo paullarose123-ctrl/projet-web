@@ -12,6 +12,7 @@ import { useGame } from '../store/game';
 import { useUi } from '../store/ui';
 import { Card } from './Card';
 import { Flag, countryName } from './Flag';
+import { locale, tr } from '../i18n';
 
 // Carte du monde de la collection : chaque pays emblématique d'une espèce se colore selon la part de ses espèces
 // déjà découvertes, avec un repère qui donne leur nombre. Survol : nom et progression ; clic : zoom sur le pays et
@@ -39,7 +40,7 @@ const SPECIES_BY_REGION: Record<string, Athlete[]> = Object.fromEntries(
   REGIONS.map((region) => [
     region.key,
     releasedAthletes().filter((a) => !a.habitat && region.codes.includes(a.country)).sort(
-      (a, b) => rarityOf(b).order - rarityOf(a).order || rarityScore(b) - rarityScore(a) || a.last.localeCompare(b.last, 'fr'),
+      (a, b) => rarityOf(b).order - rarityOf(a).order || rarityScore(b) - rarityScore(a) || a.last.localeCompare(b.last, locale()),
     ),
   ]),
 );
@@ -239,22 +240,25 @@ export function WorldMap() {
   const species = selected ? SPECIES_BY_REGION[selected.key] : [];
 
   return (
-    <section className="worldmap" aria-label="Carte du monde de la collection">
+    <section className="worldmap" aria-label={tr('Carte du monde de la collection', 'Collection world map')}>
       <div className="worldmap__head">
         <div>
           <p className="muted small">
-            {explored} pays et régions explorés sur {REGIONS.length} · {complete} complété{complete > 1 ? 's' : ''}. Touche un pays pour voir ses espèces.
+            {tr(
+              `${explored} pays et régions explorés sur ${REGIONS.length} · ${complete} complété${complete > 1 ? 's' : ''}. Touche un pays pour voir ses espèces.`,
+              `${explored} of ${REGIONS.length} countries and regions explored · ${complete} completed. Tap a country to see its species.`,
+            )}
           </p>
         </div>
-        <ul className="worldmap__legend" aria-label="Légende">
+        <ul className="worldmap__legend" aria-label={tr('Légende', 'Legend')}>
           <li>
-            <i style={{ background: 'var(--map-todo)' }} /> À découvrir
+            <i style={{ background: 'var(--map-todo)' }} /> {tr('À découvrir', 'To discover')}
           </li>
           <li>
-            <i style={{ background: 'var(--map-progress)' }} /> En cours
+            <i style={{ background: 'var(--map-progress)' }} /> {tr('En cours', 'In progress')}
           </li>
           <li>
-            <i style={{ background: 'var(--map-complete)' }} /> Complet
+            <i style={{ background: 'var(--map-complete)' }} /> {tr('Complet', 'Complete')}
           </li>
         </ul>
       </div>
@@ -265,7 +269,7 @@ export function WorldMap() {
           className="worldmap__svg"
           viewBox={`${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${h.toFixed(2)}`}
           role="img"
-          aria-label="Carte du monde des espèces"
+          aria-label={tr('Carte du monde des espèces', 'World map of the species')}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -345,18 +349,18 @@ export function WorldMap() {
         )}
 
         <div className="worldmap__zoom">
-          <button type="button" className="icon-btn icon-btn--sm" aria-label="Zoomer" onClick={() => animateTo(clampView({ ...view, w: view.w / 1.6, x: view.x + view.w * 0.1875, y: view.y + h * 0.1875 }))}>
+          <button type="button" className="icon-btn icon-btn--sm" aria-label={tr('Zoomer', 'Zoom in')} onClick={() => animateTo(clampView({ ...view, w: view.w / 1.6, x: view.x + view.w * 0.1875, y: view.y + h * 0.1875 }))}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5 V19 M5 12 H19" />
             </svg>
           </button>
-          <button type="button" className="icon-btn icon-btn--sm" aria-label="Dézoomer" onClick={() => animateTo(clampView({ ...view, w: view.w * 1.6, x: view.x - view.w * 0.3, y: view.y - h * 0.3 }))}>
+          <button type="button" className="icon-btn icon-btn--sm" aria-label={tr('Dézoomer', 'Zoom out')} onClick={() => animateTo(clampView({ ...view, w: view.w * 1.6, x: view.x - view.w * 0.3, y: view.y - h * 0.3 }))}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 12 H19" />
             </svg>
           </button>
           <button type="button" className="btn btn--ghost btn--xs" onClick={() => select(null)} disabled={!zoomed && !selected}>
-            Monde
+            {tr('Monde', 'World')}
           </button>
         </div>
       </div>
@@ -368,8 +372,10 @@ export function WorldMap() {
             <div>
               <h3>{regionName(selected)}</h3>
               <p className="muted small">
-                {stats[selected.key].done}/{stats[selected.key].total} espèce{stats[selected.key].total > 1 ? 's' : ''} découverte
-                {stats[selected.key].done > 1 ? 's' : ''}
+                {tr(
+                  `${stats[selected.key].done}/${stats[selected.key].total} espèce${stats[selected.key].total > 1 ? 's' : ''} découverte${stats[selected.key].done > 1 ? 's' : ''}`,
+                  `${stats[selected.key].done}/${stats[selected.key].total} species discovered`,
+                )}
               </p>
             </div>
             <span className="meter">
@@ -391,7 +397,7 @@ export function WorldMap() {
           </div>
         </div>
       ) : (
-        <ul className="worldmap__top" aria-label="Pays aux plus nombreuses espèces">
+        <ul className="worldmap__top" aria-label={tr('Pays aux plus nombreuses espèces', 'Countries with the most species')}>
           {REGIONS.slice()
             .sort((a, b) => stats[b.key].total - stats[a.key].total)
             .slice(0, 10)

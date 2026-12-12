@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 // Les divisions de la Ligue des naturalistes : de la 14 (débutants) à la 1 (élite), chacune porte le nom d'un animal
 // et d'un métal, du « Hérisson de bronze » à la « Baleine bleue mythique ». L'emblème de l'animal orne le médaillon.
 // Avant la version 22 de la sauvegarde, la ligue n'avait que 10 divisions (du Hérisson au Lion) : les numéros ont été
@@ -20,21 +21,33 @@ export interface DivisionInfo {
   tier: DivisionTier;
 }
 
+/** Une division : son nom en français et en anglais, relu dans la langue du joueur. */
+function division(number: number, fr: string, en: string, athleteId: string, tier: DivisionTier): DivisionInfo {
+  return {
+    number,
+    get name() {
+      return tr(fr, en);
+    },
+    athleteId,
+    tier,
+  };
+}
+
 const DIVISIONS: DivisionInfo[] = [
-  { number: 14, name: 'Hérisson de bronze', athleteId: 'herisson', tier: 'bronze' },
-  { number: 13, name: 'Renard de bronze', athleteId: 'renard-roux', tier: 'bronze' },
-  { number: 12, name: 'Loup d’argent', athleteId: 'loup', tier: 'argent' },
-  { number: 11, name: 'Gorille d’argent', athleteId: 'gorille', tier: 'argent' },
-  { number: 10, name: 'Guépard d’or', athleteId: 'guepard', tier: 'or' },
-  { number: 9, name: 'Aigle d’or', athleteId: 'aigle-royal', tier: 'or' },
-  { number: 8, name: 'Ours de platine', athleteId: 'ours-polaire', tier: 'platine' },
-  { number: 7, name: 'Orque de platine', athleteId: 'orque', tier: 'platine' },
-  { number: 6, name: 'Tigre de diamant', athleteId: 'tigre', tier: 'diamant' },
-  { number: 5, name: 'Requin de diamant', athleteId: 'requin-blanc', tier: 'diamant' },
-  { number: 4, name: 'Éléphant de rubis', athleteId: 'elephant', tier: 'rubis' },
-  { number: 3, name: 'Crocodile de rubis', athleteId: 'crocodile-du-nil', tier: 'rubis' },
-  { number: 2, name: 'Lion légendaire', athleteId: 'lion', tier: 'legende' },
-  { number: 1, name: 'Baleine bleue mythique', athleteId: 'baleine-bleue', tier: 'mythique' },
+  division(14, 'Hérisson de bronze', 'Bronze Hedgehog', 'herisson', 'bronze'),
+  division(13, 'Renard de bronze', 'Bronze Fox', 'renard-roux', 'bronze'),
+  division(12, 'Loup d’argent', 'Silver Wolf', 'loup', 'argent'),
+  division(11, 'Gorille d’argent', 'Silver Gorilla', 'gorille', 'argent'),
+  division(10, 'Guépard d’or', 'Gold Cheetah', 'guepard', 'or'),
+  division(9, 'Aigle d’or', 'Gold Eagle', 'aigle-royal', 'or'),
+  division(8, 'Ours de platine', 'Platinum Bear', 'ours-polaire', 'platine'),
+  division(7, 'Orque de platine', 'Platinum Orca', 'orque', 'platine'),
+  division(6, 'Tigre de diamant', 'Diamond Tiger', 'tigre', 'diamant'),
+  division(5, 'Requin de diamant', 'Diamond Shark', 'requin-blanc', 'diamant'),
+  division(4, 'Éléphant de rubis', 'Ruby Elephant', 'elephant', 'rubis'),
+  division(3, 'Crocodile de rubis', 'Ruby Crocodile', 'crocodile-du-nil', 'rubis'),
+  division(2, 'Lion légendaire', 'Legendary Lion', 'lion', 'legende'),
+  division(1, 'Baleine bleue mythique', 'Mythic Blue Whale', 'baleine-bleue', 'mythique'),
 ];
 
 /** Les numéros des divisions, de la plus basse à l'élite (14 → 1). */
@@ -42,13 +55,27 @@ export const DIVISION_NUMBERS = DIVISIONS.map((d) => d.number);
 
 export const TIER_NAMES: Record<DivisionTier, string> = {
   bronze: 'Bronze',
-  argent: 'Argent',
-  or: 'Or',
-  platine: 'Platine',
-  diamant: 'Diamant',
-  rubis: 'Rubis',
-  legende: 'Légende',
-  mythique: 'Mythique',
+  get argent() {
+    return tr('Argent', 'Silver');
+  },
+  get or() {
+    return tr('Or', 'Gold');
+  },
+  get platine() {
+    return tr('Platine', 'Platinum');
+  },
+  get diamant() {
+    return tr('Diamant', 'Diamond');
+  },
+  get rubis() {
+    return tr('Rubis', 'Ruby');
+  },
+  get legende() {
+    return tr('Légende', 'Legend');
+  },
+  get mythique() {
+    return tr('Mythique', 'Mythic');
+  },
 };
 
 /** La division d'après son numéro (14 = la plus basse, 1 = l'élite). */

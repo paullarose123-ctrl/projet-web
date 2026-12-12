@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { packById, useGame } from '../store/game';
 import { ATHLETES_BY_ID } from '../data/athletes';
+import { milieuLabel } from '../data/milieux';
 import {
   ENCLOS,
   ENCLOS_BY_ID,
@@ -51,6 +52,7 @@ import { Card } from '../components/Card';
 import { useNow } from '../hooks/useNow';
 import { sfx } from '../audio/sfx';
 import '../styles/reserve.css';
+import { locale, num, tr } from '../i18n';
 
 // Ma Réserve : le plan du parc en pixel art, la billetterie à récolter et, en touchant un enclos, la fenêtre pour y
 // installer ses animaux, les retirer ou agrandir l'enclos. Les règles sont dans engine/reserve.ts.
@@ -106,7 +108,7 @@ function Scene({ model, onOpen, visit }: { model: SceneModel; onOpen?: (id: Encl
               sfx.rustle();
               onOpen(e.id);
             }}
-            aria-label={open ? `Enclos ${e.name}` : `${e.name}, à débloquer`}
+            aria-label={open ? tr(`Enclos ${e.name}`, `${e.name} enclosure`) : tr(`${e.name}, à débloquer`, `${e.name}, to unlock`)}
           >
             {open ? (
               <span className="rsv-zone__name">
@@ -116,7 +118,7 @@ function Scene({ model, onOpen, visit }: { model: SceneModel; onOpen?: (id: Encl
               <span className="rsv-zone__lock">
                 <b>{e.name}</b>
                 <span>
-                  <BallIcon /> {e.price.toLocaleString('fr-FR')}
+                  <BallIcon /> {num(e.price)}
                 </span>
               </span>
             ) : null}
@@ -190,13 +192,13 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
   // rendue au niveau de la page : l'écran pivote en 3D, ce qui piégerait une fenêtre fixe sous le menu
   return createPortal(
     <div className="rsv-sheet-backdrop" onClick={onClose}>
-      <div className="rsv-sheet" role="dialog" aria-label={`Enclos ${def.name}`} onClick={(e) => e.stopPropagation()}>
+      <div className="rsv-sheet" role="dialog" aria-label={tr(`Enclos ${def.name}`, `${def.name} enclosure`)} onClick={(e) => e.stopPropagation()}>
         <header className="rsv-sheet__head">
           <div>
-            <p className="eyebrow">{def.milieux.join(' · ')}</p>
+            <p className="eyebrow">{def.milieux.map(milieuLabel).join(' · ')}</p>
             <h2>{def.name}</h2>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6,6 L18,18 M18,6 L6,18" />
             </svg>
@@ -206,7 +208,10 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
         {!enclos ? (
           <div className="rsv-sheet__locked">
             <p className="muted">
-              Ouvre cet enclos pour y accueillir les animaux de ces milieux. Tu as {candidates.length} espèce{candidates.length > 1 ? 's' : ''} qui pourrai{candidates.length > 1 ? 'ent' : 't'} y vivre.
+              {tr(
+                `Ouvre cet enclos pour y accueillir les animaux de ces milieux. Tu as ${candidates.length} espèce${candidates.length > 1 ? 's' : ''} qui pourrai${candidates.length > 1 ? 'ent' : 't'} y vivre.`,
+                `Open this enclosure to welcome the animals of these habitats. You have ${candidates.length} species that could live here.`,
+              )}
             </p>
             <button
               type="button"
@@ -215,11 +220,11 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
               onClick={() => {
                 if (unlock(id)) {
                   sfx.gate();
-                  toast('success', `${def.name} : l’enclos est ouvert !`);
+                  toast('success', tr(`${def.name} : l’enclos est ouvert !`, `${def.name}: the enclosure is open!`));
                 }
               }}
             >
-              Débloquer · <BallIcon /> {def.price.toLocaleString('fr-FR')}
+              {tr('Débloquer', 'Unlock')} · <BallIcon /> {num(def.price)}
             </button>
           </div>
         ) : (
@@ -229,10 +234,11 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
                 <b>
                   {installed.length}/{enclos.places}
                 </b>{' '}
-                places
+                {tr('places', 'spots')}
               </span>
               <span>
-                <b>{total}</b> visiteurs/h
+                <b>{total}</b>
+                {tr(' visiteurs/h', ' visitors/h')}
               </span>
               {enclos.places < MAX_PLACES && (
                 <button
@@ -242,11 +248,11 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
                   onClick={() => {
                     if (buyPlace(id)) {
                       sfx.hammer();
-                      toast('info', `${def.name} : une place de plus.`);
+                      toast('info', tr(`${def.name} : une place de plus.`, `${def.name}: one more spot.`));
                     }
                   }}
                 >
-                  Agrandir · <BallIcon /> {placePrice(enclos.places).toLocaleString('fr-FR')}
+                  {tr('Agrandir', 'Expand')} · <BallIcon /> {num(placePrice(enclos.places))}
                 </button>
               )}
             </p>
@@ -256,22 +262,25 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
                 {installed.map((card, i) => (
                   <div key={card.uid} className="rsv-card">
                     <Card card={card} size={size} />
-                    <span className="rsv-card__gain">+{gains[i]} visiteurs/h</span>
+                    <span className="rsv-card__gain">
+                      +{gains[i]}
+                      {tr(' visiteurs/h', ' visitors/h')}
+                    </span>
                     <button type="button" className="btn btn--ghost btn--sm" onClick={() => {
                         remove(card.uid);
                         sfx.goodbye();
                       }}
                     >
-                      Retirer
+                      {tr('Retirer', 'Remove')}
                     </button>
                   </div>
                 ))}
               </div>
             )}
 
-            <h3 className="rsv-sheet__title">{full ? 'Enclos complet : agrandis-le pour en accueillir d’autres' : 'Choisis une carte à installer'}</h3>
+            <h3 className="rsv-sheet__title">{full ? tr('Enclos complet : agrandis-le pour en accueillir d’autres', 'Enclosure full: expand it to welcome more') : tr('Choisis une carte à installer', 'Choose a card to place')}</h3>
             {candidates.length === 0 ? (
-              <p className="muted small">Aucune autre carte de ta collection ne peut vivre ici. Ouvre des boosters pour en trouver !</p>
+              <p className="muted small">{tr('Aucune autre carte de ta collection ne peut vivre ici. Ouvre des boosters pour en trouver !', 'No other card in your collection can live here. Open boosters to find some!')}</p>
             ) : (
               <div className="rsv-cards">
                 {candidates.map((card) => {
@@ -281,16 +290,24 @@ function EnclosSheet({ id, onClose }: { id: EnclosId; onClose: () => void }) {
                   return (
                     <div key={card.uid} className={`rsv-card${full ? ' is-full' : ''}`}>
                       <Card card={card} size={size} onClick={full ? undefined : add} />
-                      <span className="rsv-card__gain">+{cardVisitors(card)} visiteurs/h</span>
+                      <span className="rsv-card__gain">
+                        +{cardVisitors(card)}
+                        {tr(' visiteurs/h', ' visitors/h')}
+                      </span>
                       <button type="button" className="btn btn--primary btn--sm" disabled={full} onClick={add}>
-                        Installer
+                        {tr('Installer', 'Place')}
                       </button>
                     </div>
                   );
                 })}
               </div>
             )}
-            <p className="muted small">Une carte installée ne peut plus être vendue ni échangée tant qu’elle est dans la réserve. Trois animaux d’une même famille dans un enclos : +20 % de visiteurs.</p>
+            <p className="muted small">
+              {tr(
+                'Une carte installée ne peut plus être vendue ni échangée tant qu’elle est dans la réserve. Trois animaux d’une même famille dans un enclos : +20 % de visiteurs.',
+                'A placed card can no longer be sold or traded while it is in the reserve. Three animals of the same family in an enclosure: +20% visitors.',
+              )}
+            </p>
           </>
         )}
       </div>
@@ -317,10 +334,10 @@ function RequestsPanel({ now }: { now: number }) {
   const byUid = useMemo(() => new Map(collection.map((c) => [c.uid, c])), [collection]);
   const requests = reserve.requests?.day === day ? reserve.requests : null;
   return (
-    <section className="rsv-panel rsv-requests" aria-label="Demandes des visiteurs">
-      <h2>Demandes du jour</h2>
+    <section className="rsv-panel rsv-requests" aria-label={tr('Demandes des visiteurs', 'Visitor requests')}>
+      <h2>{tr('Demandes du jour', 'Today’s requests')}</h2>
       {!requests || requests.list.length === 0 ? (
-        <p className="muted small">Installe tes premiers animaux : les visiteurs auront bientôt des demandes.</p>
+        <p className="muted small">{tr('Installe tes premiers animaux : les visiteurs auront bientôt des demandes.', 'Place your first animals: visitors will soon have requests.')}</p>
       ) : (
         <ul>
           {requests.list.map((r, i) => {
@@ -331,14 +348,14 @@ function RequestsPanel({ now }: { now: number }) {
               <li key={i} className={`rsv-request${done ? ' is-done' : ok ? ' is-ready' : ''}`}>
                 <p>{requestText(r)}</p>
                 <div className="rsv-request__foot">
-                  <span className="rsv-request__bar" aria-label={`${Math.min(have, need)} sur ${need}`}>
+                  <span className="rsv-request__bar" aria-label={tr(`${Math.min(have, need)} sur ${need}`, `${Math.min(have, need)} of ${need}`)}>
                     <i style={{ width: `${Math.min(1, have / need) * 100}%` }} />
                   </span>
                   <small>
                     {Math.min(have, need)}/{need}
                   </small>
                   {done ? (
-                    <span className="rsv-request__done">✓ Fait</span>
+                    <span className="rsv-request__done">{tr('✓ Fait', '✓ Done')}</span>
                   ) : (
                     <button
                       type="button"
@@ -348,7 +365,7 @@ function RequestsPanel({ now }: { now: number }) {
                         if (claim(i)) sfx.register();
                       }}
                     >
-                      <BallIcon /> +{r.reward.toLocaleString('fr-FR')}
+                      <BallIcon /> +{num(r.reward)}
                     </button>
                   )}
                 </div>
@@ -357,7 +374,7 @@ function RequestsPanel({ now }: { now: number }) {
           })}
         </ul>
       )}
-      <p className="muted small">De nouvelles demandes arrivent chaque jour à minuit.</p>
+      <p className="muted small">{tr('De nouvelles demandes arrivent chaque jour à minuit.', 'New requests arrive every day at midnight.')}</p>
     </section>
   );
 }
@@ -388,57 +405,59 @@ function ExpeditionSheet({ onClose }: { onClose: () => void }) {
   const def = EXPEDITIONS_BY_ID[kind];
   return createPortal(
     <div className="rsv-sheet-backdrop" onClick={onClose}>
-      <div className="rsv-sheet" role="dialog" aria-label="Partir en expédition" onClick={(e) => e.stopPropagation()}>
+      <div className="rsv-sheet" role="dialog" aria-label={tr('Partir en expédition', 'Go on an expedition')} onClick={(e) => e.stopPropagation()}>
         <header className="rsv-sheet__head">
           <div>
-            <p className="eyebrow">Expédition</p>
-            <h2>Qui part explorer ?</h2>
+            <p className="eyebrow">{tr('Expédition', 'Expedition')}</p>
+            <h2>{tr('Qui part explorer ?', 'Who is going exploring?')}</h2>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6,6 L18,18 M18,6 L6,18" />
             </svg>
           </button>
         </header>
-        <div className="rsv-trips" role="radiogroup" aria-label="Durée">
+        <div className="rsv-trips" role="radiogroup" aria-label={tr('Durée', 'Duration')}>
           {EXPEDITIONS.map((e) => (
             <button key={e.id} type="button" role="radio" aria-checked={kind === e.id} className={`rsv-trip${kind === e.id ? ' is-on' : ''}`} onClick={() => setKind(e.id)}>
               <b>{e.name}</b>
               <small>
-                {e.hours} h · des crédits
-                {e.cardChance > 0 && `, ${Math.round(e.cardChance * 100)} % de chances de trouver une carte`}
-                {`, ${Math.round(e.packChance * 100)} % de rapporter un pack (${Object.keys(e.packs)
-                  .map((id) => packById(id)?.name.replace(/^Pack /, ''))
-                  .join(', ')})`}
+                {e.hours} h · {tr('des crédits', 'credits')}
+                {e.cardChance > 0 && tr(`, ${Math.round(e.cardChance * 100)} % de chances de trouver une carte`, `, ${Math.round(e.cardChance * 100)}% chance of finding a card`)}
+                {tr(`, ${Math.round(e.packChance * 100)} % de rapporter un pack (`, `, ${Math.round(e.packChance * 100)}% chance of bringing back a pack (`)}
+                {Object.keys(e.packs)
+                  .map((id) => packById(id)?.name.replace(/^Pack | Pack$/, ''))
+                  .join(', ')}
+                )
               </small>
             </button>
           ))}
         </div>
         {candidates.length === 0 ? (
-          <p className="muted small">Tous tes animaux sont déjà dans la réserve ou en expédition.</p>
+          <p className="muted small">{tr('Tous tes animaux sont déjà dans la réserve ou en expédition.', 'All your animals are already in the reserve or on an expedition.')}</p>
         ) : (
           <div className="rsv-cards">
             {candidates.map((card) => {
               const go = () => {
                 if (send(card.uid, kind)) {
                   sfx.gate();
-                  toast('info', `${name(card)} part en ${def.name.toLowerCase()} : retour dans ${def.hours} h.`);
+                  toast('info', tr(`${name(card)} part en ${def.name.toLowerCase()} : retour dans ${def.hours} h.`, `${name(card)} sets off on a ${def.name.toLowerCase()}: back in ${def.hours} h.`));
                   onClose();
                 }
               };
               return (
                 <div key={card.uid} className="rsv-card">
                   <Card card={card} size={size} onClick={go} />
-                  <span className="rsv-card__gain">+{expeditionCredits(card, kind).toLocaleString('fr-FR')} crédits</span>
+                  <span className="rsv-card__gain">{tr(`+${num(expeditionCredits(card, kind))} crédits`, `+${num(expeditionCredits(card, kind))} credits`)}</span>
                   <button type="button" className="btn btn--primary btn--sm" onClick={go}>
-                    Envoyer
+                    {tr('Envoyer', 'Send')}
                   </button>
                 </div>
               );
             })}
           </div>
         )}
-        <p className="muted small">Un animal installé dans un enclos ne peut pas partir. Pendant l’expédition, il ne peut être ni vendu, ni échangé.</p>
+        <p className="muted small">{tr('Un animal installé dans un enclos ne peut pas partir. Pendant l’expédition, il ne peut être ni vendu, ni échangé.', 'An animal placed in an enclosure cannot leave. During the expedition, it can be neither sold nor traded.')}</p>
       </div>
     </div>,
     document.body,
@@ -510,16 +529,16 @@ function ExpeditionReturn({ card, kind, credits, found, pack, onClose }: { card:
   const now = Date.now();
   return createPortal(
     <div className="rsv-sheet-backdrop rsv-return-backdrop" onClick={onClose}>
-      <div className="rsv-return" role="dialog" aria-label="Retour d’expédition" onClick={(e) => e.stopPropagation()}>
+      <div className="rsv-return" role="dialog" aria-label={tr('Retour d’expédition', 'Back from the expedition')} onClick={(e) => e.stopPropagation()}>
         <p className="eyebrow">{EXPEDITIONS_BY_ID[kind].name}</p>
-        <h2>{name(card)} est de retour !</h2>
+        <h2>{tr(`${name(card)} est de retour !`, `${name(card)} is back!`)}</h2>
         <Trail sprite={spriteForAthlete(ATHLETES_BY_ID[card.athleteId])} env={envOf(card.athleteId)} start={now} end={now + 1} back className="rsv-trail--big" />
         <p className="rsv-return__credits">
-          <BallIcon /> +{shown.toLocaleString('fr-FR')} crédits
+          <BallIcon /> {tr(`+${num(shown)} crédits`, `+${num(shown)} credits`)}
         </p>
         {found && (
           <div className={`rsv-return__found${reveal ? ' is-revealed' : ''}`}>
-            <p className="small">Et il a trouvé une carte en chemin :</p>
+            <p className="small">{tr('Et il a trouvé une carte en chemin :', 'And it found a card along the way:')}</p>
             <div className="rsv-return__card">
               <div className="rsv-return__back" aria-hidden="true" />
               <div className="rsv-return__front">
@@ -530,7 +549,7 @@ function ExpeditionReturn({ card, kind, credits, found, pack, onClose }: { card:
         )}
         {packDef && (
           <div className="rsv-return__pack">
-            <p className="small">Il rapporte aussi un pack de la boutique :</p>
+            <p className="small">{tr('Il rapporte aussi un pack de la boutique :', 'It also brings back a shop pack:')}</p>
             <div className="rsv-return__pack-art">
               <PackArt tone={packDef.tone} name={packDef.name} sport={packDef.sport} size={packDef.size} />
             </div>
@@ -546,15 +565,15 @@ function ExpeditionReturn({ card, kind, credits, found, pack, onClose }: { card:
                 openGift(packDef.id);
               }}
             >
-              Ouvrir le {packDef.name}
+              {tr(`Ouvrir le ${packDef.name}`, `Open the ${packDef.name}`)}
             </button>
             <button type="button" className="btn btn--ghost btn--sm" onClick={onClose}>
-              Plus tard
+              {tr('Plus tard', 'Later')}
             </button>
           </div>
         ) : (
           <button type="button" className="btn btn--gold" onClick={onClose}>
-            Super !
+            {tr('Super !', 'Great!')}
           </button>
         )}
       </div>
@@ -603,22 +622,25 @@ function ExpeditionCta({ free, onGo }: { free: number; onGo: () => void }) {
       )}
       <span className="rsv-go__body">
         <span className="rsv-go__text">
-          <b>Partir en expédition</b>
+          <b>{tr('Partir en expédition', 'Go on an expedition')}</b>
           <small>
             {disabled
-              ? 'Tous tes animaux sont dans un enclos ou déjà en route.'
-              : `${pick ? name(pick) : 'Un animal'} n’attend que toi · ${free} place${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}`}
+              ? tr('Tous tes animaux sont dans un enclos ou déjà en route.', 'All your animals are in an enclosure or already on their way.')
+              : tr(
+                  `${pick ? name(pick) : 'Un animal'} n’attend que toi · ${free} place${free > 1 ? 's' : ''} libre${free > 1 ? 's' : ''}`,
+                  `${pick ? name(pick) : 'An animal'} is waiting for you · ${free} free spot${free > 1 ? 's' : ''}`,
+                )}
           </small>
         </span>
         <span className="rsv-go__loot">
           <span className="rsv-go__chip">
-            <BallIcon /> Crédits
+            <BallIcon /> {tr('Crédits', 'Credits')}
           </span>
           <span className="rsv-go__chip">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={LOOT_ICONS.card} />
             </svg>
-            Cartes
+            {tr('Cartes', 'Cards')}
           </span>
           <span className="rsv-go__chip is-gold">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -628,7 +650,7 @@ function ExpeditionCta({ free, onGo }: { free: number; onGo: () => void }) {
           </span>
         </span>
       </span>
-      {!disabled && <span className="rsv-go__cta">C’est parti !</span>}
+      {!disabled && <span className="rsv-go__cta">{tr('C’est parti !', 'Let’s go!')}</span>}
     </button>
   );
 }
@@ -645,8 +667,8 @@ function ExpeditionsPanel({ now }: { now: number }) {
   const trips = reserve.expeditions ?? [];
   const byUid = useMemo(() => new Map(collection.map((c) => [c.uid, c])), [collection]);
   return (
-    <section className="rsv-panel rsv-expeditions" aria-label="Expéditions">
-      <h2>Expéditions</h2>
+    <section className="rsv-panel rsv-expeditions" aria-label={tr('Expéditions', 'Expeditions')}>
+      <h2>{tr('Expéditions', 'Expeditions')}</h2>
       {gifts.length > 0 && (
         <ul className="rsv-gifts">
           {gifts.map((p, i) => (
@@ -656,7 +678,7 @@ function ExpeditionsPanel({ now }: { now: number }) {
               </span>
               <span className="rsv-panel__name">
                 <b>{p.name}</b>
-                <small>Rapporté d’expédition</small>
+                <small>{tr('Rapporté d’expédition', 'Brought back from an expedition')}</small>
               </span>
               <button
                 type="button"
@@ -665,7 +687,7 @@ function ExpeditionsPanel({ now }: { now: number }) {
                   if (openGift(p.id)) sfx.register();
                 }}
               >
-                Ouvrir
+                {tr('Ouvrir', 'Open')}
               </button>
             </li>
           ))}
@@ -683,9 +705,9 @@ function ExpeditionsPanel({ now }: { now: number }) {
               {athlete && <Trail sprite={spriteForAthlete(athlete)} env={envOf(athlete.id)} start={trip.start} end={finish} back={back} />}
               <div className="rsv-expedition__info">
                 <span className="rsv-panel__name">
-                  <b>{card ? name(card) : 'Animal'}</b>
+                  <b>{card ? name(card) : tr('Animal', 'Animal')}</b>
                   <small>
-                    {EXPEDITIONS_BY_ID[trip.kind].name} · {back ? 'de retour !' : `retour dans ${remaining(left)}`}
+                    {EXPEDITIONS_BY_ID[trip.kind].name} · {back ? tr('de retour !', 'back!') : tr(`retour dans ${remaining(left)}`, `back in ${remaining(left)}`)}
                   </small>
                 </span>
                 {back ? (
@@ -700,11 +722,11 @@ function ExpeditionsPanel({ now }: { now: number }) {
                       }
                     }}
                   >
-                    Récupérer
+                    {tr('Récupérer', 'Collect')}
                   </button>
                 ) : (
-                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => end(trip.uid)} title="Il revient tout de suite, sans rien rapporter">
-                    Rappeler
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => end(trip.uid)} title={tr('Il revient tout de suite, sans rien rapporter', 'It comes back right away, bringing nothing')}>
+                    {tr('Rappeler', 'Call back')}
                   </button>
                 )}
               </div>
@@ -723,7 +745,12 @@ function ExpeditionsPanel({ now }: { now: number }) {
           </li>
         )}
       </ul>
-      <p className="muted small">Un animal revient avec des crédits, selon sa rareté et la durée, et parfois avec une nouvelle carte ou un pack de la boutique.</p>
+      <p className="muted small">
+        {tr(
+          'Un animal revient avec des crédits, selon sa rareté et la durée, et parfois avec une nouvelle carte ou un pack de la boutique.',
+          'An animal comes back with credits, depending on its rarity and the duration, and sometimes with a new card or a shop pack.',
+        )}
+      </p>
       {picking && <ExpeditionSheet onClose={() => setPicking(false)} />}
       {result && <ExpeditionReturn {...result} onClose={() => setResult(null)} />}
     </section>
@@ -747,17 +774,17 @@ function FriendsPanel() {
     .filter((f) => f.status === 'accepted')
     .map((f) => profiles[f.fromId === me ? f.toId : f.fromId])
     .filter((p): p is PublicProfile => !!p)
-    .sort((a, b) => (b.reserve?.level ?? 0) - (a.reserve?.level ?? 0) || a.pseudo.localeCompare(b.pseudo, 'fr'));
+    .sort((a, b) => (b.reserve?.level ?? 0) - (a.reserve?.level ?? 0) || a.pseudo.localeCompare(b.pseudo, locale()));
   return (
-    <section className="rsv-panel rsv-friends" aria-label="Réserves de mes amis">
-      <h2>Réserves de mes amis</h2>
+    <section className="rsv-panel rsv-friends" aria-label={tr('Réserves de mes amis', 'My friends’ reserves')}>
+      <h2>{tr('Réserves de mes amis', 'My friends’ reserves')}</h2>
       {!session ? (
-        <p className="muted small">Crée un compte pour visiter les réserves de tes amis et leur envoyer des visiteurs.</p>
+        <p className="muted small">{tr('Crée un compte pour visiter les réserves de tes amis et leur envoyer des visiteurs.', 'Create an account to visit your friends’ reserves and send them visitors.')}</p>
       ) : friends.length === 0 ? (
         <p className="muted small">
-          Ajoute des amis pour visiter leur réserve et leur envoyer {GIFT_VISITORS} visiteurs par jour.{' '}
+          {tr(`Ajoute des amis pour visiter leur réserve et leur envoyer ${GIFT_VISITORS} visiteurs par jour.`, `Add friends to visit their reserve and send them ${GIFT_VISITORS} visitors a day.`)}{' '}
           <button type="button" className="link-btn" onClick={() => setTab('profil')}>
-            Ajouter des amis
+            {tr('Ajouter des amis', 'Add friends')}
           </button>
         </p>
       ) : (
@@ -769,7 +796,11 @@ function FriendsPanel() {
                 <Avatar athleteId={p.avatar} pseudo={p.pseudo} className="avatar--player" />
                 <span className="rsv-panel__name">
                   <b>{p.pseudo}</b>
-                  <small>{p.reserve ? `Niveau ${p.reserve.level} · ${count} animau${count > 1 ? 'x' : ''} · ${p.reserve.rate} visiteurs/h` : 'Pas encore de réserve ouverte'}</small>
+                  <small>
+                    {p.reserve
+                      ? tr(`Niveau ${p.reserve.level} · ${count} animau${count > 1 ? 'x' : ''} · ${p.reserve.rate} visiteurs/h`, `Level ${p.reserve.level} · ${count} animal${count > 1 ? 's' : ''} · ${p.reserve.rate} visitors/h`)
+                      : tr('Pas encore de réserve ouverte', 'No reserve open yet')}
+                  </small>
                 </span>
                 <button
                   type="button"
@@ -833,9 +864,9 @@ export function FriendReserveSheet({ profile, onClose }: { profile: PublicProfil
       const n = await giftVisitors(s, profile.id);
       setSent(true);
       sfx.register();
-      toast('success', `Tu as envoyé ${n} visiteurs dans la réserve de ${profile.pseudo} !`);
+      toast('success', tr(`Tu as envoyé ${n} visiteurs dans la réserve de ${profile.pseudo} !`, `You sent ${n} visitors to ${profile.pseudo}'s reserve!`));
     } catch (error) {
-      toast('error', error instanceof Error ? error.message : 'Le cadeau n’est pas parti. Réessaie dans un moment.');
+      toast('error', error instanceof Error ? error.message : tr('Le cadeau n’est pas parti. Réessaie dans un moment.', 'The gift did not go through. Try again in a moment.'));
       if (error instanceof Error && /déjà/.test(error.message)) setSent(true);
     } finally {
       setBusy(false);
@@ -843,28 +874,28 @@ export function FriendReserveSheet({ profile, onClose }: { profile: PublicProfil
   };
   return createPortal(
     <div className="rsv-sheet-backdrop" onClick={onClose}>
-      <div className="rsv-sheet rsv-sheet--friend" role="dialog" aria-label={`Réserve de ${profile.pseudo}`} onClick={(e) => e.stopPropagation()}>
+      <div className="rsv-sheet rsv-sheet--friend" role="dialog" aria-label={tr(`Réserve de ${profile.pseudo}`, `${profile.pseudo}'s reserve`)} onClick={(e) => e.stopPropagation()}>
         <header className="rsv-sheet__head">
           <div>
-            <p className="eyebrow">Niveau {view.level}</p>
-            <h2>Réserve de {profile.pseudo}</h2>
+            <p className="eyebrow">{tr(`Niveau ${view.level}`, `Level ${view.level}`)}</p>
+            <h2>{tr(`Réserve de ${profile.pseudo}`, `${profile.pseudo}'s reserve`)}</h2>
             <p className="muted small">
-              {count} animau{count > 1 ? 'x' : ''} · {view.rate} visiteurs par heure
+              {tr(`${count} animau${count > 1 ? 'x' : ''} · ${view.rate} visiteurs par heure`, `${count} animal${count > 1 ? 's' : ''} · ${view.rate} visitors per hour`)}
             </p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6,6 L18,18 M18,6 L6,18" />
             </svg>
           </button>
         </header>
         <Scene model={model} visit onOpen={setLooking} />
-        {count > 0 && <p className="muted small rsv-visit-hint">Touche un enclos pour voir les cartes que {profile.pseudo} y a installées.</p>}
+        {count > 0 && <p className="muted small rsv-visit-hint">{tr(`Touche un enclos pour voir les cartes que ${profile.pseudo} y a installées.`, `Tap an enclosure to see the cards ${profile.pseudo} placed there.`)}</p>}
         <div className="rsv-gift">
           <button type="button" className="btn btn--gold" disabled={!session || busy || sent !== false} onClick={() => void gift()}>
-            {sent ? '✓ Visiteurs envoyés aujourd’hui' : `Lui envoyer ${GIFT_VISITORS} visiteurs`}
+            {sent ? tr('✓ Visiteurs envoyés aujourd’hui', '✓ Visitors sent today') : tr(`Lui envoyer ${GIFT_VISITORS} visiteurs`, `Send them ${GIFT_VISITORS} visitors`)}
           </button>
-          <p className="muted small">Une fois par jour et par ami : les visiteurs arrivent à sa billetterie.</p>
+          <p className="muted small">{tr('Une fois par jour et par ami : les visiteurs arrivent à sa billetterie.', 'Once a day per friend: the visitors arrive at their ticket office.')}</p>
         </div>
       </div>
       {looking && <FriendEnclosSheet id={looking} pseudo={profile.pseudo} view={view} onClose={() => setLooking(null)} />}
@@ -896,14 +927,14 @@ function FriendEnclosSheet({ id, pseudo, view, onClose }: { id: EnclosId; pseudo
         onClose();
       }}
     >
-      <div className="rsv-sheet" role="dialog" aria-label={`Enclos ${def.name} de ${pseudo}`} onClick={(e) => e.stopPropagation()}>
+      <div className="rsv-sheet" role="dialog" aria-label={tr(`Enclos ${def.name} de ${pseudo}`, `${pseudo}'s ${def.name} enclosure`)} onClick={(e) => e.stopPropagation()}>
         <header className="rsv-sheet__head">
           <div>
-            <p className="eyebrow">{def.milieux.join(' · ')}</p>
+            <p className="eyebrow">{def.milieux.map(milieuLabel).join(' · ')}</p>
             <h2>{def.name}</h2>
-            <p className="muted small">Enclos de {pseudo}</p>
+            <p className="muted small">{tr(`Enclos de ${pseudo}`, `${pseudo}'s enclosure`)}</p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label={tr('Fermer', 'Close')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6,6 L18,18 M18,6 L6,18" />
             </svg>
@@ -911,20 +942,24 @@ function FriendEnclosSheet({ id, pseudo, view, onClose }: { id: EnclosId; pseudo
         </header>
         <p className="rsv-sheet__stats">
           <span>
-            <b>{cards.length}</b> animau{cards.length > 1 ? 'x' : ''}
+            <b>{cards.length}</b> {tr(`animau${cards.length > 1 ? 'x' : ''}`, `animal${cards.length > 1 ? 's' : ''}`)}
           </span>
           <span>
-            <b>{total}</b> visiteurs/h
+            <b>{total}</b>
+            {tr(' visiteurs/h', ' visitors/h')}
           </span>
         </p>
         {cards.length === 0 ? (
-          <p className="muted small">{pseudo} n’a encore installé aucun animal dans cet enclos.</p>
+          <p className="muted small">{tr(`${pseudo} n’a encore installé aucun animal dans cet enclos.`, `${pseudo} has not placed any animal in this enclosure yet.`)}</p>
         ) : (
           <div className="rsv-cards">
             {cards.map((card, i) => (
               <div key={`${card.athleteId}-${i}`} className="rsv-card">
                 <Card card={card} size={size} />
-                <span className="rsv-card__gain">+{gains[i]} visiteurs/h</span>
+                <span className="rsv-card__gain">
+                      +{gains[i]}
+                      {tr(' visiteurs/h', ' visitors/h')}
+                    </span>
               </div>
             ))}
           </div>
@@ -957,7 +992,7 @@ export function ReserveScreen() {
         if (!live) return;
         for (const g of gifts) {
           receive(g.amount);
-          toast('gold', `${g.giver} t’envoie ${g.amount} visiteurs : ils sont à ta billetterie !`);
+          toast('gold', tr(`${g.giver} t’envoie ${g.amount} visiteurs : ils sont à ta billetterie !`, `${g.giver} sends you ${g.amount} visitors: they are at your ticket office!`));
         }
       })
       .catch(() => undefined);
@@ -992,26 +1027,26 @@ export function ReserveScreen() {
     <div className="screen rsv-screen">
       <header className="rsv-head">
         <div>
-          <p className="eyebrow">Niveau {level.level}</p>
-          <h1>Ma Réserve</h1>
+          <p className="eyebrow">{tr(`Niveau ${level.level}`, `Level ${level.level}`)}</p>
+          <h1>{tr('Ma Réserve', 'My Reserve')}</h1>
           <p className="muted small">
-            {animals} animau{animals > 1 ? 'x' : ''} · {rate} visiteurs par heure
+            {tr(`${animals} animau${animals > 1 ? 'x' : ''} · ${rate} visiteurs par heure`, `${animals} animal${animals > 1 ? 's' : ''} · ${rate} visitors per hour`)}
           </p>
           {level.to !== null && (
-            <div className="rsv-level" title={`${reserve.visitors.toLocaleString('fr-FR')} / ${level.to.toLocaleString('fr-FR')} visiteurs`}>
+            <div className="rsv-level" title={tr(`${num(reserve.visitors)} / ${num(level.to)} visiteurs`, `${num(reserve.visitors)} / ${num(level.to)} visitors`)}>
               <i style={{ width: `${((reserve.visitors - level.from) / (level.to - level.from)) * 100}%` }} />
             </div>
           )}
           {nextReward && (
             <p className="rsv-next small">
-              Niveau {level.level + 1} : <BallIcon /> +{nextReward.credits.toLocaleString('fr-FR')}
-              {nextReward.boosters > 0 && ` et ${nextReward.boosters} booster${nextReward.boosters > 1 ? 's' : ''}`}
+              {tr(`Niveau ${level.level + 1} :`, `Level ${level.level + 1}:`)} <BallIcon /> +{num(nextReward.credits)}
+              {nextReward.boosters > 0 && tr(` et ${nextReward.boosters} booster${nextReward.boosters > 1 ? 's' : ''}`, ` and ${nextReward.boosters} booster${nextReward.boosters > 1 ? 's' : ''}`)}
             </p>
           )}
         </div>
         <div className="rsv-billetterie">
           <span className="rsv-billetterie__label">
-            Billetterie · {hours} h{full ? ' · pleine' : ''}
+            {tr('Billetterie', 'Ticket office')} · {hours} h{full ? tr(' · pleine', ' · full') : ''}
           </span>
           <button
             type="button"
@@ -1021,35 +1056,42 @@ export function ReserveScreen() {
               const got = collect();
               if (got > 0) {
                 sfx.register();
-                toast('gold', `Billetterie : +${got.toLocaleString('fr-FR')} crédits`);
+                toast('gold', tr(`Billetterie : +${num(got)} crédits`, `Ticket office: +${num(got)} credits`));
               }
             }}
           >
-            Récolter <BallIcon /> +{amount.toLocaleString('fr-FR')}
+            {tr('Récolter', 'Collect')} <BallIcon /> +{num(amount)}
           </button>
           {nextCaisse && (
             <button
               type="button"
               className="btn btn--ghost btn--sm"
               disabled={balles < nextCaisse.price}
-              title={`La billetterie compte jusqu’à ${nextCaisse.hours} h de visites pendant ton absence`}
+              title={tr(`La billetterie compte jusqu’à ${nextCaisse.hours} h de visites pendant ton absence`, `The ticket office counts up to ${nextCaisse.hours} h of visits while you are away`)}
               onClick={() => {
                 if (upgradeCaisse()) {
                   sfx.hammer();
-                  toast('success', `Billetterie agrandie : elle compte maintenant jusqu’à ${nextCaisse.hours} h de visites.`);
+                  toast('success', tr(`Billetterie agrandie : elle compte maintenant jusqu’à ${nextCaisse.hours} h de visites.`, `Ticket office expanded: it now counts up to ${nextCaisse.hours} h of visits.`));
                 }
               }}
             >
-              Agrandir à {nextCaisse.hours} h · <BallIcon /> {nextCaisse.price.toLocaleString('fr-FR')}
+              {tr(`Agrandir à ${nextCaisse.hours} h`, `Expand to ${nextCaisse.hours} h`)} · <BallIcon /> {num(nextCaisse.price)}
             </button>
           )}
         </div>
       </header>
-      {rate === 0 && <p className="rsv-hint">Touche un enclos pour y installer tes animaux. Chaque visiteur paie son ticket : 1 crédit, à récolter à la billetterie (jusqu’à {hours} h de visites).</p>}
+      {rate === 0 && (
+        <p className="rsv-hint">
+          {tr(
+            `Touche un enclos pour y installer tes animaux. Chaque visiteur paie son ticket : 1 crédit, à récolter à la billetterie (jusqu’à ${hours} h de visites).`,
+            `Tap an enclosure to place your animals. Each visitor pays for a ticket: 1 credit, to collect at the ticket office (up to ${hours} h of visits).`,
+          )}
+        </p>
+      )}
       <Scene model={model} onOpen={setSheet} />
       <div className="rsv-side">
-      <section className="rsv-panel rsv-panel--enclos" aria-label="Mes enclos">
-        <h2>Mes enclos</h2>
+      <section className="rsv-panel rsv-panel--enclos" aria-label={tr('Mes enclos', 'My enclosures')}>
+        <h2>{tr('Mes enclos', 'My enclosures')}</h2>
         <ul>
           {ENCLOS.map((e) => {
             const st = reserve.enclos[e.id];
@@ -1063,7 +1105,7 @@ export function ReserveScreen() {
                 >
                   <span className="rsv-panel__name">
                     <b>{e.name}</b>
-                    <small>{e.milieux.join(' · ')}</small>
+                    <small>{e.milieux.map(milieuLabel).join(' · ')}</small>
                   </span>
                   <span className="rsv-panel__animals">
                     {sprites.slice(0, 4).map((sprite, i) => (
@@ -1080,7 +1122,7 @@ export function ReserveScreen() {
                       </>
                     ) : (
                       <small className="rsv-panel__price">
-                        <BallIcon /> {e.price.toLocaleString('fr-FR')}
+                        <BallIcon /> {num(e.price)}
                       </small>
                     )}
                   </span>

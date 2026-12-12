@@ -1,5 +1,27 @@
 import { bird, createBus, sharedAudio, type Bus } from './engine';
 import { allTracks, duelTracks, type Track } from './tracks';
+import { tr } from '../i18n';
+
+/** Les titres des morceaux en anglais, pour l'annonce de la radio. */
+const TRACK_TITLES_EN: Record<string, string> = {
+  "Clairière du matin": "Morning clearing",
+  "Pluie sur la canopée": "Rain on the canopy",
+  "Nuit sur la savane": "Night on the savanna",
+  "Aurore sur la banquise": "Aurora over the pack ice",
+  "Le récif": "The reef",
+  "Valse des lucioles": "Firefly waltz",
+  "Retour au nid": "Back to the nest",
+  "Nuit des citrouilles": "Night of the pumpkins",
+  "Valse des calaveras": "Waltz of the calaveras",
+  "Bal des squelettes": "Skeletons’ ball",
+  "Huapango du cempasúchil": "Cempasúchil huapango",
+  "Bolero de la Catrina": "Bolero of La Catrina",
+  "Son jarocho du Papaloapan": "Papaloapan son jarocho",
+  "Danzón des monarques": "Danzón of the monarchs",
+  "L’arène des records": "The records arena",
+  "Course dans la savane": "Race across the savanna",
+  "Duel au sommet": "Showdown at the top",
+};
 
 // La radio du jeu : sept morceaux calmes de la même famille (src/audio/tracks.ts), joués l'un après l'autre
 // dans un ordre mélangé, sans jamais repasser deux fois le même avant d'avoir entendu tous les autres.
@@ -90,7 +112,7 @@ function startTrack(ac: AudioContext, at: number) {
   current = { track, bus, nextBar: at, barIndex: 0 };
   fade(ac, bus, VOLUME, 1.5);
   // le titre s'affiche quand le morceau commence vraiment
-  window.setTimeout(() => announce(track.title), Math.max(0, (at - ac.currentTime) * 1000));
+  window.setTimeout(() => announce(tr(track.title, TRACK_TITLES_EN[track.title] ?? track.title)), Math.max(0, (at - ac.currentTime) * 1000));
 }
 
 function endTrack(ac: AudioContext, at: number) {

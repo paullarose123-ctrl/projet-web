@@ -19,11 +19,12 @@ import { packScene } from '../components/PackArt';
 import { Landscape } from '../components/PackScene';
 import { Flag, countryName } from '../components/Flag';
 import { Balles } from '../components/Balles';
-import { photoCredit } from '../photos';
+import { licenseName, photoCredit } from '../photos';
 import { ANIMEES } from '../data/animees';
 import { useOnline, ONLINE_HOURS } from '../store/online';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
+import { num, tr } from '../i18n';
 
 /** Site d'où vient la photo, d'après l'adresse de sa page. */
 const PHOTO_SITES: Array<[string, string]> = [
@@ -48,7 +49,7 @@ function Sparkline({ points }: { points: Array<{ t: number; price: number }> }) 
   const [lx, ly] = coords[coords.length - 1];
   const up = prices[prices.length - 1] >= prices[0];
   return (
-    <svg className={`sparkline ${up ? 'is-up' : 'is-down'}`} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={`Cote sur 24 heures, de ${min.toLocaleString('fr-FR')} à ${max.toLocaleString('fr-FR')} crédits`}>
+    <svg className={`sparkline ${up ? 'is-up' : 'is-down'}`} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" role="img" aria-label={tr(`Cote sur 24 heures, de ${num(min)} à ${num(max)} crédits`, `Value over 24 hours, from ${num(min)} to ${num(max)} credits`)}>
       <line x1={0} y1={h - 6} x2={w} y2={h - 6} className="sparkline__base" />
       <path d={area} className="sparkline__area" />
       <path d={line} className="sparkline__line" />
@@ -80,17 +81,18 @@ function OnlineSellForm({ card, onDone }: { card: OwnedCard; onDone: () => void 
       }}
     >
       <p className="sell-form__hint">
-        Cote actuelle : <Balles value={suggestion.market} />. Ta carte est visible par tous les joueurs ; le premier qui l’achète l’emporte.
+        {tr('Cote actuelle :', 'Current value:')} <Balles value={suggestion.market} />.{' '}
+        {tr('Ta carte est visible par tous les joueurs ; le premier qui l’achète l’emporte.', 'Every player can see your card; the first one to buy it gets it.')}
       </p>
       <label className="field">
-        <span>Prix de vente</span>
+        <span>{tr('Prix de vente', 'Sale price')}</span>
         <input id="sell-online-price" type="number" inputMode="numeric" min={10} max={100_000_000} step={1} value={price} onChange={(e) => setPrice(Number(e.target.value))} />
       </label>
-      <div className="presets" role="group" aria-label="Prix rapides">
+      <div className="presets" role="group" aria-label={tr('Prix rapides', 'Quick prices')}>
         {[
-          ['Vente express', 0.85],
-          ['Au prix du marché', 1],
-          ['Pour les collectionneurs', 1.25],
+          [tr('Vente express', 'Quick sale'), 0.85],
+          [tr('Au prix du marché', 'Market price'), 1],
+          [tr('Pour les collectionneurs', 'For collectors'), 1.25],
         ].map(([label, factor]) => (
           <button key={label} type="button" className="btn btn--ghost btn--sm" onClick={() => setPrice(Math.max(10, Math.round((suggestion.market * (factor as number)) / 50) * 50))}>
             {label}
@@ -98,28 +100,32 @@ function OnlineSellForm({ card, onDone }: { card: OwnedCard; onDone: () => void 
         ))}
       </div>
       <fieldset className="durations">
-        <legend>Durée</legend>
+        <legend>{tr('Durée', 'Duration')}</legend>
         {ONLINE_HOURS.map((h) => (
           <label key={h} className={`pill${hours === h ? ' is-active' : ''}`}>
             <input type="radio" name="online-hours" value={h} checked={hours === h} onChange={() => setHours(h)} />
-            {h < 24 ? `${h} h` : `${h / 24} j`}
+            {h < 24 ? `${h} h` : tr(`${h / 24} j`, `${h / 24} d`)}
           </label>
         ))}
       </fieldset>
       <p className="sell-form__net">
-        À la vente, tu touches <Balles value={netAfterTax(price || 0)} /> (taxe du marché {Math.round(MARKET_TAX * 100)} %). Si personne ne l’achète, elle revient dans tes cartes.
+        {tr('À la vente, tu touches', 'When it sells, you get')} <Balles value={netAfterTax(price || 0)} />{' '}
+        {tr(
+          `(taxe du marché ${Math.round(MARKET_TAX * 100)} %). Si personne ne l’achète, elle revient dans tes cartes.`,
+          `(market fee ${Math.round(MARKET_TAX * 100)}%). If nobody buys it, it comes back to your cards.`,
+        )}
       </p>
       {invalid && (
         <p className="error-text" role="alert">
-          Choisis un prix entre 10 et 100 000 000 crédits.
+          {tr('Choisis un prix entre 10 et 100 000 000 crédits.', 'Choose a price between 10 and 100,000,000 credits.')}
         </p>
       )}
       <div className="sell-form__actions">
         <button type="submit" className="btn btn--primary" disabled={invalid || busy}>
-          {busy ? 'Mise en vente…' : 'Vendre aux joueurs'}
+          {busy ? tr('Mise en vente…', 'Listing…') : tr('Vendre aux joueurs', 'Sell to players')}
         </button>
         <button type="button" className="btn btn--ghost" onClick={onDone}>
-          Annuler
+          {tr('Annuler', 'Cancel')}
         </button>
       </div>
     </form>
@@ -137,16 +143,16 @@ function SellPanel({ card, onDone }: { card: OwnedCard; onDone: () => void }) {
     <div className="sell-panel">
       {anime && accountsEnabled() && (
         <p className="info-bar">
-          <span>Les cartes Animées se vendent pour l’instant aux collectionneurs du jeu.</span>
+          <span>{tr('Les cartes Animées se vendent pour l’instant aux collectionneurs du jeu.', 'Animated cards can only be sold to the game’s collectors for now.')}</span>
         </p>
       )}
       {online && (
-        <div className="segmented segmented--sm" role="tablist" aria-label="À qui vendre">
+        <div className="segmented segmented--sm" role="tablist" aria-label={tr('À qui vendre', 'Who to sell to')}>
           <button type="button" role="tab" aria-selected={mode === 'online'} className={mode === 'online' ? 'is-active' : ''} onClick={() => setMode('online')}>
-            Aux joueurs
+            {tr('Aux joueurs', 'To players')}
           </button>
           <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'is-active' : ''} onClick={() => setMode('ai')}>
-            Aux collectionneurs du jeu
+            {tr('Aux collectionneurs du jeu', 'To the game’s collectors')}
           </button>
         </div>
       )}
@@ -155,7 +161,7 @@ function SellPanel({ card, onDone }: { card: OwnedCard; onDone: () => void }) {
           <OnlineSellForm card={card} onDone={onDone} />
         ) : (
           <p className="info-bar">
-            <span>Crée un compte ou connecte-toi pour vendre aux autres joueurs.</span>
+            <span>{tr('Crée un compte ou connecte-toi pour vendre aux autres joueurs.', 'Create an account or log in to sell to other players.')}</span>
           </p>
         )
       ) : (
@@ -185,23 +191,24 @@ function SellForm({ card, onDone }: { card: OwnedCard; onDone: () => void }) {
       }}
     >
       <p className="sell-form__hint">
-        Cote actuelle : <Balles value={suggestion.market} />. Les collectionneurs achètent vite en dessous de la cote, rarement au-dessus de +30 %.
+        {tr('Cote actuelle :', 'Current value:')} <Balles value={suggestion.market} />.{' '}
+        {tr('Les collectionneurs achètent vite en dessous de la cote, rarement au-dessus de +30 %.', 'Collectors buy quickly below the value, rarely above +30%.')}
       </p>
       <div className="field-row">
         <label className="field">
-          <span>Enchère de départ</span>
+          <span>{tr('Enchère de départ', 'Starting bid')}</span>
           <input id="sell-start" type="number" inputMode="numeric" min={bounds.min} max={bounds.max} step={50} value={start} onChange={(e) => setStart(Number(e.target.value))} />
         </label>
         <label className="field">
-          <span>Achat immédiat</span>
+          <span>{tr('Achat immédiat', 'Buy now')}</span>
           <input id="sell-buynow" type="number" inputMode="numeric" min={bounds.min} max={bounds.max} step={50} value={buyNow} onChange={(e) => setBuyNow(Number(e.target.value))} />
         </label>
       </div>
-      <div className="presets" role="group" aria-label="Prix rapides">
+      <div className="presets" role="group" aria-label={tr('Prix rapides', 'Quick prices')}>
         {[
-          ['Vente express', 0.9],
-          ['Au prix du marché', 1.02],
-          ['Pour les pressés', 1.2],
+          [tr('Vente express', 'Quick sale'), 0.9],
+          [tr('Au prix du marché', 'Market price'), 1.02],
+          [tr('Pour les pressés', 'For those in a hurry'), 1.2],
         ].map(([label, factor]) => (
           <button
             key={label}
@@ -218,7 +225,7 @@ function SellForm({ card, onDone }: { card: OwnedCard; onDone: () => void }) {
         ))}
       </div>
       <fieldset className="durations">
-        <legend>Durée</legend>
+        <legend>{tr('Durée', 'Duration')}</legend>
         {[5, 15, 60, 180].map((d) => (
           <label key={d} className={`pill${duration === d ? ' is-active' : ''}`}>
             <input type="radio" name="duration" value={d} checked={duration === d} onChange={() => setDuration(d)} />
@@ -227,21 +234,22 @@ function SellForm({ card, onDone }: { card: OwnedCard; onDone: () => void }) {
         ))}
       </fieldset>
       <p className="sell-form__net">
-        Si elle part au prix immédiat, tu touches <Balles value={netAfterTax(buyNow)} /> (taxe du marché {Math.round(MARKET_TAX * 100)} %).
+        {tr('Si elle part au prix immédiat, tu touches', 'If it sells at the buy-now price, you get')} <Balles value={netAfterTax(buyNow)} />{' '}
+        {tr(`(taxe du marché ${Math.round(MARKET_TAX * 100)} %).`, `(market fee ${Math.round(MARKET_TAX * 100)}%).`)}
       </p>
       {invalid && (
         <p className="error-text" role="alert">
           {buyNow <= start
-            ? 'Le prix d’achat immédiat doit être supérieur à l’enchère de départ.'
-            : `Choisis un prix entre ${bounds.min.toLocaleString('fr-FR')} et ${bounds.max.toLocaleString('fr-FR')} crédits.`}
+            ? tr('Le prix d’achat immédiat doit être supérieur à l’enchère de départ.', 'The buy-now price must be higher than the starting bid.')
+            : tr(`Choisis un prix entre ${num(bounds.min)} et ${num(bounds.max)} crédits.`, `Choose a price between ${num(bounds.min)} and ${num(bounds.max)} credits.`)}
         </p>
       )}
       <div className="sell-form__actions">
         <button type="submit" className="btn btn--primary" disabled={invalid}>
-          Mettre en vente
+          {tr('Mettre en vente', 'List for sale')}
         </button>
         <button type="button" className="btn btn--ghost" onClick={onDone}>
-          Annuler
+          {tr('Annuler', 'Cancel')}
         </button>
       </div>
     </form>
@@ -258,15 +266,20 @@ function ListingActions({ listingId }: { listingId: string }) {
   const close = useUi((s) => s.closeDetail);
   const now = useNow(1000);
   const [amount, setAmount] = useState(() => (listing ? nextMinBid(listing) : 0));
-  if (!listing) return <p className="muted">Cette annonce est terminée.</p>;
+  if (!listing) return <p className="muted">{tr('Cette annonce est terminée.', 'This listing is over.')}</p>;
   const minBid = nextMinBid(listing);
   return (
     <div className="listing-actions">
       <div className="listing-actions__meta">
-        <span>Vendu par {listing.seller}</span>
-        <span>Fin dans {formatDuration(listing.expiresAt - now)}</span>
+        <span>{tr(`Vendu par ${listing.seller}`, `Sold by ${listing.seller}`)}</span>
+        <span>{tr(`Fin dans ${formatDuration(listing.expiresAt - now)}`, `Ends in ${formatDuration(listing.expiresAt - now)}`)}</span>
         <span>
-          {listing.currentBid === null ? 'Aucune enchère' : `${listing.bidCount} enchère${listing.bidCount > 1 ? 's' : ''}${listing.bidder === 'me' ? ' · tu mènes' : ''}`}
+          {listing.currentBid === null
+            ? tr('Aucune enchère', 'No bids')
+            : tr(
+                `${listing.bidCount} enchère${listing.bidCount > 1 ? 's' : ''}${listing.bidder === 'me' ? ' · tu mènes' : ''}`,
+                `${listing.bidCount} bid${listing.bidCount > 1 ? 's' : ''}${listing.bidder === 'me' ? ' · you lead' : ''}`,
+              )}
         </span>
       </div>
       <div className="listing-actions__row">
@@ -278,7 +291,7 @@ function ListingActions({ listingId }: { listingId: string }) {
             if (buy(listing.id)) close();
           }}
         >
-          Acheter <Balles value={listing.buyNow} />
+          {tr('Acheter', 'Buy')} <Balles value={listing.buyNow} />
         </button>
         <form
           className="bid-form"
@@ -288,15 +301,15 @@ function ListingActions({ listingId }: { listingId: string }) {
           }}
         >
           <label className="visually-hidden" htmlFor="detail-bid">
-            Montant de l’enchère
+            {tr('Montant de l’enchère', 'Bid amount')}
           </label>
           <input id="detail-bid" type="number" inputMode="numeric" min={minBid} step={50} value={Math.max(amount, minBid)} onChange={(e) => setAmount(Number(e.target.value))} />
           <button type="submit" className="btn btn--ghost">
-            Enchérir
+            {tr('Enchérir', 'Bid')}
           </button>
         </form>
         <button type="button" className={`btn btn--ghost${watched ? ' is-on' : ''}`} onClick={() => watch(listing.id)} aria-pressed={watched}>
-          {watched ? 'Suivie' : 'Suivre'}
+          {watched ? tr('Suivie', 'Watching') : tr('Suivre', 'Watch')}
         </button>
       </div>
     </div>
@@ -358,7 +371,7 @@ export function CardDetail() {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={close}>
       <div className="modal__panel detail" onClick={(event) => event.stopPropagation()}>
-        <button ref={closeRef} type="button" className="modal__close" onClick={close} aria-label="Fermer la fiche">
+        <button ref={closeRef} type="button" className="modal__close" onClick={close} aria-label={tr('Fermer la fiche', 'Close the card')}>
           ×
         </button>
         <div className="detail__card">
@@ -368,27 +381,27 @@ export function CardDetail() {
             {/* carte jamais obtenue (album) : elle reste dans l'ombre */}
             <Spin3D card={detail.card} size="lg" locked={!!detail.unknown} />
           </div>
-          <p className="detail__tip">Fais tourner la carte · double-clic pour la retourner</p>
+          <p className="detail__tip">{tr('Fais tourner la carte · double-clic pour la retourner', 'Spin the card · double-click to flip it')}</p>
           {photoCredit(face.athleteId)?.ia ? (
-            <p className="detail__credit">Image générée par intelligence artificielle</p>
+            <p className="detail__credit">{tr('Image générée par intelligence artificielle', 'AI-generated image')}</p>
           ) : photoCredit(face.athleteId) && (
             <p className="detail__credit">
-              Photo :{' '}
+              {tr('Photo :', 'Photo:')}{' '}
               <a href={photoCredit(face.athleteId)!.page} target="_blank" rel="noreferrer">
                 {photoCredit(face.athleteId)!.author}
               </a>
-              , {photoCredit(face.athleteId)!.license}
+              , {licenseName(photoCredit(face.athleteId)!.license)}
               {photoSite(photoCredit(face.athleteId)!.page)}
-              {photoCredit(face.athleteId)!.cutout ? ' (détourée)' : ''}
+              {photoCredit(face.athleteId)!.cutout ? tr(' (détourée)', ' (cut out)') : ''}
             </p>
           )}
           {face.variant === 'anime' && ANIMEES[face.athleteId] && (
             <p className="detail__credit">
-              Vidéo :{' '}
+              {tr('Vidéo :', 'Video:')}{' '}
               <a href={ANIMEES[face.athleteId].page} target="_blank" rel="noreferrer">
                 {ANIMEES[face.athleteId].author}
               </a>
-              , {ANIMEES[face.athleteId].license} (Pexels)
+              , {licenseName(ANIMEES[face.athleteId].license)} (Pexels)
             </p>
           )}
         </div>
@@ -397,13 +410,15 @@ export function CardDetail() {
             <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
             {face.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime{athlete.prime ? ` ${athlete.prime.year}` : ''}</span>}
             {face.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
-            {face.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">Animée</span>}
+            {face.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">{tr('Animée', 'Animated')}</span>}
             {habitat && <span className="chip-rarity chip-rarity--habitat">Habitat</span>}
-            <span className="chip-rarity">N° {collectionNumber(athlete)}</span>
+            <span className="chip-rarity">
+              {tr('N°', 'No.')} {collectionNumber(athlete)}
+            </span>
           </div>
           <h2 id="detail-title">
             {displayName(athlete)}
-            {athlete.nick && <small> « {athlete.nick} »</small>}
+            {athlete.nick && <small>{tr(` « ${athlete.nick} »`, ` “${athlete.nick}”`)}</small>}
           </h2>
           {athlete.latin && <p className="detail__latin">{athlete.latin}</p>}
           <p className="detail__meta">
@@ -414,7 +429,10 @@ export function CardDetail() {
           {detail.unknown && !owned && !detail.listingId && (
             <>
               <p className="detail__missing">
-                Carte pas encore découverte. Tu peux l’obtenir en ouvrant des boosters de la Série {serieOf(athlete)}, ou l’acheter à un autre joueur sur le marché.
+                {tr(
+                  `Carte pas encore découverte. Tu peux l’obtenir en ouvrant des boosters de la Série ${serieOf(athlete)}, ou l’acheter à un autre joueur sur le marché.`,
+                  `Card not discovered yet. You can get it by opening Series ${serieOf(athlete)} boosters, or buy it from another player on the market.`,
+                )}
               </p>
               <div className="btn-row detail__missing-actions">
                 {isReleased(serieOf(athlete)) && (
@@ -427,11 +445,11 @@ export function CardDetail() {
                       openFreePack(serieOf(athlete));
                     }}
                   >
-                    {freePacks > 0 ? `Ouvrir un booster Série ${serieOf(athlete)}` : 'Plus de booster gratuit pour l’instant'}
+                    {freePacks > 0 ? tr(`Ouvrir un booster Série ${serieOf(athlete)}`, `Open a Series ${serieOf(athlete)} booster`) : tr('Plus de booster gratuit pour l’instant', 'No free booster left for now')}
                   </button>
                 )}
                 <button type="button" className="btn btn--ghost" onClick={() => searchMarketFor(athlete.last)}>
-                  Chercher sur le marché
+                  {tr('Chercher sur le marché', 'Search the market')}
                 </button>
               </div>
             </>
@@ -440,7 +458,7 @@ export function CardDetail() {
             <dl className="detail__mesures">
               {mesures.poids && (
                 <div>
-                  <dt>Poids</dt>
+                  <dt>{tr('Poids', 'Weight')}</dt>
                   <dd>{mesures.poids}</dd>
                 </div>
               )}
@@ -452,21 +470,21 @@ export function CardDetail() {
               )}
               {mesures.longevite && (
                 <div>
-                  <dt>Longévité</dt>
+                  <dt>{tr('Longévité', 'Lifespan')}</dt>
                   <dd>{mesures.longevite}</dd>
                 </div>
               )}
               {population && (
                 <div className={population.extinct ? 'is-extinct' : ''}>
-                  <dt>{population.extinct ? 'Statut' : population.label}</dt>
-                  <dd>{population.extinct ? 'Éteint' : `≈ ${population.value}`}</dd>
+                  <dt>{population.extinct ? tr('Statut', 'Status') : population.label}</dt>
+                  <dd>{population.extinct ? tr('Éteint', 'Extinct') : `≈ ${population.value}`}</dd>
                 </div>
               )}
               {vitesse && (
                 <div>
-                  <dt>Vitesse max</dt>
+                  <dt>{tr('Vitesse max', 'Top speed')}</dt>
                   <dd>
-                    {vitesse.kmh.toLocaleString('fr-FR')}
+                    {num(vitesse.kmh)}
                     <small> km/h</small>
                   </dd>
                 </div>
@@ -477,21 +495,38 @@ export function CardDetail() {
           {!habitat && <Encyclopedie athleteId={athlete.id} name={displayName(athlete)} />}
           {face.variant === 'prime' && athlete.prime && (
             <p className="detail__prime">
-              <b>Version Prime {athlete.prime.year}</b> : {athlete.prime.note}
+              <b>{tr(`Version Prime ${athlete.prime.year}`, `Prime version ${athlete.prime.year}`)}</b>{tr(' : ', ': ')}
+              {athlete.prime.note}
             </p>
           )}
 
           {face.variant === 'anime' && (
             <p className="detail__prime">
-              <b>Version Animée</b> : une vraie vidéo de l'animal à la place de sa photo, dans un contour rubis. Seules quelques espèces de la Série 1 existent en
-              Animée, un peu plus rares qu'une Prime et un peu moins qu'une Icône (environ 1 carte sur 830 dans les boosters).
+              {tr(
+                <>
+                  <b>Version Animée</b> : une vraie vidéo de l'animal à la place de sa photo, dans un contour rubis. Seules quelques espèces de la Série 1
+                  existent en Animée, un peu plus rares qu'une Prime et un peu moins qu'une Icône (environ 1 carte sur 830 dans les boosters).
+                </>,
+                <>
+                  <b>Animated version</b>: a real video of the animal instead of its photo, in a ruby frame. Only a few Series 1 species exist as
+                  Animated cards, a little rarer than a Prime and a little less rare than an Icon (about 1 card in 830 in boosters).
+                </>,
+              )}
             </p>
           )}
 
           {face.variant === 'reverse' && (
             <p className="detail__prime">
-              <b>Version Reverse</b> : finition aquarelle aux couleurs de sa rareté, réservée aux cartes Rares, Épiques et Légendaires (environ 1 sur 20). La même carte que
-              la classique, mais une cote bien plus élevée au marché.
+              {tr(
+                <>
+                  <b>Version Reverse</b> : finition aquarelle aux couleurs de sa rareté, réservée aux cartes Rares, Épiques et Légendaires (environ 1 sur 20). La
+                  même carte que la classique, mais une cote bien plus élevée au marché.
+                </>,
+                <>
+                  <b>Reverse version</b>: a watercolor finish in the colors of its rarity, only for Rare, Epic and Legendary cards (about 1 in 20). The same
+                  card as the classic one, but with a much higher market value.
+                </>,
+              )}
             </p>
           )}
 
@@ -499,16 +534,16 @@ export function CardDetail() {
             <div className="habitat-box">
               <dl className="detail__mesures">
                 <div>
-                  <dt>Superficie</dt>
+                  <dt>{tr('Superficie', 'Area')}</dt>
                   <dd>{habitat.superficie}</dd>
                 </div>
                 <div>
-                  <dt>Espèces du jeu</dt>
+                  <dt>{tr('Espèces du jeu', 'Species in the game')}</dt>
                   <dd>{habitat.especes.length}</dd>
                 </div>
               </dl>
               {habitat.protection && <p className="muted small">{habitat.protection}</p>}
-              <p className="box-label">Ils y vivent</p>
+              <p className="box-label">{tr('Ils y vivent', 'Who lives here')}</p>
               <ul className="habitat-box__list">
                 {habitat.especes
                   .map((id) => ATHLETES_BY_ID[id])
@@ -519,17 +554,17 @@ export function CardDetail() {
                     </li>
                   ))}
               </ul>
-              <p className="muted small">En vert, les espèces que tu as déjà trouvées.</p>
+              <p className="muted small">{tr('En vert, les espèces que tu as déjà trouvées.', 'In green, the species you have already found.')}</p>
             </div>
           )}
 
           <div className="market-box">
             <div className="market-box__head">
-              <span>Cote du marché</span>
+              <span>{tr('Cote du marché', 'Market value')}</span>
               <Balles value={price} />
               <span className={`trend ${change >= 0 ? 'is-up' : 'is-down'}`}>
                 {change >= 0 ? '+' : ''}
-                {change} % sur 24 h
+                {tr(`${change} % sur 24 h`, `${change}% over 24 h`)}
               </span>
             </div>
             <Sparkline points={history} />
@@ -540,15 +575,15 @@ export function CardDetail() {
           {owned && !selling && (
             <div className="detail__actions">
               <p className="muted">
-                Tu possèdes {copies.length} exemplaire{copies.length > 1 ? 's' : ''} de cette carte.
+                {tr(`Tu possèdes ${copies.length} exemplaire${copies.length > 1 ? 's' : ''} de cette carte.`, `You own ${copies.length} cop${copies.length > 1 ? 'ies' : 'y'} of this card.`)}
               </p>
               <div className="btn-row">
                 <button type="button" className="btn btn--primary" onClick={() => setSelling(true)} disabled={owned.locked || inReserve}>
-                  Mettre en vente
+                  {tr('Mettre en vente', 'List for sale')}
                 </button>
                 {!confirmQuick ? (
                   <button type="button" className="btn btn--ghost" onClick={() => setConfirmQuick(true)} disabled={owned.locked || inReserve}>
-                    Vente rapide
+                    {tr('Vente rapide', 'Quick sale')}
                   </button>
                 ) : (
                   <button
@@ -559,11 +594,11 @@ export function CardDetail() {
                       close();
                     }}
                   >
-                    Confirmer : +{formatBalles(quickSellValue(athlete, face.variant))}
+                    {tr('Confirmer :', 'Confirm:')} +{formatBalles(quickSellValue(athlete, face.variant))}
                   </button>
                 )}
                 <button type="button" className="btn btn--ghost" onClick={() => toggleLock(owned.uid)} aria-pressed={!!owned.locked}>
-                  {owned.locked ? 'Déverrouiller' : 'Verrouiller'}
+                  {owned.locked ? tr('Déverrouiller', 'Unlock') : tr('Verrouiller', 'Lock')}
                 </button>
                 {!inTeam && canDuel(athlete) && (
                   <button
@@ -576,14 +611,16 @@ export function CardDetail() {
                       setTeamSlot(empty === -1 ? 4 : empty, owned.uid);
                     }}
                   >
-                    Ajouter à l’équipe de duel
+                    {tr('Ajouter à l’équipe de duel', 'Add to the duel team')}
                   </button>
                 )}
               </div>
-              {owned.locked && <p className="muted small">Carte verrouillée : elle ne peut pas être vendue par erreur.</p>}
+              {owned.locked && <p className="muted small">{tr('Carte verrouillée : elle ne peut pas être vendue par erreur.', 'Locked card: it cannot be sold by mistake.')}</p>}
               {inReserve && (
                 <p className="muted small">
-                  {onTrip ? 'Cet animal est parti en expédition : attends son retour pour le vendre ou l’échanger.' : 'Cette carte vit dans ta réserve : retire-la de son enclos pour la vendre ou l’échanger.'}
+                  {onTrip
+                    ? tr('Cet animal est parti en expédition : attends son retour pour le vendre ou l’échanger.', 'This animal is away on an expedition: wait for it to come back to sell or trade it.')
+                    : tr('Cette carte vit dans ta réserve : retire-la de son enclos pour la vendre ou l’échanger.', 'This card lives in your reserve: take it out of its enclosure to sell or trade it.')}
                 </p>
               )}
             </div>
@@ -592,7 +629,7 @@ export function CardDetail() {
           {!owned && !detail.listingId && !detail.unknown && (
             <div className="btn-row">
               <button type="button" className="btn btn--primary" onClick={() => searchMarketFor(athlete.last)}>
-                Chercher sur le marché
+                {tr('Chercher sur le marché', 'Search the market')}
               </button>
             </div>
           )}

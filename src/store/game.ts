@@ -60,6 +60,7 @@ import {
   type EnclosId,
   type ReserveState,
 } from '../engine/reserve';
+import { num, tr } from '../i18n';
 
 /** un booster gratuit par heure */
 export const FREE_PACK_INTERVAL = 60 * 60_000;
@@ -414,20 +415,23 @@ function toOwned(face: CardFace, now: number): OwnedCard {
 function playerName(): string {
   try {
     const saved = JSON.parse(window.localStorage.getItem('animalcards-compte') ?? 'null') as { state?: { session?: { pseudo?: string } } } | null;
-    return saved?.state?.session?.pseudo ?? 'Mon équipe';
+    return saved?.state?.session?.pseudo ?? tr('Mon équipe', 'My team');
   } catch {
-    return 'Mon équipe';
+    return tr('Mon équipe', 'My team');
   }
 }
 
 /** Message quand des boosters gratuits ne tiennent plus dans la réserve et sont payés en crédits. */
 function overflowText(overflow: number, credits: number): string {
   const s = overflow > 1 ? 's' : '';
-  return `Tu as déjà ${MAX_FREE_PACKS} boosters, le maximum : ${overflow} booster${s} en trop converti${s} en ${formatBalles(credits)}`;
+  return tr(
+    `Tu as déjà ${MAX_FREE_PACKS} boosters, le maximum : ${overflow} booster${s} en trop converti${s} en ${formatBalles(credits)}`,
+    `You already have ${MAX_FREE_PACKS} boosters, the maximum: ${overflow} extra booster${s} turned into ${formatBalles(credits)}`,
+  );
 }
 
 function formatBalles(value: number): string {
-  return `${value.toLocaleString('fr-FR')} crédits`;
+  return tr(`${num(value)} crédits`, `${num(value)} credits`);
 }
 
 function initialState(now: number) {
@@ -499,18 +503,96 @@ function bestSportCompletion(state: Pick<GameState, 'discovered'>): [number, num
   return best;
 }
 
+// (titres en getters : ils suivent la langue du joueur)
 export const OBJECTIVES: Objective[] = [
-  { id: 'open-3', title: 'Ouvrir 3 boosters', reward: 1_000, progress: (s) => [Math.min(3, s.stats.packsOpened), 3] },
-  { id: 'collect-25', title: 'Obtenir 25 espèces différentes', reward: 2_000, progress: (s) => [Math.min(25, uniqueCount(s)), 25] },
-  { id: 'first-sale', title: 'Vendre une carte sur le marché', reward: 1_000, progress: (s) => [Math.min(1, s.stats.cardsSold), 1] },
-  { id: 'first-buy', title: 'Acheter une carte sur le marché', reward: 1_000, progress: (s) => [Math.min(1, s.stats.cardsBought), 1] },
-  { id: 'first-win', title: 'Gagner un duel de records', reward: 1_500, progress: (s) => [Math.min(1, s.stats.matchesWon), 1] },
-  { id: 'first-epic', title: 'Obtenir une carte Épique', reward: 2_500, progress: (s) => [hasRarity(s, 3) ? 1 : 0, 1] },
-  { id: 'collect-100', title: 'Obtenir 100 espèces différentes', reward: 10_000, progress: (s) => [Math.min(100, uniqueCount(s)), 100] },
-  { id: 'division-5', title: `Atteindre la division ${divisionName(DIVISION_COUNT - 5)}`, reward: 8_000, progress: (s) => [Math.min(5, DIVISION_COUNT - s.division), 5] },
-  { id: 'first-legend', title: 'Obtenir une carte Légendaire', reward: 10_000, progress: (s) => [hasRarity(s, 4) ? 1 : 0, 1] },
-  { id: 'first-prime', title: 'Obtenir une carte Prime', reward: 10_000, progress: (s) => [Object.keys(s.primesFound).length ? 1 : 0, 1] },
-  { id: 'sport-complete', title: 'Compléter une famille de l’album', reward: 20_000, progress: (s) => bestSportCompletion(s) },
+  {
+    id: 'open-3',
+    get title() {
+      return tr('Ouvrir 3 boosters', 'Open 3 boosters');
+    },
+    reward: 1_000,
+    progress: (s) => [Math.min(3, s.stats.packsOpened), 3],
+  },
+  {
+    id: 'collect-25',
+    get title() {
+      return tr('Obtenir 25 espèces différentes', 'Get 25 different species');
+    },
+    reward: 2_000,
+    progress: (s) => [Math.min(25, uniqueCount(s)), 25],
+  },
+  {
+    id: 'first-sale',
+    get title() {
+      return tr('Vendre une carte sur le marché', 'Sell a card on the market');
+    },
+    reward: 1_000,
+    progress: (s) => [Math.min(1, s.stats.cardsSold), 1],
+  },
+  {
+    id: 'first-buy',
+    get title() {
+      return tr('Acheter une carte sur le marché', 'Buy a card on the market');
+    },
+    reward: 1_000,
+    progress: (s) => [Math.min(1, s.stats.cardsBought), 1],
+  },
+  {
+    id: 'first-win',
+    get title() {
+      return tr('Gagner un duel de records', 'Win a records duel');
+    },
+    reward: 1_500,
+    progress: (s) => [Math.min(1, s.stats.matchesWon), 1],
+  },
+  {
+    id: 'first-epic',
+    get title() {
+      return tr('Obtenir une carte Épique', 'Get an Epic card');
+    },
+    reward: 2_500,
+    progress: (s) => [hasRarity(s, 3) ? 1 : 0, 1],
+  },
+  {
+    id: 'collect-100',
+    get title() {
+      return tr('Obtenir 100 espèces différentes', 'Get 100 different species');
+    },
+    reward: 10_000,
+    progress: (s) => [Math.min(100, uniqueCount(s)), 100],
+  },
+  {
+    id: 'division-5',
+    get title() {
+      return tr(`Atteindre la division ${divisionName(DIVISION_COUNT - 5)}`, `Reach the ${divisionName(DIVISION_COUNT - 5)} division`);
+    },
+    reward: 8_000,
+    progress: (s) => [Math.min(5, DIVISION_COUNT - s.division), 5],
+  },
+  {
+    id: 'first-legend',
+    get title() {
+      return tr('Obtenir une carte Légendaire', 'Get a Legendary card');
+    },
+    reward: 10_000,
+    progress: (s) => [hasRarity(s, 4) ? 1 : 0, 1],
+  },
+  {
+    id: 'first-prime',
+    get title() {
+      return tr('Obtenir une carte Prime', 'Get a Prime card');
+    },
+    reward: 10_000,
+    progress: (s) => [Object.keys(s.primesFound).length ? 1 : 0, 1],
+  },
+  {
+    id: 'sport-complete',
+    get title() {
+      return tr('Compléter une famille de l’album', 'Complete a family in the album');
+    },
+    reward: 20_000,
+    progress: (s) => bestSportCompletion(s),
+  },
 ];
 
 export function packById(id: string): PackDef | undefined {
@@ -518,7 +600,7 @@ export function packById(id: string): PackDef | undefined {
   if (free) return free;
   if (id.startsWith('sport-')) {
     const sport = SPORTS[id.slice(6) as keyof typeof SPORTS];
-    return sport ? sportPack(sport.id, sport.name) : undefined;
+    return sport ? sportPack(sport.id) : undefined;
   }
   return SHOP_PACKS.find((pack) => pack.id === id);
 }
@@ -569,7 +651,10 @@ export const useGame = create<GameState>()(
         set({ daily: after });
         for (const objective of dailyObjectives(after.day, isReleased(2, now), isReleased(3, now))) {
           if (!isDailyDone(objective, before) && isDailyDone(objective, after)) {
-            const text = `Objectif du jour réussi : ${objective.title}. Récupère ${formatBalles(objective.reward)} sur l’accueil`;
+            const text = tr(
+              `Objectif du jour réussi : ${objective.title}. Récupère ${formatBalles(objective.reward)} sur l’accueil`,
+              `Daily goal done: ${objective.title}. Claim ${formatBalles(objective.reward)} on the home screen`,
+            );
             if (get().opening) heldDailyToasts.push(text);
             else pushToast('gold', text);
           }
@@ -640,15 +725,33 @@ export const useGame = create<GameState>()(
             case 'sold':
               balles += event.net;
               sold += 1;
-              pushToast('success', `${ATHLETES_BY_ID[event.listing.card.athleteId].last} : vendu ${formatBalles(event.listing.soldPrice ?? 0)} (${formatBalles(event.net)} après la taxe de 5 %)`);
+              pushToast(
+                'success',
+                tr(
+                  `${ATHLETES_BY_ID[event.listing.card.athleteId].last} : vendu ${formatBalles(event.listing.soldPrice ?? 0)} (${formatBalles(event.net)} après la taxe de 5 %)`,
+                  `${ATHLETES_BY_ID[event.listing.card.athleteId].last}: sold for ${formatBalles(event.listing.soldPrice ?? 0)} (${formatBalles(event.net)} after the 5% fee)`,
+                ),
+              );
               break;
             case 'expired':
               returned.push(event.listing.card);
-              pushToast('info', `Personne n’a acheté ${ATHLETES_BY_ID[event.listing.card.athleteId].last} : la carte revient dans tes cartes`);
+              pushToast(
+                'info',
+                tr(
+                  `Personne n’a acheté ${ATHLETES_BY_ID[event.listing.card.athleteId].last} : la carte revient dans tes cartes`,
+                  `Nobody bought ${ATHLETES_BY_ID[event.listing.card.athleteId].last}: the card is back with your cards`,
+                ),
+              );
               break;
             case 'outbid':
               balles += event.refund;
-              pushToast('warn', `Surenchère sur ${ATHLETES_BY_ID[event.listing.card.athleteId].last} : ${formatBalles(event.refund)} remboursées`);
+              pushToast(
+                'warn',
+                tr(
+                  `Surenchère sur ${ATHLETES_BY_ID[event.listing.card.athleteId].last} : ${formatBalles(event.refund)} remboursées`,
+                  `Outbid on ${ATHLETES_BY_ID[event.listing.card.athleteId].last}: ${formatBalles(event.refund)} refunded`,
+                ),
+              );
               break;
             case 'won': {
               const card = toOwned(event.card, now);
@@ -656,7 +759,7 @@ export const useGame = create<GameState>()(
               bought += 1;
               discovered[card.athleteId] = (discovered[card.athleteId] ?? 0) + 1;
               if (card.variant === 'prime') primesFound[card.athleteId] = (primesFound[card.athleteId] ?? 0) + 1;
-              pushToast('gold', `Enchère remportée : ${ATHLETES_BY_ID[event.card.athleteId].last} rejoint tes cartes`);
+              pushToast('gold', tr(`Enchère remportée : ${ATHLETES_BY_ID[event.card.athleteId].last} rejoint tes cartes`, `Auction won: ${ATHLETES_BY_ID[event.card.athleteId].last} joins your cards`));
               break;
             }
             case 'bid-on-mine':
@@ -713,10 +816,13 @@ export const useGame = create<GameState>()(
             }));
             if (packs.overflow) pushToast('info', overflowText(packs.overflow, packs.credits));
             if (played) {
-              const boosters = reward.boosters ? ` et ${reward.boosters} booster${reward.boosters > 1 ? 's' : ''}` : '';
+              const boosters = reward.boosters ? tr(` et ${reward.boosters} booster${reward.boosters > 1 ? 's' : ''}`, ` and ${reward.boosters} booster${reward.boosters > 1 ? 's' : ''}`) : '';
               pushToast(
                 'gold',
-                `Fin de la saison ${seasonLabel(state.leagueSeason)} en division ${divisionName(state.division)} : +${formatBalles(reward.balles)}${boosters}. Nouvelle saison en division ${divisionName(division)}`,
+                tr(
+                  `Fin de la saison ${seasonLabel(state.leagueSeason)} en division ${divisionName(state.division)} : +${formatBalles(reward.balles)}${boosters}. Nouvelle saison en division ${divisionName(division)}`,
+                  `End of the ${seasonLabel(state.leagueSeason)} season in the ${divisionName(state.division)} division: +${formatBalles(reward.balles)}${boosters}. New season in the ${divisionName(division)} division`,
+                ),
               );
             }
           }
@@ -748,7 +854,7 @@ export const useGame = create<GameState>()(
           const offer = piocheOffer(offerId, now);
           if (!offer || pioche.used.includes(offer.id)) return null;
           if (pioche.energy < offer.cost) {
-            pushToast('error', `Il te faut ${offer.cost} énergie${offer.cost > 1 ? 's' : ''} miracle pour cette pioche`);
+            pushToast('error', tr(`Il te faut ${offer.cost} énergie${offer.cost > 1 ? 's' : ''} miracle pour cette pioche`, `You need ${offer.cost} miracle energy for this draw`));
             return null;
           }
           // les cartes ont été mélangées face cachée : celle que le joueur touche est l'une des cinq, au hasard
@@ -777,7 +883,7 @@ export const useGame = create<GameState>()(
           const state = get();
           if (!pack) return false;
           if (state.balles < pack.price) {
-            pushToast('error', `Il te manque ${formatBalles(pack.price - state.balles)} pour ce pack`);
+            pushToast('error', tr(`Il te manque ${formatBalles(pack.price - state.balles)} pour ce pack`, `You are ${formatBalles(pack.price - state.balles)} short for this pack`));
             return false;
           }
           set({ balles: state.balles - pack.price });
@@ -800,7 +906,13 @@ export const useGame = create<GameState>()(
             collection: s.collection.filter((c) => !sold.has(c.uid)),
             team: s.team.filter((uid) => !sold.has(uid)),
           }));
-          pushToast('success', `${sellable.length} carte${sellable.length > 1 ? 's' : ''} vendue${sellable.length > 1 ? 's' : ''} au comptoir pour ${formatBalles(total)}`);
+          pushToast(
+            'success',
+            tr(
+              `${sellable.length} carte${sellable.length > 1 ? 's' : ''} vendue${sellable.length > 1 ? 's' : ''} au comptoir pour ${formatBalles(total)}`,
+              `${sellable.length} card${sellable.length > 1 ? 's' : ''} sold at the counter for ${formatBalles(total)}`,
+            ),
+          );
           bumpDaily({ quickSold: sellable.length });
           return total;
         },
@@ -811,11 +923,11 @@ export const useGame = create<GameState>()(
           if (!card || card.locked || busyUids(get().reserve).has(uid)) return false;
           const active = state.market.myListings.filter((l) => l.status === 'active').length;
           if (active >= MAX_MY_LISTINGS) {
-            pushToast('error', `Tu as déjà ${MAX_MY_LISTINGS} cartes en vente. Attends qu’une vente se termine.`);
+            pushToast('error', tr(`Tu as déjà ${MAX_MY_LISTINGS} cartes en vente. Attends qu’une vente se termine.`, `You already have ${MAX_MY_LISTINGS} cards for sale. Wait for a sale to end.`));
             return false;
           }
           if (buyNow <= startPrice) {
-            pushToast('error', 'Le prix d’achat immédiat doit être supérieur à l’enchère de départ');
+            pushToast('error', tr('Le prix d’achat immédiat doit être supérieur à l’enchère de départ', 'The buy-now price must be higher than the starting bid'));
             return false;
           }
           const listing = createMyListing(card, startPrice, buyNow, durationMin, Date.now());
@@ -824,7 +936,7 @@ export const useGame = create<GameState>()(
             team: s.team.filter((t) => t !== uid),
             market: { ...s.market, myListings: [listing, ...s.market.myListings] },
           }));
-          pushToast('info', `${ATHLETES_BY_ID[card.athleteId].last} est en vente sur le marché`);
+          pushToast('info', tr(`${ATHLETES_BY_ID[card.athleteId].last} est en vente sur le marché`, `${ATHLETES_BY_ID[card.athleteId].last} is for sale on the market`));
           return true;
         },
 
@@ -833,7 +945,7 @@ export const useGame = create<GameState>()(
           const listing = state.market.myListings.find((l) => l.id === listingId);
           if (!listing || listing.status !== 'active') return;
           if (listing.currentBid !== null) {
-            pushToast('error', 'Impossible de retirer une carte qui a déjà reçu une enchère');
+            pushToast('error', tr('Impossible de retirer une carte qui a déjà reçu une enchère', 'You cannot withdraw a card that already has a bid'));
             return;
           }
           set((s) => ({
@@ -849,12 +961,12 @@ export const useGame = create<GameState>()(
           const state = get();
           const listing = state.market.listings.find((l) => l.id === listingId);
           if (!listing) {
-            pushToast('error', 'Trop tard : cette carte vient d’être vendue');
+            pushToast('error', tr('Trop tard : cette carte vient d’être vendue', 'Too late: this card has just been sold'));
             return false;
           }
           const refund = listing.bidder === 'me' ? listing.currentBid ?? 0 : 0;
           if (state.balles + refund < listing.buyNow) {
-            pushToast('error', `Il te manque ${formatBalles(listing.buyNow - state.balles - refund)}`);
+            pushToast('error', tr(`Il te manque ${formatBalles(listing.buyNow - state.balles - refund)}`, `You are ${formatBalles(listing.buyNow - state.balles - refund)} short`));
             return false;
           }
           const card = toOwned(listing.card, Date.now());
@@ -867,7 +979,7 @@ export const useGame = create<GameState>()(
             watchlist: s.watchlist.filter((id) => id !== listingId),
             stats: { ...s.stats, cardsBought: s.stats.cardsBought + 1 },
           }));
-          pushToast('gold', `${ATHLETES_BY_ID[card.athleteId].last} rejoint tes cartes pour ${formatBalles(listing.buyNow)}`);
+          pushToast('gold', tr(`${ATHLETES_BY_ID[card.athleteId].last} rejoint tes cartes pour ${formatBalles(listing.buyNow)}`, `${ATHLETES_BY_ID[card.athleteId].last} joins your cards for ${formatBalles(listing.buyNow)}`));
           return true;
         },
 
@@ -875,17 +987,17 @@ export const useGame = create<GameState>()(
           const state = get();
           const listing = state.market.listings.find((l) => l.id === listingId);
           if (!listing) {
-            pushToast('error', 'Cette enchère est terminée');
+            pushToast('error', tr('Cette enchère est terminée', 'This auction is over'));
             return false;
           }
           if (amount < nextMinBid(listing)) {
-            pushToast('error', `L’enchère minimale est de ${formatBalles(nextMinBid(listing))}`);
+            pushToast('error', tr(`L’enchère minimale est de ${formatBalles(nextMinBid(listing))}`, `The minimum bid is ${formatBalles(nextMinBid(listing))}`));
             return false;
           }
           if (amount >= listing.buyNow) return get().buyListing(listingId);
           const refund = listing.bidder === 'me' ? listing.currentBid ?? 0 : 0;
           if (state.balles + refund < amount) {
-            pushToast('error', `Il te manque ${formatBalles(amount - state.balles - refund)}`);
+            pushToast('error', tr(`Il te manque ${formatBalles(amount - state.balles - refund)}`, `You are ${formatBalles(amount - state.balles - refund)} short`));
             return false;
           }
           set((s) => ({
@@ -900,7 +1012,7 @@ export const useGame = create<GameState>()(
             },
             watchlist: s.watchlist.includes(listingId) ? s.watchlist : [...s.watchlist, listingId],
           }));
-          pushToast('info', `Enchère de ${formatBalles(amount)} placée. Tu seras remboursé si quelqu’un surenchérit.`);
+          pushToast('info', tr(`Enchère de ${formatBalles(amount)} placée. Tu seras remboursé si quelqu’un surenchérit.`, `Bid of ${formatBalles(amount)} placed. You will be refunded if someone outbids you.`));
           return true;
         },
 
@@ -931,7 +1043,7 @@ export const useGame = create<GameState>()(
             .map((uid) => state.collection.find((c) => c.uid === uid))
             .filter((c): c is OwnedCard => !!c && canDuel(ATHLETES_BY_ID[c.athleteId]));
           if (cards.length < TEAM_SIZE) {
-            pushToast('error', `Il faut ${TEAM_SIZE} animaux dans ton équipe pour jouer`);
+            pushToast('error', tr(`Il faut ${TEAM_SIZE} animaux dans ton équipe pour jouer`, `You need ${TEAM_SIZE} animals in your team to play`));
             return false;
           }
           const match = createDuel(
@@ -960,7 +1072,13 @@ export const useGame = create<GameState>()(
             onlineDone: [key, ...s.onlineDone].slice(0, 400),
             stats: { ...s.stats, matchesPlayed: s.stats.matchesPlayed + 1, matchesWon: s.stats.matchesWon + (result === 'win' ? 1 : 0) },
           }));
-          pushToast(result === 'win' ? 'gold' : 'info', `${result === 'win' ? 'Victoire' : result === 'draw' ? 'Match nul' : 'Défaite'} contre ${opponent} : +${formatBalles(reward)}`);
+          pushToast(
+            result === 'win' ? 'gold' : 'info',
+            tr(
+              `${result === 'win' ? 'Victoire' : result === 'draw' ? 'Match nul' : 'Défaite'} contre ${opponent} : +${formatBalles(reward)}`,
+              `${result === 'win' ? 'Victory' : result === 'draw' ? 'Draw' : 'Defeat'} against ${opponent}: +${formatBalles(reward)}`,
+            ),
+          );
           bumpDaily({ played: 1, won: result === 'win' ? 1 : 0 });
         },
 
@@ -990,15 +1108,25 @@ export const useGame = create<GameState>()(
             freePacks: packs.freePacks,
             stats: { ...s.stats, matchesPlayed: s.stats.matchesPlayed + 1, matchesWon: s.stats.matchesWon + (result === 'win' ? 1 : 0) },
           }));
-          const bonus = league && result === 'win' && streakMultiplier(winStreak) > 1 ? ` (série de ${winStreak} victoires : +25 %)` : '';
-          pushToast(result === 'win' ? 'gold' : 'info', `${result === 'win' ? 'Victoire' : result === 'draw' ? 'Match nul' : 'Défaite'} : +${formatBalles(reward)}${bonus}`);
-          const gift = firstTime ? (packs.overflow ? ` : un booster offert, converti en ${formatBalles(packs.credits)} (réserve pleine)` : ' : un booster gratuit t’attend') : '';
-          if (step.promoted) pushToast('gold', `Promotion ! Bienvenue en division ${divisionName(step.division)}${gift}`);
-          if (step.relegated) pushToast('error', `Relégation : retour en division ${divisionName(step.division)}`);
+          const bonus = league && result === 'win' && streakMultiplier(winStreak) > 1 ? tr(` (série de ${winStreak} victoires : +25 %)`, ` (${winStreak}-win streak: +25%)`) : '';
+          pushToast(
+            result === 'win' ? 'gold' : 'info',
+            tr(
+              `${result === 'win' ? 'Victoire' : result === 'draw' ? 'Match nul' : 'Défaite'} : +${formatBalles(reward)}${bonus}`,
+              `${result === 'win' ? 'Victory' : result === 'draw' ? 'Draw' : 'Defeat'}: +${formatBalles(reward)}${bonus}`,
+            ),
+          );
+          const gift = firstTime
+            ? packs.overflow
+              ? tr(` : un booster offert, converti en ${formatBalles(packs.credits)} (réserve pleine)`, `: a free booster, turned into ${formatBalles(packs.credits)} (stock full)`)
+              : tr(' : un booster gratuit t’attend', ': a free booster is waiting for you')
+            : '';
+          if (step.promoted) pushToast('gold', tr(`Promotion ! Bienvenue en division ${divisionName(step.division)}${gift}`, `Promotion! Welcome to the ${divisionName(step.division)} division${gift}`));
+          if (step.relegated) pushToast('error', tr(`Relégation : retour en division ${divisionName(step.division)}`, `Relegation: back to the ${divisionName(step.division)} division`));
           if (firstTime && step.division <= PRIME_DIVISION) {
             const primes = releasedAthletes().filter((a) => canBePrime(a) && canDuel(a));
             const athlete = primes[Math.floor(Math.random() * primes.length)];
-            if (athlete) get().receiveOnce(`ligue:prime:${step.division}`, { athleteId: athlete.id, variant: 'prime' }, `Cadeau de la Légende : ${athlete.last} en version Prime !`);
+            if (athlete) get().receiveOnce(`ligue:prime:${step.division}`, { athleteId: athlete.id, variant: 'prime' }, tr(`Cadeau de la Légende : ${athlete.last} en version Prime !`, `Legend gift: ${athlete.last} in its Prime version!`));
           }
           bumpDaily({ played: 1, won: result === 'win' ? 1 : 0 });
         },
@@ -1044,8 +1172,13 @@ export const useGame = create<GameState>()(
             reserve: { ...s.reserve, pending: 0, since: now, visitors, levelPaid: Math.max(due.level, s.reserve.levelPaid ?? 1) },
           });
           if (due.credits || due.boosters) {
-            const gifts = [due.credits ? formatBalles(due.credits) : '', due.boosters ? `${due.boosters} booster${due.boosters > 1 ? 's' : ''} gratuit${due.boosters > 1 ? 's' : ''}` : ''].filter(Boolean).join(' et ');
-            pushToast('gold', `Ta réserve passe au niveau ${due.level} ! Récompense : ${gifts}.`);
+            const gifts = [
+              due.credits ? formatBalles(due.credits) : '',
+              due.boosters ? tr(`${due.boosters} booster${due.boosters > 1 ? 's' : ''} gratuit${due.boosters > 1 ? 's' : ''}`, `${due.boosters} free booster${due.boosters > 1 ? 's' : ''}`) : '',
+            ]
+              .filter(Boolean)
+              .join(tr(' et ', ' and '));
+            pushToast('gold', tr(`Ta réserve passe au niveau ${due.level} ! Récompense : ${gifts}.`, `Your reserve reaches level ${due.level}! Reward: ${gifts}.`));
           }
           if (packs.overflow) pushToast('info', overflowText(packs.overflow, packs.credits));
           return amount;
@@ -1079,7 +1212,7 @@ export const useGame = create<GameState>()(
           const { have, need } = requestProgress(request, s.reserve, (uid) => byUid.get(uid));
           if (have < need) return false;
           set({ balles: s.balles + request.reward, reserve: { ...s.reserve, requests: { ...requests, done: [...requests.done, index] } } });
-          pushToast('gold', `Demande remplie : +${formatBalles(request.reward)}`);
+          pushToast('gold', tr(`Demande remplie : +${formatBalles(request.reward)}`, `Request fulfilled: +${formatBalles(request.reward)}`));
           return true;
         },
 
@@ -1165,7 +1298,7 @@ export const useGame = create<GameState>()(
           const [done, total] = objective.progress(state);
           if (done < total) return;
           set((s) => ({ balles: s.balles + objective.reward, claimed: [...s.claimed, id] }));
-          pushToast('gold', `Objectif réussi : +${formatBalles(objective.reward)}`);
+          pushToast('gold', tr(`Objectif réussi : +${formatBalles(objective.reward)}`, `Goal done: +${formatBalles(objective.reward)}`));
         },
 
         claimDaily: (id) => {
@@ -1174,7 +1307,7 @@ export const useGame = create<GameState>()(
           const objective = dailyObjectives(daily.day, isReleased(2, now), isReleased(3, now)).find((o) => o.id === id);
           if (!objective || daily.claimed.includes(id) || !isDailyDone(objective, daily)) return;
           set((s) => ({ balles: s.balles + objective.reward, daily: { ...daily, claimed: [...daily.claimed, id] } }));
-          pushToast('gold', `Objectif du jour : +${formatBalles(objective.reward)}`);
+          pushToast('gold', tr(`Objectif du jour : +${formatBalles(objective.reward)}`, `Daily goal: +${formatBalles(objective.reward)}`));
         },
 
         claimDailyBonus: () => {
@@ -1183,7 +1316,7 @@ export const useGame = create<GameState>()(
           const all = dailyObjectives(daily.day, isReleased(2, now), isReleased(3, now));
           if (daily.bonus || !all.every((o) => daily.claimed.includes(o.id))) return;
           set((s) => ({ balles: s.balles + DAILY_BONUS, daily: { ...daily, bonus: true } }));
-          pushToast('gold', `Les trois objectifs du jour sont remplis : bonus de ${formatBalles(DAILY_BONUS)} !`);
+          pushToast('gold', tr(`Les trois objectifs du jour sont remplis : bonus de ${formatBalles(DAILY_BONUS)} !`, `All three daily goals done: ${formatBalles(DAILY_BONUS)} bonus!`));
         },
 
         toggleMute: () => set((s) => ({ muted: !s.muted })),
@@ -1199,7 +1332,7 @@ export const useGame = create<GameState>()(
           if (!entry || state.opening || !canOpenAvent(state.avent, day, now)) return null;
           set({ avent: markAvent(state.avent, day, now) });
           const reward = entry.reward;
-          const label = `Calendrier de l’Avent, ${day === 1 ? '1er' : day} décembre`;
+          const label = tr(`Calendrier de l’Avent, ${day === 1 ? '1er' : day} décembre`, `Advent calendar, December ${day}`);
           if (reward.kind === 'credits') {
             set((s) => ({ balles: s.balles + reward.amount }));
             pushToast('gold', `${label} : +${formatBalles(reward.amount)}`);
@@ -1210,20 +1343,23 @@ export const useGame = create<GameState>()(
             if (packs.overflow) {
               const pack = freePackOf(3, now);
               const faces = Array.from({ length: packs.overflow }, () => drawPack(pack)).flat();
-              if (packs.overflow < reward.count) pushToast('gold', `${label} : ${reward.count - packs.overflow} booster${reward.count - packs.overflow > 1 ? 's' : ''} gratuit${reward.count - packs.overflow > 1 ? 's' : ''} dans ta réserve`);
+              if (packs.overflow < reward.count) {
+                const n = reward.count - packs.overflow;
+                pushToast('gold', tr(`${label} : ${n} booster${n > 1 ? 's' : ''} gratuit${n > 1 ? 's' : ''} dans ta réserve`, `${label}: ${n} free booster${n > 1 ? 's' : ''} in your stock`));
+              }
               addCards(faces, packs.overflow > 1 ? { ...pack, name: `${packs.overflow} boosters gratuits` } : pack);
             } else {
-              pushToast('gold', `${label} : ${reward.count} boosters gratuits`);
+              pushToast('gold', tr(`${label} : ${reward.count} boosters gratuits`, `${label}: ${reward.count} free boosters`));
             }
           } else if (reward.kind === 'energie') {
             const pioche = rechargePioche(get().pioche ?? emptyPioche(now), now);
             if (pioche.energy >= PIOCHE_MAX) {
               // jauge déjà pleine : des crédits à la place
               set((s) => ({ pioche, balles: s.balles + AVENT_ENERGY_CREDITS }));
-              pushToast('gold', `${label} : ton énergie miracle était déjà pleine, voici +${formatBalles(AVENT_ENERGY_CREDITS)}`);
+              pushToast('gold', tr(`${label} : ton énergie miracle était déjà pleine, voici +${formatBalles(AVENT_ENERGY_CREDITS)}`, `${label}: your miracle energy was already full, here is +${formatBalles(AVENT_ENERGY_CREDITS)}`));
             } else {
               set({ pioche: { ...pioche, energy: PIOCHE_MAX, nextAt: now + PIOCHE_INTERVAL } });
-              pushToast('gold', `${label} : énergie miracle au maximum`);
+              pushToast('gold', tr(`${label} : énergie miracle au maximum`, `${label}: miracle energy at maximum`));
             }
           } else {
             addCards(drawPack(reward.pack), reward.pack);
@@ -1266,7 +1402,7 @@ export const useGame = create<GameState>()(
           if (role === 'sell') {
             const net = netAfterTax(listing.price);
             set((s) => ({ balles: s.balles + net, onlineDone: done(s), stats: { ...s.stats, cardsSold: s.stats.cardsSold + 1 } }));
-            pushToast('gold', `${listing.buyer ?? 'Un joueur'} a acheté ton ${athlete.last} : +${formatBalles(net)}`);
+            pushToast('gold', tr(`${listing.buyer ?? 'Un joueur'} a acheté ton ${athlete.last} : +${formatBalles(net)}`, `${listing.buyer ?? 'A player'} bought your ${athlete.last}: +${formatBalles(net)}`));
             return true;
           }
           const card = toOwned(listing.card, Date.now());
@@ -1279,11 +1415,16 @@ export const useGame = create<GameState>()(
               onlineDone: done(s),
               stats: { ...s.stats, cardsBought: s.stats.cardsBought + 1 },
             }));
-            pushToast('gold', `${athlete.last} rejoint tes cartes pour ${formatBalles(listing.price)}`);
+            pushToast('gold', tr(`${athlete.last} rejoint tes cartes pour ${formatBalles(listing.price)}`, `${athlete.last} joins your cards for ${formatBalles(listing.price)}`));
             return true;
           }
           set((s) => ({ collection: [...s.collection, card], onlineDone: done(s) }));
-          pushToast('info', listing.expired ? `${athlete.last} n’a pas trouvé preneur : la carte revient dans tes cartes` : `${athlete.last} est retiré du marché et revient dans tes cartes`);
+          pushToast(
+            'info',
+            listing.expired
+              ? tr(`${athlete.last} n’a pas trouvé preneur : la carte revient dans tes cartes`, `${athlete.last} found no buyer: the card is back with your cards`)
+              : tr(`${athlete.last} est retiré du marché et revient dans tes cartes`, `${athlete.last} is off the market and back with your cards`),
+          );
           return true;
         },
       };
@@ -1515,7 +1656,7 @@ function announceLeagueRepair(state: GameState) {
   if (!state.leagueRepaired) return;
   const division = state.leagueRepaired;
   useGame.setState({ leagueRepaired: undefined });
-  state.toast('gold', `Ligue réparée : une erreur de sauvegarde t’avait fait redescendre. Te revoilà en division ${divisionName(division)} !`);
+  state.toast('gold', tr(`Ligue réparée : une erreur de sauvegarde t’avait fait redescendre. Te revoilà en division ${divisionName(division)} !`, `League fixed: a save error had sent you down. You are back in the ${divisionName(division)} division!`));
 }
 useGame.subscribe((state) => announceLeagueRepair(state));
 announceLeagueRepair(useGame.getState());
@@ -1532,7 +1673,7 @@ const OFFERED = Number(import.meta.env.VITE_GRAINES ?? 0);
 function setSolde(amount: number) {
   const value = Math.max(0, Math.round(amount));
   useGame.setState({ unlimited: false, balles: value });
-  useGame.getState().toast('gold', `Solde fixé à ${formatBalles(value)}`);
+  useGame.getState().toast('gold', tr(`Solde fixé à ${formatBalles(value)}`, `Balance set to ${formatBalles(value)}`));
 }
 
 // Une partie restée en crédits illimités (l'ancienne commande de triche) repart au solde de départ, ou aux graines

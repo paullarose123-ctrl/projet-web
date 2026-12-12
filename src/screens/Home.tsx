@@ -1,4 +1,5 @@
 import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
+import { PhotoAnnonce, type PhotoLook } from '../components/PhotoAnnonce';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
 import { useUi } from '../store/ui';
@@ -10,11 +11,7 @@ import { Landscape } from '../components/PackScene';
 import { HERO_SCENE_HALLOWEEN } from '../art/scenes';
 import { AdventCalendar } from '../components/Avent';
 import { Card } from '../components/Card';
-import { CardBackMexique } from '../components/CardBackMexique';
-import { PackArtMexique } from '../components/PackArtMexique';
-import { PackArtHiver } from '../components/PackArtHiver';
-import { CardBackHiver } from '../components/CardBackHiver';
-import { cardsOfSerie, currentSerie, isReleased, nextSerie, releasedAthletes, releasedSeries, serieDef, type SerieDef } from '../engine/series';
+import { cardsOfSerie, currentSerie, isReleased, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
 import { Balles } from '../components/Balles';
 import { PiocheMiracle } from '../components/PiocheMiracle';
 import { sfx } from '../audio/sfx';
@@ -23,6 +20,10 @@ import { accountsEnabled } from '../account/supabase';
 import { OnlinePlayers } from '../components/OnlinePlayers';
 import { SaisonBanner, SaisonHead, useSeason } from '../components/Saison';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dailyProgress, nextMidnight } from '../engine/daily';
+import { tr } from '../i18n';
+
+/** l'annonce de la Série Photographe : cartes en éventail, ou alignées avec ?photo=ligne (pour comparer) */
+const PHOTO_LOOK: PhotoLook = typeof location !== 'undefined' && new URLSearchParams(location.search).get('photo') === 'ligne' ? 'ligne' : 'eventail';
 
 /** Combien de temps l'invitation à créer un compte reste masquée après un clic sur sa croix : un jour. */
 const INVITE_HIDE_MS = 24 * 3_600_000;
@@ -58,32 +59,19 @@ function AccountInvite() {
   return (
     <section className="panel invite invite--alert invite--compact" aria-labelledby="invite-title">
       <div>
-        <h2 id="invite-title">{packsOpened > 0 ? 'Tes cartes ne sont pas encore sauvegardées' : 'Garde ta collection pour toujours'}</h2>
-        <p className="muted">Un pseudo et un mot de passe suffisent pour sauvegarder tes cartes sur tous tes appareils.</p>
+        <h2 id="invite-title">{packsOpened > 0 ? tr('Tes cartes ne sont pas encore sauvegardées', 'Your cards are not saved yet') : tr('Garde ta collection pour toujours', 'Keep your collection forever')}</h2>
+        <p className="muted">{tr('Un pseudo et un mot de passe suffisent pour sauvegarder tes cartes sur tous tes appareils.', 'A username and a password are all it takes to save your cards on all your devices.')}</p>
       </div>
       <div className="invite__actions">
         <button type="button" className="btn btn--danger" onClick={() => setTab('profil')}>
-          Créer mon compte
+          {tr('Créer mon compte', 'Create my account')}
         </button>
-        <button type="button" className="invite__close" onClick={hide} aria-label="Masquer jusqu’à demain">
+        <button type="button" className="invite__close" onClick={hide} aria-label={tr('Masquer jusqu’à demain', 'Hide until tomorrow')}>
           ×
         </button>
       </div>
     </section>
   );
-}
-
-const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-
-/** Ce que contient une série : « 425 espèces, 30 Habitats et 20 Icônes ». */
-function serieContents(serie: SerieDef): string {
-  const cards = cardsOfSerie(serie.number);
-  const species = cards.filter((a) => !a.habitat).length;
-  const habitats = cards.filter((a) => a.habitat).length;
-  const icons = cards.filter((a) => a.retired && !a.habitat).length;
-  // une série sans Icône (l'Hiver) : « 95 espèces et 6 Habitats »
-  if (!icons) return `${species} espèces et ${habitats} Habitats`;
-  return `${species} espèces, ${habitats} Habitats et ${icons} Icônes`;
 }
 
 /** La même chose en court, pour les tuiles des séries : « 424 espèces · 26 Habitats · 25 Icônes ». */
@@ -92,130 +80,11 @@ function serieContentsShort(serie: SerieDef): string {
   const species = cards.filter((a) => !a.habitat).length;
   const habitats = cards.filter((a) => a.habitat).length;
   const icons = cards.filter((a) => a.retired && !a.habitat).length;
-  return [`${species} espèces`, `${habitats} Habitats`, ...(icons ? [`${icons} Icônes`] : [])].join(' · ');
+  return [tr(`${species} espèces`, `${species} species`), `${habitats} Habitats`, ...(icons ? [tr(`${icons} Icônes`, `${icons} Icons`)] : [])].join(' · ');
 }
 
 /** Une série est « Nouveau » pendant les 45 jours qui suivent sa sortie. */
 const NEW_FOR_MS = 45 * 86_400_000;
-
-/**
- * Extensions : avant la sortie d'une série, son compte à rebours ; une fois sortie, son annonce (ses boosters et une
- * de ses cartes). Puis la frise des séries : celles qui sont sorties, la prochaine, la suivante.
- */
-function ExpansionBanner() {
-  const now = useNow(1000);
-  const setTab = useUi((s) => s.setTab);
-  const freePacks = useGame((s) => s.freePacks);
-  const openFreePack = useGame((s) => s.openFreePack);
-  const current = currentSerie(now);
-  const next = nextSerie(now);
-  const released = releasedSeries(now);
-  const timeline = [
-    ...released.map((serie) => ({ serie: serie.number, label: 'disponible', state: 'live' })),
-    ...(next ? [{ serie: next.number, label: MONTHS[next.release.getMonth()], state: 'next' }] : []),
-    { serie: (next ?? current).number + 1, label: 'bientôt', state: 'later' },
-  ];
-  // la série mise en avant : la prochaine (son compte à rebours), sinon la dernière sortie
-  const hiver = (next ?? current).number === 3;
-  return (
-    <section className={`expansion cv${hiver ? ' expansion--hiver' : ''}`} aria-labelledby="expansion-title">
-      <div className="expansion__text">
-        <p className="eyebrow">Extensions</p>
-        {next ? <Countdown current={current} next={next} now={now} /> : (
-          <>
-            <h2 id="expansion-title">
-              La Série {current.number} · {current.name} est arrivée
-            </h2>
-            <p className="expansion__sub">
-              {serieContents(current)} à collectionner : leur booster gratuit attend sur l’accueil avec ceux des autres séries, et
-              leurs cartes sortent aussi de tous les packs de la boutique. Chaque série a son album.
-            </p>
-            <div className="expansion__cta">
-              <button
-                type="button"
-                className={`btn btn--primary ${boosterButton(current.number)}`}
-                disabled={freePacks <= 0}
-                onClick={() => {
-                  sfx.whoosh();
-                  openFreePack(current.number);
-                }}
-              >
-                Ouvrir un booster {current.name}
-              </button>
-              <button type="button" className="btn btn--ghost" onClick={() => setTab('collection')}>
-                Album de la Série {current.number}
-              </button>
-            </div>
-          </>
-        )}
-        <ol className="expansion__timeline">
-          {timeline.map((step) => (
-            <li key={step.serie} className={`is-${step.state}`}>
-              <i aria-hidden="true" />
-              <b>Série {step.serie}</b>
-              <span>{step.label}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      {/* la série mise en avant : deux de ses boosters, et devant eux un dos de carte qui garde son mystère (avant sa
-          sortie) ou une de ses cartes (après) : l'aigle royal, emblème du drapeau mexicain, ou le harfang des neiges */}
-      <div className="expansion__teaser" aria-hidden="true">
-        <div className="expansion__pack expansion__pack--left">{hiver ? <PackArtHiver /> : <PackArtMexique />}</div>
-        <div className="expansion__pack expansion__pack--right">{hiver ? <PackArtHiver /> : <PackArtMexique />}</div>
-        <div className="expansion__card">
-          {next ? (
-            <>
-              {hiver ? <CardBackHiver /> : <CardBackMexique />}
-              <span className="expansion__mystery">?</span>
-            </>
-          ) : (
-            // la carte à la largeur de son cadre (112 px), sinon elle en déborde et se retrouve coupée
-            <Card card={{ athleteId: hiver ? 'hv-harfang' : 'mx-aigle-royal', variant: 'base' }} size="sm" style={{ ['--card-w' as string]: '112px' }} />
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Compte à rebours de la prochaine série. */
-function Countdown({ current, next, now }: { current: SerieDef; next: SerieDef; now: number }) {
-  const release = next.release;
-  const left = Math.max(0, release.getTime() - now);
-  const days = Math.floor(left / 86_400_000);
-  const hours = Math.floor((left % 86_400_000) / 3_600_000);
-  const minutes = Math.floor((left % 3_600_000) / 60_000);
-  const seconds = Math.floor((left % 60_000) / 1000);
-  return (
-    <>
-      <h2 id="expansion-title">
-        La Série {next.number} · {next.name} arrive en {MONTHS[release.getMonth()]}
-      </h2>
-      <p className="expansion__sub">
-        {next.teaser ? `${next.teaser} ` : ''}
-        La <b>Série {current.number} · {current.name}</b> est disponible : {serieContents(current)}.
-        {!next.teaser && ' Les prochaines séries partiront chacune à la découverte d’un pays : ses espèces, ses habitats et son booster.'}
-      </p>
-      <div className="expansion__countdown" aria-label={`Série ${next.number} dans ${days} jours et ${hours} heures`}>
-        <span className="expansion__next">Série {next.number} · le 1er {MONTHS[release.getMonth()]}</span>
-        <div className="countdown">
-          {[
-            [days, 'jours'],
-            [hours, 'h'],
-            [minutes, 'min'],
-            [seconds, 's'],
-          ].map(([value, unit]) => (
-            <span key={unit} className="countdown__cell">
-              <b>{String(value).padStart(2, '0')}</b>
-              <small>{unit}</small>
-            </span>
-          ))}
-        </div>
-      </div>
-    </>
-  );
-}
 
 /**
  * Les boosters gratuits : le compteur en haut, puis une tuile par série sortie, chacune avec son sachet, ce qu'elle
@@ -235,10 +104,10 @@ function FreePackHero() {
     openFreePack(serie);
   };
   const status = full
-    ? 'Stock plein : ouvre un booster pour relancer le compteur'
+    ? tr('Stock plein : ouvre un booster pour relancer le compteur', 'Stock full: open a booster to restart the timer')
     : freePacks > 0
-      ? `Prochain booster dans ${formatDuration(nextFreePackAt - now)}`
-      : 'Stock vide : un booster revient toutes les heures';
+      ? tr(`Prochain booster dans ${formatDuration(nextFreePackAt - now)}`, `Next booster in ${formatDuration(nextFreePackAt - now)}`)
+      : tr('Stock vide : un booster revient toutes les heures', 'Stock empty: a booster comes back every hour');
 
   return (
     <section className={`hero hero--series${season === 'halloween' ? '' : ' hero--bleu'}`} aria-labelledby="hero-title">
@@ -247,24 +116,28 @@ function FreePackHero() {
       <SaisonHead seed="accueil" pendants={false} />
       <div className="series-hero__head">
         <div className="series-hero__title">
-          <p className="eyebrow">Boosters gratuits</p>
+          <p className="eyebrow">{tr('Boosters gratuits', 'Free boosters')}</p>
           <h1 id="hero-title">
             {freePacks > 0 ? (
-              <>
-                {freePacks} booster{freePacks > 1 ? 's' : ''} t’attend{freePacks > 1 ? 'ent' : ''}
-              </>
+              tr(
+                `${freePacks} booster${freePacks > 1 ? 's' : ''} t’attend${freePacks > 1 ? 'ent' : ''}`,
+                `${freePacks} booster${freePacks > 1 ? 's' : ''} waiting for you`,
+              )
             ) : (
-              <>Prochain booster dans {formatDuration(nextFreePackAt - now)}</>
+              tr(`Prochain booster dans ${formatDuration(nextFreePackAt - now)}`, `Next booster in ${formatDuration(nextFreePackAt - now)}`)
             )}
           </h1>
           <p className="hero__sub">
-            Un nouveau booster toutes les heures, jusqu’à {MAX_FREE_PACKS} d’avance. Plus une espèce est célèbre, plus sa carte est rare.
+            {tr(
+              `Un nouveau booster toutes les heures, jusqu’à ${MAX_FREE_PACKS} d’avance. Plus une espèce est célèbre, plus sa carte est rare.`,
+              `A new booster every hour, up to ${MAX_FREE_PACKS} in stock. The more famous a species, the rarer its card.`,
+            )}
           </p>
         </div>
         <div className={`series-hero__status${full ? ' is-full' : freePacks > 0 ? '' : ' is-empty'}`} role="status">
           <span className="series-hero__dot" aria-hidden="true" />
           <span>{status}</span>
-          <span className="hero__pips" role="img" aria-label={`${freePacks} booster${freePacks > 1 ? 's' : ''} sur ${MAX_FREE_PACKS}`}>
+          <span className="hero__pips" role="img" aria-label={tr(`${freePacks} booster${freePacks > 1 ? 's' : ''} sur ${MAX_FREE_PACKS}`, `${freePacks} booster${freePacks === 1 ? '' : 's'} out of ${MAX_FREE_PACKS}`)}>
             {Array.from({ length: MAX_FREE_PACKS }, (_, i) => (
               <i
                 key={i}
@@ -286,14 +159,14 @@ function FreePackHero() {
                 type="button"
                 className="serie-tile__pack"
                 disabled={freePacks <= 0}
-                aria-label={`Ouvrir un booster Série ${serie.number} · ${serie.name}`}
+                aria-label={tr(`Ouvrir un booster Série ${serie.number} · ${serie.name}`, `Open a Series ${serie.number} · ${serie.name} booster`)}
                 onClick={() => open(serie.number)}
               >
                 <PackArt tone={pack.tone} name={pack.name} title={serie.name} size={pack.size} className={freePacks > 0 ? 'is-ready' : ''} />
               </button>
-              {fresh && <b className="serie-tile__new">Nouveau</b>}
+              {fresh && <b className="serie-tile__new">{tr('Nouveau', 'New')}</b>}
               <div className="serie-tile__text">
-                <span className="serie-tile__kicker">Série {serie.number}</span>
+                <span className="serie-tile__kicker">{tr('Série', 'Series')} {serie.number}</span>
                 <h2>{serie.name}</h2>
                 <p>{serieContentsShort(serie)}</p>
               </div>
@@ -303,7 +176,7 @@ function FreePackHero() {
                 disabled={freePacks <= 0}
                 onClick={() => open(serie.number)}
               >
-                Ouvrir · Série {serie.number}
+                {tr(`Ouvrir · Série ${serie.number}`, `Open · Series ${serie.number}`)}
               </button>
             </article>
           );
@@ -345,7 +218,7 @@ function CollectionSummary() {
   return (
     <section className="panel summary cv" aria-labelledby="summary-title">
       <div className="summary__head">
-        <h2 id="summary-title">Ta collection</h2>
+        <h2 id="summary-title">{tr('Ta collection', 'Your collection')}</h2>
         <div className="summary__actions">
           <button
             type="button"
@@ -356,19 +229,19 @@ function CollectionSummary() {
               window.setTimeout(() => document.getElementById('mes-badges')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
             }}
           >
-            Voir mes badges
+            {tr('Voir mes badges', 'See my badges')}
           </button>
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => setTab('collection')}>
-            Voir l’album
+            {tr('Voir l’album', 'See the album')}
           </button>
         </div>
       </div>
       <div className="summary__box">
         <p className="summary__big">
-          <b>{owned}</b> / {total} cartes découvertes
+          <b>{owned}</b> / {total} {tr('cartes découvertes', 'cards discovered')}
         </p>
         <p className="summary__detail">
-          <b>{stats.speciesOwned}</b> / {stats.species} espèces · <b>{stats.habitatsOwned}</b> / {stats.habitats} habitats
+          <b>{stats.speciesOwned}</b> / {stats.species} {tr('espèces', 'species')} · <b>{stats.habitatsOwned}</b> / {stats.habitats} {tr('habitats', 'habitats')}
         </p>
         <span className="meter meter--thin">
           <span className="meter__fill" style={{ width: `${(owned / Math.max(1, total)) * 100}%` }} />
@@ -406,10 +279,10 @@ function ObjectiveRow({ title, done, total, reward, claimed, onClaim }: { title:
         {Math.min(done, total)}/{total}
       </span>
       {claimed ? (
-        <span className="objective__reward objective__reward--done">Récupéré</span>
+        <span className="objective__reward objective__reward--done">{tr('Récupéré', 'Claimed')}</span>
       ) : complete ? (
         <button type="button" className="btn btn--gold btn--sm" onClick={onClaim}>
-          Récupérer <Balles value={reward} />
+          {tr('Récupérer', 'Claim')} <Balles value={reward} />
         </button>
       ) : (
         <Balles value={reward} className="objective__reward" />
@@ -434,7 +307,7 @@ function DailyObjectives() {
   return (
     <>
       <div className={`daily__bonus${daily.bonus ? ' is-claimed' : ''}`}>
-        <span>{daily.bonus ? 'Bonus du jour récupéré, à demain !' : `Les ${list.length} objectifs réussis : bonus du jour`}</span>
+        <span>{daily.bonus ? tr('Bonus du jour récupéré, à demain !', 'Daily bonus claimed, see you tomorrow!') : tr(`Les ${list.length} objectifs réussis : bonus du jour`, `All ${list.length} goals done: daily bonus`)}</span>
         {!daily.bonus &&
           (allClaimed ? (
             <button type="button" className="btn btn--gold btn--sm" onClick={claimBonus}>
@@ -473,7 +346,7 @@ function GeneralObjectives() {
   const state = useGame();
   const claim = useGame((s) => s.claimObjective);
   const list = OBJECTIVES.filter((o) => !state.claimed.includes(o.id)).slice(0, 5);
-  if (list.length === 0) return <p className="muted">Tous les objectifs sont remplis. Chapeau.</p>;
+  if (list.length === 0) return <p className="muted">{tr('Tous les objectifs sont remplis. Chapeau.', 'All goals completed. Well done.')}</p>;
   return (
     <ul className="objectives">
       {list.map((objective) => {
@@ -492,13 +365,14 @@ function Objectives() {
   return (
     <section className="panel objectives-panel cv" aria-labelledby="obj-title">
       <div className="objectives-panel__head">
-        <h2 id="obj-title">Objectifs</h2>
-        <div className="segmented segmented--sm" role="tablist" aria-label="Objectifs">
+        <h2 id="obj-title">{tr('Objectifs', 'Goals')}</h2>
+        <div className="segmented segmented--sm" role="tablist" aria-label={tr('Objectifs', 'Goals')}>
           <button type="button" role="tab" aria-selected={view === 'jour'} className={view === 'jour' ? 'is-active' : ''} onClick={() => setView('jour')}>
-            Du jour · {formatDuration(nextMidnight(now) - now)}
+            {tr('Du jour', 'Daily')} · {formatDuration(nextMidnight(now) - now)}
           </button>
           <button type="button" role="tab" aria-selected={view === 'general'} className={view === 'general' ? 'is-active' : ''} onClick={() => setView('general')}>
-            Généraux{generalReady && <i className="tab-dot" aria-label="(une récompense à récupérer)" />}
+            {tr('Généraux', 'General')}
+            {generalReady && <i className="tab-dot" aria-label={tr('(une récompense à récupérer)', '(a reward to claim)')} />}
           </button>
         </div>
       </div>
@@ -514,7 +388,7 @@ function RecentPulls() {
   if (!recent.length) return null;
   return (
     <section className="panel cv" aria-labelledby="recent-title">
-      <h2 id="recent-title">Dernières cartes</h2>
+      <h2 id="recent-title">{tr('Dernières cartes', 'Latest cards')}</h2>
       <div className="card-row">
         {recent.map((card) => (
           <Card key={card.uid} card={card} size="xs" onClick={() => openDetail({ card })} />
@@ -541,16 +415,24 @@ export function HomeScreen() {
       <AdventCalendar />
       <PiocheMiracle />
       <SaisonBanner />
-      <ExpansionBanner />
+      {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée de l'Hiver) */}
+      <PhotoAnnonce look={PHOTO_LOOK} />
       <OnlinePlayers />
       <RecentPulls />
       {/* les sources et les droits : du texte important, en noir pour bien se lire */}
       <footer className="home-notes">
         <p className="footnote">
-          Mesures, populations et anecdotes réelles (estimations arrondies). {releasedAthletes().filter((a) => !a.habitat).length} espèces, dont{' '}
-          {releasedAthletes().filter((a) => a.retired).length} Icônes (espèces disparues), et {releasedAthletes().filter((a) => a.habitat).length} cartes Habitat. Photos libres de Wikimedia Commons, iNaturalist, Unsplash et Pixabay, auteurs crédités dans la fiche de chaque carte ; pour une Icône sans photo d’elle-même, un animal vivant de la même espèce.
+          {tr(
+            `Mesures, populations et anecdotes réelles (estimations arrondies). ${releasedAthletes().filter((a) => !a.habitat).length} espèces, dont ${releasedAthletes().filter((a) => a.retired).length} Icônes (espèces disparues), et ${releasedAthletes().filter((a) => a.habitat).length} cartes Habitat. Photos libres de Wikimedia Commons, iNaturalist, Unsplash et Pixabay, auteurs crédités dans la fiche de chaque carte ; pour une Icône sans photo d’elle-même, un animal vivant de la même espèce.`,
+            `Real measurements, populations and facts (rounded estimates). ${releasedAthletes().filter((a) => !a.habitat).length} species, including ${releasedAthletes().filter((a) => a.retired).length} Icons (extinct species), and ${releasedAthletes().filter((a) => a.habitat).length} Habitat cards. Free photos from Wikimedia Commons, iNaturalist, Unsplash and Pixabay, with their authors credited on each card; for an Icon with no photo of its own, a living animal of the same species.`,
+          )}
         </p>
-        <p className="footnote">© 2026 AnimalCards · le jeu, ses dessins et ses textes : tous droits réservés. Mesure d’audience anonyme, sans cookie (GoatCounter).</p>
+        <p className="footnote">
+          {tr(
+            '© 2026 AnimalCards · le jeu, ses dessins et ses textes : tous droits réservés. Mesure d’audience anonyme, sans cookie (GoatCounter).',
+            '© 2026 AnimalCards · the game, its artwork and its texts: all rights reserved. Anonymous audience measurement, no cookies (GoatCounter).',
+          )}
+        </p>
       </footer>
     </div>
   );
