@@ -147,46 +147,68 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
 
 // Frise aztèque des cartes de la Série 2 (Mexique) : la greca escalonada des palais de Mitla, un escalier qui monte
 // et finit en crochet, répétée tout autour de la carte dans la bordure, avec un losange à degrés dans chaque coin.
-// Le cadre de ces cartes est réduit à 95 % (voir card.css) : la bordure fait alors 6 unités sur 100.
-const GRECA = (() => {
+// Deux tailles : la bordure fine des cartes ordinaires, la même que la Série 1 (3,6 unités sur les côtés, 2,6 en haut,
+// 3 en bas), et la bordure large des Icônes et des Prime, dont le cadre est réduit à 95 % comme en Série 1 (voir
+// card.css) : elle fait alors 6 unités sur 100.
+interface Bordure {
+  /** épaisseur de la bordure : haut, droite, bas, gauche */
+  bands: [number, number, number, number];
+  /** hauteur du motif */
+  motif: number;
+  /** longueur visée d'un motif le long du bord */
+  repeat: number;
+  /** distance au bord où la frise s'arrête, de chaque côté des coins */
+  corner: number;
+  /** pas du losange des coins */
+  cornerSize: number;
+  /** centre des losanges des coins : distance au bord gauche (et droit), au haut, au bas */
+  cornerAt: [number, number, number];
+}
+
+const BORDURE_LARGE: Bordure = { bands: [5.97, 5.92, 6.35, 5.92], motif: 3.6, repeat: 6.7, corner: 6.4, cornerSize: 0.5, cornerAt: [3.3, 3.3, 3.4] };
+const BORDURE_FINE: Bordure = { bands: [2.6, 3.6, 3, 3.6], motif: 1.9, repeat: 3.6, corner: 3.7, cornerSize: 0.3, cornerAt: [1.8, 1.3, 1.5] };
+
+function greca({ bands: [top, right, bottom, left], motif, repeat, corner, cornerSize, cornerAt: [cx, ct, cb] }: Bordure): string {
   // un motif en 8 × 4 cases : de 0 (bord de la carte) à 4 (côté du cadre)
   const STEP = [
     [0, 4], [0, 3.3], [1, 3.3], [1, 2.3], [2, 2.3], [2, 1.3], [3, 1.3], [3, 0.3], [7.4, 0.3], [7.4, 3], [4.6, 3], [4.6, 1.6],
     [5.9, 1.6], [5.9, 2.3], [6.6, 2.3], [6.6, 1], [3.9, 1], [3.9, 2], [2.9, 2], [2.9, 3], [1.9, 3], [1.9, 4],
   ];
-  const HEIGHT = 3.6;
   // chaque côté, dans le sens des aiguilles d'une montre : départ, direction, vers l'intérieur, épaisseur de la bordure
   const sides = [
-    { from: [6.4, 0], along: [1, 0], inward: [0, 1], length: 87.2, band: 5.97 },
-    { from: [100, 6.4], along: [0, 1], inward: [-1, 0], length: 127.2, band: 5.92 },
-    { from: [93.6, 140], along: [-1, 0], inward: [0, -1], length: 87.2, band: 6.35 },
-    { from: [0, 133.6], along: [0, -1], inward: [1, 0], length: 127.2, band: 5.92 },
+    { from: [corner, 0], along: [1, 0], inward: [0, 1], length: 100 - 2 * corner, band: top },
+    { from: [100, corner], along: [0, 1], inward: [-1, 0], length: 140 - 2 * corner, band: right },
+    { from: [100 - corner, 140], along: [-1, 0], inward: [0, -1], length: 100 - 2 * corner, band: bottom },
+    { from: [0, 140 - corner], along: [0, -1], inward: [1, 0], length: 140 - 2 * corner, band: left },
   ];
   let d = '';
   for (const side of sides) {
-    const count = Math.round(side.length / 6.7);
+    const count = Math.round(side.length / repeat);
     const cell = side.length / count / 8;
-    const outer = (side.band - HEIGHT) / 2;
+    const outer = (side.band - motif) / 2;
     for (let i = 0; i < count; i++) {
       d += STEP.map(([a, b], k) => {
         const u = i * 8 * cell + a * cell;
-        const v = outer + (b * HEIGHT) / 4;
+        const v = outer + (b * motif) / 4;
         return `${k ? 'L' : 'M'}${pt(side.from[0] + u * side.along[0] + v * side.inward[0], side.from[1] + u * side.along[1] + v * side.inward[1])}`;
       }).join('');
       d += 'Z';
     }
   }
-  // les coins : un losange à degrés, percé d'un carré
-  for (const [x, y] of [[3.3, 3.3], [96.7, 3.3], [96.7, 136.6], [3.3, 136.6]]) {
-    d += steppedDiamond(x, y, 0.5);
-    d += `M${pt(x - 0.25, y - 0.25)}v0.5h0.5v-0.5Z`;
+  // les coins : un losange à degrés, percé d'un carré, au milieu de la bordure
+  const h = cornerSize / 2;
+  for (const [x, y] of [[cx, ct], [100 - cx, ct], [100 - cx, 140 - cb], [cx, 140 - cb]]) {
+    d += steppedDiamond(x, y, cornerSize);
+    d += `M${pt(x - h, y - h)}v${cornerSize}h${cornerSize}v${-cornerSize}Z`;
   }
   return d;
-})();
+}
+
+const GRECA = { fine: greca(BORDURE_FINE), large: greca(BORDURE_LARGE) };
 
 // Frise de givre des cartes de la Série 3 (Hiver) : des flocons à six branches tout autour de la carte, dans la
-// bordure, et un plus grand flocon dans chaque coin. Comme au Mexique, le cadre est réduit pour élargir la bordure.
-const GIVRE = (() => {
+// bordure, et un plus grand flocon dans chaque coin. Les mêmes deux tailles de bordure qu'au Mexique.
+function givre(large: boolean): string {
   const flake = (x: number, y: number, r: number) => {
     let d = '';
     for (let i = 0; i < 6; i++) {
@@ -202,28 +224,33 @@ const GIVRE = (() => {
     }
     return d;
   };
+  // flocons au milieu de la bordure : haut, droite, bas, gauche
+  const [top, right, bottom, left] = large ? [3, 3, 3, 3] : [1.3, 1.8, 1.5, 1.8];
+  const [big, small, corner, gap, end] = large ? [1.15, 0.9, 2.1, 7, 10] : [0.8, 0.62, 1.35, 4.6, 6];
   let d = '';
-  const band = 3;
   for (const [from, to, fixed, horizontal] of [
-    [10, 90, band, true],
-    [10, 90, 140 - band, true],
-    [11, 129, band, false],
-    [11, 129, 100 - band, false],
+    [end, 100 - end, top, true],
+    [end, 100 - end, 140 - bottom, true],
+    [end + 1, 140 - end - 1, 100 - right, false],
+    [end + 1, 140 - end - 1, left, false],
   ] as [number, number, number, boolean][]) {
-    const count = Math.round((to - from) / 7);
+    const count = Math.round((to - from) / gap);
     for (let i = 0; i <= count; i++) {
       const u = from + ((to - from) * i) / count;
-      d += horizontal ? flake(u, fixed, i % 2 ? 0.9 : 1.15) : flake(fixed, u, i % 2 ? 0.9 : 1.15);
+      d += horizontal ? flake(u, fixed, i % 2 ? small : big) : flake(fixed, u, i % 2 ? small : big);
     }
   }
-  for (const [x, y] of [[3.6, 3.6], [96.4, 3.6], [96.4, 136.4], [3.6, 136.4]]) d += flake(x, y, 2.1);
+  const c = large ? [3.6, 3.6, 3.6, 3.6] : [left, top + 0.2, right, bottom];
+  for (const [x, y] of [[c[0], c[1]], [100 - c[2], c[1]], [100 - c[2], 140 - c[3]], [c[0], 140 - c[3]]]) d += flake(x, y, corner);
   return d;
-})();
+}
 
-function Givre() {
+const GIVRE = { fine: givre(false), large: givre(true) };
+
+function Givre({ large }: { large: boolean }) {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={GIVRE} />
+      <path d={large ? GIVRE.large : GIVRE.fine} />
     </svg>
   );
 }
@@ -279,10 +306,10 @@ function Ferns() {
   );
 }
 
-function Greca() {
+function Greca({ large }: { large: boolean }) {
   return (
     <svg className="card__greca" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={GRECA} fillRule="evenodd" />
+      <path d={large ? GRECA.large : GRECA.fine} fillRule="evenodd" />
     </svg>
   );
 }
@@ -313,6 +340,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   const habitat = athlete.habitat;
+  // bordure large (cadre réduit à 95 %) des Icônes et des Prime, comme en Série 1 ; les autres cartes ont la bordure fine
+  const largeBorder = prime || (icon && !reverse && !habitat);
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
@@ -408,8 +437,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     >
       <div className="card__body">
         <div className="card__bg" />
-        {mexique && <Greca />}
-        {hiver && <Givre />}
+        {mexique && <Greca large={largeBorder} />}
+        {hiver && <Givre large={largeBorder} />}
 
         {/* le cadre et tout ce qu'il porte (réduit sur les cartes du Mexique, pour élargir la bordure) */}
         <div className="card__inner">
