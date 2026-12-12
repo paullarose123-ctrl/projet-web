@@ -147,9 +147,9 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
 
 // Frise aztèque des cartes de la Série 2 (Mexique) : la greca escalonada des palais de Mitla, un escalier qui monte
 // et finit en crochet, répétée tout autour de la carte dans la bordure, avec un losange à degrés dans chaque coin.
-// Deux tailles : la bordure fine des cartes ordinaires, la même que la Série 1 (3,6 unités sur les côtés, 2,6 en haut,
-// 3 en bas), et la bordure large des Icônes et des Prime, dont le cadre est réduit à 95 % comme en Série 1 (voir
-// card.css) : elle fait alors 6 unités sur 100.
+// Deux tailles : la bordure moyenne des cartes ordinaires (cadre réduit à 97,5 %, entre la Série 1 et l'ancienne
+// bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas), et la bordure large des Icônes et des Prime, dont le
+// cadre est réduit à 95 % comme en Série 1 (voir card.css) : elle fait alors 6 unités sur 100.
 interface Bordure {
   /** épaisseur de la bordure : haut, droite, bas, gauche */
   bands: [number, number, number, number];
@@ -166,7 +166,7 @@ interface Bordure {
 }
 
 const BORDURE_LARGE: Bordure = { bands: [5.97, 5.92, 6.35, 5.92], motif: 3.6, repeat: 6.7, corner: 6.4, cornerSize: 0.5, cornerAt: [3.3, 3.3, 3.4] };
-const BORDURE_FINE: Bordure = { bands: [2.6, 3.6, 3, 3.6], motif: 1.9, repeat: 3.6, corner: 3.7, cornerSize: 0.3, cornerAt: [1.8, 1.3, 1.5] };
+const BORDURE_MOYENNE: Bordure = { bands: [4.29, 4.76, 4.68, 4.76], motif: 2.75, repeat: 5.1, corner: 5.1, cornerSize: 0.4, cornerAt: [2.5, 2.3, 2.45] };
 
 function greca({ bands: [top, right, bottom, left], motif, repeat, corner, cornerSize, cornerAt: [cx, ct, cb] }: Bordure): string {
   // un motif en 8 × 4 cases : de 0 (bord de la carte) à 4 (côté du cadre)
@@ -204,7 +204,7 @@ function greca({ bands: [top, right, bottom, left], motif, repeat, corner, corne
   return d;
 }
 
-const GRECA = { fine: greca(BORDURE_FINE), large: greca(BORDURE_LARGE) };
+const GRECA = { moyenne: greca(BORDURE_MOYENNE), large: greca(BORDURE_LARGE) };
 
 // Frise de givre des cartes de la Série 3 (Hiver) : des flocons à six branches tout autour de la carte, dans la
 // bordure, et un plus grand flocon dans chaque coin. Les mêmes deux tailles de bordure qu'au Mexique.
@@ -225,8 +225,8 @@ function givre(large: boolean): string {
     return d;
   };
   // flocons au milieu de la bordure : haut, droite, bas, gauche
-  const [top, right, bottom, left] = large ? [3, 3, 3, 3] : [1.3, 1.8, 1.5, 1.8];
-  const [big, small, corner, gap, end] = large ? [1.15, 0.9, 2.1, 7, 10] : [0.8, 0.62, 1.35, 4.6, 6];
+  const [top, right, bottom, left] = large ? [3, 3, 3, 3] : [2.15, 2.4, 2.35, 2.4];
+  const [big, small, corner, gap, end] = large ? [1.15, 0.9, 2.1, 7, 10] : [1, 0.78, 1.75, 5.8, 8];
   let d = '';
   for (const [from, to, fixed, horizontal] of [
     [end, 100 - end, top, true],
@@ -240,17 +240,17 @@ function givre(large: boolean): string {
       d += horizontal ? flake(u, fixed, i % 2 ? small : big) : flake(fixed, u, i % 2 ? small : big);
     }
   }
-  const c = large ? [3.6, 3.6, 3.6, 3.6] : [left, top + 0.2, right, bottom];
+  const c = large ? [3.6, 3.6, 3.6, 3.6] : [2.9, 2.9, 2.9, 2.9];
   for (const [x, y] of [[c[0], c[1]], [100 - c[2], c[1]], [100 - c[2], 140 - c[3]], [c[0], 140 - c[3]]]) d += flake(x, y, corner);
   return d;
 }
 
-const GIVRE = { fine: givre(false), large: givre(true) };
+const GIVRE = { moyenne: givre(false), large: givre(true) };
 
 function Givre({ large }: { large: boolean }) {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={large ? GIVRE.large : GIVRE.fine} />
+      <path d={large ? GIVRE.large : GIVRE.moyenne} />
     </svg>
   );
 }
@@ -309,7 +309,7 @@ function Ferns() {
 function Greca({ large }: { large: boolean }) {
   return (
     <svg className="card__greca" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={large ? GRECA.large : GRECA.fine} fillRule="evenodd" />
+      <path d={large ? GRECA.large : GRECA.moyenne} fillRule="evenodd" />
     </svg>
   );
 }
@@ -340,7 +340,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   const habitat = athlete.habitat;
-  // bordure large (cadre réduit à 95 %) des Icônes et des Prime, comme en Série 1 ; les autres cartes ont la bordure fine
+  // bordure large (cadre réduit à 95 %) des Icônes et des Prime, comme en Série 1 ; les autres cartes ont la bordure moyenne
   const largeBorder = prime || (icon && !reverse && !habitat);
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
