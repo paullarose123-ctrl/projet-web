@@ -726,9 +726,9 @@
   box-shadow: inset 0 0 0 0.08em var(--filet);
 }
 
-/* les cartes du Mexique et de l'hiver ont un cadre réduit à 95 % : la fenêtre de la photo est plus petite */
+/* les cartes du Mexique et de l'hiver ont un cadre réduit à 97,5 % : la fenêtre de la photo est un peu plus petite */
 .card.is-reverse:is(.serie-2, .serie-3) {
-  --window-hole: 58.8% 23.1% / 80.56% 75.62%;
+  --window-hole: 60% 19.97% / 82.68% 77.61%;
 }
 
 /* textes prune sur crème : un liseré blanc au lieu de l'ombre noire des métaux */
@@ -1633,8 +1633,14 @@
   --greca: rgba(190, 145, 52, 0.65);
 }
 
-/* le cadre est un peu réduit : la bordure s'élargit pour porter la frise */
+/* la bordure s'élargit pour porter la frise : un peu (cadre réduit à 97,5 %) sur les cartes ordinaires, entre la Série 1
+   et la bordure large, et autant que les Icônes et Prime de la Série 1 (95 %) sur les leurs ; la frise se dessine à la
+   taille de la bordure (voir Card.tsx) */
 .card.serie-2 .card__inner {
+  transform: scale(0.975);
+}
+
+.card.serie-2:is(.is-prime, .is-icon:not(.is-reverse, .is-habitat)) .card__inner {
   transform: scale(0.95);
 }
 
@@ -1774,7 +1780,12 @@
   --givre: color-mix(in srgb, var(--trim) 55%, transparent);
 }
 
+/* comme au Mexique : bordure moyenne sur les cartes ordinaires, large sur les Icônes et les Prime */
 .card.serie-3 .card__inner {
+  transform: scale(0.975);
+}
+
+.card.serie-3:is(.is-prime, .is-icon:not(.is-reverse, .is-habitat)) .card__inner {
   transform: scale(0.95);
 }
 
