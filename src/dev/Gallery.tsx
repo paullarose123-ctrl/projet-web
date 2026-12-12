@@ -7,6 +7,8 @@ import { RARITIES, collectionNumber, isIcon, rarityOf, rarityScore } from '../en
 import { FREE_PACK, SHOP_PACKS, sportPack } from '../engine/packs';
 import { PackArt } from '../components/PackArt';
 import { CardBack } from '../components/CardBack';
+import { CardBackHiver } from '../components/CardBackHiver';
+import { CardBackPhotographes } from '../components/CardBackPhotographes';
 import { MEXICO_SCENES, MexicoBackdrop, type MexicoScene } from '../components/MexicoBackdrop';
 import { DivisionBadge } from '../components/DivisionBadge';
 import { DIVISION_NUMBERS } from '../engine/divisions';
@@ -180,6 +182,33 @@ export function DivisionBadges() {
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Aperçu des cartes de la Série 4 · Photographes (#serie-4) : des cartes existantes, une par rareté, habillées en Série 4. */
+export function Serie4Preview() {
+  const order = ['commune', 'peu-commune', 'rare', 'epique', 'legendaire'];
+  const picks = order
+    .map((r) => ATHLETES.find((a) => !a.habitat && !isIcon(a) && (a.serie ?? 1) === 1 && rarityOf(a).id === r && ['renard-roux', 'loup', 'lynx', 'harfang', 'cerf', 'ecureuil-roux', 'martin-pecheur', 'tigre', 'lion', 'ours-brun', 'panda', 'orque'].includes(a.id)) ?? ATHLETES.find((a) => !a.habitat && !isIcon(a) && rarityOf(a).id === r))
+    .filter((a): a is NonNullable<typeof a> => !!a);
+  return (
+    <div id="serie4" style={{ padding: 24, display: 'flex', flexWrap: 'wrap', gap: 18, background: '#0e1510' }}>
+      {/* les dos, de la Série 1 à la Série 4, puis le dos de la Série 4 à côté d'une carte */}
+      <div id="dos4" style={{ display: 'flex', gap: 18, padding: 8 }}>
+        {[<CardBack key="1" />, <CardBackHiver key="3" />, <CardBackPhotographes key="4" />].map((back, i) => (
+          <div key={i} style={{ width: 250, height: 350 }}>
+            {back}
+          </div>
+        ))}
+      </div>
+      {/* une carte en grand, pour essayer la photo d'un membre */}
+      <div id="grande4">
+        <Card card={{ athleteId: 'aigle-royal', variant: 'base' }} size="xl" serie={4} />
+      </div>
+      {picks.map((a) => (
+        <Card key={a.id} card={{ athleteId: a.id, variant: 'base' }} size="lg" serie={4} />
+      ))}
     </div>
   );
 }

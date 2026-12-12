@@ -3975,6 +3975,18 @@
   opacity: 0.75;
 }
 
+/* dos de la Série 4 : le filet crème est posé par-dessus le décor du booster */
+.card-back--photographes {
+  background: #061a14;
+}
+
+.card-back__frame {
+  inset: 3.4% 3.4% 2.4%;
+  border: 0.45cqw solid rgba(255, 248, 236, 0.55);
+  border-radius: 3.4cqw;
+  pointer-events: none;
+}
+
 .tag {
   position: absolute;
   bottom: -10px;
