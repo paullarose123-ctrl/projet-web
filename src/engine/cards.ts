@@ -2,6 +2,7 @@ import type { Athlete, BaseRarityId, CardFace, Rarity, RarityId, Variant } from 
 import { ANIMEES } from '../data/animees';
 import { currentAthleteId } from '../data/remplacements';
 import { SPORT_ORDER } from '../data/sports';
+import { PHOTOGRAPHES } from '../data/photographes';
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
 import { CHIENS_DANS_LE_MONDE, POPULATIONS } from '../data/populations';
 import { clamp } from './random';
@@ -257,6 +258,7 @@ export function athletesByRarity(): Record<RarityId, Athlete[]> {
 // N° 001 à N° 4xx pour la Série 1, M1 à M116 pour la Série 2 (Mexique), G1 à G110 pour la Série 3 (Hiver). Dans
 // chaque famille, ses Icônes (espèces disparues) viennent en dernier. Les Habitats de la Série 1 ont leur propre suite
 // (H01, H02…) ; ceux des séries suivantes continuent la numérotation de la série après la dernière espèce.
+// Série 4 (Photographes) : P1, P2… photographe par photographe (ordre de PHOTOGRAPHES), puis famille par famille.
 let numbers: Map<string, string> | null = null;
 
 export function collectionNumber(athlete: Athlete): string {
@@ -280,6 +282,16 @@ export function collectionNumber(athlete: Athlete): string {
       let h = 0;
       for (const a of cards) if (a.habitat) numbers.set(a.id, serie.habitat(++h, n));
     }
+    // Série 4 : les 5 cartes de chaque photographe se suivent
+    const photos = ATHLETES.filter((a) => a.serie === 4);
+    const rang = (a: Athlete) => {
+      const i = PHOTOGRAPHES.indexOf(a.photographe ?? '');
+      return i < 0 ? PHOTOGRAPHES.length : i;
+    };
+    const famille = (a: Athlete) => SPORT_ORDER.indexOf(a.sport);
+    [...photos]
+      .sort((a, b) => rang(a) - rang(b) || famille(a) - famille(b))
+      .forEach((a, i) => numbers!.set(a.id, `P${i + 1}`));
   }
   return numbers.get(athlete.id) ?? '';
 }
