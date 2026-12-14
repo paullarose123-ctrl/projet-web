@@ -2029,6 +2029,23 @@
   --tier-ink: #16050a;
 }
 
+/* Paul Photographe : indigo, mise au point lavande */
+.card.serie-4.ph-paul-photographe {
+  --focus: #9fa8ff;
+}
+
+.card.serie-4.ph-paul-photographe:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #1e1a6e 0%, #2d2a9c 38%, #4340c4 68%, #24207e 100%);
+  --panel: #07061c;
+  --trim: #c3c8ff;
+  --metal: linear-gradient(180deg, #ffffff 0%, #f1f2ff 55%, #cdd0f5 100%);
+  --metal-edge: #07061c;
+  --plate-ink: #07061c;
+  --tier-bg: linear-gradient(90deg, #9fa8ff, #e6e8ff);
+  --tier-ink: #07061c;
+}
+
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */
 .card.serie-4 .card__bg::before {
   content: '';
