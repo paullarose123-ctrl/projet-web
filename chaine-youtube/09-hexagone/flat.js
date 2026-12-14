@@ -131,3 +131,66 @@ function mic(x, y, s, t) {                                                   // 
 function sign(txt, x, y, w, h, on, t) { fillRR(x - w / 2 - 4, y - h / 2 + 4, w, h, 10, 'rgba(10,14,40,0.35)'); fillRR(x - w / 2, y - h / 2, w, h, 10, '#17192a'); if (on) { glow(x, y, w * 0.7, 'rgba(255,60,48,0.5)', 1); } atext(txt, x, y + h * 0.27, h * 0.7, on ? '#ff4a3a' : '#4a2a2c', { stroke: 0, spacing: 3 }); }
 function cloud(x, y, s, fill = '#f3f6ff') { X.save(); X.translate(x, y); X.scale(s, s); X.fillStyle = fill; for (const [cx, cy, r] of [[-70, 10, 46], [-26, -22, 56], [28, -24, 58], [72, 8, 48], [0, 22, 56]]) { X.beginPath(); X.arc(cx, cy, r, 0, TAU); X.fill(); } X.restore(); }
 function bubbleC(x, y, w, h, t, t0) { const u = t - t0; if (u < 0) return; const k = eob(prog(u, 0, 0.3)); X.save(); X.translate(x, y); X.scale(k, k); fillRR(-w / 2, -h / 2 + 4, w, h, h / 2, 'rgba(10,14,40,0.35)'); fillRR(-w / 2, -h / 2, w, h, h / 2, F.white); X.fillStyle = F.white; X.beginPath(); X.moveTo(-w / 4, h / 2 - 2); X.lineTo(-w / 4 - 16, h / 2 + 20); X.lineTo(-w / 4 + 22, h / 2 - 2); X.fill(); for (let i = 0; i < 3; i++) disc(-20 + i * 20, 0, 6 + 2 * Math.max(0, Math.sin(t * 7 - i * 0.9)), F.navy); X.restore(); }
+// ───────────────────────── personnage : Renaud (buste, illustration à plat, bandana rouge, cigarette, blouson) ─────────────────────────
+function arm2(sx, sy, hx, hy, L1, L2, bend, col, colD, w = 30) {                  // bras à deux segments (cinématique inverse), manche effilée + poignet + main
+  let d = Math.hypot(hx - sx, hy - sy); const dm = (L1 + L2) * 0.995; if (d > dm) { hx = sx + (hx - sx) * dm / d; hy = sy + (hy - sy) * dm / d; d = dm; }
+  const a = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), b0 = Math.atan2(hy - sy, hx - sx), ea = b0 + bend * a, ex = sx + Math.cos(ea) * L1, ey = sy + Math.sin(ea) * L1;
+  const fl = Math.hypot(hx - ex, hy - ey) || 1, ux = (hx - ex) / fl, uy = (hy - ey) / fl, w2 = w * 0.8;
+  const seg = (ax, ay, bx, by, ww, c) => { X.strokeStyle = c; X.lineWidth = ww; X.beginPath(); X.moveTo(ax, ay); X.lineTo(bx, by); X.stroke(); };
+  X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
+  seg(sx, sy, ex, ey, w + 5, colD); seg(ex, ey, hx, hy, w2 + 5, colD);
+  seg(sx, sy, ex, ey, w, col); seg(ex, ey, hx, hy, w2, col);
+  seg(sx - 3, sy - 4, ex - 3, ey - 4, w * 0.24, 'rgba(255,255,255,0.13)');
+  X.lineCap = 'butt'; seg(hx - ux * 24, hy - uy * 24, hx - ux * 10, hy - uy * 10, w2 + 4, colD);       // poignet côtelé
+  X.restore();
+  const cx = hx + ux * 7, cy = hy + uy * 7;
+  disc(cx, cy, 12.5, '#e0a278'); ell(cx - uy * 8 + ux * 2, cy + ux * 8 + uy * 2, 5, 9, '#d4966a'); disc(cx - 3, cy - 3, 6, 'rgba(255,255,255,0.12)');
+}
+function renaud(x, y, s, t, o = {}) {                                            // (x, y) = base du cou ; o.dir (1 : regarde à droite), o.pose, o.mouth (0 à 1), o.hand (cible de la main pour « write »), o.brow
+  const dir = o.dir ?? 1, pose = o.pose || 'guitar', bob = Math.sin(t * 2.2) * 1.6, mouth = o.mouth ?? 0, brow = o.brow ?? 0;
+  const SK = '#e2a67c', SKD = '#b97a52', JK = '#8a5a3a', JKD = '#5f3b22', JKL = '#a8714a', HR = '#2a1b17', RD = '#e5382b', RDD = '#a91f16';
+  X.save(); X.translate(x, y + bob); X.scale(dir * s, s);
+  const farSh = [-54, 16], nearSh = [54, 16];
+  let farH, nearH, bF = 1, bN = -1;
+  const strum = Math.sin(t * 8.4) * 9;
+  if (pose === 'guitar') { farH = [116, 74 + Math.sin(t * 0.9) * 3]; nearH = [8, 124 + strum]; bF = -1; bN = 1; }
+  else if (pose === 'sing') { farH = [-76, 150]; nearH = [116 + Math.sin(t * 5) * 5, 22 + Math.sin(t * 5) * 8]; bF = 1; bN = 1; }
+  else if (pose === 'write') { farH = [-50, 170]; nearH = o.hand || [110, 110]; bF = 1; bN = 1; }
+  else { farH = [-104, 40]; nearH = [100, 40]; bF = -1; bN = 1; }                // « shrug » : mains ouvertes
+  // bras éloigné (derrière)
+  arm2(farSh[0], farSh[1], farH[0], farH[1], 98, 92, bF, JKD, '#3d2514', 28);
+  // buste : blouson, bandana
+  X.fillStyle = JK; X.beginPath(); X.moveTo(-86, 30); X.quadraticCurveTo(-88, -4, -52, -10); X.quadraticCurveTo(0, -20, 52, -10); X.quadraticCurveTo(88, -4, 86, 30); X.lineTo(104, 320); X.lineTo(-104, 320); X.closePath(); X.fill();
+  X.save(); X.clip(); X.fillStyle = 'rgba(0,0,0,0.20)'; X.fillRect(-110, -20, 70, 350); X.fillStyle = 'rgba(255,255,255,0.07)'; X.fillRect(40, -20, 40, 350); X.restore();
+  poly([[-54, -10], [-22, -14], [-4, 46], [-46, 70]], JKD); poly([[54, -10], [22, -14], [4, 46], [46, 70]], JKL);
+  line(0, 20, 0, 320, 'rgba(0,0,0,0.3)', 2.2);
+  poly([[-36, -14], [36, -14], [0, 50]], RD); poly([[-36, -14], [-4, -14], [0, 50]], RDD); disc(0, -12, 11, RDD); poly([[-9, -8], [-26, 14], [-14, 18]], RD); poly([[9, -8], [26, 14], [14, 18]], RD);
+  for (const [dx, dy] of [[-13, 4], [10, 10], [-2, 26]]) disc(dx, dy, 2.2, 'rgba(255,255,255,0.8)');
+  // guitare (devant le buste)
+  if (pose === 'guitar') {
+    X.save(); X.translate(8, 132); X.rotate(-0.32);
+    ell(0, 0, 66, 52, '#d8903a'); ell(34, -4, 44, 40, '#d8903a'); ell(0, 0, 66, 52, 'rgba(0,0,0,0)'); ell(-8, 6, 52, 40, '#b8702a'); disc(8, -2, 19, '#2a1a12'); ring(8, -2, 25, '#6e4120', 3);
+    ell(0, 0, 66, 52, 'rgba(255,255,255,0.0)'); X.restore();
+    X.save(); X.translate(8, 132); X.rotate(-0.32); X.fillStyle = '#6e4120'; X.fillRect(40, -12, 104, 22); X.fillStyle = '#2a1a12'; X.fillRect(134, -17, 34, 30); for (let i = 0; i < 3; i++) line(60 + i * 28, -12, 60 + i * 28, 10, 'rgba(255,255,255,0.35)', 1.5, 'butt'); line(-40, 22, 40, 30, '#3a2412', 5); X.restore();
+  }
+  // cou, oreille, tête
+  fillRR(-16, -42, 32, 36, 8, SKD); ell(-33, -64, 8, 13, SKD); ell(4, -66, 39, 47, SK);
+  X.save(); X.beginPath(); X.ellipse(4, -66, 39, 47, 0, 0, TAU); X.clip(); X.fillStyle = 'rgba(150,80,40,0.20)'; X.fillRect(-40, -120, 38, 120); X.restore();
+  ell(-25, -50, 6, 3, 'rgba(200,90,70,0.20)'); ell(26, -48, 7, 3.4, 'rgba(220,100,80,0.22)');
+  // nez, bouche, yeux, sourcil
+  X.fillStyle = SKD; X.beginPath(); X.moveTo(33, -74); X.quadraticCurveTo(52, -58, 38, -49); X.quadraticCurveTo(32, -47, 27, -52); X.closePath(); X.fill();
+  const mo = mouth * 9; X.fillStyle = '#6a2a24'; X.beginPath(); X.ellipse(25, -38 + mo * 0.4, 9, 2 + mo, 0.05, 0, TAU); X.fill(); if (mo > 3) { X.fillStyle = '#e8d6c4'; X.fillRect(18, -39, 14, 2.5); }
+  ell(18, -76, 6, 5.5, '#fff'); disc(20, -76, 3.2, '#1b1411'); disc(21, -77.4, 1, '#fff'); line(7, -88 - brow * 5, 30, -90 - brow * 8, HR, 4.4);
+  line(-4, -70, -2, -62, 'rgba(120,60,30,0.28)', 1.5);
+  // cigarette et fumée (au coin de la bouche)
+  if (pose !== 'sing' || mouth < 0.2) { X.save(); X.translate(33, -39); X.rotate(0.38); fillRR(0, -2.4, 40, 5, 2, '#f5efe0'); fillRR(32, -2.4, 8, 5, 2, '#d9884a'); disc(41, 0, 3, '#ff5a2a'); X.restore();
+    for (let i = 0; i < 4; i++) { const p = frac(t * 0.55 + i / 4); X.save(); X.globalAlpha *= (1 - p) * 0.5; disc(78 + Math.sin(p * 7 + i) * 9, -34 - p * 70, 4 + 9 * p, '#e8eef9'); X.restore(); } }
+  // cheveux
+  X.fillStyle = HR; X.beginPath(); X.moveTo(-40, -70); X.quadraticCurveTo(-52, -124, 6, -122); X.quadraticCurveTo(54, -120, 46, -86); X.quadraticCurveTo(40, -104, 22, -100); X.quadraticCurveTo(8, -88, -10, -97); X.quadraticCurveTo(-30, -92, -34, -66); X.closePath(); X.fill();
+  X.beginPath(); X.moveTo(-40, -76); X.quadraticCurveTo(-58, -40, -40, -8); X.lineTo(-26, -22); X.quadraticCurveTo(-34, -48, -30, -70); X.closePath(); X.fill();
+  for (const [a, b, c2, d] of [[-6, -120, 8, -134], [14, -121, 26, -132], [-22, -112, -34, -124]]) poly([[a, b], [c2, d], [a + 16, b + 6]], HR);
+  X.fillStyle = 'rgba(255,255,255,0.12)'; X.beginPath(); X.ellipse(8, -108, 18, 5, -0.2, 0, TAU); X.fill();
+  // bras proche (devant)
+  arm2(nearSh[0], nearSh[1], nearH[0], nearH[1], 98, 92, bN, JK, JKD, 30);
+  X.restore();
+}

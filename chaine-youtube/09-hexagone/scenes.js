@@ -20,12 +20,13 @@ function s2(t, u) {                                                          // 
   paris(t);
   shot(u, () => {
     const ks = eob(prog(t, phr('i2'), phr('i2') + 0.3)), kv = eo(prog(t, T.titre2 - 0.1, T.titre2 + 0.5));
-    X.save(); X.translate(250, 420); X.rotate(-0.06);
-    vinyl(80 + 110 * kv, 0, 108, t * 2.6);
+    X.save(); X.translate(392, 435); X.rotate(-0.06); X.scale(0.82, 0.82);
+    vinyl(70 + 100 * kv, 0, 108, t * 2.6);
     X.scale(ks, ks); fillRR(-106, -100, 212, 214, 6, 'rgba(10,14,40,0.35)'); fillRR(-110, -110, 220, 220, 6, F.navy); hex(0, -26, 60, null, F.cream, 5); hex(0, -26, 38, F.red, null);
     atext('RENAUD', 0, 76, 46, F.cream, { stroke: 0, spacing: 3 }); fillRR(-110, 92, 220, 18, 0, F.gold); atext('1975', 0, 108, 18, F.ink, { stroke: 0 }); X.restore();
+    { const kr = eob(prog(t, phr('i2') + 0.1, phr('i2') + 0.5)); X.save(); X.globalAlpha *= clamp(kr * 1.4); renaud(118, 372 + (1 - kr) * 70, 0.9, t, { pose: 'guitar', mouth: 0 }); X.restore(); }
     const kh = eob(prog(t, T.hexa, T.hexa + 0.25)); X.save(); X.translate(270, 245); X.scale(kh, kh); atext('HEXAGONE', 0, 0, 70, F.gold, { shadow: 5 }); X.restore();
-    const kp = eob(prog(t, T.prem, T.prem + 0.25)); X.save(); X.translate(372, 520); X.rotate(0.07); X.scale(kp, kp); fillRR(-82, -17, 164, 34, 4, F.red); atext('PREMIER ALBUM', 0, 8, 22, F.white, { stroke: 0, spacing: 1.5 }); X.restore();
+    const kp = eob(prog(t, T.prem, T.prem + 0.25)); X.save(); X.translate(392, 522); X.rotate(0.07); X.scale(kp, kp); fillRR(-82, -17, 164, 34, 4, F.red); atext('PREMIER ALBUM', 0, 8, 22, F.white, { stroke: 0, spacing: 1.5 }); X.restore();
   });
   shade(0.4);
 }
@@ -67,10 +68,12 @@ function s6(t, u) {                                                          // 
   paris(t, { tint: off ? 'rgba(120,10,10,0.10)' : 'rgba(0,0,0,0)' });
   shot(u, () => {
     badge(2, 66, 240, 32, t, phr('r2') + 0.1);
-    sign('ANTENNE', 270, 214, 230, 56, !off || (t - T.refuse < 0.25 && Math.sin(t * 60) > 0), t);
-    if (!off) for (let i = 0; i < 3; i++) { const p = frac((t - T.radio) * 0.9 + i / 3); X.save(); X.globalAlpha *= (1 - p) * clamp((t - T.radio) * 3); X.strokeStyle = F.cream; X.lineWidth = 4; X.beginPath(); X.arc(270, 392, 70 + 90 * p, 0, TAU); X.stroke(); X.restore(); }
-    mic(270, 372, 0.95, t);
-    ban(270, 398, 104, eo(prog(t, T.refuse + 0.1, T.refuse + 0.35)));
+    sign('ANTENNE', 372, 214, 220, 56, !off || (t - T.refuse < 0.25 && Math.sin(t * 60) > 0), t);
+    if (!off) for (let i = 0; i < 3; i++) { const p = frac((t - T.radio) * 0.9 + i / 3); X.save(); X.globalAlpha *= (1 - p) * clamp((t - T.radio) * 3); X.strokeStyle = F.cream; X.lineWidth = 4; X.beginPath(); X.arc(372, 392, 70 + 90 * p, 0, TAU); X.stroke(); X.restore(); }
+    mic(372, 372, 0.95, t);
+    if (!off) for (let i = 0; i < 4; i++) { const p = frac((t - T.radio) * 0.8 + i / 4); X.save(); X.globalAlpha *= Math.sin(Math.PI * p) * clamp((t - phr('r2')) * 2); note(lerp(222, 310, p), 360 - 46 * Math.sin(Math.PI * p) - 20 * p, 1.2, [F.cream, '#4f77d6', F.red, F.gold][i], 0.2); X.restore(); }
+    renaud(112, 372, 0.95, t, { pose: 'sing', mouth: off ? 0 : 0.35 + 0.45 * Math.abs(Math.sin(t * 9)), brow: off ? 1 : 0 });
+    ban(372, 398, 104, eo(prog(t, T.refuse + 0.1, T.refuse + 0.35)));
   });
   shade(0.4);
 }
@@ -78,7 +81,7 @@ function s7(t, u) {                                                          // 
   paris(t);
   shot(u, () => {
     badge(3, 66, 240, 32, t, phr('r3') + 0.1);
-    const kp = eob(prog(t, phr('r3'), phr('r3') + 0.35)); X.save(); X.translate(290, 395); X.rotate(-0.05); X.scale(kp, kp);
+    const kp = eob(prog(t, phr('r3'), phr('r3') + 0.35)); X.save(); X.translate(362, 395); X.rotate(-0.05); X.scale(kp, kp);
     fillRR(-104, -138, 216, 280, 6, 'rgba(10,14,40,0.35)'); fillRR(-110, -144, 216, 280, 6, F.cream); line(-84, -144, -84, 136, 'rgba(229,56,43,0.5)', 2);
     for (let j = 0; j < 9; j++) line(-110, -112 + j * 28, 106, -112 + j * 28, 'rgba(79,119,214,0.3)', 1.5);
     const p1 = prog(t, phr('r3') + 0.5, T.parce + 0.2), p2 = prog(t, T.reecrit - 0.1, T.reecrit + 0.9); let tip = null;
@@ -86,8 +89,10 @@ function s7(t, u) {                                                          // 
       for (let q = 0; q < N * p; q++) { const x = -72 + q * 3.5, y = -118 + j * 28 + dy + 4 * Math.sin(q * 1.3 + j * 2) + (hash(q, j) - 0.5) * 5, gap = hash(q, j + 40) > 0.85; if (gap || !pen) X.moveTo(x, y); else X.lineTo(x, y); pen = !gap; last = [x, y]; } X.stroke(); return last; };
     [0, 1, 2, 3, 4, 5].forEach(j => { const pj = clamp(p1 * 6 - j); if (pj > 0) { const l = scrib(j, pj, F.navy); if (pj < 1) tip = l; } });
     if (p2 > 0) { const sk = prog(p2, 0, 0.35); line(-76, -118 + 2 * 28, -76 + 156 * sk, -118 + 2 * 28, F.red, 4); if (p2 > 0.35) { const l = scrib(6, prog(p2, 0.35, 1), F.red); if (p2 < 1) tip = l; } }
-    if (tip) { X.save(); X.translate(tip[0], tip[1]); X.rotate(0.9); fillRR(-4, -62, 8, 54, 2, F.gold); X.fillStyle = '#f3c9a8'; X.beginPath(); X.moveTo(-4, -8); X.lineTo(4, -8); X.lineTo(0, 4); X.closePath(); X.fill(); fillRR(-4, -70, 8, 10, 2, '#e47a8a'); X.restore(); }
+    if (tip) { X.save(); X.translate(tip[0], tip[1]); X.rotate(-0.9); fillRR(-4, -62, 8, 54, 2, F.gold); X.fillStyle = '#f3c9a8'; X.beginPath(); X.moveTo(-4, -8); X.lineTo(4, -8); X.lineTo(0, 4); X.closePath(); X.fill(); fillRR(-4, -70, 8, 10, 2, '#e47a8a'); X.restore(); }
     X.restore();
+    const tw = tip ? [362 + kp * (tip[0] * Math.cos(-0.05) - tip[1] * Math.sin(-0.05)), 395 + kp * (tip[0] * Math.sin(-0.05) + tip[1] * Math.cos(-0.05))] : [330, 380], rx = 100, ry = 380, rs = 0.95;
+    { const kr = eob(prog(t, phr('r3') + 0.05, phr('r3') + 0.4)); X.save(); X.globalAlpha *= clamp(kr * 1.4); renaud(rx, ry + (1 - kr) * 60, rs, t, { pose: 'write', hand: [(tw[0] - 30 - rx) / rs, (tw[1] - 24 - ry) / rs], brow: 0.3 }); X.restore(); }
   });
   shade(0.4);
 }
@@ -118,9 +123,10 @@ function s9(t, u) {                                                          // 
 function s10(t, u) {                                                         // « Et toi, quel couplet est encore vrai aujourd'hui ? Dis-le en commentaire. »
   paris(t);
   shot(u, () => {
-    const k = eob(prog(t, phr('f1'), phr('f1') + 0.3)); X.save(); X.translate(270, 340); X.scale(k, k); X.translate(-270, -340);
-    honey(t, 270, 340, 56, { q: true, lit: Math.floor((t - T.f1) * 4) % 12, litCol: F.gold }); X.restore();
-    bubbleC(270, 518, 100, 46, t, T.comm - 0.1);
+    const k = eob(prog(t, phr('f1'), phr('f1') + 0.3)); X.save(); X.translate(346, 345); X.scale(k, k); X.translate(-346, -345);
+    honey(t, 346, 345, 38, { q: true, lit: Math.floor((t - T.f1) * 4) % 12, litCol: F.gold }); X.restore();
+    bubbleC(346, 508, 100, 46, t, T.comm - 0.1);
+    { const kr = eob(prog(t, phr('f1'), phr('f1') + 0.4)); X.save(); X.globalAlpha *= clamp(kr * 1.4); renaud(94, 372 + (1 - kr) * 60, 0.82, t, { pose: 'shrug', brow: 1, mouth: 0.15 }); X.restore(); }
   });
   shade(0.4);
 }
