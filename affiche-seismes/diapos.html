@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Séismes – diapositives</title>
+<style>
+  @font-face { font-family: "Anton"; src: url(assets/anton.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 400; src: url(assets/montserrat-400.woff2) format("woff2"); }
+  @font-face { font-family: "Montserrat"; font-weight: 700; src: url(assets/montserrat-700.woff2) format("woff2"); }
+
+  :root { --vert: #133a2e; --creme: #fde6d8; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0c241c; }
+
+  .diapo {
+    position: relative; width: 1600px; height: 900px; overflow: hidden;
+    background: var(--vert); color: var(--creme);
+    font-family: "Montserrat", sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .diapo + .diapo { margin-top: 20px; }
+
+  .etiquette {
+    font-weight: 700; font-size: 22px; letter-spacing: 8px; text-transform: uppercase;
+    margin-bottom: 30px; display: flex; align-items: center; gap: 22px;
+  }
+  .etiquette::before, .etiquette::after { content: ""; width: 70px; height: 2px; background: var(--creme); opacity: .6; }
+
+  .cadre {
+    border: 4px solid var(--creme); border-radius: 8px; overflow: hidden;
+    box-shadow: 0 26px 60px rgba(0,0,0,.45);
+  }
+  .cadre img { display: block; }
+
+  .mot {
+    position: absolute; font-family: "Anton", sans-serif; color: var(--creme);
+    opacity: .06; font-size: 520px; line-height: 1; pointer-events: none;
+    left: 50%; top: 50%; transform: translate(-50%, -52%) scaleY(1.15); white-space: nowrap;
+  }
+  .contenu { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+
+  .vertical {
+    position: absolute; right: 22px; bottom: 40px;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 13px; letter-spacing: 2px; opacity: .6;
+  }
+</style>
+</head>
+<body>
+  <section class="diapo" id="d1">
+    <div class="mot">SÉISMES</div>
+    <div class="contenu">
+      <div class="etiquette">Quand la Terre tremble</div>
+      <div class="cadre"><img src="assets/decombres.webp" style="height:700px" alt="Bâtiments effondrés après un séisme"></div>
+    </div>
+    <div class="vertical">Séismes</div>
+  </section>
+
+  <section class="diapo" id="d2">
+    <div class="mot">PLAQUES</div>
+    <div class="contenu">
+      <div class="etiquette">Les plaques tectoniques</div>
+      <div class="cadre"><img src="assets/plaques.png" style="width:1340px" alt="Carte des plaques tectoniques"></div>
+    </div>
+    <div class="vertical">Séismes</div>
+  </section>
+</body>
+</html>
