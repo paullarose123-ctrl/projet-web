@@ -61,7 +61,10 @@ const scene = (id, t0, draw, o = {}) => SCENES.push({ id, t0, draw, ...o });
 const ev = (t, type, v = 1) => EV.push([t, type, v]);
 const TR = 0.10;                                                            // durée du fondu entre deux scènes
 let CAPS = [];
-const KEYW = new Set(['1975', 'hexagone', 'renaud', 'interdite', "d'antenne", 'douze', 'couplets', 'mois', 'police', 'peine', 'mort', 'chili', 'radio', 'refuse', 'réécrit', 'abolie', 'couplet', 'colombie', 'rappeurs', 'rien', 'changé', 'vrai', 'commentaire', '2007', 'raisons', 'tête', 'têtes', 'premier', 'album']);
+const XLABEL = { e1: [['La', false], ['police', true]], e2: [['La', false], ['guillotine', true]], e3: [['Vichy', true]] };   // légende de chaque extrait (nos mots, pas les paroles)
+const xwin = t => (TL.extraits || []).find(e => t >= e.t0 && t < e.t1);
+const xmouth = t => { const e = xwin(t); if (!e) return 0; const r = t - e.t0; return e.mots.some(([a, b]) => r >= a && r <= b) ? 0.3 + 0.7 * Math.abs(Math.sin(r * 17)) : 0; };
+const KEYW = new Set(['charonne', 'anarchiste', 'guillotine', '1981', '1962', 'vichy', 'accuse', 'vacances', 'voiture', 'télé', 'voulu', 'février', 'mars', 'juin', '1975', 'hexagone', 'renaud', 'interdite', "d'antenne", 'douze', 'couplets', 'mois', 'police', 'peine', 'mort', 'chili', 'radio', 'refuse', 'réécrit', 'abolie', 'couplet', 'colombie', 'rappeurs', 'rien', 'changé', 'vrai', 'commentaire', '2007', 'raisons', 'tête', 'têtes', 'premier', 'album']);
 // légendes : morceaux de 1 à 3 mots, gros caractères Anton cernés de noir, au centre bas de l'image (comme le deuxième design de référence) ; le mot clé est en rouge
 function buildCaptions() {
   const out = [];
@@ -78,6 +81,8 @@ function buildCaptions() {
     out[out.length - 1].last = true;
   }
   for (let i = 0; i < out.length; i++) out[i].t1 = out[i].last ? out[i].words.at(-1).t1 + 0.3 : out[i + 1].t0;
+  for (const e of (TL.extraits || [])) { const L = XLABEL[e.id] || []; out.push({ t0: e.t0 + 0.05, t1: e.t1, last: true, words: L.map(([w, key]) => ({ w, t0: e.t0, t1: e.t1, key })) }); }
+  out.sort((a, b) => a.t0 - b.t0);
   CAPS = out;
 }
 function drawCaption(t) {
@@ -90,6 +95,12 @@ function drawCaption(t) {
   X.save(); X.globalAlpha *= fade; X.translate(DW / 2, y - size * 0.3); X.scale(0.82 + 0.18 * k, 0.82 + 0.18 * k); X.rotate(-0.012); X.translate(-DW / 2, -(y - size * 0.3));
   txt.forEach((s, i) => { atext(s, x + ws[i] * sc / 2, y, size, c.words[i].key ? F.red : F.white, { shadow: 4, stroke: size * 0.2, spacing: 1 }); x += ws[i] * sc + sp * sc; });
   X.restore();
+}
+function drawTag(t) {                                                       // « ♪ Renaud · Hexagone · 1975 » pendant un extrait de la chanson
+  const e = xwin(t); if (!e) return;
+  const k = eob(prog(t, e.t0, e.t0 + 0.25)) * (1 - prog(t, e.t1 - 0.25, e.t1));
+  X.save(); X.translate(DW / 2, 66); X.scale(k, k); fillRR(-132, -17, 264, 34, 17, 'rgba(8,12,30,0.78)'); strokeRR(-132, -17, 264, 34, 17, F.gold, 2);
+  atext('♪ RENAUD · HEXAGONE · 1975', 0, 8, 19, F.cream, { stroke: 0, spacing: 1.5 }); X.restore();
 }
 const CH_T = [];                                                            // repères de chapitres de la barre de progression (début des scènes)
 function drawBar(t, dark = true) {
@@ -119,6 +130,6 @@ function render(f) {
     const Pv = SCENES[k - 1]; X.save(); Pv.draw(t, t - Pv.t0, Pv); X.restore();
     X.save(); X.globalAlpha = sm(u / TR); S.draw(t, u, S); X.restore();
   } else { X.save(); S.draw(t, u, S); X.restore(); }
-  drawCaption(t);
+  drawCaption(t); drawTag(t);
 }
 window.render = render; window.FPS = FPS; window.NF = NF; window.DUR = DUR;

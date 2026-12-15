@@ -183,7 +183,7 @@ function renaud(x, y, s, t, o = {}) {                                           
   ell(18, -76, 6, 5.5, '#fff'); disc(20, -76, 3.2, '#1b1411'); disc(21, -77.4, 1, '#fff'); line(7, -88 - brow * 5, 30, -90 - brow * 8, HR, 4.4);
   line(-4, -70, -2, -62, 'rgba(120,60,30,0.28)', 1.5);
   // cigarette et fumée (au coin de la bouche)
-  if (pose !== 'sing' || mouth < 0.2) { X.save(); X.translate(33, -39); X.rotate(0.38); fillRR(0, -2.4, 40, 5, 2, '#f5efe0'); fillRR(32, -2.4, 8, 5, 2, '#d9884a'); disc(41, 0, 3, '#ff5a2a'); X.restore();
+  if (mouth < 0.2) { X.save(); X.translate(33, -39); X.rotate(0.38); fillRR(0, -2.4, 40, 5, 2, '#f5efe0'); fillRR(32, -2.4, 8, 5, 2, '#d9884a'); disc(41, 0, 3, '#ff5a2a'); X.restore();
     for (let i = 0; i < 4; i++) { const p = frac(t * 0.55 + i / 4); X.save(); X.globalAlpha *= (1 - p) * 0.5; disc(78 + Math.sin(p * 7 + i) * 9, -34 - p * 70, 4 + 9 * p, '#e8eef9'); X.restore(); } }
   // cheveux
   X.fillStyle = HR; X.beginPath(); X.moveTo(-40, -70); X.quadraticCurveTo(-52, -124, 6, -122); X.quadraticCurveTo(54, -120, 46, -86); X.quadraticCurveTo(40, -104, 22, -100); X.quadraticCurveTo(8, -88, -10, -97); X.quadraticCurveTo(-30, -92, -34, -66); X.closePath(); X.fill();
@@ -192,5 +192,39 @@ function renaud(x, y, s, t, o = {}) {                                           
   X.fillStyle = 'rgba(255,255,255,0.12)'; X.beginPath(); X.ellipse(8, -108, 18, 5, -0.2, 0, TAU); X.fill();
   // bras proche (devant)
   arm2(nearSh[0], nearSh[1], nearH[0], nearH[1], 98, 92, bN, JK, JKD, 30);
+  X.restore();
+}
+
+// ───────────────────────── objets de la suite de l'année : casque, télé, voiture, parasol ─────────────────────────
+function helmet(x, y, s) {                                                     // casque de soldat de 1944
+  X.save(); X.translate(x, y); X.scale(s, s);
+  X.fillStyle = '#6f7d4a'; X.beginPath(); X.ellipse(0, 0, 54, 42, 0, Math.PI, 0); X.closePath(); X.fill();
+  ell(0, 2, 72, 9, '#566338'); ell(-14, -24, 26, 7, 'rgba(255,255,255,0.16)', -0.3);
+  line(-34, 12, -26, 42, '#3b2a1a', 4); line(34, 12, 26, 42, '#3b2a1a', 4); line(-26, 42, 26, 42, '#3b2a1a', 4);
+  X.restore();
+}
+function tv(x, y, s, t) {
+  X.save(); X.translate(x, y); X.scale(s, s);
+  line(-14, -64, -34, -96, F.cream, 4); line(14, -64, 34, -96, F.cream, 4);
+  fillRR(-60, -58, 124, 104, 16, 'rgba(10,14,40,0.35)'); fillRR(-64, -62, 124, 104, 16, '#8a5530');
+  fillRR(-54, -52, 86, 84, 10, `hsl(210,60%,${64 + 8 * Math.sin(t * 9)}%)`);
+  for (let i = 0; i < 8; i++) line(-54, -44 + i * 10, 32, -44 + i * 10, 'rgba(255,255,255,0.16)', 2, 'butt');
+  disc(46, -32, 7, F.cream); disc(46, -10, 7, F.cream); line(46, -32, 46, -37, F.ink, 2); line(46, -10, 50, -13, F.ink, 2);
+  X.restore();
+}
+function car(x, y, s) {
+  X.save(); X.translate(x, y); X.scale(s, s);
+  ell(0, 42, 76, 8, 'rgba(10,14,40,0.3)');
+  X.fillStyle = F.red; X.beginPath(); X.moveTo(-72, 24); X.lineTo(-72, -2); X.quadraticCurveTo(-68, -12, -42, -16); X.lineTo(-26, -40); X.quadraticCurveTo(-20, -46, -8, -46); X.lineTo(26, -46); X.quadraticCurveTo(38, -46, 44, -34); X.lineTo(56, -14); X.quadraticCurveTo(74, -10, 74, 6); X.lineTo(74, 24); X.closePath(); X.fill();
+  poly([[-16, -38], [-30, -16], [8, -16], [8, -38]], '#bfe0ff'); poly([[16, -38], [16, -16], [48, -16], [36, -38]], '#bfe0ff');
+  X.fillStyle = 'rgba(0,0,0,0.18)'; X.fillRect(-72, 8, 146, 16); disc(66, -2, 6, F.gold);
+  for (const wx of [-40, 44]) { disc(wx, 26, 18, '#1b1d2a'); disc(wx, 26, 8, '#9aa4b6'); }
+  X.restore();
+}
+function parasol(x, y, s) {
+  X.save(); X.translate(x, y); X.scale(s, s);
+  ell(0, 76, 52, 10, '#e7c37a'); line(0, -56, 0, 74, F.cream, 5);
+  const cols = [F.red, F.cream, F.red, F.cream, F.red];
+  for (let i = 0; i < 5; i++) { X.fillStyle = cols[i]; X.beginPath(); X.moveTo(0, -56); X.arc(0, -56, 70, Math.PI + i * Math.PI / 5, Math.PI + (i + 1) * Math.PI / 5); X.closePath(); X.fill(); }
   X.restore();
 }

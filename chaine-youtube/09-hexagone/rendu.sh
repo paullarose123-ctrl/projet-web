@@ -44,10 +44,15 @@ ffmpeg -y -loglevel error -f concat -safe 0 -i build/parts/list.txt -c copy buil
 fi
 
 # mixage : voix un peu égalisée (un peu de corps vers 160 Hz, moins de « nasal » vers 2 kHz et de dureté vers 5 kHz : la voix de synthèse est plus brillante qu'une voix enregistrée), musique baissée sous la voix, bruitages ; puis niveau −14 LUFS (deux passes)
-ffmpeg -y -loglevel error -i build/voix_piece.wav -i build/score_music.wav -i build/score_sfx.wav -filter_complex \
+# extraits de la chanson (voix.py : build/extraits.wav, aligné sur la voix) : EXTRAITS=sans ./rendu.sh les remplace par du silence (la musique de la pièce est coupée aussi
+# pendant leur fenêtre, pour laisser la place à un son ajouté ensuite dans l'application) ; la musique de la pièce et les bruitages sont baissés pendant chaque extrait.
+if [ -s build/extraits.wav ] && [ "${EXTRAITS:-avec}" != "sans" ]; then XIN=(-i build/extraits.wav); else XIN=(-f lavfi -i "anullsrc=r=48000:cl=stereo"); fi
+DUCK=$(node -e "const t=require('./build/timeline.json');const r=0.2;const w=(t.extraits||[]).map(e=>'(1-clip(min((t-'+(e.t0-r)+')/'+r+',('+(e.t1+r)+'-t)/'+r+'),0,1))');console.log(w.length?w.join('*'):'1')")
+ffmpeg -y -loglevel error -i build/voix_piece.wav -i build/score_music.wav -i build/score_sfx.wav "${XIN[@]}" -filter_complex \
   "[0:a]${VCHAIN},apad=whole_dur=$D,pan=stereo|c0=c0|c1=c0,asplit=3[vo][key][key2];\
-[1:a]volume=0.7[mu];[mu][key]sidechaincompress=threshold=0.03:ratio=2.2:attack=30:release=450[mud];[2:a]volume=0.6[fx0];[fx0][key2]sidechaincompress=threshold=0.04:ratio=2.5:attack=15:release=250[fx];\
-[vo][mud][fx]amix=inputs=3:normalize=0:duration=longest,volume=3.6dB,alimiter=limit=0.7:attack=3:release=60:level=false[a]" \
+[1:a]volume=0.7,volume='${DUCK}':eval=frame[mu0];[mu0][key]sidechaincompress=threshold=0.03:ratio=2.2:attack=30:release=450[mud];[2:a]volume=0.6,volume='${DUCK}':eval=frame[fx0];[fx0][key2]sidechaincompress=threshold=0.04:ratio=2.5:attack=15:release=250[fx];\
+[3:a]aresample=48000,apad=whole_dur=$D,atrim=0:$D[ex];\
+[vo][mud][fx][ex]amix=inputs=4:normalize=0:duration=longest,volume=3.6dB,alimiter=limit=0.7:attack=3:release=60:level=false[a]" \
   -map "[a]" -ar 48000 -c:a pcm_s16le build/mix_lim.wav
 J=$(ffmpeg -hide_banner -nostats -i build/mix_lim.wav -af loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json -f null - 2>&1 | sed -n '/{/,/}/p')
 m() { echo "$J" | grep "\"$1\"" | sed 's/[^0-9.-]*\(-\?[0-9.]*\).*/\1/'; }

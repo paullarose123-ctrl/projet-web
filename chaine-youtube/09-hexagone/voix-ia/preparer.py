@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import voix
 
 # écritures que le moteur lit mieux que celles du sous-titre (champ « moteur » du paragraphe ; le texte de contrôle reste l'original)
-MOTEUR = {"pare-balles": "pare balles", "soixante-quinze": "soixante quinze"}
+MOTEUR = {"pare-balles": "pare balles", "soixante-quinze": "soixante quinze", "soixante-deux": "soixante deux", "quatre-vingt-un": "quatre vingt un"}
 
 ap = argparse.ArgumentParser()
 ap.add_argument("sortie")

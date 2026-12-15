@@ -1,20 +1,20 @@
 ## Titre (texte à l'écran / légende courte)
-« Hexagone » de Renaud : pourquoi cette chanson de 1975 marque encore 🎸
+« Hexagone » de Renaud : ce que cette chanson de 1975 dénonce 🎸
 
 ## Description
-Une chanson de 1975, interdite d'antenne sur France Inter, qui raconte une année de France en 12 couplets. 🇫🇷
-Trois raisons pour lesquelles « Hexagone » de Renaud est restée. 🎸
+Une chanson de 1975, interdite d'antenne, qui passe l'année de la France en revue et accuse mois après mois. 🎸
+Charonne, la guillotine, Vichy : ce que « Hexagone » de Renaud dénonce, avec trois extraits.
 Et toi, quel couplet est encore vrai aujourd'hui ? Dis-le en commentaire.
 
 #renaud #hexagone #chansonfrancaise #musique #culture #histoire #apprendresurtiktok #raisins
 
-(Voix générée par IA — Kyutai TTS, voix de référence CML-TTS CC-BY 4.0. Musique synthétisée, aucun extrait de la chanson. Activer l'étiquette « contenu généré par IA ».)
+(Voix générée par IA — Kyutai TTS, voix de référence CML-TTS CC-BY 4.0. Extraits de « Hexagone » de Renaud (1975) cités pour illustrer le propos. Activer l'étiquette « contenu généré par IA ».)
 
 ## Commentaire épinglé (sources + lancer la discussion, sans appel à s'abonner)
-Sources : Wikipédia « Hexagone (chanson) » ; *La Libre* (2002) sur l'interdiction à France Inter ; texte de la chanson pour la structure (12 couplets, un par mois). La chanson est sur l'album *Amoureux de Paname* (1975).
+Sources : Wikipédia « Hexagone (chanson) » ; *La Libre* (2002) sur l'interdiction à France Inter ; Larousse et Hérodote sur Charonne (8 février 1962) ; paroles de la chanson. Album *Amoureux de Paname* (1975).
 Et toi, quel couplet est encore vrai aujourd'hui ? 👇
 
 ## À vérifier avant de publier (voir README.md)
+- **Droits** : trois extraits de la chanson (4 à 7 s chacun) sont dans le fichier. Risque de coupure du son, de blocage ou de démonétisation par l'empreinte audio ; si TikTok coupe le son, `EXTRAITS=sans` donne une version avec silences.
 - « Interdite d'antenne sur France Inter » : 2 sources (Wikipédia FR, *La Libre*) ; date et durée non précisées. Le lien avec Paul VI n'est pas utilisé (source unique).
-- Album de reprises par des rappeurs « Hexagone 2001… rien n'a changé » : source unique (Wikipédia FR).
-- Septembre « le Chili » : Wikipédia FR ; le texte nomme Santiago, pas le Chili.
+- La vidéo présente les accusations comme celles de la chanson (« Renaud accuse », « Renaud rappelle »), pas comme des faits établis par la chaîne ; Charonne et l'abolition de 1981 sont des faits sourcés.

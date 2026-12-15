@@ -51,13 +51,13 @@ FORMAT = "audio-24khz-96kbitrate-mono-mp3"
 SCRIPT = [
     ("i1", 0.30, "En [1975|mille neuf cent soixante-quinze], une chanson sur la France est interdite d'antenne."),
     ("i2", 0.30, "Son titre: Hexagone. Son auteur: Renaud, sur son tout premier album."),
-    ("i3", 0.40, "Pourquoi est-elle restée dans toutes les têtes? Trois raisons."),
-    ("r1", 0.40, "Première raison: douze couplets, douze mois, toute une année de France."),
-    ("r1b", 0.35, "Février, la police. Mars, la peine de mort. Septembre, le Chili."),
-    ("r2", 0.40, "Deuxième raison: elle dit ce que la radio n'ose pas dire. Résultat, France Inter refuse de la passer."),
-    ("r3", 0.40, "Troisième raison: elle ne vieillit pas, parce que Renaud la réécrit."),
-    ("r3b", 0.40, "Quand la peine de mort est abolie, le couplet de mars change. En [2007|deux mille sept], une nouvelle version cite la Colombie."),
-    ("r3c", 0.40, "Des rappeurs ont même repris Renaud, sur un album dont le titre finit par: rien n'a changé."),
+    ("i3", 0.40, "Il passe l'année en revue, mois par mois. Et chaque mois, il accuse."),
+    ("a1", 0.30, "Février: Charonne. En [1962|mille neuf cent soixante-deux], des manifestants meurent lors d'une charge de police."),
+    ("a2", 0.30, "Mars: l'Espagne de Franco exécute un anarchiste, et la France s'indigne. Renaud, lui, rappelle un détail."),
+    ("a2b", 0.40, "La guillotine ne sera abolie qu'en [1981|mille neuf cent quatre-vingt-un]."),
+    ("a3", 0.30, "Juin: la France commémore le Débarquement. Renaud lui rappelle Vichy."),
+    ("a4", 0.40, "Et le reste de l'année, tout y passe: les vacances, la voiture, la télé."),
+    ("f0", 0.40, "Pas étonnant que France Inter n'en ait pas voulu."),
     ("f1", 0.30, "Et toi, quel couplet est encore vrai aujourd'hui?"),
     ("f2", 0.00, "Dis-le en commentaire."),
 ]
@@ -67,14 +67,17 @@ GROUPES = [
     {"ids": ["i1"], "rate": "+0%", "pitch": "+0Hz"},
     {"ids": ["i2"], "rate": "+0%", "pitch": "+0Hz"},
     {"ids": ["i3"], "rate": "+0%", "pitch": "+0Hz"},
-    {"ids": ["r1"], "rate": "+0%", "pitch": "+0Hz"},
-    {"ids": ["r1b"], "rate": "+0%", "pitch": "+0Hz"},
-    {"ids": ["r2"], "rate": "+0%", "pitch": "+0Hz"},
-    {"ids": ["r3"], "rate": "+0%", "pitch": "+0Hz"},
-    {"ids": ["r3b"], "rate": "+0%", "pitch": "+0Hz"},
-    {"ids": ["r3c"], "rate": "+0%", "pitch": "+0Hz"},
+    {"ids": ["a1"], "rate": "+0%", "pitch": "+0Hz"},
+    {"ids": ["a2"], "rate": "+0%", "pitch": "+0Hz"},
+    {"ids": ["a2b"], "rate": "+0%", "pitch": "+0Hz"},
+    {"ids": ["a3"], "rate": "+0%", "pitch": "+0Hz"},
+    {"ids": ["a4"], "rate": "+0%", "pitch": "+0Hz"},
+    {"ids": ["f0"], "rate": "+0%", "pitch": "+0Hz"},
     {"ids": ["f1", "f2"], "rate": "-2%", "pitch": "+0Hz"},
 ]
+# extraits de la chanson (extraits/decouper.py) : numéro du paragraphe après lequel ils passent → identifiant. La voix se tait pendant l'extrait.
+EXTRAITS = {4: "e1", 5: "e2", 7: "e3"}
+AVANT_EXTRAIT, APRES_EXTRAIT = 0.30, 0.35     # silence avant et après l'extrait
 # écriture lue par la voix quand un mot est mal prononcé (le sous-titre garde l'écriture normale)
 PRONONCE = {}
 START = 0.20      # début de la première syllabe
@@ -156,7 +159,7 @@ def decode(mp3, sr=24000):
 
 
 # ───────── autre moteur de voix + horodatage des mots par reconnaissance ─────────
-ASR_AMORCE = "Vidéo courte sur la chanson Hexagone de Renaud, album Amoureux de Paname, 1975, France Inter, le Chili, la Colombie, des rappeurs."
+ASR_AMORCE = "Vidéo courte sur la chanson Hexagone de Renaud, album Amoureux de Paname, 1975, Charonne, Franco, la guillotine, Vichy, France Inter."
 _FW = None
 
 
@@ -302,6 +305,14 @@ def main():
         for gi, g in enumerate(GROUPES, 1):
             textes[gi] = " ".join(lu(w) for pid in g["ids"] for _, say in parse(par_id[pid][1]) for w in say.split())
         deja = externe(a.moteur, cache, textes, a.graine, refaire)
+    dossier = os.path.dirname(os.path.abspath(__file__)) + "/extraits"
+    clips = {}
+    for eid in EXTRAITS.values():
+        c, csr = sf.read(f"{dossier}/{eid}.flac", dtype="float32")
+        assert csr == OUT_SR
+        clips[eid] = c
+    infos = json.load(open(f"{dossier}/extraits.json")) if clips else {}
+    extraits = []
     t = 0.0                                    # début, sur la ligne de temps finale (avant START), du paragraphe en cours
     for gi, g in enumerate(GROUPES, 1):
         ids = g["ids"]
@@ -372,7 +383,12 @@ def main():
             ws = [{"w": w, "t0": round(START + t + dec(x0), 3), "t1": round(START + t + dec(x1), 3)} for w, x0, x1 in words]
             phrases.append({"id": pid, "t0": ws[0]["t0"], "t1": ws[-1]["t1"], "words": ws, "text": par_id[pid][1]})
         print(f"g{gi:<2d} {START + t:6.2f} → {START + t + len(audio2) / sr:6.2f}  {debit:>4s} {g['pitch']:>5s}  {texte[:84]}")
-        pause = par_id[ids[-1]][0] + (ENTRE if gi < len(GROUPES) else 0.0) + (0.04 if a.moteur else 0.0)      # moteur externe : la queue gardée après le dernier mot est de 0,08 s au lieu de 0,12 s : même pause perçue
+        if gi in EXTRAITS:                     # le paragraphe est suivi d'un silence de la longueur de l'extrait, où la chanson passe
+            eid = EXTRAITS[gi]; dx = len(clips[eid]) / OUT_SR
+            tx = START + t + len(audio2) / sr + AVANT_EXTRAIT
+            extraits.append({"id": eid, "t0": round(tx, 3), "t1": round(tx + dx, 3), "mots": infos[eid]["mots"]})
+            print(f"    extrait {eid} : {tx:6.2f} → {tx + dx:6.2f}")
+        pause = (AVANT_EXTRAIT + (len(clips[EXTRAITS[gi]]) / OUT_SR) + APRES_EXTRAIT) if gi in EXTRAITS else par_id[ids[-1]][0] + (ENTRE if gi < len(GROUPES) else 0.0) + (0.04 if a.moteur else 0.0)      # moteur externe : la queue gardée après le dernier mot est de 0,08 s au lieu de 0,12 s : même pause perçue
         idx_par.append(len(pieces))
         pieces += [audio2, np.zeros(int(pause * sr), np.float32)]
         t += len(audio2) / sr + pause
@@ -406,7 +422,11 @@ def main():
     else:
         v48 = np.clip(v48, -0.97, 0.97)
     sf.write(f"{a.sortie}/voix.wav", v48, OUT_SR)
-    tl = {"duration": round(len(v48) / OUT_SR, 3), "voix": a.voix if not a.moteur else a.etiquette, "phrases": phrases}
+    piste = np.zeros((len(v48), 2), np.float32)             # piste des extraits de la chanson, alignée sur la voix (mixée par rendu.sh)
+    for e in extraits:
+        c = clips[e["id"]]; i0 = int(round(e["t0"] * OUT_SR)); piste[i0:i0 + len(c)] += c[:len(piste) - i0]
+    sf.write(f"{a.sortie}/extraits.wav", piste, OUT_SR)
+    tl = {"duration": round(len(v48) / OUT_SR, 3), "voix": a.voix if not a.moteur else a.etiquette, "phrases": phrases, "extraits": extraits}
     json.dump(tl, open(f"{a.sortie}/timeline.json", "w"), ensure_ascii=False, indent=1)
     open(f"{a.sortie}/timeline.js", "w").write("window.TL = " + json.dumps(tl, ensure_ascii=False) + ";\n")
     print("durée de la voix :", round(len(v48) / OUT_SR, 2), "s ; niveau", round(lufs, 1), "→ −19 LUFS")

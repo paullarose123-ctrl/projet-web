@@ -94,7 +94,7 @@ function ambiances() {
   rainBed(0, TOUT0(), 0.05, 4);
   const stat = (t0, t1, g) => { const n = Math.round((t1 - t0) * SR), x = hp1(lp1(noise(n, 11), 4200), 900); for (let i = 0; i < n; i++) x[i] *= (0.6 + 0.4 * Math.sin(i / SR * 17)) ; put(AMB, t0, fade(x, 0.15, 0.08), g, 0, 0.05); };
   stat(0.3, tBan, 0.05);
-  crackle(phr('i2') - 0.1, phr('i3'), 0.05, 3); crackle(phr('r3c') - 0.1, phr('f1'), 0.05, 7);
+  crackle(phr('i2') - 0.1, phr('i3'), 0.05, 3); crackle(phr('f0') - 0.1, phr('f1'), 0.05, 7);
 }
 function phr(id) { return phraseT(id) ?? 0; }
 // ───────────────────────── 3. bruitages ─────────────────────────
