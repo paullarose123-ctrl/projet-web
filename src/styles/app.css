@@ -2080,6 +2080,11 @@
 .chip-rarity--rare {
   background: var(--r-rare);
 }
+/* Série 4 : pas de rareté, le photographe (l'orange d'automne de son booster) */
+.chip-rarity--photo {
+  background: #f6c08a;
+  color: #2b1607;
+}
 .chip-rarity--epique {
   background: var(--r-epique);
 }
@@ -6515,7 +6520,7 @@
 }
 
 /* les boutons principaux en orange citrouille pastel (le booster du Mexique garde son rose) */
-.saison-fete .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv) {
+.saison-fete .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph) {
   --pastel: #f9c48f;
   --ink: #4a2208;
   --edge: #d98a4a;
@@ -6526,12 +6531,12 @@
   box-shadow: 0 4px 0 var(--edge), 0 10px 20px rgba(4, 12, 10, 0.35);
 }
 
-.saison-fete .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):hover:not(:disabled) {
+.saison-fete .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph):hover:not(:disabled) {
   background: color-mix(in srgb, var(--pastel) 88%, #ffffff);
   box-shadow: 0 6px 0 var(--edge), 0 14px 26px rgba(4, 12, 10, 0.4);
 }
 
-.saison-fete .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):active:not(:disabled) {
+.saison-fete .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph):active:not(:disabled) {
   box-shadow: 0 1px 0 var(--edge), 0 4px 10px rgba(4, 12, 10, 0.3);
 }
 
@@ -6606,7 +6611,7 @@
   box-shadow: 0 0 14px rgba(255, 120, 190, 0.85);
 }
 
-.saison-muertos .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv) {
+.saison-muertos .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph) {
   --pastel: #8fe3d4;
   --ink: #0c3b35;
   --edge: #3fa596;
@@ -6728,14 +6733,14 @@
 }
 
 /* les boutons principaux en rouge pastel (les boosters gardent leur couleur) */
-.saison-noel .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster) {
+.saison-noel .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph):not(.btn--booster) {
   --pastel: #ffadb4;
   --ink: #5c0b18;
   --edge: #d8566a;
 }
 
 /* (sélecteur renforcé pour passer devant l'orange des fêtes) */
-.saison-noel .btn--primary.btn--booster:not(.btn--booster-mx):not(.btn--booster-hv) {
+.saison-noel .btn--primary.btn--booster:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph) {
   --pastel: #b8e6d6;
   --ink: #12372f;
   --edge: #7fbfab;
@@ -7799,4 +7804,18 @@ html.lite .snowfall--front {
 
 .friend--banniere .friend__who .muted {
   color: rgba(255, 248, 236, 0.82);
+}
+
+/* Série 4 · Photographes : le sachet est une image, soudures crantées et reflets compris */
+.pack-art--photographes .pack-art__sachet {
+  background: none;
+  border-radius: 0;
+}
+.pack-art__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
 }

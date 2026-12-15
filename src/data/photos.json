@@ -6766,5 +6766,356 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
   "page": "https://www.inaturalist.org/photos/618649311",
   "v": "dc74644b"
+ },
+ "ph-aigle-des-steppes": {
+  "file": "ph-aigle-des-steppes.webp",
+  "cutout": false,
+  "author": "Maxim Seddini",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "07897441"
+ },
+ "ph-chat-forestier": {
+  "file": "ph-chat-forestier.webp",
+  "cutout": false,
+  "author": "Maxim Seddini",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "a4860855"
+ },
+ "ph-effraie-maxim": {
+  "file": "ph-effraie-maxim.webp",
+  "cutout": false,
+  "author": "Maxim Seddini",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   1349
+  ],
+  "v": "8c9cab81"
+ },
+ "ph-chevreuil": {
+  "file": "ph-chevreuil.webp",
+  "cutout": false,
+  "author": "Maxim Seddini",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   827,
+   1034
+  ],
+  "v": "245f41f2"
+ },
+ "ph-martre-des-pins": {
+  "file": "ph-martre-des-pins.webp",
+  "cutout": false,
+  "author": "Maxim Seddini",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "f5baaaa7"
+ },
+ "ph-paon": {
+  "file": "ph-paon.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1024,
+   1535
+  ],
+  "v": "c2ca23c2"
+ },
+ "ph-foulque-macroule": {
+  "file": "ph-foulque-macroule.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   1235
+  ],
+  "v": "ba6731ef"
+ },
+ "ph-aigrette-garzette": {
+  "file": "ph-aigrette-garzette.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   941,
+   1672
+  ],
+  "v": "3b9ed742"
+ },
+ "ph-canard-colvert": {
+  "file": "ph-canard-colvert.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   1412
+  ],
+  "v": "5c2e5c39"
+ },
+ "ph-grand-cormoran": {
+  "file": "ph-grand-cormoran.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1378
+  ],
+  "v": "98c28090"
+ },
+ "ph-cerf-silhouette": {
+  "file": "ph-cerf-silhouette.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   6960,
+   4640
+  ],
+  "v": "0d025fc0"
+ },
+ "ph-ecureuil-roux": {
+  "file": "ph-ecureuil-roux.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   2848,
+   4272
+  ],
+  "v": "20dcd237"
+ },
+ "ph-cerf-daguet": {
+  "file": "ph-cerf-daguet.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4272,
+   2848
+  ],
+  "v": "21362337"
+ },
+ "ph-mesange-bleue": {
+  "file": "ph-mesange-bleue.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   3324,
+   2500
+  ],
+  "v": "cfd7ad92"
+ },
+ "ph-effraie-tom": {
+  "file": "ph-effraie-tom.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4640,
+   6960
+  ],
+  "v": "b97b9566"
+ },
+ "ph-cheval-tom": {
+  "file": "ph-cheval-tom.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   2848,
+   4272
+  ],
+  "v": "2c74d21b"
+ },
+ "ph-chouette-lapone": {
+  "file": "ph-chouette-lapone.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4640,
+   6960
+  ],
+  "v": "97680c21"
+ },
+ "ph-chouette-hulotte": {
+  "file": "ph-chouette-hulotte.webp",
+  "cutout": false,
+  "author": "tom_wildphotography",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   2848,
+   4272
+  ],
+  "v": "e76f8de1"
+ },
+ "ph-cerfs-elaphes": {
+  "file": "ph-cerfs-elaphes.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4738,
+   2498
+  ],
+  "v": "43dc4447"
+ },
+ "ph-flamant-des-caraibes": {
+  "file": "ph-flamant-des-caraibes.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   2629,
+   3459
+  ],
+  "v": "3012b2bd"
+ },
+ "ph-mouette-rieuse": {
+  "file": "ph-mouette-rieuse.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1700,
+   2236
+  ],
+  "v": "c55b9837"
+ },
+ "ph-pic-epeiche": {
+  "file": "ph-pic-epeiche.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1200,
+   1579
+  ],
+  "v": "0119ecfd"
+ },
+ "ph-grue-cendree": {
+  "file": "ph-grue-cendree.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4032,
+   5305
+  ],
+  "v": "86aa5ead"
+ },
+ "ph-maki-catta": {
+  "file": "ph-maki-catta.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4032,
+   4814
+  ],
+  "v": "c0817072"
+ },
+ "ph-saimiri": {
+  "file": "ph-saimiri.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4032,
+   6048
+  ],
+  "v": "b617bb38"
+ },
+ "ph-chevaux": {
+  "file": "ph-chevaux.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4032,
+   6048
+  ],
+  "v": "00e28e3a"
+ },
+ "ph-cerf-axis": {
+  "file": "ph-cerf-axis.webp",
+  "cutout": false,
+  "author": "Paul Photographe",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   4032,
+   6048
+  ],
+  "v": "8b4e1541"
  }
 }

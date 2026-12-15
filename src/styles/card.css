@@ -2029,21 +2029,21 @@
   --tier-ink: #16050a;
 }
 
-/* Paul Photographe : indigo, mise au point lavande */
+/* Paul Photographe : prune, mise au point mauve */
 .card.serie-4.ph-paul-photographe {
-  --focus: #9fa8ff;
+  --focus: #d9a2ff;
 }
 
 .card.serie-4.ph-paul-photographe:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
   --foil:
-    linear-gradient(172deg, #1e1a6e 0%, #2d2a9c 38%, #4340c4 68%, #24207e 100%);
-  --panel: #07061c;
-  --trim: #c3c8ff;
-  --metal: linear-gradient(180deg, #ffffff 0%, #f1f2ff 55%, #cdd0f5 100%);
-  --metal-edge: #07061c;
-  --plate-ink: #07061c;
-  --tier-bg: linear-gradient(90deg, #9fa8ff, #e6e8ff);
-  --tier-ink: #07061c;
+    linear-gradient(172deg, #2e1640 0%, #47235f 38%, #5f327a 68%, #341a48 100%);
+  --panel: #100618;
+  --trim: #e2c2ff;
+  --metal: linear-gradient(180deg, #ffffff 0%, #f6eeff 55%, #dcc6f2 100%);
+  --metal-edge: #100618;
+  --plate-ink: #100618;
+  --tier-bg: linear-gradient(90deg, #d6a8ff, #f6e2c8);
+  --tier-ink: #100618;
 }
 
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */

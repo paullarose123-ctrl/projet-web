@@ -86,7 +86,7 @@
 
 /* bouton principal en rubis pastel, à plat comme les autres (sélecteur renforcé : il passe devant les couleurs des
    fêtes) */
-.annonce-anim .annonce-anim__cta .btn.btn--primary:not(.btn--booster):not(.btn--booster-mx):not(.btn--booster-hv) {
+.annonce-anim .annonce-anim__cta .btn.btn--primary:not(.btn--booster):not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph) {
   --pastel: #ffa3ad;
   --ink: #4d0612;
   --edge: #c9405a;
@@ -97,7 +97,7 @@
   box-shadow: 0 4px 0 var(--edge), 0 10px 20px rgba(20, 0, 6, 0.4);
 }
 
-.annonce-anim .annonce-anim__cta .btn.btn--primary:not(.btn--booster):not(.btn--booster-mx):not(.btn--booster-hv):hover:not(:disabled) {
+.annonce-anim .annonce-anim__cta .btn.btn--primary:not(.btn--booster):not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster-ph):hover:not(:disabled) {
   background: color-mix(in srgb, var(--pastel) 88%, #ffffff);
   box-shadow: 0 6px 0 var(--edge), 0 14px 26px rgba(20, 0, 6, 0.45);
 }

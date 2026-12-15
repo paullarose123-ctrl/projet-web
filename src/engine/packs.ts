@@ -20,7 +20,7 @@ import {
   rarityScore,
 } from './cards';
 import { weightedPick, weightedPickCached, type Rng } from './random';
-import { isCardReleased, isReleased, releasedSeries, serieOf } from './series';
+import { cardsOfSerie, isCardReleased, isReleased, isSerieAPart, releasedSeries, serieOf } from './series';
 import { tr } from '../i18n';
 
 /** Chances des cinq paliers d'espèces vivantes (les Icônes ont leur propre tirage). */
@@ -43,13 +43,13 @@ export interface PackDef {
    */
   serie?: number;
   /** couleur dominante de l'emballage (mexique : le sachet de la Série 2) */
-  tone: 'bronze' | 'silver' | 'gold' | 'violet' | 'black' | 'icon' | 'prime' | 'sport' | 'mexique' | 'hiver';
+  tone: 'bronze' | 'silver' | 'gold' | 'violet' | 'black' | 'icon' | 'prime' | 'sport' | 'mexique' | 'hiver' | 'photographes';
   sport?: SportId;
 }
 
 /** La carte peut-elle sortir de ce booster ? (sa série, ou toutes les séries sorties, puis le filtre du pack) */
 export function inPack(pack: PackDef, athlete: Athlete): boolean {
-  const serieOk = pack.serie ? serieOf(athlete) === pack.serie : isCardReleased(athlete);
+  const serieOk = pack.serie ? serieOf(athlete) === pack.serie : isCardReleased(athlete) && !isSerieAPart(serieOf(athlete));
   return serieOk && (!pack.filter || pack.filter(athlete));
 }
 
@@ -198,8 +198,40 @@ export const FREE_PACK_HIVER: PackDef = {
   tone: 'hiver',
 };
 
+/**
+ * Booster gratuit de la Série 4 (Photographes), dès sa sortie : 3 cartes tirées au hasard parmi les photos de la série,
+ * toutes avec la même chance (la série n'a pas de raretés, ni Prime, ni Reverse).
+ */
+export const FREE_PACK_PHOTOGRAPHES: PackDef = {
+  ...FREE_PACK,
+  get name() {
+    return tr('Booster gratuit', 'Free booster');
+  },
+  get tagline() {
+    return tr('3 photos, un nouveau toutes les heures', '3 photos, a new one every hour');
+  },
+  id: 'gratuit-photographes',
+  size: 3,
+  primeChance: 0,
+  serie: 4,
+  tone: 'photographes',
+};
+
 /** Le booster gratuit de chaque série. */
-const FREE_PACKS: PackDef[] = [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER];
+const FREE_PACKS: PackDef[] = [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER, FREE_PACK_PHOTOGRAPHES];
+
+/** Booster de la Série 4 : des photos au hasard, sans raretés, jamais deux fois la même dans le sachet. */
+function openPhotoPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string>): CardFace[] {
+  const pool = cardsOfSerie(pack.serie ?? 4);
+  const taken = new Set<string>();
+  const cards: CardFace[] = [];
+  for (let i = 0; i < pack.size && taken.size < pool.length; i++) {
+    const athlete = pickFresh(rng, pool, () => 1, avoid, taken);
+    taken.add(athlete.id);
+    cards.push(cardOf(athlete, 'base'));
+  }
+  return cards;
+}
 
 /** Les boosters gratuits proposés sur l'accueil : celui de chaque série déjà sortie (une seule réserve pour tous). */
 export function freePackChoices(now: number = Date.now()): PackDef[] {
@@ -478,6 +510,7 @@ export function primeOdds(pack: PackDef): number {
  * (celles des NO_DUPE_WINDOW derniers boosters ouverts, tenues à jour par le magasin du jeu).
  */
 export function openPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string> = new Set()): CardFace[] {
+  if (pack.tone === 'photographes') return openPhotoPack(pack, rng, avoid);
   const pool = poolFor(pack);
   const cards: CardFace[] = [];
   const taken = new Set<string>();

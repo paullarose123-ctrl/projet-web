@@ -1,0 +1,20 @@
+import type { CardEn } from './types';
+
+// Les cartes en anglais (10/10) : la Série 4 · Photographes. Une carte qui reprend une espèce du jeu sans changer son
+// anecdote reprend aussi son anglais (voir photographes.ts).
+export const CARDS_EN_10: Record<string, CardEn> = {
+  'ph-aigle-des-steppes': { n: 'Steppe eagle', f: 'Every autumn it migrates from the steppes of Central Asia to East Africa.' },
+  'ph-martre-des-pins': { n: 'Pine marten', f: 'Nimble as a squirrel, it chases one from branch to branch right up to the treetops.' },
+  'ph-foulque-macroule': { n: 'Eurasian coot', f: 'Its white forehead shield gave it its name; its toes are edged with lobes for swimming.' },
+  'ph-aigrette-garzette': { n: 'Little egret', f: 'Its yellow feet, at the end of black legs, stir up the mud to flush out fish.' },
+  'ph-grand-cormoran': { n: 'Great cormorant', f: 'Its feathers get wet so it can dive better: after fishing, it dries them with its wings spread in the sun.' },
+  'ph-cerf-daguet': { n: 'Red deer', f: 'A young male is called a brocket: its first antlers have only a single point.' },
+  'ph-chouette-hulotte': { n: 'Tawny owl', f: 'Its "hoo-hoo" is really a duet: the female answers the male with a sharp "ke-wick".' },
+  'ph-mesange-bleue': { n: 'Blue tit', f: 'It weighs only 11 grams and can feed more than ten chicks at once.' },
+  'ph-cerfs-elaphes': { n: 'Red deer', f: 'In autumn, during the rut, males lock antlers to keep their herd of hinds.' },
+  'ph-cerf-axis': { n: 'Chital', f: 'It keeps its white spots all its life; it follows langur monkeys to eat the fruit they drop.' },
+  'ph-chevaux': { n: 'Horse', f: 'Horses greet each other nose to nose: they recognize one another by the smell of their breath.' },
+  'ph-flamant-des-caraibes': { n: 'American flamingo', f: 'The reddest of the flamingos: its colour comes from the shrimp and algae it filters with its beak.' },
+  'ph-mouette-rieuse': { n: 'Black-headed gull', f: 'In winter its brown hood disappears: only a small black spot is left behind the eye.' },
+  'ph-pic-epeiche': { n: 'Great spotted woodpecker', f: 'It drums on trunks up to twenty times a second to mark its territory.' },
+};
