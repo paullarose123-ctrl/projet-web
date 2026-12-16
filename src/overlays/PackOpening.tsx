@@ -312,6 +312,8 @@ export function PackOpening() {
   const setTab = useUi((s) => s.setTab);
   const quickSell = useGame((s) => s.quickSell);
   const freePacks = useGame((s) => s.freePacks);
+  // boosters gagnés d'un coup (calendrier de l'Avent) : ils attendent leur tour après celui-ci
+  const waiting = useGame((s) => s.nextOpenings.length);
   const openFreePack = useGame((s) => s.openFreePack);
   const collection = useGame((s) => s.collection);
   const openDetail = useUi((s) => s.openDetail);
@@ -776,7 +778,18 @@ export function PackOpening() {
                 {tr('Vendre les doublons', 'Sell the duplicates')} ({formatBalles(dupesValue)})
               </button>
             )}
-            {isFree && freePacks > 0 && (
+            {waiting > 0 ? (
+              <button
+                type="button"
+                className={`btn btn--primary ${boosterButton(serie)}`}
+                onClick={() => {
+                  sfx.whoosh();
+                  close();
+                }}
+              >
+                {tr('Booster suivant', 'Next booster')} ({waiting})
+              </button>
+            ) : isFree && freePacks > 0 && (
               <button
                 type="button"
                 className={`btn btn--primary ${boosterButton(serie)}`}
@@ -788,9 +801,11 @@ export function PackOpening() {
                 {tr('Ouvrir le suivant', 'Open the next one')} ({freePacks})
               </button>
             )}
-            <button type="button" className="btn btn--ghost" onClick={close}>
-              {tr('Terminer', 'Done')}
-            </button>
+            {waiting === 0 && (
+              <button type="button" className="btn btn--ghost" onClick={close}>
+                {tr('Terminer', 'Done')}
+              </button>
+            )}
           </div>
           {focusCard && (
             <div ref={summaryStats} className="opening__stats">
