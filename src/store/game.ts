@@ -252,6 +252,8 @@ export interface GameState {
    */
   actions: number;
   opening: Opening | null;
+  /** boosters gagnés d'un coup (calendrier de l'Avent…) qui s'ouvrent l'un après l'autre, après celui à l'écran */
+  nextOpenings: Opening[];
   toasts: Toast[];
 
   tick: (now?: number) => void;
@@ -469,6 +471,7 @@ function initialState(now: number) {
     avent: EMPTY_AVENT,
     actions: 0,
     opening: null as Opening | null,
+    nextOpenings: [] as Opening[],
     toasts: [] as Toast[],
   };
 }
@@ -669,7 +672,8 @@ export const useGame = create<GameState>()(
         return cards;
       };
 
-      const addCards = (faces: CardFace[], pack: PackDef) => {
+      /** Donne les cartes d'un pack et l'ouvre à l'écran ; avec `queue`, si un pack est déjà à l'écran, celui-ci attend son tour. */
+      const addCards = (faces: CardFace[], pack: PackDef, queue = false) => {
         const now = Date.now();
         const state = get();
         const discovered = { ...state.discovered };
@@ -694,11 +698,12 @@ export const useGame = create<GameState>()(
             rarityOf(ATHLETES_BY_ID[c.athleteId]).order * 100 + (c.variant === 'anime' ? 80 : c.variant === 'prime' ? 50 : c.variant === 'reverse' ? 20 : 0) + rarityScore(ATHLETES_BY_ID[c.athleteId]);
           if (!best || rank(face) > rank(best)) best = face;
         }
+        const opening: Opening = { packName: pack.name, tone: pack.tone, sport: pack.sport, serie: pack.serie ?? 1, mixed: !pack.serie && isReleased(2, now), cards: owned };
         set((s) => ({
           collection: [...s.collection, ...newCards],
           discovered,
           primesFound,
-          opening: { packName: pack.name, tone: pack.tone, sport: pack.sport, serie: pack.serie ?? 1, mixed: !pack.serie && isReleased(2, now), cards: owned },
+          ...(queue && s.opening ? { nextOpenings: [...s.nextOpenings, opening] } : { opening }),
           stats: { ...s.stats, packsOpened: s.stats.packsOpened + 1, bestPull: best },
         }));
         bumpDaily({
@@ -891,7 +896,7 @@ export const useGame = create<GameState>()(
           return true;
         },
 
-        closeOpening: () => set({ opening: null }),
+        closeOpening: () => set((s) => ({ opening: s.nextOpenings[0] ?? null, nextOpenings: s.nextOpenings.slice(1) })),
 
         quickSell: (uids) => {
           const state = get();
@@ -1337,17 +1342,17 @@ export const useGame = create<GameState>()(
             set((s) => ({ balles: s.balles + reward.amount }));
             pushToast('gold', `${label} : +${formatBalles(reward.amount)}`);
           } else if (reward.kind === 'boosters') {
-            // ceux qui tiennent dans la réserve y vont ; les autres ne sont pas changés en crédits : ils s'ouvrent tout de suite
+            // ceux qui tiennent dans la réserve y vont ; les autres ne sont pas changés en crédits : ils s'ouvrent tout de
+            // suite, chacun son booster, l'un après l'autre
             const packs = addFreePacks(get().freePacks, reward.count);
             set({ freePacks: packs.freePacks });
             if (packs.overflow) {
               const pack = freePackOf(3, now);
-              const faces = Array.from({ length: packs.overflow }, () => drawPack(pack)).flat();
+              for (let i = 0; i < packs.overflow; i++) addCards(drawPack(pack), pack, true);
               if (packs.overflow < reward.count) {
                 const n = reward.count - packs.overflow;
                 pushToast('gold', tr(`${label} : ${n} booster${n > 1 ? 's' : ''} gratuit${n > 1 ? 's' : ''} dans ta réserve`, `${label}: ${n} free booster${n > 1 ? 's' : ''} in your stock`));
               }
-              addCards(faces, packs.overflow > 1 ? { ...pack, name: `${packs.overflow} boosters gratuits` } : pack);
             } else {
               pushToast('gold', tr(`${label} : ${reward.count} boosters gratuits`, `${label}: ${reward.count} free boosters`));
             }
@@ -1592,9 +1597,10 @@ export const useGame = create<GameState>()(
       },
       partialize: (state) => {
         // les notifications et l'ouverture en cours ne sont pas sauvegardées
-        const { toasts: _toasts, opening: _opening, ...rest } = state;
+        const { toasts: _toasts, opening: _opening, nextOpenings: _nextOpenings, ...rest } = state;
         void _toasts;
         void _opening;
+        void _nextOpenings;
         return rest;
       },
     },
