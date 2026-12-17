@@ -131,6 +131,8 @@ export const REVERSE_CHANCE = 0.05;
 export const REVERSE_VALUE_MULTIPLIER = 2.5;
 
 export function canBeReverse(athlete: Athlete): boolean {
+  // Série 4 (Photographes) : pas de raretés, toutes ses photos peuvent sortir en Reverse
+  if (athlete.serie === 4) return true;
   const order = rarityOf(athlete).order;
   return !athlete.habitat && order >= RARITIES.rare.order && order <= RARITIES.legendaire.order;
 }

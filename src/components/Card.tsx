@@ -419,7 +419,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const classes = [
     'card',
     `card--${size}`,
-    `r-${rarity.id}`,
+    // la Série 4 n'a pas de raretés : toutes ses cartes ont le même habillage (et le même Reverse, lilas)
+    photographes ? 'r-epique' : `r-${rarity.id}`,
     `s-${athlete.sport}`,
     icon ? 'is-icon' : '',
     prime ? 'is-prime' : '',

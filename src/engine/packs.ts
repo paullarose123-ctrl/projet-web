@@ -200,7 +200,7 @@ export const FREE_PACK_HIVER: PackDef = {
 
 /**
  * Booster gratuit de la Série 4 (Photographes), dès sa sortie : 3 cartes tirées au hasard parmi les photos de la série,
- * toutes avec la même chance (la série n'a pas de raretés, ni Prime, ni Reverse).
+ * toutes avec la même chance (la série n'a pas de raretés ni de Prime ; une photo peut sortir en Reverse).
  */
 export const FREE_PACK_PHOTOGRAPHES: PackDef = {
   ...FREE_PACK,
@@ -220,6 +220,9 @@ export const FREE_PACK_PHOTOGRAPHES: PackDef = {
 /** Le booster gratuit de chaque série. */
 const FREE_PACKS: PackDef[] = [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER, FREE_PACK_PHOTOGRAPHES];
 
+/** Série 4 : chance qu'une photo sorte en Reverse (environ un booster sur cinq en contient une). */
+export const PHOTO_REVERSE_CHANCE = 0.07;
+
 /** Booster de la Série 4 : des photos au hasard, sans raretés, jamais deux fois la même dans le sachet. */
 function openPhotoPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string>): CardFace[] {
   const pool = cardsOfSerie(pack.serie ?? 4);
@@ -228,7 +231,7 @@ function openPhotoPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string>): Car
   for (let i = 0; i < pack.size && taken.size < pool.length; i++) {
     const athlete = pickFresh(rng, pool, () => 1, avoid, taken);
     taken.add(athlete.id);
-    cards.push(cardOf(athlete, 'base'));
+    cards.push(cardOf(athlete, rng() < PHOTO_REVERSE_CHANCE ? 'reverse' : 'base'));
   }
   return cards;
 }
