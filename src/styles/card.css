@@ -2258,3 +2258,64 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) exclude, linear-gradient(#000 0 0) 60% 19.97% / 82.68% 77.61% no-repeat;
 }
+
+/* Série 4 : des textes bien lisibles sur la Reverse. Les bandeaux sont presque blancs (le lavis ne passe plus
+   au travers), et les textes et liserés prennent la teinte la plus foncée du photographe. */
+.card.serie-4.is-reverse .card__panel {
+  fill-opacity: 0.94;
+}
+.card.serie-4.is-reverse {
+  --panel: #ffffff;
+  --metal: linear-gradient(180deg, #0f5a38 0%, #0a4429 60%, #062e1b 100%);
+  --plate-ink: #073220;
+  --tier-ink: #073220;
+  --trim: #0f5a38;
+}
+.card.serie-4.is-reverse.ph-hd-wildpix {
+  --metal: linear-gradient(180deg, #154a96 0%, #0e3470 60%, #08214c 100%);
+  --plate-ink: #0a2652;
+  --tier-ink: #0a2652;
+  --trim: #154a96;
+}
+.card.serie-4.is-reverse.ph-tom-wildphotography {
+  --metal: linear-gradient(180deg, #8a1832 0%, #6a1026 60%, #480a1a 100%);
+  --plate-ink: #4c0b1c;
+  --tier-ink: #4c0b1c;
+  --trim: #8a1832;
+}
+.card.serie-4.is-reverse.ph-paul-photographe {
+  --metal: linear-gradient(180deg, #5e2488 0%, #461a68 60%, #2f1048 100%);
+  --plate-ink: #321250;
+  --tier-ink: #321250;
+  --trim: #5e2488;
+}
+/* le nom en couleur pleine et foncée (pas de dégradé métal), et les paillettes ne passent pas sur les bandeaux */
+.card.serie-4.is-reverse .metal-text {
+  background: none;
+  color: var(--plate-ink);
+  filter: drop-shadow(0 0.05em 0 rgba(255, 255, 255, 0.9));
+}
+.card.serie-4.is-reverse .card__subtitle {
+  font-weight: 700;
+}
+.card.serie-4.is-reverse .card__bg {
+  animation: none;
+}
+/* le nom latin, posé sur la photo, reste blanc sur ombre noire comme sur la carte normale */
+.card.serie-4.is-reverse .card__latin {
+  color: rgba(255, 250, 240, 0.9);
+  text-shadow: 0 0.06em 0.3em rgba(0, 0, 0, 0.85), 0 0 0.12em rgba(0, 0, 0, 0.7);
+}
+/* les textes passent au-dessus des reflets et des paillettes du cadre */
+.card.serie-4.is-reverse :is(.card__banner, .card__subtitle, .card__sport, .card__latin) {
+  z-index: 4;
+}
+.card.serie-4.is-reverse .card__subtitle {
+  text-shadow: 0 0 0.25em #ffffff, 0 0 0.1em #ffffff;
+}
+.card.serie-4.is-reverse .card__sport {
+  color: var(--plate-ink);
+}
+.card.serie-4.is-reverse .card__name {
+  font-weight: 700;
+}
