@@ -2080,3 +2080,96 @@
   text-shadow: 0 0 0.12em rgba(0, 0, 0, 0.6), 0 0.04em 0.3em rgba(0, 0, 0, 0.7);
   z-index: 2;
 }
+
+/* Série 4 : une Reverse aquarelle aux couleurs de chaque photographe (vert sapin par défaut, Maxim Seddini) */
+/* Maxim Seddini : lavis menthe, sauge et vert d'eau, liserés sapin */
+.card.serie-4.is-reverse {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    radial-gradient(50% 34% at 10% 8%, rgba(120, 210, 160, 0.95), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(170, 230, 200, 0.95), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(120, 210, 160, 0.95), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(200, 236, 150, 0.9), transparent 72%),
+    linear-gradient(165deg, #c4eed6 0%, #dff5d8 30%, #eef8dc 55%, #cdeedc 80%, #b8e6cc 100%);
+  --panel: #f6fcf7;
+  --trim: #4f9a72;
+  --metal: linear-gradient(180deg, #2f8a5c 0%, #1f6a48 50%, #134a33 100%);
+  --plate-ink: #1d5a3e;
+  --tier-bg: linear-gradient(180deg, #ffffff, #ebf8f0 60%, #d4f0e0);
+  --tier-ink: #1d5a3e;
+  --hill-far: #dcf2e4;
+  --hill-near: #d2eedc;
+  --reverse-wash: linear-gradient(140deg, rgba(150, 226, 186, 0.7), rgba(220, 244, 200, 0.45) 40%, rgba(176, 232, 210, 0.5) 70%, rgba(130, 210, 170, 0.7));
+  --reverse-tier: linear-gradient(90deg, #2f9a64, #1f6a8a);
+  --filet: rgba(79, 154, 114, 0.8);
+}
+
+/* HD Wildpix : lavis turquoise, ciel et bleu paon, liserés bleu nuit */
+.card.serie-4.is-reverse.ph-hd-wildpix {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    radial-gradient(50% 34% at 10% 8%, rgba(110, 200, 240, 0.95), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(110, 226, 214, 0.95), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(110, 200, 240, 0.95), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(150, 180, 255, 0.9), transparent 72%),
+    linear-gradient(165deg, #bfe4ff 0%, #c8f2ee 30%, #e2f4ff 55%, #c4dcff 80%, #b4ecf0 100%);
+  --panel: #f5fbff;
+  --trim: #3f86c4;
+  --metal: linear-gradient(180deg, #2aa3b8 0%, #2a64b4 50%, #1c3c86 100%);
+  --plate-ink: #1d3f7a;
+  --tier-bg: linear-gradient(180deg, #ffffff, #eaf6ff 60%, #d2eaff);
+  --tier-ink: #1d3f7a;
+  --hill-far: #dcecfb;
+  --hill-near: #d2f0f0;
+  --reverse-wash: linear-gradient(140deg, rgba(140, 220, 240, 0.7), rgba(190, 226, 255, 0.45) 40%, rgba(150, 236, 226, 0.5) 70%, rgba(140, 180, 255, 0.7));
+  --reverse-tier: linear-gradient(90deg, #1fa3b0, #2a5cc4);
+  --filet: rgba(63, 134, 196, 0.8);
+}
+
+/* tom_wildphotography : lavis rose, corail et framboise, liserés bordeaux */
+.card.serie-4.is-reverse.ph-tom-wildphotography {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    radial-gradient(50% 34% at 10% 8%, rgba(255, 140, 160, 0.95), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(255, 180, 160, 0.95), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(255, 140, 160, 0.95), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(240, 130, 170, 0.9), transparent 72%),
+    linear-gradient(165deg, #ffc4cc 0%, #ffdcd2 30%, #fff0e8 55%, #ffccd6 80%, #f6b4c4 100%);
+  --panel: #fff8f8;
+  --trim: #b84a5e;
+  --metal: linear-gradient(180deg, #c84a5c 0%, #9a2a40 50%, #6e1a2b 100%);
+  --plate-ink: #7a1f33;
+  --tier-bg: linear-gradient(180deg, #ffffff, #fff0f2 60%, #ffd8de);
+  --tier-ink: #7a1f33;
+  --hill-far: #fbe0e4;
+  --hill-near: #fbd8dc;
+  --reverse-wash: linear-gradient(140deg, rgba(255, 160, 176, 0.7), rgba(255, 218, 200, 0.45) 40%, rgba(255, 190, 200, 0.5) 70%, rgba(240, 140, 170, 0.7));
+  --reverse-tier: linear-gradient(90deg, #e05a6a, #9a2a50);
+  --filet: rgba(184, 74, 94, 0.8);
+}
+
+/* Paul Photographe : lavis mauve, lilas et prune, liserés prune */
+.card.serie-4.is-reverse.ph-paul-photographe {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    radial-gradient(50% 34% at 10% 8%, rgba(200, 150, 240, 0.95), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(230, 180, 250, 0.95), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(200, 150, 240, 0.95), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(180, 140, 230, 0.9), transparent 72%),
+    linear-gradient(165deg, #e2c8f6 0%, #f0dcfa 30%, #f8eefd 55%, #e4cdf6 80%, #d6b8f0 100%);
+  --panel: #fcf8ff;
+  --trim: #8a4fb0;
+  --metal: linear-gradient(180deg, #a060c8 0%, #6e3a92 50%, #47235f 100%);
+  --plate-ink: #4a2366;
+  --tier-bg: linear-gradient(180deg, #ffffff, #f6eefd 60%, #ead8fa);
+  --tier-ink: #4a2366;
+  --hill-far: #f0e2fa;
+  --hill-near: #ecdcf8;
+  --reverse-wash: linear-gradient(140deg, rgba(214, 170, 250, 0.7), rgba(240, 214, 252, 0.45) 40%, rgba(220, 190, 250, 0.5) 70%, rgba(190, 150, 240, 0.7));
+  --reverse-tier: linear-gradient(90deg, #b05ac8, #5f327a);
+  --filet: rgba(138, 79, 176, 0.8);
+}
