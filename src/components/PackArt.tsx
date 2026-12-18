@@ -33,8 +33,6 @@ const PACK_SCENES: Record<Exclude<Tone, 'sport'>, SceneDef> = {
   prime: { kind: 'ocean', creature: 'dauphins', palette: { sky: ['#f2a7cf', '#ffe4c2'], sun: '#fff9ee', far: '#b0b9f0', near: '#2b2c72', accent: '#ffffff' } },
   // légende : nuit d'or et constellations
   black: { kind: 'nuit', palette: { sky: ['#05060b', '#2b2214'], sun: '#ffd46e', far: '#3b301d', near: '#050404', accent: '#ffd46e' } },
-  // habitat : jungle verte, les grands lieux de la planète
-  habitat: { kind: 'jungle', palette: { sky: ['#1f8a4c', '#c9f2a8'], sun: '#f4ffe4', far: '#3f9a5c', near: '#06261a', accent: '#d9ffb8' } },
   // Série 2 · Mexique : désert sous un ciel rouge, terres vertes (son sachet est dessiné par PackArtMexique)
   mexique: { kind: 'desert', palette: { sky: ['#c4213a', '#ffe0b5'], sun: '#fff8ea', far: '#5ba878', near: '#05261a', accent: '#fff8ea' } },
   // Série 3 · Hiver : nuit polaire sous l'aurore boréale (son sachet est dessiné par PackArtHiver)
@@ -76,7 +74,8 @@ export function boosterButton(serie: number | undefined): string {
 /** Le paysage d'un pack (les packs par famille ont chacun le leur). */
 export function packScene(tone: Tone, sport?: SportId): SceneDef {
   if (tone === 'sport') return FAMILY_SCENES[sport ?? 'felins'];
-  return PACK_SCENES[tone];
+  // un pack retiré de la boutique (une ouverture sauvegardée) garde un décor
+  return PACK_SCENES[tone] ?? PACK_SCENES.bronze;
 }
 
 // Plis du plastique, dans le repère du sachet (120 × 172) : ils partent des soudures (dont le bord est à
