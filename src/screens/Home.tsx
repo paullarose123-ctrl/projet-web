@@ -1,4 +1,3 @@
-import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
 import { PhotoAnnonce, type PhotoLook } from '../components/PhotoAnnonce';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
@@ -409,14 +408,12 @@ export function HomeScreen() {
         <Objectives />
         <CollectionSummary />
       </div>
-      {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
-      <AnimeesAnnonce look="eventail" />
+      {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée des cartes Animées) */}
+      <PhotoAnnonce look={PHOTO_LOOK} />
       {/* du 1er au 24 décembre, le calendrier de l'Avent */}
       <AdventCalendar />
       <PiocheMiracle />
       <SaisonBanner />
-      {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée de l'Hiver) */}
-      <PhotoAnnonce look={PHOTO_LOOK} />
       <OnlinePlayers />
       <RecentPulls />
       {/* les sources et les droits : du texte important, en noir pour bien se lire */}
