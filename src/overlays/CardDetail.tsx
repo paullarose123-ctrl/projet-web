@@ -387,11 +387,16 @@ export function CardDetail() {
           ) : photoCredit(face.athleteId) && (
             <p className="detail__credit">
               {tr('Photo :', 'Photo:')}{' '}
-              <a href={photoCredit(face.athleteId)!.page} target="_blank" rel="noreferrer">
-                {photoCredit(face.athleteId)!.author}
-              </a>
+              {/* les photographes de la Série 4 n'ont pas de page : leur nom seul */}
+              {photoCredit(face.athleteId)!.page ? (
+                <a href={photoCredit(face.athleteId)!.page} target="_blank" rel="noreferrer">
+                  {photoCredit(face.athleteId)!.author}
+                </a>
+              ) : (
+                photoCredit(face.athleteId)!.author
+              )}
               , {licenseName(photoCredit(face.athleteId)!.license)}
-              {photoSite(photoCredit(face.athleteId)!.page)}
+              {photoCredit(face.athleteId)!.page && photoSite(photoCredit(face.athleteId)!.page)}
               {photoCredit(face.athleteId)!.cutout ? tr(' (détourée)', ' (cut out)') : ''}
             </p>
           )}
@@ -407,7 +412,12 @@ export function CardDetail() {
         </div>
         <div className="detail__info">
           <div className="detail__chips">
-            <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
+            {/* la Série 4 n'a pas de raretés */}
+            {serieOf(athlete) === 4 ? (
+              <span className="chip-rarity chip-rarity--photo">{tr('Photo', 'Photo')} · {athlete.photographe}</span>
+            ) : (
+              <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
+            )}
             {face.variant === 'prime' && <span className="chip-rarity chip-rarity--prime">Prime{athlete.prime ? ` ${athlete.prime.year}` : ''}</span>}
             {face.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
             {face.variant === 'anime' && <span className="chip-rarity chip-rarity--anime">{tr('Animée', 'Animated')}</span>}

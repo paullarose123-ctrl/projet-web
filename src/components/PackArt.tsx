@@ -5,6 +5,7 @@ import type { SportId } from '../engine/types';
 import { Logo } from './Logo';
 import { PackArtMexique } from './PackArtMexique';
 import { PackArtHiver } from './PackArtHiver';
+import { PackArtPhotographes } from './PackArtPhotographes';
 import { PackScene, isLight, type SceneDef } from './PackScene';
 import { tr } from '../i18n';
 
@@ -40,6 +41,8 @@ const PACK_SCENES: Record<Exclude<Tone, 'sport'>, SceneDef> = {
     kind: 'aurore',
     palette: { sky: ['#081a33', '#1d4f6e'], sun: '#f4fbff', far: '#a9c9e2', near: '#0b2236', accent: '#7ff0c1', accent2: '#b28cff' },
   },
+  // Série 4 · Photographes : forêt d'automne au lever du soleil (son sachet est une image, PackArtPhotographes)
+  photographes: { kind: 'foret', palette: { sky: ['#123a33', '#e8b78a'], sun: '#fff3da', far: '#4c7a62', near: '#061a14', accent: '#f6a14a' } },
 };
 
 const FAMILY_SCENES: Record<SportId, SceneDef> = {
@@ -68,7 +71,7 @@ export const ALL_PACK_SCENES: SceneDef[] = [...Object.values(PACK_SCENES), ...Ob
 
 /** Classe du bouton d'ouverture d'un booster : la couleur pastel du sachet de sa série. */
 export function boosterButton(serie: number | undefined): string {
-  return serie === 3 ? 'btn--booster-hv' : serie === 2 ? 'btn--booster-mx' : 'btn--booster';
+  return serie === 4 ? 'btn--booster-ph' : serie === 3 ? 'btn--booster-hv' : serie === 2 ? 'btn--booster-mx' : 'btn--booster';
 }
 
 /** Le paysage d'un pack (les packs par famille ont chacun le leur). */
@@ -185,6 +188,8 @@ export function PackArt({ tone, name, title: customTitle, sport, size = 5, guara
   if (tone === 'hiver') {
     return <PackArtHiver className={className} kicker={kicker} name={customTitle ?? (free ? tr('Hiver', 'Winter') : title)} line={guarantee ?? line} />;
   }
+  // la Série 4 : le booster « Objectif nature »
+  if (tone === 'photographes') return <PackArtPhotographes className={className} />;
   // les packs de la boutique (et ceux par famille) n'ont pas de « Série 1 », et leur pastille donne seulement le nombre de cartes
   const shopPack = tone !== 'bronze';
   const style = {

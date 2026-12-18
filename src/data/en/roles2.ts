@@ -183,4 +183,10 @@ export const ROLES_EN_2: Record<string, string> = {
   'Sibérie, Russie': 'Siberia, Russia',
   'Atlantique Sud, à 1 400 km à l’est des Malouines': 'South Atlantic, 1,400 km east of the Falklands',
   'Nord-est d’Hokkaidō, Japon': 'Northeastern Hokkaidō, Japan',
+  // Série 4 · Photographes
+  'Forêts et parcs': 'Forests and parks',
+  'Vergers et jardins': 'Orchards and gardens',
+  'Forêts d’Inde': 'Forests of India',
+  'Forêts et jardins': 'Forests and gardens',
+  'Falaises des Rocheuses': 'Rocky Mountain cliffs',
 };

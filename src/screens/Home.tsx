@@ -11,7 +11,8 @@ import { Landscape } from '../components/PackScene';
 import { HERO_SCENE_HALLOWEEN } from '../art/scenes';
 import { AdventCalendar } from '../components/Avent';
 import { Card } from '../components/Card';
-import { cardsOfSerie, currentSerie, isReleased, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
+import { PHOTOGRAPHES } from '../data/photographes';
+import { cardsOfSerie, currentSerie, isReleased, isSerieAPart, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
 import { Balles } from '../components/Balles';
 import { PiocheMiracle } from '../components/PiocheMiracle';
 import { sfx } from '../audio/sfx';
@@ -80,6 +81,8 @@ function serieContentsShort(serie: SerieDef): string {
   const species = cards.filter((a) => !a.habitat).length;
   const habitats = cards.filter((a) => a.habitat).length;
   const icons = cards.filter((a) => a.retired && !a.habitat).length;
+  // la Série 4 : des photos, sans Habitats ni Icônes
+  if (isSerieAPart(serie.number)) return tr(`${cards.length} photos · ${PHOTOGRAPHES.length} photographes`, `${cards.length} photos · ${PHOTOGRAPHES.length} photographers`);
   return [tr(`${species} espèces`, `${species} species`), `${habitats} Habitats`, ...(icons ? [tr(`${icons} Icônes`, `${icons} Icons`)] : [])].join(' · ');
 }
 
@@ -416,7 +419,7 @@ export function HomeScreen() {
       <PiocheMiracle />
       <SaisonBanner />
       {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée de l'Hiver) */}
-      <PhotoAnnonce look={PHOTO_LOOK} />
+      {!isReleased(4) && <PhotoAnnonce look={PHOTO_LOOK} />}
       <OnlinePlayers />
       <RecentPulls />
       {/* les sources et les droits : du texte important, en noir pour bien se lire */}

@@ -2,6 +2,7 @@ import type { Athlete, ArchetypeId, SportId } from '../engine/types';
 import { HABITATS, HABITATS_HIVER, HABITATS_MEXIQUE } from './habitats.ts';
 import { CONTINENTS_MULTIPLES, MILIEU_CORRIGE, PAYS_PRINCIPAL } from './repartition.ts';
 import { localize } from './en/index.ts';
+import { ESPECE_PHOTO } from './photographes.ts';
 
 // Base des espèces animales (le fichier garde son nom d'AthletiCards).
 // - fame (0-100) : célébrité de l'espèce. Elle fixe la rareté.
@@ -852,14 +853,81 @@ const HIVER: Athlete[] = [
 
 ].map(hv);
 
+// ───────────────────────── SÉRIE 4 · PHOTOGRAPHES ─────────────────────────
+// Des photographes animaliers de la communauté : chaque carte porte la photo de l'un d'eux, et son nom. Une espèce
+// déjà dans le jeu y revient avec sa photo (reprise) : mêmes textes, sans l'individu célèbre de la version Prime.
+// Les espèces nouvelles ont leurs propres fiches, mesures et populations ; ESPECE_PHOTO (photographes.ts) relie les
+// reprises à leur espèce.
+
+const ph =
+  (photographe: string) =>
+  (athlete: Athlete): Athlete => ({ ...athlete, serie: 4, photographe });
+
+/** Une espèce déjà dans le jeu, avec une nouvelle photo : ses textes, sans histoire Prime ni surnom. */
+function reprise(id: string, espece: string, patch: Partial<Athlete> = {}): Athlete {
+  const base = [...CURATED, ...HIVER].find((athlete) => athlete.id === espece);
+  if (!base) throw new Error(`Série 4 : espèce inconnue ${espece}`);
+  const { prime: _prime, nick: _nick, serie: _serie, ...rest } = base;
+  return { ...rest, id, ...patch };
+}
+
+const PHOTOGRAPHIES: Athlete[] = [
+  ...[
+    x('ph-aigle-des-steppes', 'Aigle des steppes', 'rapaces', 'rapace-aigle', 'Steppe', 'KZ', 50, 86, 'Migre chaque automne des steppes d’Asie centrale jusqu’en Afrique de l’Est.', L('Aquila nipalensis')),
+    reprise('ph-chat-forestier', 'chat-forestier'),
+    reprise('ph-effraie-maxim', 'effraie'),
+    reprise('ph-chevreuil', 'chevreuil'),
+    x('ph-martre-des-pins', 'Martre des pins', 'petits', 'petit-agile', 'Forêt', 'FR', 38, 64, 'Agile comme un écureuil, elle le poursuit de branche en branche jusqu’à la cime des arbres.', L('Martes martes')),
+  ].map(ph('Maxim Seddini')),
+  ...[
+    reprise('ph-paon', 'paon'),
+    x('ph-foulque-macroule', 'Foulque macroule', 'oiseaux', 'oiseau-voyageur', 'Étangs', 'FR', 30, 40, 'Sa plaque blanche sur le front lui a valu son nom ; ses doigts sont bordés de lobes pour nager.', L('Fulica atra')),
+    x('ph-aigrette-garzette', 'Aigrette garzette', 'oiseaux', 'oiseau-paradeur', 'Marais', 'FR', 36, 50, 'Ses pieds jaunes au bout de pattes noires lui servent à remuer la vase pour faire sortir les poissons.', L('Egretta garzetta')),
+    reprise('ph-canard-colvert', 'canard'),
+    x('ph-grand-cormoran', 'Grand cormoran', 'oiseaux', 'oiseau-voyageur', 'Lacs et côtes', 'FR', 34, 56, 'Ses plumes se mouillent pour mieux plonger : après la pêche, il les sèche ailes ouvertes au soleil.', L('Phalacrocorax carbo')),
+  ].map(ph('HD Wildpix')),
+  ...[
+    reprise('ph-cerf-silhouette', 'cerf'),
+    reprise('ph-cerf-daguet', 'cerf', { fact: 'Le jeune mâle s’appelle un daguet : ses premiers bois n’ont qu’une seule pointe.' }),
+    reprise('ph-ecureuil-roux', 'ecureuil-roux'),
+    reprise('ph-effraie-tom', 'effraie'),
+    reprise('ph-chouette-lapone', 'chouette-lapone'),
+    x('ph-chouette-hulotte', 'Chouette hulotte', 'rapaces', 'rapace-nocturne', 'Forêts et parcs', 'FR', 46, 62, 'Son « hou-hou » est en fait un duo : la femelle répond au mâle par un « kiwitt » aigu.', L('Strix aluco')),
+    x('ph-mesange-bleue', 'Mésange bleue', 'oiseaux', 'oiseau-malin', 'Vergers et jardins', 'FR', 44, 30, 'Elle ne pèse que 11 grammes et peut nourrir plus de dix petits à la fois.', L('Cyanistes caeruleus')),
+    reprise('ph-cheval-tom', 'cheval'),
+  ].map(ph('tom_wildphotography')),
+  ...[
+    reprise('ph-maki-catta', 'lemur-catta'),
+    reprise('ph-saimiri', 'saimiri'),
+    reprise('ph-cerfs-elaphes', 'cerf', { fact: 'À l’automne, pendant le brame, les mâles croisent leurs bois pour garder leur harde.' }),
+    x('ph-cerf-axis', 'Cerf axis', 'ongules', 'ongule-sprinteur', 'Forêts d’Inde', 'IN', 40, 70, 'Il garde ses taches blanches toute sa vie ; il suit les singes langurs pour manger les fruits qu’ils font tomber.', L('Axis axis')),
+    reprise('ph-chevaux', 'cheval', { fact: 'Les chevaux se saluent nez contre nez : ils se reconnaissent à l’odeur de leur souffle.' }),
+    x('ph-flamant-des-caraibes', 'Flamant des Caraïbes', 'oiseaux', 'oiseau-paradeur', 'Lagunes', 'CU', 40, 60, 'Le plus rouge des flamants : sa couleur vient des crevettes et des algues qu’il filtre avec son bec.', L('Phoenicopterus ruber')),
+    x('ph-mouette-rieuse', 'Mouette rieuse', 'oiseaux', 'oiseau-voyageur', 'Lacs et côtes', 'FR', 40, 44, 'En hiver, son capuchon brun disparaît : il ne lui reste qu’une petite tache noire derrière l’œil.', L('Chroicocephalus ridibundus')),
+    x('ph-pic-epeiche', 'Pic épeiche', 'oiseaux', 'oiseau-malin', 'Forêt', 'FR', 42, 56, 'Il tambourine sur les troncs jusqu’à vingt coups par seconde pour marquer son territoire.', L('Dendrocopos major')),
+    reprise('ph-grue-cendree', 'grue'),
+  ].map(ph('Paul Photographe')),
+  ...[
+    reprise('ph-chevre-des-montagnes', 'chevre-des-rocheuses', { last: 'Chèvre des montagnes', role: 'Falaises des Rocheuses' }),
+    reprise('ph-renard-roux', 'renard-roux'),
+    reprise('ph-lynx-roux', 'lynx-roux'),
+    x('ph-colibri-a-gorge-rubis', 'Colibri à gorge rubis', 'oiseaux', 'oiseau-paradeur', 'Forêts et jardins', 'US', 40, 40, 'Chaque automne, ce colibri de 3 grammes traverse le golfe du Mexique d’une traite : plus de 800 km sans se poser.', L('Archilochus colubris')),
+    reprise('ph-chouette-lapone-jacob', 'chouette-lapone', { fact: 'Son immense disque de plumes autour des yeux renvoie les moindres bruits vers ses oreilles.' }),
+    x('ph-milan-des-marais', 'Milan des marais', 'rapaces', 'rapace-planeur', 'Marais', 'BR', 30, 56, 'Il ne mange presque que des escargots d’eau : son bec très crochu les sort de leur coquille.', L('Rostrhamus sociabilis')),
+  ].map(ph('Jacob Krueger')),
+];
+
+/** L'espèce d'une carte : elle-même, ou celle qu'une carte de la Série 4 reprend avec une autre photo. */
+const espece = (athlete: Athlete) => ESPECE_PHOTO[athlete.id] ?? athlete.id;
+
 // une espèce présente sur plusieurs continents porte le logo « Plusieurs continents » (XW) au lieu d'un drapeau
 // chaque carte devient bilingue : ses textes se relisent dans la langue du joueur (voir data/en)
-export const ATHLETES: Athlete[] = [...CURATED, ...RECENT_ICONS, ...HABITATS, ...MEXIQUE, ...HABITATS_MEXIQUE, ...HIVER, ...HABITATS_HIVER].map((a) =>
+export const ATHLETES: Athlete[] = [...CURATED, ...RECENT_ICONS, ...HABITATS, ...MEXIQUE, ...HABITATS_MEXIQUE, ...HIVER, ...HABITATS_HIVER, ...PHOTOGRAPHIES].map((a) =>
   localize({
     ...a,
     // drapeau : un globe si l'espèce vit sur plusieurs continents, sinon le pays où elle est la plus présente
-    country: CONTINENTS_MULTIPLES[a.id] ? 'XW' : (PAYS_PRINCIPAL[a.id] ?? a.country),
-    role: MILIEU_CORRIGE[a.id] ?? a.role,
+    country: CONTINENTS_MULTIPLES[espece(a)] ? 'XW' : (PAYS_PRINCIPAL[espece(a)] ?? a.country),
+    role: MILIEU_CORRIGE[espece(a)] ?? a.role,
   }),
 );
 

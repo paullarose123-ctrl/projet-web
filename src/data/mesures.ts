@@ -1,4 +1,5 @@
 import { locale, tr } from '../i18n';
+import { withPhotoCards } from './photographes';
 // Mesures des espèces, affichées sur les cartes : valeurs typiques d'un adulte (mâle quand les sexes diffèrent
 // beaucoup), arrondies. [poids en kg, taille en m, sens de la taille, longévité en années (dans la nature)].
 // Sens : L = longueur du museau au bout de la queue, H = hauteur (au garrot, ou debout pour les grands singes
@@ -680,7 +681,22 @@ export const MESURES: Record<string, Mesure> = {
   'grand-pingouin': [5, 0.85, 'H', null],
   'cormoran-de-pallas': [6, 0.9, 'L', null],
   'otarie-du-japon': [490, 2.4, 'L', null],
+  // Série 4 · Photographes : les espèces nouvelles (les autres cartes reprennent leur espèce, voir photographes.ts)
+  'ph-aigle-des-steppes': [3.5, 1.9, 'E', 40],
+  'ph-martre-des-pins': [1.5, 0.75, 'L', 10],
+  'ph-foulque-macroule': [0.8, 0.75, 'E', 15],
+  'ph-aigrette-garzette': [0.5, 0.95, 'E', 20],
+  'ph-grand-cormoran': [2.5, 1.45, 'E', 20],
+  'ph-chouette-hulotte': [0.5, 1, 'E', 5],
+  'ph-mesange-bleue': [0.011, 0.19, 'E', 3],
+  'ph-cerf-axis': [75, 1.6, 'L', 15],
+  'ph-flamant-des-caraibes': [2.8, 1.5, 'E', 40],
+  'ph-mouette-rieuse': [0.3, 1, 'E', 12],
+  'ph-pic-epeiche': [0.09, 0.4, 'E', 11],
+  'ph-colibri-a-gorge-rubis': [0.0035, 0.11, 'E', 5],
+  'ph-milan-des-marais': [0.4, 1.15, 'E', 13],
 };
+withPhotoCards(MESURES);
 
 const SENS_LABEL: Record<Sens, [string, string]> = { L: ['Longueur', 'Length'], H: ['Hauteur', 'Height'], E: ['Envergure', 'Wingspan'] };
 

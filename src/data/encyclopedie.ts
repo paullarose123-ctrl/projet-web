@@ -1,5 +1,6 @@
 import { isEn, tr } from '../i18n';
 import { ENCYCLO_EN } from './en/encyclo';
+import { withPhotoCards } from './photographes';
 // Encyclopédie des espèces : ce qu'on découvre en touchant les petites icônes de la fiche d'une carte.
 // Pour chaque espèce : son régime et son menu, son rythme (jour ou nuit), sa vie de groupe, ses petits,
 // sa vitesse de pointe quand elle est connue, son statut sur la Liste rouge de l'UICN, ce qui la menace,
@@ -865,7 +866,23 @@ export const ENCYCLOPEDIE: Record<string, Encyclo> = {
   'cormoran-de-pallas': f('piscivore', 'Poissons', 'jour', 'En colonies sur les falaises', 'Ponte inconnue', 'EX', 'Il portait de grands cercles de peau nue autour des yeux, d’où son nom anglais de « cormoran à lunettes ».', M('Chasse pour sa viande par les chasseurs de fourrures')),
   'otarie-du-japon': f('piscivore', 'Poissons, calmars et poulpes', 'jour-nuit', 'En colonies sur les rochers et les plages', 'Gestation de près d’un an ; 1 petit', 'EX', 'Plus grande que l’otarie de Californie, sa proche cousine, elle a longtemps été prise pour une simple variété de celle-ci.', M('Chasse pour sa graisse et sa peau, pêche, captures pour les cirques')),
   // Icônes
+  // ───────────────────────── SÉRIE 4 · PHOTOGRAPHES ─────────────────────────
+  // les espèces nouvelles ; les autres cartes de la série reprennent la fiche de leur espèce (voir photographes.ts)
+  'ph-aigle-des-steppes': f('carnivore', 'Spermophiles, pikas et autres rongeurs des steppes ; charognes en hiver', 'jour', 'En couple ; en grandes bandes pendant la migration', 'Ponte de 1 à 3 œufs, posés au sol ou sur un buisson', 'EN', 'Pendant la migration, des dizaines de milliers d’aigles des steppes passent au-dessus du canal de Suez et de la mer Rouge.', M('Électrocution sur les lignes électriques, poisons, disparition des steppes')),
+  'ph-martre-des-pins': f('carnivore', 'Campagnols, écureuils, oiseaux, et en automne beaucoup de baies et de fruits', 'nuit', 'Solitaire', 'Gestation de près de 9 mois, dont 7 en pause ; 2 à 5 petits', 'LC', 'Elle grimpe aussi bien qu’elle court : ses pattes arrière tournent pour descendre les troncs la tête en bas.'),
+  'ph-foulque-macroule': f('omnivore', 'Plantes d’eau, graines, insectes et petits mollusques', 'jour', 'Très querelleuse au printemps ; en grandes troupes en hiver', 'Ponte de 6 à 10 œufs dans un nid flottant', 'LC', 'Pour décoller, elle court longuement sur l’eau en battant des ailes.'),
+  'ph-aigrette-garzette': f('piscivore', 'Petits poissons, crevettes, grenouilles et insectes d’eau', 'jour', 'Niche en colonies, souvent avec d’autres hérons', 'Ponte de 3 à 5 œufs', 'LC', 'Au 19e siècle, on la chassait pour les longues plumes de son dos, qui ornaient les chapeaux des dames.'),
+  'ph-grand-cormoran': f('piscivore', 'Poissons, attrapés en plongée jusqu’à une dizaine de mètres de fond', 'jour', 'En colonies, dans les arbres ou sur les falaises', 'Ponte de 3 ou 4 œufs', 'LC', 'En Chine et au Japon, des pêcheurs le dressent depuis plus de mille ans pour attraper des poissons.'),
+  'ph-chouette-hulotte': f('carnivore', 'Mulots, campagnols, petits oiseaux, grenouilles et vers de terre', 'nuit', 'En couple fidèle, sur le même territoire toute la vie', 'Ponte de 2 à 4 œufs dans un arbre creux', 'LC', 'C’est la chouette la plus commune d’Europe : on l’entend même dans les parcs des grandes villes.'),
+  'ph-mesange-bleue': f('insectivore', 'Chenilles, pucerons et araignées ; graines en hiver', 'jour', 'En couple au printemps ; en petites bandes mêlées à d’autres mésanges en hiver', 'Ponte de 7 à 13 œufs, parfois plus', 'LC', 'Un couple apporte jusqu’à mille chenilles par jour à ses petits.'),
+  'ph-cerf-axis': f('herbivore', 'Herbes, feuilles, fleurs et fruits tombés des arbres', 'crepuscule', 'En hardes de 10 à 50 animaux, mâles et femelles mêlés', 'Gestation de 7 mois et demi ; 1 faon', 'LC', 'Quand un tigre approche, il pousse un cri d’alarme, et les singes langurs perchés au-dessus le préviennent aussi.', V(65)),
+  'ph-flamant-des-caraibes': f('filtreur', 'Petites crevettes, larves et algues, filtrées tête en bas', 'jour-nuit', 'En colonies de milliers d’oiseaux', 'Ponte d’1 seul œuf sur un monticule de boue', 'LC', 'Les poussins naissent gris ; leurs plumes ne deviennent rouges qu’au bout de deux à trois ans.'),
+  'ph-mouette-rieuse': f('omnivore', 'Vers, insectes, petits poissons et restes trouvés dans les champs et les villes', 'jour', 'En colonies bruyantes', 'Ponte de 2 ou 3 œufs', 'LC', 'Elle doit son nom à son cri, qui ressemble à un éclat de rire.'),
+  'ph-pic-epeiche': f('omnivore', 'Larves cachées sous l’écorce, graines de pin et parfois des œufs d’autres oiseaux', 'jour', 'Solitaire, en couple au printemps', 'Ponte de 4 à 7 œufs dans une loge creusée dans un tronc', 'LC', 'Un os spongieux et des muscles autour de son crâne amortissent les chocs quand il frappe le bois.'),
+  'ph-colibri-a-gorge-rubis': f('nectarivore', 'Nectar des fleurs, petits insectes et araignées', 'jour', 'Solitaire : le mâle chasse les autres colibris de ses fleurs', 'Ponte de 2 œufs grands comme des petits pois, dans un nid collé avec des toiles d’araignée', 'LC', 'En vol, son cœur bat plus de 1 200 fois par minute.'),
+  'ph-milan-des-marais': f('carnivore', 'Escargots d’eau douce surtout, parfois des crabes', 'jour', 'Grégaire : il dort et niche en groupes', 'Ponte de 2 à 4 œufs dans un nid au-dessus de l’eau', 'LC', 'En Floride, il ne vit que dans les marais des Everglades, là où vivent ses escargots.'),
 };
+withPhotoCards(ENCYCLOPEDIE);
 
 /** La fiche encyclopédique d'une espèce (rien pour les cartes Habitat). */
 export function encyclopedieOf(id: string): Encyclo | undefined {

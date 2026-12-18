@@ -1941,3 +1941,387 @@
 .card.serie-3 .card__hills::after {
   --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V24C14 21 28 25 42 23C56 21 70 25 84 22C92 21 96 22 100 21V30Z M10 23.5L12.4 17L14.8 23.5Z M15 23.6L16.8 19.2L18.6 23.6Z M58 22.5L60.6 15.5L63.2 22.5Z'/%3E%3C/svg%3E");
 }
+
+
+/* ─── Série 4 · Photographes (maquette) : la carte vue dans un viseur. Repères de mise au point verts dans les
+   coins de la bordure, graduations de bague d'objectif au milieu des bords, et rien sous le nom ─── */
+.card.serie-4 {
+  --focus: #5fe08a;
+}
+
+/* bordure « entre-deux », comme les cartes ordinaires des séries 2 et 3 (cadre réduit à 97,5 %) */
+.card.serie-4 .card__inner {
+  transform: scale(0.975);
+}
+
+.card__viseur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: square;
+}
+
+.card__viseur-corners {
+  stroke: var(--focus);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.6px rgba(20, 60, 35, 0.6));
+}
+
+.card__viseur-ticks {
+  stroke: color-mix(in srgb, var(--panel) 55%, transparent);
+  stroke-width: 0.3;
+}
+
+/* pas de niveaux de rareté dans cette série : toutes les cartes portent le même habillage, la forêt d'automne du
+   booster au petit matin. Bordure vert sapin, cadre presque noir, liserés du vert de la mise au
+   point, collines vert foncé sous le nom */
+.card.serie-4:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #1b4a3c 0%, #2a6450 38%, #3b775b 68%, #1f4f3e 100%);
+  --panel: #061a14;
+  --trim: #9fe7b4;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ecfbef 55%, #c4efd0 100%);
+  --metal-edge: #03100b;
+  --plate-ink: #061a14;
+  --tier-bg: linear-gradient(90deg, #8ff0a4, #e8b78a);
+  --tier-ink: #061a14;
+  --hill-far: #2c5a46;
+  --hill-near: #0f3328;
+}
+
+/* une couleur de carte par photographe (classe ph-<nom> posée par Card.tsx). Maxim Seddini garde le vert sapin
+   ci-dessus. HD Wildpix : bleu paon, mise au point turquoise, bandeau du numéro bleu ciel et or des ocelles */
+.card.serie-4.ph-hd-wildpix {
+  --focus: #45dcd2;
+}
+
+.card.serie-4.ph-hd-wildpix:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #0f2f5c 0%, #17457f 38%, #20599a 68%, #123866 100%);
+  --panel: #040f22;
+  --trim: #8fd0ff;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ebf5ff 55%, #bfdcf5 100%);
+  --metal-edge: #020a18;
+  --plate-ink: #040f22;
+  --tier-bg: linear-gradient(90deg, #7fd6ff, #e2c072);
+  --tier-ink: #040f22;
+}
+
+/* tom_wildphotography : bordeaux, mise au point corail */
+.card.serie-4.ph-tom-wildphotography {
+  --focus: #ff8a7a;
+}
+
+.card.serie-4.ph-tom-wildphotography:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #4a0f1c 0%, #6e1a2b 38%, #8c2a3a 68%, #521322 100%);
+  --panel: #16050a;
+  --trim: #ffb3a8;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ffeef0 55%, #f2c4c8 100%);
+  --metal-edge: #16050a;
+  --plate-ink: #16050a;
+  --tier-bg: linear-gradient(90deg, #ff9a8a, #f6e2c8);
+  --tier-ink: #16050a;
+}
+
+/* Paul Photographe : prune, mise au point mauve */
+.card.serie-4.ph-paul-photographe {
+  --focus: #d9a2ff;
+}
+
+.card.serie-4.ph-paul-photographe:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #2e1640 0%, #47235f 38%, #5f327a 68%, #341a48 100%);
+  --panel: #100618;
+  --trim: #e2c2ff;
+  --metal: linear-gradient(180deg, #ffffff 0%, #f6eeff 55%, #dcc6f2 100%);
+  --metal-edge: #100618;
+  --plate-ink: #100618;
+  --tier-bg: linear-gradient(90deg, #d6a8ff, #f6e2c8);
+  --tier-ink: #100618;
+}
+
+/* Jacob Krueger : charbon et or, mise au point dorée */
+.card.serie-4.ph-jacob-krueger {
+  --focus: #f2d27a;
+}
+
+.card.serie-4.ph-jacob-krueger:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #151412 0%, #22201c 38%, #2e2b25 68%, #191815 100%);
+  --panel: #050504;
+  --trim: #e8cf8a;
+  --metal: linear-gradient(180deg, #ffffff 0%, #fff8e4 55%, #e8d6a4 100%);
+  --metal-edge: #050504;
+  --plate-ink: #050504;
+  --tier-bg: linear-gradient(90deg, #e8c76a, #f6e2c8);
+  --tier-ink: #050504;
+}
+
+/* un liseré clair borde la carte, comme le bord d'un écran de visée */
+.card.serie-4 .card__bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%, rgba(0, 0, 0, 0.06));
+  box-shadow: inset 0 0 0 0.08em rgba(255, 255, 255, 0.45);
+}
+
+/* rien sous le nom : pas de collines sur les cartes de la série */
+.card.serie-4 .card__hills {
+  display: none;
+}
+
+/* Série 4 : le nom du photographe, en italique blanc (la police des noms), en haut à droite à gauche du drapeau */
+.card__photographe {
+  position: absolute;
+  right: calc(8% + 3.9em);
+  top: 5.6%;
+  display: flex;
+  align-items: center;
+  height: 1.67em;
+  color: #ffffff;
+  font-family: var(--font-card);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.8em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  /* deux ombres : le nom reste lisible même sur un ciel très clair */
+  text-shadow: 0 0 0.12em rgba(0, 0, 0, 0.6), 0 0.04em 0.3em rgba(0, 0, 0, 0.7);
+  z-index: 2;
+}
+
+/* Série 4 : la Reverse du jeu (lavis d'aquarelle, paillettes, reflets), dans les couleurs plus soutenues de chaque
+   photographe (vert sapin par défaut, Maxim Seddini). La photo, elle, reste intacte. */
+/* Maxim Seddini : lavis vert sapin et émeraude */
+.card.serie-4.is-reverse {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(127, 203, 159, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(59, 118, 93, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(127, 203, 159, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(59, 118, 93, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(88, 158, 121) 0%, rgb(59, 118, 93) 35%, rgb(88, 158, 121) 60%, rgb(59, 118, 93) 85%, rgb(88, 158, 121) 100%);
+  --panel: #b9e3c9;
+  --trim: #0f5a38;
+  --metal: linear-gradient(180deg, #06281a 0%, #06281a 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #06281a;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(127, 203, 159));
+  --tier-ink: #06281a;
+  --hill-far: rgb(127, 203, 159);
+  --hill-near: rgb(88, 158, 121);
+  --reverse-tier: linear-gradient(90deg, rgb(59, 118, 93), #06281a);
+  --filet: rgba(59, 118, 93, 0.95);
+}
+.card.serie-4.is-reverse::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(60, 210, 140, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(127, 203, 159, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(60, 210, 140, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(127, 203, 159, 0.55);
+}
+.card.serie-4.is-reverse::after {
+  filter: drop-shadow(0 0 0.35em rgba(60, 210, 140, 1));
+}
+.card.serie-4.is-reverse .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(127, 203, 159, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(127, 203, 159, 0.25) 67%, transparent 82%);
+}
+
+/* HD Wildpix : lavis bleu paon et turquoise */
+.card.serie-4.is-reverse.ph-hd-wildpix {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(119, 193, 235, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(58, 96, 158, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(119, 193, 235, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(58, 96, 158, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(78, 140, 205) 0%, rgb(58, 96, 158) 35%, rgb(78, 140, 205) 60%, rgb(58, 96, 158) 85%, rgb(78, 140, 205) 100%);
+  --panel: #bcd9f2;
+  --trim: #154a96;
+  --metal: linear-gradient(180deg, #061c40 0%, #061c40 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #061c40;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(119, 193, 235));
+  --tier-ink: #061c40;
+  --hill-far: rgb(119, 193, 235);
+  --hill-near: rgb(78, 140, 205);
+  --reverse-tier: linear-gradient(90deg, rgb(58, 96, 158), #061c40);
+  --filet: rgba(58, 96, 158, 0.95);
+}
+.card.serie-4.is-reverse.ph-hd-wildpix::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(60, 170, 255, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(119, 193, 235, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(60, 170, 255, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(119, 193, 235, 0.55);
+}
+.card.serie-4.is-reverse.ph-hd-wildpix::after {
+  filter: drop-shadow(0 0 0.35em rgba(60, 170, 255, 1));
+}
+.card.serie-4.is-reverse.ph-hd-wildpix .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(119, 193, 235, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(119, 193, 235, 0.25) 67%, transparent 82%);
+}
+
+/* tom_wildphotography : lavis framboise et bordeaux */
+.card.serie-4.is-reverse.ph-tom-wildphotography {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(235, 136, 156, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(142, 61, 83, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(235, 136, 156, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(142, 61, 83, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(200, 91, 116) 0%, rgb(142, 61, 83) 35%, rgb(200, 91, 116) 60%, rgb(142, 61, 83) 85%, rgb(200, 91, 116) 100%);
+  --panel: #f2c4cf;
+  --trim: #8a1832;
+  --metal: linear-gradient(180deg, #3e0716 0%, #3e0716 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #3e0716;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(235, 136, 156));
+  --tier-ink: #3e0716;
+  --hill-far: rgb(235, 136, 156);
+  --hill-near: rgb(200, 91, 116);
+  --reverse-tier: linear-gradient(90deg, rgb(142, 61, 83), #3e0716);
+  --filet: rgba(142, 61, 83, 0.95);
+}
+.card.serie-4.is-reverse.ph-tom-wildphotography::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(255, 80, 120, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(235, 136, 156, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(255, 80, 120, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(235, 136, 156, 0.55);
+}
+.card.serie-4.is-reverse.ph-tom-wildphotography::after {
+  filter: drop-shadow(0 0 0.35em rgba(255, 80, 120, 1));
+}
+.card.serie-4.is-reverse.ph-tom-wildphotography .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(235, 136, 156, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(235, 136, 156, 0.25) 67%, transparent 82%);
+}
+
+/* Paul Photographe : lavis améthyste et prune */
+.card.serie-4.is-reverse.ph-paul-photographe {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(194, 150, 233, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(106, 69, 145, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(194, 150, 233, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(106, 69, 145, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(150, 105, 197) 0%, rgb(106, 69, 145) 35%, rgb(150, 105, 197) 60%, rgb(106, 69, 145) 85%, rgb(150, 105, 197) 100%);
+  --panel: #dcc6f0;
+  --trim: #5e2488;
+  --metal: linear-gradient(180deg, #260b40 0%, #260b40 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #260b40;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(194, 150, 233));
+  --tier-ink: #260b40;
+  --hill-far: rgb(194, 150, 233);
+  --hill-near: rgb(150, 105, 197);
+  --reverse-tier: linear-gradient(90deg, rgb(106, 69, 145), #260b40);
+  --filet: rgba(106, 69, 145, 0.95);
+}
+.card.serie-4.is-reverse.ph-paul-photographe::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(180, 100, 255, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(194, 150, 233, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(180, 100, 255, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(194, 150, 233, 0.55);
+}
+.card.serie-4.is-reverse.ph-paul-photographe::after {
+  filter: drop-shadow(0 0 0.35em rgba(180, 100, 255, 1));
+}
+.card.serie-4.is-reverse.ph-paul-photographe .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(194, 150, 233, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(194, 150, 233, 0.25) 67%, transparent 82%);
+}
+
+/* Jacob Krueger : lavis charbon et or */
+.card.serie-4.is-reverse.ph-jacob-krueger {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(229, 210, 154, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(95, 90, 79, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(229, 210, 154, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(95, 90, 79, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(184, 158, 101) 0%, rgb(95, 90, 79) 35%, rgb(184, 158, 101) 60%, rgb(95, 90, 79) 85%, rgb(184, 158, 101) 100%);
+  --panel: #ece0bc;
+  --trim: #6e5a24;
+  --metal: linear-gradient(180deg, #1a1408 0%, #1a1408 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #1a1408;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(229, 210, 154));
+  --tier-ink: #1a1408;
+  --hill-far: rgb(229, 210, 154);
+  --hill-near: rgb(184, 158, 101);
+  --reverse-tier: linear-gradient(90deg, rgb(95, 90, 79), #1a1408);
+  --filet: rgba(95, 90, 79, 0.95);
+}
+.card.serie-4.is-reverse.ph-jacob-krueger::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(255, 214, 110, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(229, 210, 154, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(255, 214, 110, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(229, 210, 154, 0.55);
+}
+.card.serie-4.is-reverse.ph-jacob-krueger::after {
+  filter: drop-shadow(0 0 0.35em rgba(255, 214, 110, 1));
+}
+.card.serie-4.is-reverse.ph-jacob-krueger .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(229, 210, 154, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(229, 210, 154, 0.25) 67%, transparent 82%);
+}
+
+/* la photo reste intacte : ni voile, ni reflet */
+.card.serie-4.is-reverse .card__photo {
+  filter: none;
+}
+.card.serie-4.is-reverse .card__window::before,
+.card.serie-4.is-reverse .card__window::after {
+  content: none;
+}
+.card.serie-4.is-reverse .card__glint {
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) 60% 19.97% / 82.68% 77.61% no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) exclude, linear-gradient(#000 0 0) 60% 19.97% / 82.68% 77.61% no-repeat;
+}
+/* le nom latin, posé sur la photo, reste blanc sur ombre noire comme sur la carte normale */
+.card.serie-4.is-reverse .card__latin {
+  color: rgba(255, 250, 240, 0.9);
+  text-shadow: 0 0.06em 0.3em rgba(0, 0, 0, 0.85), 0 0 0.12em rgba(0, 0, 0, 0.7);
+}
+/* des textes bien lisibles : foncés, en gras, au-dessus des paillettes */
+.card.serie-4.is-reverse :is(.card__banner, .card__subtitle, .card__sport, .card__latin) {
+  z-index: 4;
+}
+.card.serie-4.is-reverse .card__name,
+.card.serie-4.is-reverse .card__subtitle {
+  font-weight: 700;
+}
+.card.serie-4.is-reverse .card__sport {
+  color: #ffffff;
+  text-shadow: 0 0.05em 0.2em rgba(0, 0, 0, 0.6);
+}
+/* le milieu de vie, sur le bandeau du bas plus foncé : en blanc, comme la famille */
+.card.serie-4.is-reverse .card__subtitle {
+  color: #ffffff;
+  text-shadow: 0 0.05em 0.2em rgba(0, 0, 0, 0.7);
+}

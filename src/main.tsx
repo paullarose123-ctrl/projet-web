@@ -29,6 +29,7 @@ const hash = typeof window !== 'undefined' ? window.location.hash : '';
 const Gallery = lazy(() => import('./dev/Gallery').then((m) => ({ default: m.Gallery })));
 const AllCards = lazy(() => import('./dev/Gallery').then((m) => ({ default: m.AllCards })));
 const MexicoBackdropPreview = lazy(() => import('./dev/Gallery').then((m) => ({ default: m.MexicoBackdropPreview })));
+const Serie4Preview = lazy(() => import('./dev/Gallery').then((m) => ({ default: m.Serie4Preview })));
 const DivisionBadges = lazy(() => import('./dev/Gallery').then((m) => ({ default: m.DivisionBadges })));
 const dev = (node: ReactNode) => <Suspense fallback={null}>{node}</Suspense>;
 
@@ -50,6 +51,8 @@ createRoot(document.getElementById('root')!).render(
           ? dev(<AllCards serie={2} />)
           : hash === '#serie-3'
             ? dev(<AllCards serie={3} />)
+            : hash === '#serie-4'
+              ? dev(<Serie4Preview />)
             : hash.startsWith('#fonds-mexique')
               ? dev(<MexicoBackdropPreview scene={hash.split('=')[1] ?? ''} />)
               : hash === '#divisions'
