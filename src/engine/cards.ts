@@ -212,17 +212,16 @@ export function roundPrice(value: number): number {
 /** Vente rapide d'une Icône : un prix fixe, quelle que soit l'espèce. */
 export const ICON_QUICK_SELL = 300_000;
 
-/** Vente rapide d'une Prime : jamais moins de 300 000 (le Pack Prime coûte 500 000 : pas de bénéfice à le revendre). */
-export const PRIME_QUICK_SELL_MIN = 300_000;
+/** Vente rapide d'une Prime : un prix fixe, 250 000 (le Pack Prime coûte 500 000 : pas de bénéfice à le revendre). */
+export const PRIME_QUICK_SELL = 250_000;
 
 /** Valeur de vente rapide (au comptoir) : immédiate mais moins intéressante que le marché. Une Animée se revend
- *  toujours 1 100 000 et une Icône 300 000 ; une Prime la moitié de sa valeur (au moins 300 000) ; une Légendaire
- *  45 % ; les autres 30 %. */
+ *  toujours 1 100 000, une Icône 300 000 et une Prime 250 000 ; une Légendaire 45 % de sa valeur ; les autres 30 %. */
 export function quickSellValue(athlete: Athlete, variant: Variant = 'base'): number {
   if (variant === 'anime') return ANIME_QUICK_SELL;
   if (isIcon(athlete)) return ICON_QUICK_SELL;
+  if (variant === 'prime') return PRIME_QUICK_SELL;
   const value = baseValueOf(athlete, variant);
-  if (variant === 'prime') return Math.max(PRIME_QUICK_SELL_MIN, roundPrice(value * 0.5));
   if (rarityOf(athlete).id === 'legendaire') return roundPrice(value * 0.45);
   return roundPrice(value * 0.3);
 }
