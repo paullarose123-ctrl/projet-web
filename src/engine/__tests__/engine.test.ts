@@ -30,7 +30,7 @@ describe('boosters', () => {
     expect(Object.keys(ANIMEES).sort()).toEqual(['cerf', 'hyene', 'lynx-pardelle', 'ours-brun', 'renard-roux']);
     for (const id of Object.keys(ANIMEES)) expect(ATHLETES_BY_ID[id]?.serie ?? 1, id).toBe(1);
     expect(ANIME_CHANCE).toBeGreaterThan(ICON_CHANCE);
-    for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones')]) {
+    for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones' && p.id !== 'habitat')]) {
       expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack));
       expect(animePool(pack).length, pack.id).toBe(5);
     }
@@ -101,6 +101,17 @@ describe('boosters', () => {
         expect(new Set(cards.map((c) => c.athleteId)).size).toBe(3);
         for (const card of cards) expect(ATHLETES_BY_ID[card.athleteId].sport).toBe(sport);
       }
+    }
+  });
+
+  it('donne un seul Habitat dans le Pack Habitat, à 90 000 graines', () => {
+    const pack = SHOP_PACKS.find((p) => p.id === 'habitat')!;
+    expect(pack.price).toBe(90_000);
+    const rng = mulberry32(5);
+    for (let i = 0; i < 300; i++) {
+      const cards = openPack(pack, rng);
+      expect(cards).toHaveLength(1);
+      expect(ATHLETES_BY_ID[cards[0].athleteId].habitat, cards[0].athleteId).toBeTruthy();
     }
   });
 

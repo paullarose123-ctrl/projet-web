@@ -4567,6 +4567,11 @@
   background: linear-gradient(160deg, rgba(246, 213, 126, 0.08), transparent 60%), var(--bg-2);
 }
 
+.pack-tile--habitat {
+  border-color: rgba(120, 214, 140, 0.35);
+  background: linear-gradient(160deg, rgba(120, 214, 140, 0.12), rgba(40, 140, 80, 0.05) 60%), var(--bg-2);
+}
+
 .pack-tile--prime {
   border-color: rgba(242, 184, 207, 0.3);
   background: linear-gradient(160deg, rgba(242, 184, 207, 0.08), rgba(160, 205, 215, 0.05) 60%), var(--bg-2);
