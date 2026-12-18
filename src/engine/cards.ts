@@ -105,19 +105,20 @@ export function canBePrime(athlete: Athlete): boolean {
 
 /** Chance qu'une de ces espèces vedettes, tirée dans un booster, sorte en version Prime. */
 export const PRIME_CHANCE = 0.05;
-export const PRIME_VALUE_MULTIPLIER = 6;
-/** valeur minimale d'une carte Prime au marché : en rapport avec le Pack Prime (250 000 pour 3 cartes dont 1 Prime) */
-export const PRIME_MIN_VALUE = 220_000;
+export const PRIME_VALUE_MULTIPLIER = 12;
+/** valeur minimale d'une carte Prime au marché : en rapport avec le Pack Prime (500 000 pour 3 cartes dont 1 Prime) */
+export const PRIME_MIN_VALUE = 500_000;
 
 // ───────────── Animée ─────────────
 // Quelques espèces de la Série 1 (src/data/animees.ts) existent en version Animée : une vraie vidéo à la place de la
 // photo, dans un contour rubis. Environ 1 carte sur 830 dans les boosters qui contiennent ces espèces : un peu plus
 // rare qu'une Prime (1 sur 300 à 750 selon le booster), un peu moins qu'une Icône (1 sur 1 000).
+// C'est la carte la plus chère du jeu : plus d'un million, de 1,2 million (espèce Commune) à 2 millions (Légendaire).
 export const ANIME_CHANCE = 0.0012;
-export const ANIME_VALUE_MULTIPLIER = 12;
-/** une Animée vaut entre une belle Prime et une Icône (400 000 au moins) */
-export const ANIME_MIN_VALUE = 200_000;
-export const ANIME_MAX_VALUE = 380_000;
+export const ANIME_MIN_VALUE = 1_200_000;
+export const ANIME_MAX_VALUE = 2_000_000;
+/** Vente rapide d'une Animée : un prix fixe, plus d'un million. */
+export const ANIME_QUICK_SELL = 1_100_000;
 
 export function canBeAnimated(athlete: Athlete): boolean {
   return !!ANIMEES[athlete.id];
@@ -183,6 +184,8 @@ export function habitatWeight(athlete: Athlete): number {
 /** Valeur de référence d'une carte en graines (sans les fluctuations du marché). */
 export function baseValueOf(athlete: Athlete, variant: Variant = 'base'): number {
   const rarity = rarityOf(athlete);
+  // une Animée est la carte la plus chère du jeu, quelle que soit son espèce : plus elle est rare, plus elle vaut
+  if (variant === 'anime') return roundPrice(ANIME_MIN_VALUE + (clamp(rarity.order, 0, 4) / 4) * (ANIME_MAX_VALUE - ANIME_MIN_VALUE));
   const multiplier = variant === 'prime' ? PRIME_VALUE_MULTIPLIER : variant === 'reverse' ? REVERSE_VALUE_MULTIPLIER : 1;
   let value: number;
   if (isIcon(athlete)) {
@@ -194,8 +197,6 @@ export function baseValueOf(athlete: Athlete, variant: Variant = 'base'): number
     value = rarity.baseValue * (1 + withinTier * 1.5);
   }
   value *= multiplier;
-  // une Animée vaut entre une belle Prime et une Icône, quelle que soit la rareté de son espèce
-  if (variant === 'anime') return roundPrice(clamp(value * ANIME_VALUE_MULTIPLIER, ANIME_MIN_VALUE, ANIME_MAX_VALUE));
   // une Prime est un individu unique et célèbre (Hachikō, Dolly…) : elle vaut cher même si son espèce est commune
   return roundPrice(variant === 'prime' ? Math.max(value, PRIME_MIN_VALUE) : value);
 }
@@ -211,16 +212,16 @@ export function roundPrice(value: number): number {
 /** Vente rapide d'une Icône : un prix fixe, quelle que soit l'espèce. */
 export const ICON_QUICK_SELL = 300_000;
 
-/** Vente rapide d'une Prime : jamais moins de 100 000 (le Pack Prime coûte 250 000). */
-export const PRIME_QUICK_SELL_MIN = 100_000;
+/** Vente rapide d'une Prime : un prix fixe, 250 000 (le Pack Prime coûte 500 000 : pas de bénéfice à le revendre). */
+export const PRIME_QUICK_SELL = 250_000;
 
-/** Valeur de vente rapide (au comptoir) : immédiate mais moins intéressante que le marché. Une Icône se revend
- *  toujours 300 000 ; une Prime ou une Légendaire, les cartes des packs chers, 45 % de sa valeur (une Prime au moins
- *  100 000) ; les autres 30 %. */
+/** Valeur de vente rapide (au comptoir) : immédiate mais moins intéressante que le marché. Une Animée se revend
+ *  toujours 1 100 000, une Icône 300 000 et une Prime 250 000 ; une Légendaire 45 % de sa valeur ; les autres 30 %. */
 export function quickSellValue(athlete: Athlete, variant: Variant = 'base'): number {
+  if (variant === 'anime') return ANIME_QUICK_SELL;
   if (isIcon(athlete)) return ICON_QUICK_SELL;
+  if (variant === 'prime') return PRIME_QUICK_SELL;
   const value = baseValueOf(athlete, variant);
-  if (variant === 'prime') return Math.max(PRIME_QUICK_SELL_MIN, roundPrice(value * 0.45));
   if (rarityOf(athlete).id === 'legendaire') return roundPrice(value * 0.45);
   return roundPrice(value * 0.3);
 }

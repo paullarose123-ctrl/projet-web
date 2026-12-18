@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATHLETES, ATHLETES_BY_ID } from '../../data/athletes';
-import { ANIME_CHANCE, ANIME_MAX_VALUE, ANIME_MIN_VALUE, ICON_CHANCE, ICON_MIN_VALUE, baseValueOf, canBeAnimated, canBePrime, canBeReverse, currentFace, rarityOf } from '../cards';
+import { ANIME_CHANCE, ANIME_MAX_VALUE, ANIME_MIN_VALUE, ICON_CHANCE, ICON_MAX_VALUE, baseValueOf, canBeAnimated, canBePrime, canBeReverse, currentFace, quickSellValue, rarityOf } from '../cards';
 import { FREE_ODDS, FREE_PACK, FREE_PACK_CREDITS, MAX_FREE_PACKS, NO_DUPE_WINDOW, addFreePacks, SHOP_PACKS, animeOdds, animePool, cardRank, openPack, primeOdds, sportPack } from '../packs';
 import { ANIMEES } from '../../data/animees';
 import { advanceMarket, createAiListing, createMarket, createMyListing, marketPrice, netAfterTax, TARGET_LISTINGS, type MarketState } from '../market';
@@ -30,7 +30,7 @@ describe('boosters', () => {
     expect(Object.keys(ANIMEES).sort()).toEqual(['cerf', 'hyene', 'lynx-pardelle', 'ours-brun', 'renard-roux']);
     for (const id of Object.keys(ANIMEES)) expect(ATHLETES_BY_ID[id]?.serie ?? 1, id).toBe(1);
     expect(ANIME_CHANCE).toBeGreaterThan(ICON_CHANCE);
-    for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones')]) {
+    for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones' && p.id !== 'habitat')]) {
       expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack));
       expect(animePool(pack).length, pack.id).toBe(5);
     }
@@ -65,12 +65,14 @@ describe('boosters', () => {
     }
     expect(animees).toBeGreaterThan(4);
     expect(animees).toBeLessThan(40);
-    // sa valeur : entre une belle Prime et une Icône ; une Animée d'une espèce sans vidéo redevient classique
+    // sa valeur : plus d'un million, la carte la plus chère du jeu ; une Animée d'une espèce sans vidéo redevient classique
     for (const id of Object.keys(ANIMEES)) {
       const value = baseValueOf(ATHLETES_BY_ID[id], 'anime');
       expect(value).toBeGreaterThanOrEqual(ANIME_MIN_VALUE);
       expect(value).toBeLessThanOrEqual(ANIME_MAX_VALUE);
-      expect(value).toBeLessThan(ICON_MIN_VALUE);
+      expect(value).toBeGreaterThan(1_000_000);
+      expect(value).toBeGreaterThan(ICON_MAX_VALUE);
+      expect(quickSellValue(ATHLETES_BY_ID[id], 'anime')).toBeGreaterThan(1_000_000);
     }
     expect(currentFace({ athleteId: 'lion', variant: 'anime' }).variant).toBe('base');
     expect(currentFace({ athleteId: 'ours-brun', variant: 'anime' }).variant).toBe('anime');
@@ -99,6 +101,17 @@ describe('boosters', () => {
         expect(new Set(cards.map((c) => c.athleteId)).size).toBe(3);
         for (const card of cards) expect(ATHLETES_BY_ID[card.athleteId].sport).toBe(sport);
       }
+    }
+  });
+
+  it('donne un seul Habitat dans le Pack Habitat, à 90 000 graines', () => {
+    const pack = SHOP_PACKS.find((p) => p.id === 'habitat')!;
+    expect(pack.price).toBe(90_000);
+    const rng = mulberry32(5);
+    for (let i = 0; i < 300; i++) {
+      const cards = openPack(pack, rng);
+      expect(cards).toHaveLength(1);
+      expect(ATHLETES_BY_ID[cards[0].athleteId].habitat, cards[0].athleteId).toBeTruthy();
     }
   });
 
