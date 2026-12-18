@@ -16,5 +16,8 @@ export const CARDS_EN_10: Record<string, CardEn> = {
   'ph-chevaux': { n: 'Horse', f: 'Horses greet each other nose to nose: they recognize one another by the smell of their breath.' },
   'ph-flamant-des-caraibes': { n: 'American flamingo', f: 'The reddest of the flamingos: its colour comes from the shrimp and algae it filters with its beak.' },
   'ph-mouette-rieuse': { n: 'Black-headed gull', f: 'In winter its brown hood disappears: only a small black spot is left behind the eye.' },
+  'ph-colibri-a-gorge-rubis': { n: 'Ruby-throated hummingbird', f: 'Every autumn, this 3-gram hummingbird crosses the Gulf of Mexico in one go: over 800 km without landing.' },
+  'ph-chouette-lapone-jacob': { n: 'Great grey owl', f: 'The huge disc of feathers around its eyes channels the faintest sounds to its ears.' },
+  'ph-milan-des-marais': { n: 'Snail kite', f: 'It eats almost nothing but water snails: its sharply hooked bill pulls them out of their shells.' },
   'ph-pic-epeiche': { n: 'Great spotted woodpecker', f: 'It drums on trunks up to twenty times a second to mark its territory.' },
 };

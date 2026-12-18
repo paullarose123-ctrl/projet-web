@@ -907,6 +907,14 @@ const PHOTOGRAPHIES: Athlete[] = [
     x('ph-pic-epeiche', 'Pic épeiche', 'oiseaux', 'oiseau-malin', 'Forêt', 'FR', 42, 56, 'Il tambourine sur les troncs jusqu’à vingt coups par seconde pour marquer son territoire.', L('Dendrocopos major')),
     reprise('ph-grue-cendree', 'grue'),
   ].map(ph('Paul Photographe')),
+  ...[
+    reprise('ph-chevre-des-montagnes', 'chevre-des-rocheuses', { last: 'Chèvre des montagnes', role: 'Falaises des Rocheuses' }),
+    reprise('ph-renard-roux', 'renard-roux'),
+    reprise('ph-lynx-roux', 'lynx-roux'),
+    x('ph-colibri-a-gorge-rubis', 'Colibri à gorge rubis', 'oiseaux', 'oiseau-paradeur', 'Forêts et jardins', 'US', 40, 40, 'Chaque automne, ce colibri de 3 grammes traverse le golfe du Mexique d’une traite : plus de 800 km sans se poser.', L('Archilochus colubris')),
+    reprise('ph-chouette-lapone-jacob', 'chouette-lapone', { fact: 'Son immense disque de plumes autour des yeux renvoie les moindres bruits vers ses oreilles.' }),
+    x('ph-milan-des-marais', 'Milan des marais', 'rapaces', 'rapace-planeur', 'Marais', 'BR', 30, 56, 'Il ne mange presque que des escargots d’eau : son bec très crochu les sort de leur coquille.', L('Rostrhamus sociabilis')),
+  ].map(ph('Jacob Krueger')),
 ];
 
 /** L'espèce d'une carte : elle-même, ou celle qu'une carte de la Série 4 reprend avec une autre photo. */

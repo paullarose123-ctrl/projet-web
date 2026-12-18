@@ -7117,5 +7117,83 @@
    6048
   ],
   "v": "8b4e1541"
+ },
+ "ph-chevre-des-montagnes": {
+  "file": "ph-chevre-des-montagnes.webp",
+  "cutout": false,
+  "author": "Jacob Krueger",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1216
+  ],
+  "v": "07dfd8b8"
+ },
+ "ph-renard-roux": {
+  "file": "ph-renard-roux.webp",
+  "cutout": false,
+  "author": "Jacob Krueger",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "ed3e3a5c"
+ },
+ "ph-lynx-roux": {
+  "file": "ph-lynx-roux.webp",
+  "cutout": false,
+  "author": "Jacob Krueger",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1226
+  ],
+  "v": "ba50bd8a"
+ },
+ "ph-colibri-a-gorge-rubis": {
+  "file": "ph-colibri-a-gorge-rubis.webp",
+  "cutout": false,
+  "author": "Jacob Krueger",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   1110
+  ],
+  "v": "de8c4478"
+ },
+ "ph-chouette-lapone-jacob": {
+  "file": "ph-chouette-lapone-jacob.webp",
+  "cutout": false,
+  "author": "Jacob Krueger",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1344
+  ],
+  "v": "df5d83a0"
+ },
+ "ph-milan-des-marais": {
+  "file": "ph-milan-des-marais.webp",
+  "cutout": false,
+  "author": "Jacob Krueger",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1251
+  ],
+  "v": "314bdbfd"
  }
 }

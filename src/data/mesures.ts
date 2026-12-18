@@ -693,6 +693,8 @@ export const MESURES: Record<string, Mesure> = {
   'ph-flamant-des-caraibes': [2.8, 1.5, 'E', 40],
   'ph-mouette-rieuse': [0.3, 1, 'E', 12],
   'ph-pic-epeiche': [0.09, 0.4, 'E', 11],
+  'ph-colibri-a-gorge-rubis': [0.0035, 0.11, 'E', 5],
+  'ph-milan-des-marais': [0.4, 1.15, 'E', 13],
 };
 withPhotoCards(MESURES);
 

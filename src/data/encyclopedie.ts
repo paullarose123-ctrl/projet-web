@@ -879,6 +879,8 @@ export const ENCYCLOPEDIE: Record<string, Encyclo> = {
   'ph-flamant-des-caraibes': f('filtreur', 'Petites crevettes, larves et algues, filtrées tête en bas', 'jour-nuit', 'En colonies de milliers d’oiseaux', 'Ponte d’1 seul œuf sur un monticule de boue', 'LC', 'Les poussins naissent gris ; leurs plumes ne deviennent rouges qu’au bout de deux à trois ans.'),
   'ph-mouette-rieuse': f('omnivore', 'Vers, insectes, petits poissons et restes trouvés dans les champs et les villes', 'jour', 'En colonies bruyantes', 'Ponte de 2 ou 3 œufs', 'LC', 'Elle doit son nom à son cri, qui ressemble à un éclat de rire.'),
   'ph-pic-epeiche': f('omnivore', 'Larves cachées sous l’écorce, graines de pin et parfois des œufs d’autres oiseaux', 'jour', 'Solitaire, en couple au printemps', 'Ponte de 4 à 7 œufs dans une loge creusée dans un tronc', 'LC', 'Un os spongieux et des muscles autour de son crâne amortissent les chocs quand il frappe le bois.'),
+  'ph-colibri-a-gorge-rubis': f('nectarivore', 'Nectar des fleurs, petits insectes et araignées', 'jour', 'Solitaire : le mâle chasse les autres colibris de ses fleurs', 'Ponte de 2 œufs grands comme des petits pois, dans un nid collé avec des toiles d’araignée', 'LC', 'En vol, son cœur bat plus de 1 200 fois par minute.'),
+  'ph-milan-des-marais': f('carnivore', 'Escargots d’eau douce surtout, parfois des crabes', 'jour', 'Grégaire : il dort et niche en groupes', 'Ponte de 2 à 4 œufs dans un nid au-dessus de l’eau', 'LC', 'En Floride, il ne vit que dans les marais des Everglades, là où vivent ses escargots.'),
 };
 withPhotoCards(ENCYCLOPEDIE);
 

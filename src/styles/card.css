@@ -2046,6 +2046,23 @@
   --tier-ink: #100618;
 }
 
+/* Jacob Krueger : ambre, mise au point dorée */
+.card.serie-4.ph-jacob-krueger {
+  --focus: #ffc46a;
+}
+
+.card.serie-4.ph-jacob-krueger:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #3a2410 0%, #5a3a16 38%, #7a5220 68%, #432a12 100%);
+  --panel: #140a02;
+  --trim: #ffd9a0;
+  --metal: linear-gradient(180deg, #ffffff 0%, #fff4e4 55%, #f2dcb8 100%);
+  --metal-edge: #140a02;
+  --plate-ink: #140a02;
+  --tier-bg: linear-gradient(90deg, #ffb85a, #f6e2c8);
+  --tier-ink: #140a02;
+}
+
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */
 .card.serie-4 .card__bg::before {
   content: '';
@@ -2233,6 +2250,44 @@
 }
 .card.serie-4.is-reverse.ph-paul-photographe .card__glint::before {
   background: linear-gradient(100deg, transparent 18%, rgba(194, 150, 233, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(194, 150, 233, 0.25) 67%, transparent 82%);
+}
+
+/* Jacob Krueger : lavis ambre et ocre */
+.card.serie-4.is-reverse.ph-jacob-krueger {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(235, 193, 127, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(150, 108, 61, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(235, 193, 127, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(150, 108, 61, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(205, 152, 84) 0%, rgb(150, 108, 61) 35%, rgb(205, 152, 84) 60%, rgb(150, 108, 61) 85%, rgb(205, 152, 84) 100%);
+  --panel: #f2dcb8;
+  --trim: #8a5410;
+  --metal: linear-gradient(180deg, #3a2006 0%, #3a2006 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #3a2006;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(235, 193, 127));
+  --tier-ink: #3a2006;
+  --hill-far: rgb(235, 193, 127);
+  --hill-near: rgb(205, 152, 84);
+  --reverse-tier: linear-gradient(90deg, rgb(150, 108, 61), #3a2006);
+  --filet: rgba(150, 108, 61, 0.95);
+}
+.card.serie-4.is-reverse.ph-jacob-krueger::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(255, 180, 70, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(235, 193, 127, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(255, 180, 70, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(235, 193, 127, 0.55);
+}
+.card.serie-4.is-reverse.ph-jacob-krueger::after {
+  filter: drop-shadow(0 0 0.35em rgba(255, 180, 70, 1));
+}
+.card.serie-4.is-reverse.ph-jacob-krueger .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(235, 193, 127, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(235, 193, 127, 0.25) 67%, transparent 82%);
 }
 
 /* la photo reste intacte : ni voile, ni reflet */

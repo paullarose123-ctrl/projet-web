@@ -638,6 +638,8 @@ export const POPULATIONS: Record<string, number> = {
   'ph-flamant-des-caraibes': 400_000,
   'ph-mouette-rieuse': 5_000_000,
   'ph-pic-epeiche': 75_000_000,
+  'ph-colibri-a-gorge-rubis': 34_000_000,
+  'ph-milan-des-marais': 1_000_000,
 };
 withPhotoCards(POPULATIONS);
 

@@ -187,4 +187,6 @@ export const ROLES_EN_2: Record<string, string> = {
   'Forêts et parcs': 'Forests and parks',
   'Vergers et jardins': 'Orchards and gardens',
   'Forêts d’Inde': 'Forests of India',
+  'Forêts et jardins': 'Forests and gardens',
+  'Falaises des Rocheuses': 'Rocky Mountain cliffs',
 };
