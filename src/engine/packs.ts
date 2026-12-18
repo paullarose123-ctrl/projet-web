@@ -35,7 +35,7 @@ export interface PackDef {
   odds: Odds;
   primeChance: number;
   /** dernière carte : rareté minimale garantie, ou version Prime garantie (un individu célèbre) */
-  guaranteed?: { min: BaseRarityId; odds?: Partial<Odds>; prime?: boolean; habitat?: boolean };
+  guaranteed?: { min: BaseRarityId; odds?: Partial<Odds>; prime?: boolean };
   filter?: (athlete: Athlete) => boolean;
   /**
    * série du booster gratuit (1 : Animaux du monde, 2 : Mexique) ; sans série, le pack mélange les cartes de toutes
@@ -43,7 +43,7 @@ export interface PackDef {
    */
   serie?: number;
   /** couleur dominante de l'emballage (mexique : le sachet de la Série 2) */
-  tone: 'bronze' | 'silver' | 'gold' | 'violet' | 'black' | 'icon' | 'prime' | 'sport' | 'mexique' | 'hiver' | 'habitat';
+  tone: 'bronze' | 'silver' | 'gold' | 'violet' | 'black' | 'icon' | 'prime' | 'sport' | 'mexique' | 'hiver';
   sport?: SportId;
 }
 
@@ -165,22 +165,6 @@ export const SHOP_PACKS: PackDef[] = [
     guaranteed: { min: 'legendaire', odds: { legendaire: 100 } },
     tone: 'black',
   },
-  {
-    id: 'habitat',
-    get name() {
-      return tr('Pack Habitat', 'Habitat Pack');
-    },
-    get tagline() {
-      return tr('1 seule carte : un Habitat garanti, un grand lieu de la planète (Amazonie, Grande Barrière…)', '1 single card: a guaranteed Habitat, one of the planet’s great places (Amazon, Great Barrier Reef…)');
-    },
-    price: 90_000,
-    size: 1,
-    // sa seule carte a son propre tirage (voir openPack) : un Habitat, les Légendaires six fois moins que les Rares
-    odds: { commune: 0, 'peu-commune': 0, rare: 0, epique: 0, legendaire: 0 },
-    primeChance: 0,
-    guaranteed: { min: 'rare', habitat: true },
-    tone: 'habitat',
-  },
 ];
 
 // ───────────── Séries suivantes ─────────────
@@ -277,11 +261,6 @@ export function addFreePacks(current: number, gained: number, max: number = MAX_
 /** Pack Icônes : trois cartes de toutes les séries sorties, de plus en plus rares, la dernière une Icône. */
 export function isIconPack(pack: PackDef): boolean {
   return pack.tone === 'icon';
-}
-
-/** Pack Habitat : une seule carte, un Habitat garanti. */
-export function isHabitatPack(pack: PackDef): boolean {
-  return !!pack.guaranteed?.habitat;
 }
 
 /** Pack Icônes, 1re carte : une Rare ou mieux. */
@@ -511,8 +490,6 @@ export function openPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string> = n
       else if (i === 1 && rng() < ICON_PACK_PRIME_CHANCE) card = cardOf(pickFresh(rng, primePool(pack), primeWeight, avoid, taken), 'prime');
       else if (i === 1) card = drawCard(rng, pack, { legendaire: 1 }, pool, false, avoid, taken);
       else card = drawIcon(rng, pack, avoid, taken);
-    } else if (isLast && pack.guaranteed?.habitat) {
-      card = cardOf(pickFresh(rng, habitatPool(pack), habitatWeight, avoid, taken), 'base');
     } else if (isLast && pack.guaranteed?.prime) {
       card = cardOf(pickFresh(rng, primePool(pack), primeWeight, avoid, taken), 'prime');
     } else if (isLast && pack.guaranteed) {

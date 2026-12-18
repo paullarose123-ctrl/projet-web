@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useGame } from '../store/game';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
-import { RARITIES, RARITY_ORDER, habitatWeight, rarityOf } from '../engine/cards';
-import { ICON_PACK_FIRST, ICON_PACK_PRIME_CHANCE, SHOP_PACKS, animeOdds, iconOdds, iconPool, habitatOdds, habitatPool, isHabitatPack, isIconPack, primeOdds, primePool, reverseOdds, serieOdds, sportPack, type PackDef } from '../engine/packs';
+import { RARITIES, RARITY_ORDER } from '../engine/cards';
+import { ICON_PACK_FIRST, ICON_PACK_PRIME_CHANCE, SHOP_PACKS, animeOdds, iconOdds, iconPool, habitatOdds, isIconPack, primeOdds, primePool, reverseOdds, serieOdds, sportPack, type PackDef } from '../engine/packs';
 import type { SportId } from '../engine/types';
 import { PackArt } from '../components/PackArt';
 import { Balles } from '../components/Balles';
@@ -98,7 +98,6 @@ function IconPackOdds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
 
 function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
   if (isIconPack(pack)) return <IconPackOdds pack={pack} mixed={mixed} />;
-  if (isHabitatPack(pack)) return <HabitatPackOdds pack={pack} />;
   const total = RARITY_ORDER.reduce((sum, id) => sum + pack.odds[id], 0);
   const prime = primeOdds(pack);
   return (
@@ -163,31 +162,6 @@ function Odds({ pack, mixed }: { pack: PackDef; mixed: boolean }) {
   );
 }
 
-/** Pack Habitat : sa seule carte est un Habitat, de la rareté tirée selon le poids des Habitats (habitatWeight). */
-function HabitatPackOdds({ pack }: { pack: PackDef }) {
-  const habitats = habitatPool(pack);
-  const total = habitats.reduce((sum, habitat) => sum + habitatWeight(habitat), 0);
-  return (
-    <details className="odds">
-      <summary>{tr('Chances', 'Odds')}</summary>
-      <ul>
-        {RARITY_ORDER.slice()
-          .reverse()
-          .map((id) => ({ id, weight: habitats.filter((h) => rarityOf(h).id === id).reduce((sum, h) => sum + habitatWeight(h), 0) }))
-          .filter(({ weight }) => weight > 0)
-          .map(({ id, weight }) => (
-            <li key={id} className={`rarity-row rarity-row--${id}`}>
-              <span className="rarity-dot" />
-              <span>{tr(`Habitat ${RARITIES[id].name}`, `${RARITIES[id].name} Habitat`)}</span>
-              <b>{percent(weight / total)}</b>
-            </li>
-          ))}
-      </ul>
-      <p className="small muted">{tr(`Un Habitat garanti, parmi les ${habitats.length} grands lieux de la planète.`, `A guaranteed Habitat, among the planet’s ${habitats.length} great places.`)}</p>
-    </details>
-  );
-}
-
 function PackTile({ pack }: { pack: PackDef }) {
   const balles = useGame((s) => s.balles);
   // dès leur sortie, les cartes des séries suivantes se mêlent à celles de la Série 1 dans tous les packs
@@ -206,9 +180,7 @@ function PackTile({ pack }: { pack: PackDef }) {
           pack.guaranteed &&
           (isIconPack(pack)
             ? tr('1 Icône garantie', '1 Icon guaranteed')
-            : pack.guaranteed.habitat
-              ? tr('1 Habitat garanti', '1 Habitat guaranteed')
-              : pack.guaranteed.prime
+            : pack.guaranteed.prime
               ? tr('1 Prime garantie', '1 Prime guaranteed')
               : tr(`1 ${RARITIES[pack.guaranteed.min].name} garantie`, `1 ${RARITIES[pack.guaranteed.min].name} guaranteed`))
         }
