@@ -2089,36 +2089,36 @@
     radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
     radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
     linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
-    radial-gradient(50% 34% at 10% 8%, rgba(110, 196, 146, 0.9), transparent 72%),
-    radial-gradient(44% 30% at 94% 20%, rgba(22, 92, 62, 0.85), transparent 72%),
-    radial-gradient(48% 32% at 88% 80%, rgba(110, 196, 146, 0.85), transparent 72%),
-    radial-gradient(46% 30% at 8% 84%, rgba(22, 92, 62, 0.85), transparent 72%),
-    linear-gradient(165deg, rgb(56, 140, 96) 0%, rgb(22, 92, 62) 35%, rgb(56, 140, 96) 60%, rgb(22, 92, 62) 85%, rgb(56, 140, 96) 100%);
+    radial-gradient(50% 34% at 10% 8%, rgba(127, 203, 159, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(59, 118, 93, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(127, 203, 159, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(59, 118, 93, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(88, 158, 121) 0%, rgb(59, 118, 93) 35%, rgb(88, 158, 121) 60%, rgb(59, 118, 93) 85%, rgb(88, 158, 121) 100%);
   --panel: #b9e3c9;
   --trim: #0f5a38;
   --metal: linear-gradient(180deg, #06281a 0%, #06281a 100%);
   --metal-edge: rgba(255, 255, 255, 0.85);
   --plate-ink: #06281a;
-  --tier-bg: linear-gradient(180deg, #ffffff, rgb(110, 196, 146));
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(127, 203, 159));
   --tier-ink: #06281a;
-  --hill-far: rgb(110, 196, 146);
-  --hill-near: rgb(56, 140, 96);
-  --reverse-tier: linear-gradient(90deg, rgb(22, 92, 62), #06281a);
-  --filet: rgba(22, 92, 62, 0.95);
+  --hill-far: rgb(127, 203, 159);
+  --hill-near: rgb(88, 158, 121);
+  --reverse-tier: linear-gradient(90deg, rgb(59, 118, 93), #06281a);
+  --filet: rgba(59, 118, 93, 0.95);
 }
 .card.serie-4.is-reverse::before {
   box-shadow:
     0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
     -0.6em -0.4em 2.4em 0.7em rgba(60, 210, 140, 0.6),
-    0.6em -0.4em 2.4em 0.7em rgba(110, 196, 146, 0.55),
+    0.6em -0.4em 2.4em 0.7em rgba(127, 203, 159, 0.55),
     0.6em 0.5em 2.4em 0.7em rgba(60, 210, 140, 0.6),
-    -0.6em 0.5em 2.4em 0.7em rgba(110, 196, 146, 0.55);
+    -0.6em 0.5em 2.4em 0.7em rgba(127, 203, 159, 0.55);
 }
 .card.serie-4.is-reverse::after {
   filter: drop-shadow(0 0 0.35em rgba(60, 210, 140, 1));
 }
 .card.serie-4.is-reverse .card__glint::before {
-  background: linear-gradient(100deg, transparent 18%, rgba(110, 196, 146, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(110, 196, 146, 0.25) 67%, transparent 82%);
+  background: linear-gradient(100deg, transparent 18%, rgba(127, 203, 159, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(127, 203, 159, 0.25) 67%, transparent 82%);
 }
 
 /* HD Wildpix : lavis bleu paon et turquoise */
@@ -2127,36 +2127,36 @@
     radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
     radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
     linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
-    radial-gradient(50% 34% at 10% 8%, rgba(100, 184, 232, 0.9), transparent 72%),
-    radial-gradient(44% 30% at 94% 20%, rgba(20, 66, 140, 0.85), transparent 72%),
-    radial-gradient(48% 32% at 88% 80%, rgba(100, 184, 232, 0.85), transparent 72%),
-    radial-gradient(46% 30% at 8% 84%, rgba(20, 66, 140, 0.85), transparent 72%),
-    linear-gradient(165deg, rgb(44, 118, 196) 0%, rgb(20, 66, 140) 35%, rgb(44, 118, 196) 60%, rgb(20, 66, 140) 85%, rgb(44, 118, 196) 100%);
+    radial-gradient(50% 34% at 10% 8%, rgba(119, 193, 235, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(58, 96, 158, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(119, 193, 235, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(58, 96, 158, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(78, 140, 205) 0%, rgb(58, 96, 158) 35%, rgb(78, 140, 205) 60%, rgb(58, 96, 158) 85%, rgb(78, 140, 205) 100%);
   --panel: #bcd9f2;
   --trim: #154a96;
   --metal: linear-gradient(180deg, #061c40 0%, #061c40 100%);
   --metal-edge: rgba(255, 255, 255, 0.85);
   --plate-ink: #061c40;
-  --tier-bg: linear-gradient(180deg, #ffffff, rgb(100, 184, 232));
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(119, 193, 235));
   --tier-ink: #061c40;
-  --hill-far: rgb(100, 184, 232);
-  --hill-near: rgb(44, 118, 196);
-  --reverse-tier: linear-gradient(90deg, rgb(20, 66, 140), #061c40);
-  --filet: rgba(20, 66, 140, 0.95);
+  --hill-far: rgb(119, 193, 235);
+  --hill-near: rgb(78, 140, 205);
+  --reverse-tier: linear-gradient(90deg, rgb(58, 96, 158), #061c40);
+  --filet: rgba(58, 96, 158, 0.95);
 }
 .card.serie-4.is-reverse.ph-hd-wildpix::before {
   box-shadow:
     0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
     -0.6em -0.4em 2.4em 0.7em rgba(60, 170, 255, 0.6),
-    0.6em -0.4em 2.4em 0.7em rgba(100, 184, 232, 0.55),
+    0.6em -0.4em 2.4em 0.7em rgba(119, 193, 235, 0.55),
     0.6em 0.5em 2.4em 0.7em rgba(60, 170, 255, 0.6),
-    -0.6em 0.5em 2.4em 0.7em rgba(100, 184, 232, 0.55);
+    -0.6em 0.5em 2.4em 0.7em rgba(119, 193, 235, 0.55);
 }
 .card.serie-4.is-reverse.ph-hd-wildpix::after {
   filter: drop-shadow(0 0 0.35em rgba(60, 170, 255, 1));
 }
 .card.serie-4.is-reverse.ph-hd-wildpix .card__glint::before {
-  background: linear-gradient(100deg, transparent 18%, rgba(100, 184, 232, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(100, 184, 232, 0.25) 67%, transparent 82%);
+  background: linear-gradient(100deg, transparent 18%, rgba(119, 193, 235, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(119, 193, 235, 0.25) 67%, transparent 82%);
 }
 
 /* tom_wildphotography : lavis framboise et bordeaux */
@@ -2165,36 +2165,36 @@
     radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
     radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
     linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
-    radial-gradient(50% 34% at 10% 8%, rgba(232, 120, 142, 0.9), transparent 72%),
-    radial-gradient(44% 30% at 94% 20%, rgba(120, 24, 50, 0.85), transparent 72%),
-    radial-gradient(48% 32% at 88% 80%, rgba(232, 120, 142, 0.85), transparent 72%),
-    radial-gradient(46% 30% at 8% 84%, rgba(120, 24, 50, 0.85), transparent 72%),
-    linear-gradient(165deg, rgb(190, 60, 90) 0%, rgb(120, 24, 50) 35%, rgb(190, 60, 90) 60%, rgb(120, 24, 50) 85%, rgb(190, 60, 90) 100%);
+    radial-gradient(50% 34% at 10% 8%, rgba(235, 136, 156, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(142, 61, 83, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(235, 136, 156, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(142, 61, 83, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(200, 91, 116) 0%, rgb(142, 61, 83) 35%, rgb(200, 91, 116) 60%, rgb(142, 61, 83) 85%, rgb(200, 91, 116) 100%);
   --panel: #f2c4cf;
   --trim: #8a1832;
   --metal: linear-gradient(180deg, #3e0716 0%, #3e0716 100%);
   --metal-edge: rgba(255, 255, 255, 0.85);
   --plate-ink: #3e0716;
-  --tier-bg: linear-gradient(180deg, #ffffff, rgb(232, 120, 142));
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(235, 136, 156));
   --tier-ink: #3e0716;
-  --hill-far: rgb(232, 120, 142);
-  --hill-near: rgb(190, 60, 90);
-  --reverse-tier: linear-gradient(90deg, rgb(120, 24, 50), #3e0716);
-  --filet: rgba(120, 24, 50, 0.95);
+  --hill-far: rgb(235, 136, 156);
+  --hill-near: rgb(200, 91, 116);
+  --reverse-tier: linear-gradient(90deg, rgb(142, 61, 83), #3e0716);
+  --filet: rgba(142, 61, 83, 0.95);
 }
 .card.serie-4.is-reverse.ph-tom-wildphotography::before {
   box-shadow:
     0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
     -0.6em -0.4em 2.4em 0.7em rgba(255, 80, 120, 0.6),
-    0.6em -0.4em 2.4em 0.7em rgba(232, 120, 142, 0.55),
+    0.6em -0.4em 2.4em 0.7em rgba(235, 136, 156, 0.55),
     0.6em 0.5em 2.4em 0.7em rgba(255, 80, 120, 0.6),
-    -0.6em 0.5em 2.4em 0.7em rgba(232, 120, 142, 0.55);
+    -0.6em 0.5em 2.4em 0.7em rgba(235, 136, 156, 0.55);
 }
 .card.serie-4.is-reverse.ph-tom-wildphotography::after {
   filter: drop-shadow(0 0 0.35em rgba(255, 80, 120, 1));
 }
 .card.serie-4.is-reverse.ph-tom-wildphotography .card__glint::before {
-  background: linear-gradient(100deg, transparent 18%, rgba(232, 120, 142, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(232, 120, 142, 0.25) 67%, transparent 82%);
+  background: linear-gradient(100deg, transparent 18%, rgba(235, 136, 156, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(235, 136, 156, 0.25) 67%, transparent 82%);
 }
 
 /* Paul Photographe : lavis améthyste et prune */
@@ -2203,36 +2203,36 @@
     radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
     radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
     linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
-    radial-gradient(50% 34% at 10% 8%, rgba(186, 136, 230, 0.9), transparent 72%),
-    radial-gradient(44% 30% at 94% 20%, rgba(78, 34, 124, 0.85), transparent 72%),
-    radial-gradient(48% 32% at 88% 80%, rgba(186, 136, 230, 0.85), transparent 72%),
-    radial-gradient(46% 30% at 8% 84%, rgba(78, 34, 124, 0.85), transparent 72%),
-    linear-gradient(165deg, rgb(130, 76, 186) 0%, rgb(78, 34, 124) 35%, rgb(130, 76, 186) 60%, rgb(78, 34, 124) 85%, rgb(130, 76, 186) 100%);
+    radial-gradient(50% 34% at 10% 8%, rgba(194, 150, 233, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(106, 69, 145, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(194, 150, 233, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(106, 69, 145, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(150, 105, 197) 0%, rgb(106, 69, 145) 35%, rgb(150, 105, 197) 60%, rgb(106, 69, 145) 85%, rgb(150, 105, 197) 100%);
   --panel: #dcc6f0;
   --trim: #5e2488;
   --metal: linear-gradient(180deg, #260b40 0%, #260b40 100%);
   --metal-edge: rgba(255, 255, 255, 0.85);
   --plate-ink: #260b40;
-  --tier-bg: linear-gradient(180deg, #ffffff, rgb(186, 136, 230));
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(194, 150, 233));
   --tier-ink: #260b40;
-  --hill-far: rgb(186, 136, 230);
-  --hill-near: rgb(130, 76, 186);
-  --reverse-tier: linear-gradient(90deg, rgb(78, 34, 124), #260b40);
-  --filet: rgba(78, 34, 124, 0.95);
+  --hill-far: rgb(194, 150, 233);
+  --hill-near: rgb(150, 105, 197);
+  --reverse-tier: linear-gradient(90deg, rgb(106, 69, 145), #260b40);
+  --filet: rgba(106, 69, 145, 0.95);
 }
 .card.serie-4.is-reverse.ph-paul-photographe::before {
   box-shadow:
     0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
     -0.6em -0.4em 2.4em 0.7em rgba(180, 100, 255, 0.6),
-    0.6em -0.4em 2.4em 0.7em rgba(186, 136, 230, 0.55),
+    0.6em -0.4em 2.4em 0.7em rgba(194, 150, 233, 0.55),
     0.6em 0.5em 2.4em 0.7em rgba(180, 100, 255, 0.6),
-    -0.6em 0.5em 2.4em 0.7em rgba(186, 136, 230, 0.55);
+    -0.6em 0.5em 2.4em 0.7em rgba(194, 150, 233, 0.55);
 }
 .card.serie-4.is-reverse.ph-paul-photographe::after {
   filter: drop-shadow(0 0 0.35em rgba(180, 100, 255, 1));
 }
 .card.serie-4.is-reverse.ph-paul-photographe .card__glint::before {
-  background: linear-gradient(100deg, transparent 18%, rgba(186, 136, 230, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(186, 136, 230, 0.25) 67%, transparent 82%);
+  background: linear-gradient(100deg, transparent 18%, rgba(194, 150, 233, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(194, 150, 233, 0.25) 67%, transparent 82%);
 }
 
 /* la photo reste intacte : ni voile, ni reflet */
