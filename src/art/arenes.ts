@@ -49,7 +49,7 @@ export const NOUVEAUX: Array<{ name: string; scene: SceneDef }> = [
   { name: 'Abysses lumineuses', scene: { kind: 'abysses', creature: 'baudroie', palette: { sky: ['#0d2c5e', '#020617'], sun: '#d6fff6', far: '#1b3a6b', near: '#01040f', accent: '#7ff7e0', accent2: '#ff7aa8' } } },
   { name: 'Grotte aux cristaux', scene: { kind: 'grotte', creature: 'chauves-souris', palette: { sky: ['#1a1f3d', '#3d4278'], sun: '#efeaff', far: '#34376a', near: '#07071a', accent: '#b98cff', accent2: '#6ff0ff' } } },
   { name: 'Lac de montagne', scene: { kind: 'lac', creature: 'cerf', palette: { sky: ['#78c4f0', '#fff0cf'], sun: '#fffbe8', far: '#7a9cc4', near: '#0d2420', accent: '#ffffff' } } },
-  { name: 'Forêt sous la neige', scene: { kind: 'neige', creature: 'renard', palette: { sky: ['#9db3dc', '#f4e4ee'], sun: '#fff6f0', far: '#8ea2c8', near: '#1a2440', accent: '#ffffff', accent2: '#ef7a32' } } },
+  { name: 'Forêt sous la neige', scene: { kind: 'neige', palette: { sky: ['#9db3dc', '#f4e4ee'], sun: '#fff6f0', far: '#8ea2c8', near: '#1a2440', accent: '#ffffff', accent2: '#ef7a32' } } },
   { name: 'Cerisiers en fleurs', scene: { kind: 'printemps', creature: 'papillons', palette: { sky: ['#ffc2d5', '#fff5e6'], sun: '#fffaf0', far: '#b7d49c', near: '#1f3320', accent: '#ff9ec2', accent2: '#ffe3ee' } } },
   { name: 'Désert de cactus', scene: { kind: 'desert', palette: { sky: ['#f2a65a', '#ffe9c2'], sun: '#fff8e0', far: '#d98a54', near: '#3a1a0c', accent: '#ffffff' } } },
   { name: 'Bush australien', scene: { kind: 'outback', creature: 'kangourou', palette: { sky: ['#ff7e4f', '#ffd9a0'], sun: '#fff4dc', far: '#c8643c', near: '#2b0f08', accent: '#ffffff' } } },

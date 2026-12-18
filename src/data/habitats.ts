@@ -182,7 +182,7 @@ const DEFS: Def[] = [
     lieu: 'Du Canada à la Sibérie, tout autour du Grand Nord', superficie: 'environ un tiers des forêts du monde',
     especes: ['glouton', 'elan', 'ours-brun', 'loup', 'renne', 'polatouche', 'lynx', 'harfang'],
     fact: 'La plus grande forêt du monde : une ceinture de sapins, d’épicéas et de bouleaux qui fait presque le tour de la Terre.',
-    scene: { kind: 'neige', creature: 'renard', palette: { sky: ['#7c9cc8', '#eef0f8'], sun: '#ffffff', far: '#8fa8b8', near: '#0f1e22', accent: '#ffffff', accent2: '#e8742c' } },
+    scene: { kind: 'neige', palette: { sky: ['#7c9cc8', '#eef0f8'], sun: '#ffffff', far: '#8fa8b8', near: '#0f1e22', accent: '#ffffff', accent2: '#e8742c' } },
   },
   {
     id: 'patagonie', name: 'Patagonie', sport: 'rapaces', country: 'AR', fame: 66,
@@ -313,7 +313,7 @@ const DEFS_HIVER: Def[] = [
     especes: ['hv-ours-polaire', 'hv-morse', 'hv-renard-polaire', 'hv-renne', 'phoque-barbu', 'hv-beluga', 'mergule-nain', 'mouette-ivoire', 'eider-a-duvet', 'lagopede-alpin', 'bruant-des-neiges', 'requin-du-groenland'],
     fact: 'Hors des villages, la loi demande d’avoir de quoi se protéger des ours polaires. Dans la montagne, une chambre forte garde plus d’un million de sortes de graines du monde entier, au cas où.',
     protection: 'Près des deux tiers de l’archipel sont des parcs nationaux et des réserves naturelles.',
-    scene: { kind: 'banquise', creature: 'renard', palette: { sky: ['#2b3f78', '#f2b8c6'], sun: '#fff4f0', far: '#7f95c8', near: '#0c1630', accent: '#f6fbff' } },
+    scene: { kind: 'banquise', palette: { sky: ['#2b3f78', '#f2b8c6'], sun: '#fff4f0', far: '#7f95c8', near: '#0c1630', accent: '#f6fbff' } },
   },
   {
     id: 'laponie', name: 'Laponie', sport: 'ongules', country: 'FI', fame: 80,
