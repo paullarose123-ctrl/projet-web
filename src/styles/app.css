@@ -393,23 +393,35 @@
   fill: currentColor;
 }
 
-/* le choix de la langue : une pastille ronde au drapeau de l'autre langue (Royaume-Uni, ou France en anglais) */
+/* le choix de la langue : comme la photo de profil de la barre du haut, une pastille ovale (.chip) avec dedans un
+   rond au drapeau de l'autre langue (Royaume-Uni, ou France en anglais), entouré d'un cercle clair */
 .lang-btn {
-  overflow: hidden;
-  padding: 0;
+  color: var(--text);
+  cursor: pointer;
 }
 
-.icon-btn.lang-btn .lang-btn__flag {
+.lang-btn__rond {
+  display: inline-block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #dfe7f3;
+}
+
+.chip.lang-btn .lang-btn__flag {
+  display: block;
+  /* le drapeau (30×20) est recadré au centre (slice) : il remplit tout le rond, sans bande vide */
   width: 100%;
   height: 100%;
-  border-radius: 50%;
-  /* les réglages des icônes au trait (.icon-btn svg) ne s'appliquent pas au drapeau */
+  /* les réglages des icônes au trait (.chip svg) ne s'appliquent pas au drapeau */
   fill: initial;
   stroke: none;
   stroke-width: initial;
 }
 
-.icon-btn.lang-btn .lang-btn__flag rect:last-child {
+.lang-btn__flag rect:last-child {
   display: none;
 }
 
