@@ -61,11 +61,11 @@ ffmpeg -y -loglevel error -i build/mix_lim.wav -af "loudnorm=I=-14:TP=-1.2:LRA=1
 # encodage en deux passes, environ 29 Mo (l'envoi de fichiers est limité à 30 Mo). Le pixel art tramé a besoin d'un réglage
 # particulier : pas de filtre anti-blocs (no-deblock) et pas de « tune animation » (qui le lisse et efface le tramage) ; mesuré : SSIM 0,996
 # contre 0,93 avec « -tune animation » à 3 Mbit/s.
-X264="no-deblock=1:aq-mode=2:psy-rd=0.6,0"
+X264="${X264:-no-deblock=1:aq-mode=2:psy-rd=0.6,0}"        # vidéo 11 (3D lisse) : X264="aq-mode=2" (filtre anti-blocs et psycho-visuel par défaut), VMAX=3700
 # débit vidéo : au plus 1750 kbit/s, réduit pour que le fichier tienne dans CIBLE_MO Mo (2^20 octets ; l'envoi est limité à 30 Mo) : un film plus long a moins de débit
 D=$(node -e "const e=require('./build/events.json');console.log(e.dur.toFixed(3))")
 ABR=192     # pas moins : à 160 kbit/s l'encodeur AAC dépasse 0 dBFS (crête vraie +1,3 dBFS mesurée) sur un transitoire que le mixage garde à −2,9 dBFS
-VBR=$(awk -v d="$D" -v c="${CIBLE_MO:-29}" -v a="$ABR" 'BEGIN { v = int(c * 1048576 * 8 / d / 1000 - a - 15); if (v > 1750) v = 1750; print v }')
+VBR=$(awk -v d="$D" -v c="${CIBLE_MO:-29}" -v a="$ABR" -v vm="${VMAX:-1750}" 'BEGIN { v = int(c * 1048576 * 8 / d / 1000 - a - 15); if (v > vm) v = vm; print v }')
 echo "débit vidéo : ${VBR} kbit/s (audio ${ABR} kbit/s) pour ${D} s"
 ffmpeg -y -loglevel error -i build/video.mp4 -t "$D" -c:v libx264 -preset veryslow -b:v ${VBR}k -maxrate $((VBR * 2))k -bufsize $((VBR * 4))k -x264-params "$X264" -pix_fmt yuv420p -pass 1 -passlogfile build/x264pass -an -f mp4 /dev/null
 ffmpeg -y -loglevel error -i build/video.mp4 -i build/mix_final.wav -t "$D" -map 0:v -map 1:a -c:v libx264 -preset veryslow -b:v ${VBR}k -maxrate $((VBR * 2))k -bufsize $((VBR * 4))k -x264-params "$X264" -pix_fmt yuv420p -pass 2 -passlogfile build/x264pass -c:a aac -b:a ${ABR}k -shortest -movflags +faststart "$OUT"

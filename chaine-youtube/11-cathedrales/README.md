@@ -1,0 +1,48 @@
+# Vidéo 11 — Les cathédrales de France (en boucle)
+
+Une seule vidéo, ≈ 63 s, 1080×1920, 30 i/s (`cathedrales.mp4`, non suivi par git : se refait avec `rendu.sh`). Même formule que la vidéo de référence sur les stades (maquettes 3D en vue plongeante, titre doré, légendes mot à mot, cartouche du lieu, cartes, jauges, question finale, **lecture en boucle**), appliquée à neuf cathédrales : Beauvais, Amiens, Laon, Strasbourg, Chartres, Bordeaux, Albi, Toulouse, Paris. Les villes sont différentes de la référence (c'était demandé), le contenu est original : aucun élément de l'interface TikTok ni de la chaîne d'origine n'est reproduit.
+
+## Ce qui est repris de la référence
+- **Maquettes 3D « jouet »** (three.js r149, dans `vendor/`, licence MIT) : ciel bleu, pelouse, maisons à toit rouge, arbres à facettes, passants colorés, ombres douces, caméra à 45° qui tourne lentement. Les neuf cathédrales sont fabriquées par `city.js` (nef, bas-côtés, arcs-boutants, transept, abside, rosace, tours) puis ajustées une à une dans `scenes2.js`.
+- **Titre doré penché** en haut (Montserrat 900, dégradé, contour sombre), qui change à chaque idée (« 1284 », « 153 M », « 1573 »…).
+- **Légendes mot à mot** : mots déjà dits en blanc, mot en cours dans une boîte dorée, mots à venir estompés.
+- **Cartouche du lieu** (nom officiel du monument) avec une pastille par cathédrale (neuf points, le point doré = le lieu courant) ; **sous-titre** discret en bas à gauche.
+- **Widgets** : cartes sombres à jauges (tour 153 M, flèche 142 M, volume Amiens/Notre-Dame, 1647 → 1874, 2019 → 2024), pastilles dorées (« 1284 : EFFONDRÉE », « 1836 : INCENDIE », « AU CALME ✓ », « LA PLUS GRANDE EN BRIQUE »), compteurs qui montent.
+- **Carte de France 3D** (île extrudée, montagnes, arbres, mini-cathédrales, pastilles numérotées 1 à 9 qui apparaissent au mot « autres »), **plan bleu** (contour, cases cochées pour la moitié nord, « ? » pour le reste, ligne jaune nord/sud, flèche rouge vers le sud) et **carte finale** « LA PLUS BELLE ? / POUR TOI, C'EST LAQUELLE ? ».
+- **Boucle sans couture** : la première phrase est coupée en deux. Sa fin (« s'est effondrée en 1284 ») ouvre la vidéo, son début (« À Beauvais, la voûte de la cathédrale ») la ferme, après un zoom de la carte vers Beauvais. En boucle on entend la phrase entière. Hors boucle (première lecture), la vidéo commence au milieu d'une phrase : c'est voulu, comme dans la référence.
+
+## Script (≈ 125 mots lus)
+À Beauvais, la voûte de la cathédrale s'est effondrée en 1284. Puis la tour de 153 mètres, en 1573. Et en France, il y en a 8 autres, tout aussi fous.
+À Amiens, la cathédrale est la plus vaste de France. Presque deux Notre-Dame de Paris y tiendraient.
+À Laon, des bœufs de pierre sont perchés sur les tours. Un hommage à ceux qui tiraient les pierres.
+Mais ça, c'était la moitié nord. Plus tu descends, plus ça devient étrange.
+À Strasbourg, la flèche de 142 mètres a été le plus haut bâtiment du monde. Pendant 227 ans.
+À Chartres, la charpente en bois a brûlé en 1836. Refaite en fer, couverte de cuivre.
+À Bordeaux, le clocher est posé à côté de la cathédrale. Pour que ses cloches ne la menacent pas.
+À Albi, la cathédrale est une forteresse en brique. La plus grande cathédrale de brique du monde.
+À Toulouse, la nef et le chœur ne sont pas alignés. Deux chantiers, deux axes, une seule cathédrale.
+Et à Paris, Notre-Dame. Plus de mille chênes, et cinq ans de chantier.
+Alors, pour toi, c'est laquelle la plus belle ?
+
+« 8 autres » : la vidéo en montre neuf au total (pas « les neuf plus folles de France »). Pas d'appel à s'abonner ; la question finale appelle les commentaires.
+
+## Faits, sources et réserves (recherches des 18-19/12/2026, sources secondaires)
+- **Beauvais** : voûte du chœur effondrée fin novembre 1284 ; tour de croisée (153 m, achevée en 1567) effondrée le jour de l'Ascension 1573, sans victime. « VOÛTE : 48,5 M » : hauteur sous voûte du chœur, citée par plusieurs sources (non vérifiée à la mesure). La pastille « RECONSTRUITE » (la voûte a été refaite avec des piles supplémentaires) vient de la connaissance générale, **non re-vérifiée par recherche** pendant cette session. Les « tirants de fer » souvent cités pour Beauvais n'ont pas été confirmés : la vidéo n'en parle pas.
+- **Amiens** : plus grande cathédrale de France par le volume intérieur (≈ 200 000 m³, nef de 42,3 m). « Presque deux Notre-Dame de Paris » : une seule source l'écrit presque ainsi ; la barre « ≈ ½ » pour Notre-Dame est illustrative, pas une mesure.
+- **Laon** : bœufs de pierre au sommet des tours, en hommage aux bœufs qui hissaient les pierres (Universalis, Routard). Le nombre exact de bœufs varie selon les sources (8 ou 16) : la vidéo n'en donne pas, la maquette en met quatre. Prononciation : « Laon » se dit « lan » (un transcripteur automatique écrit « l'an »).
+- **Strasbourg** : flèche de 142 m, plus haut bâtiment du monde de 1647 à 1874 (227 ans), dépassée ensuite par Saint-Nicolas de Hambourg (Wikipédia).
+- **Chartres** : l'incendie de 1836 détruit la charpente en bois et la toiture en plomb ; remplacées par une charpente en fer recouverte de cuivre. La patine verte du cuivre est montrée en accéléré. La durée de construction du XIIIᵉ siècle n'est pas annoncée (non confirmée).
+- **Bordeaux** : la tour Pey-Berland (XVᵉ siècle) est séparée de la cathédrale Saint-André pour que les vibrations des grosses cloches ne la fragilisent pas (sources patrimoniales). Hauteurs de la tour : 50 ou 66 m selon les sources, donc aucun chiffre dans la vidéo. Le dôme vert « AU CALME ✓ » est une métaphore visuelle.
+- **Albi** : Sainte-Cécile, 1282-1480, brique, tour de 78 m, UNESCO 2010. « La plus grande cathédrale de brique du monde » : formule courante (Wikipédia, office de tourisme), **contestée par un blog** (Saragosse revendique aussi) ; à nuancer en commentaire.
+- **Toulouse** : Saint-Étienne, nef (vers 1240) et chœur (commencé en 1272, deux fois plus large) « distincts et désaxés » (ministère de la Culture). Les axes dessinés sont schématiques (l'angle de la maquette n'est pas mesuré).
+- **Paris** : incendie du 15 avril 2019, réouverture les 7-8 décembre 2024 (cinq ans). Nombre de chênes : 1 000, 1 200 ou 1 300 selon les sources, donc « plus de mille ». La maquette montre une charpente et des chênes stylisés.
+- **Les maquettes ne sont pas à l'échelle** et simplifient beaucoup (une seule tour à Strasbourg avec sa flèche, deux tours à Albi réduites à une, bâtiments voisins génériques). Les cartes sont schématiques.
+- **Non entendu** : l'audio n'a pas pu être écouté ici, seulement mesuré (niveau, crêtes, durées) ; les mots ont été vérifiés par transcription automatique (voir ci-dessous).
+
+## Fabrication
+`voix.py` (script, pauses, `PAUSE_K = 0.62`, `BOUCLE = ("b1", 7)` pour couper l'accroche) → `voix-ia/` (Kyutai, 6 prises par paragraphe, choix par score ; `synthese.sh`) → `build/timeline.js` → `core.js` (temps, rendu three.js puis habillage 2D, légendes, cartouche) + `city.js` (briques 3D) + `scenes.js` / `scenes2.js` (carte, Beauvais, plan, 9 sites, fin et boucle) → `score.mjs` (musique à 112 bpm, bruitages : effondrements, flammes, cloches, compteurs ; fin sur l'accord du début) → `rendu.sh` (4 parties en parallèle, −14 LUFS ; `VOIX=ia VMAX=3700 X264="aq-mode=2" ./rendu.sh cathedrales.mp4`) → `production/verif_final.py`. Rendu 3D logiciel (SwiftShader, `render.mjs` ajoute `--use-angle=swiftshader`) : ≈ 0,5 s par image.
+
+Notes de voix : phrases d'accroche vérifiées par transcription (Whisper) ; « 1284 », « 142 », « 227 », « 1836 » lus comme des nombres, « chœur » prononcé « cœur », « Laon » « lan », « bœufs » « beuf ».
+
+## Crédits à indiquer
+Voix synthétique (Kyutai TTS, voix de référence CML-TTS, CC-BY 4.0) : activer l'étiquette « contenu généré par IA » de TikTok. Police Montserrat (SIL OFL), three.js (MIT) : licences dans `fonts/` et `vendor/`.

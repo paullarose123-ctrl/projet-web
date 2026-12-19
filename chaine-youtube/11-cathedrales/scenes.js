@@ -131,7 +131,7 @@ function buildScenes() {
   scene('plongee', BH, { get: () => mapScene().sc,
     cam(u, t, cam) { const k = eio(prog(u, 0.1, 0.95)); const a = [0, 0, 20, 4100, 48, 8], b = [PIN[0][0], 6, PIN[0][2], 420, 38, -20]; mapCam(cam, a.map((x, i) => lerp(x, b[i], i === 3 ? 1 - Math.pow(1 - k, 2.2) : k)), { shift: lerp(10, 190, k) }); },
     upd(u, t) { mapUpd(mapScene(), t, true); },
-    ui(u, t) { flash(t, dive - 0.12, dive, true); } });
+    ui(u, t) { title('BEAUVAIS', t, BH + 0.05); flash(t, dive - 0.12, dive, true); } });
   scene('retour', dive, { get: () => BV().sc, place: 'Cathédrale Saint-Pierre', idx: 0, noEnter: true,
     cam(u, t, cam) { const Dz = DUR - dive, k = eo(prog(u, 0, Dz)), a = [0, 90, 0, 700, 52, -20], b = K(0, BVK()); view(cam, a.map((x, i) => lerp(x, b[i], k))); },
     upd(u, t) { bvUpd(BV(), 0); },

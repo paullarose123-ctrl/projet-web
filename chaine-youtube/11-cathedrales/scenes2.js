@@ -42,8 +42,8 @@ const LA = lazy(() => {
   sc.add(towerAt(-30, d.tz, 9, 36, { stone: '#ddd5c0' }), towerAt(30, d.tz, 9, 36, { stone: '#ddd5c0' })); sc.add(towerAt(0, d.tz, 10, 40, { stone: '#ddd5c0', spire: 14, roof: '#6c7a8f' }));
   const r = rngf(8), rects = []; for (let i = 0; i < 34; i++) { const a = r() * 6.28, dd = 68 + r() * 62, x = Math.cos(a) * dd, z = Math.sin(a) * dd; if (Math.abs(x) < 30 && Math.abs(z) < 62) continue; rects.push([x, z, 6 + r() * 3, 6 + r() * 3]); }
   sc.add(houses(rects, { seed: 9, y: (x, z) => hslope(x, z) })); const tp = ring(150, 70, 190, [[-40, -60, 40, 60]], 12, [2.6, 4.6]); sc.add(treesAt(tp, 13, { y: (x, z) => hslope(x, z) }));
-  const oxs = []; c.userData.towers.forEach((tg, i) => { for (let q = 0; q < 2; q++) { const o = ox('#b9ae94', 2.6); o.position.set(tg.position.x + (q ? 1.6 : -1.6), 52.6, tg.position.z + (q ? 1 : -1)); o.rotation.y = i * 0.4 + q * 2.8 + 0.5; sc.add(o); oxs.push(o); } });
-  const cart = new THREE.Group(); const team = [ox('#7a5230', 1.7), ox('#8a6038', 1.7)]; team[0].position.set(-1.8, 0, 6); team[1].position.set(1.8, 0, 6); cart.add(team[0], team[1], box(6, 1, 9, '#8a6a42', 0, 2, -3), box(5.4, 4, 5.4, '#cfc8b6', 0, 4.6, -3), box(0.6, 3, 3, '#4a3a28', -3.2, 1.5, -5), box(0.6, 3, 3, '#4a3a28', 3.2, 1.5, -5), box(0.6, 3, 3, '#4a3a28', -3.2, 1.5, 0), box(0.6, 3, 3, '#4a3a28', 3.2, 1.5, 0)); sc.add(cart);
+  const oxs = []; c.userData.towers.forEach((tg, i) => { for (let q = 0; q < 2; q++) { const o = ox('#857a62', 2.6); o.position.set(tg.position.x + (q ? 1.6 : -1.6), 52.6, tg.position.z + (q ? 1 : -1)); o.rotation.y = i * 0.4 + q * 2.8 + 0.5; sc.add(o); oxs.push(o); } });
+  const cart = new THREE.Group(); cart.scale.setScalar(2.2); const team = [ox('#7a5230', 1.7), ox('#8a6038', 1.7)]; team[0].position.set(-1.8, 0, 6); team[1].position.set(1.8, 0, 6); cart.add(team[0], team[1], box(6, 1, 9, '#8a6a42', 0, 2, -3), box(5.4, 4, 5.4, '#cfc8b6', 0, 4.6, -3), box(0.6, 3, 3, '#4a3a28', -3.2, 1.5, -5), box(0.6, 3, 3, '#4a3a28', 3.2, 1.5, -5), box(0.6, 3, 3, '#4a3a28', -3.2, 1.5, 0), box(0.6, 3, 3, '#4a3a28', 3.2, 1.5, 0)); sc.add(cart);
   const cr = crowd(26, 0, d.L / 2 + 14, 26, 20, 5); sc.add(cr);
   return { sc, c, d, oxs, cart, crowd: cr };
 });
@@ -92,7 +92,7 @@ function buildB() {
   { const t0 = T('a1'), tP = wt('a2', 'Presque'), tY = wt('a2', 'tiendraient');
     scene('amiens', t0, { get: () => AM().sc, place: "Notre-Dame d'Amiens", idx: 1,
       cam(u, t, cam) { view(cam, K(t - t0, [[0, [0, 20, 0, 335, 24, -36]], [P.a2.t1 - t0 + 0.2, [0, 24, 0, 305, 29, -14]]])); },
-      upd(u, t) { const s = AM(), d = s.d, drop = (t1, z) => { const k = eob(prog(t, t1, t1 + 0.55)), mv = eio(prog(t, tY - 0.1, tY + 0.9)); return [lerp(-8, 0, mv), (1 - k) * 160 + mv * 2, lerp(d.L / 2 + 70 - 0 * z, z, mv)]; };
+      upd(u, t) { const s = AM(), d = s.d, drop = (t1, z) => { const k = eob(prog(t, t1, t1 + 0.55)), mv = eio(prog(t, wt('a2', 'Paris') + 0.05, tY + 0.3)); return [lerp(-8, 0, mv), (1 - k) * 160 + mv * 2, lerp(d.L / 2 + 70 - 0 * z, z, mv)]; };
         const a = drop(tP + 0.05, 26), b = drop(tP + 0.6, -26); s.g1.position.set(...a); s.g2.position.set(b[0] + 8, b[1], b[2]); s.g1.scale.setScalar(lerp(1, 0.9, 1)); s.g2.scale.setScalar(0.9); s.g1.visible = t > tP; s.g2.visible = t > tP + 0.5; s.crowd.userData.upd(u); },
       ui(u, t) { title(t < tP ? 'AMIENS' : 'PRESQUE ×2', t, t < tP ? t0 + 0.02 : tP); if (t < tP) wpill('LA PLUS VASTE', t, wt('a1', 'vaste') - 0.2, { y: 560, size: 46 }); else bars(t, tP + 0.2, 600, [{ label: 'AMIENS', value: '200 000 M³', frac: 1 }, { label: 'NOTRE-DAME DE PARIS', value: '≈ ½', frac: 0.52, color: '#8fd0ff' }], { w: 900 }); } });
     ev(tP + 0.05, 'pop'); ev(tP + 0.6, 'pop'); ev(tY, 'whoosh'); }
@@ -101,7 +101,7 @@ function buildB() {
     scene('laon', t0, { get: () => LA().sc, place: 'Notre-Dame de Laon', idx: 2,
       cam(u, t, cam) { view(cam, K(t - t0, [[0, [0, 34, 20, 300, 15, -34]], [P.l2.t1 - t0 + 0.2, [0, 38, 6, 270, 21, -70]]]), {}); },
       upd(u, t) { const s = LA(); s.oxs.forEach((o, i) => { const k = eob(prog(t, tB + 0.05 * i + 0.1, tB + 0.05 * i + 0.5)); o.scale.setScalar(Math.max(0.0001, 3.0 * k)); o.position.y = 52.6 + 3 * (1 - k); });
-        const pos = q => { const r = lerp(142, 70, q), a = 0.9 + q * 0.4; return [Math.cos(a) * r, Math.sin(a) * r]; }, p = prog(t, tH - 0.1, tH + 3.4), [x, z] = pos(p), [x2, z2] = pos(Math.min(1, p + 0.01)); s.cart.position.set(x, hslope(x, z), z); s.cart.rotation.y = Math.atan2(x2 - x, z2 - z); s.cart.visible = p > 0 && p < 1; s.crowd.userData.upd(u); },
+        const pos = q => { const r = lerp(140, 72, q), a = 1.95 + q * 0.12; return [Math.cos(a) * r, Math.sin(a) * r]; }, p = prog(t, tH - 0.1, tH + 3.4), [x, z] = pos(p), [x2, z2] = pos(Math.min(1, p + 0.01)); s.cart.position.set(x, hslope(x, z), z); s.cart.rotation.y = Math.atan2(x2 - x, z2 - z); s.cart.visible = p > 0 && p < 1; s.crowd.userData.upd(u); },
       ui(u, t) { title(t < tB ? 'LAON' : 'BŒUFS DE PIERRE', t, t < tB ? t0 + 0.02 : tB - 0.05); if (t > tH) wpill('UN HOMMAGE', t, tH, { y: 560, size: 48 }); } });
     ev(tB + 0.1, 'pop'); ev(tB + 0.15, 'pop'); ev(tB + 0.2, 'pop'); ev(tB + 0.25, 'pop'); }
   // 5 · plan bleu
