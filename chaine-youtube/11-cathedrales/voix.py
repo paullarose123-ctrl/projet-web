@@ -49,42 +49,42 @@ FORMAT = "audio-24khz-96kbitrate-mono-mp3"
 
 # id, pause voulue après la phrase (s), texte
 SCRIPT = [
-    ("b1", 0.20, "À Beauvais, la voûte de la cathédrale s'est effondrée en [1284|mille deux cent quatre vingt quatre]."),
-    ("b2", 0.25, "Puis la tour de [153|cent cinquante trois] mètres, en [1573|quinze cent soixante treize]."),
-    ("b3", 0.30, "Et en France, il y en a [8|huit] autres, tout aussi fous."),
-    ("a1", 0.20, "À Amiens, la cathédrale est la plus vaste de France."),
-    ("a2", 0.30, "Presque deux Notre-Dame de Paris y tiendraient."),
-    ("l1", 0.20, "À Laon, des bœufs de pierre sont perchés sur les tours."),
-    ("l2", 0.30, "Un hommage à ceux qui tiraient les pierres."),
+    ("b1", 0.15, "À Beauvais, on a construit une tour de [153|cent cinquante trois] mètres, la plus haute de son temps."),
+    ("b2", 0.30, "Six ans plus tard, elle s'est effondrée."),
+    ("b3", 0.30, "Et en France, il y en a [8|huit] autres, toutes aussi folles."),
+    ("a1", 0.10, "À Amiens, la cathédrale est la plus vaste de France :"),
+    ("a2", 0.30, "presque deux Notre-Dame de Paris y tiendraient."),
+    ("l1", 0.10, "À Laon, des bœufs de pierre sont perchés sur les tours,"),
+    ("l2", 0.30, "en hommage à ceux qui tiraient les pierres."),
     ("n1", 0.20, "Mais ça, c'était la moitié nord."),
     ("n2", 0.30, "Plus tu descends, plus ça devient étrange."),
-    ("s1", 0.20, "À Strasbourg, la flèche de [142|cent quarante deux] mètres a été le plus haut bâtiment du monde."),
-    ("s2", 0.30, "Pendant [227|deux cent vingt sept] ans."),
-    ("c1", 0.20, "À Chartres, la charpente en bois a brûlé en [1836|mille huit cent trente six]."),
-    ("c2", 0.30, "Refaite en fer, couverte de cuivre."),
-    ("o1", 0.20, "À Bordeaux, le clocher est posé à côté de la cathédrale."),
-    ("o2", 0.30, "Pour que ses cloches ne la menacent pas."),
-    ("u1", 0.20, "À Albi, la cathédrale est une forteresse en brique."),
-    ("u2", 0.30, "La plus grande cathédrale de brique du monde."),
-    ("t1", 0.20, "À Toulouse, la nef et le chœur ne sont pas alignés."),
-    ("t2", 0.30, "Deux chantiers, deux axes, une seule cathédrale."),
-    ("p1", 0.20, "Et à Paris, Notre-Dame."),
-    ("p2", 0.45, "Plus de mille chênes, et cinq ans de chantier."),
+    ("s1", 0.05, "À Strasbourg, la flèche de [142|cent quarante deux] mètres a été le plus haut bâtiment du monde"),
+    ("s2", 0.30, "pendant [227|deux cent vingt sept] ans."),
+    ("c1", 0.10, "À Chartres, la charpente en bois a brûlé en [1836|mille huit cent trente six] :"),
+    ("c2", 0.30, "elle a été refaite en fer, et couverte de cuivre."),
+    ("o1", 0.10, "À Bordeaux, le clocher est posé à côté de la cathédrale,"),
+    ("o2", 0.30, "pour que ses cloches ne la menacent pas."),
+    ("u1", 0.10, "À Albi, la cathédrale est une forteresse en brique,"),
+    ("u2", 0.30, "la plus grande cathédrale de brique du monde."),
+    ("t1", 0.10, "À Toulouse, la nef et le chœur ne sont pas alignés :"),
+    ("t2", 0.30, "deux chantiers, deux axes, une seule cathédrale."),
+    ("p1", 0.15, "Et à Paris, Notre-Dame :"),
+    ("p2", 0.45, "plus de mille chênes, et cinq ans de chantier."),
     ("q1", 0.45, "Alors, pour toi, c'est laquelle la plus belle?"),
 ]
 # paragraphes lus d'un seul souffle : ids, débit relatif (voix-ia/preparer.py en tire le bonus de pause de Kyutai : « -7% » = plus lent), hauteur
 # (la hauteur ne compte que pour le service Edge)
 GROUPES = [{"ids": ids, "rate": "+0%", "pitch": "+0Hz"} for ids in
-           (["b1"], ["b2", "b3"], ["a1", "a2"], ["l1", "l2"], ["n1", "n2"], ["s1", "s2"], ["c1", "c2"], ["o1", "o2"], ["u1", "u2"], ["t1", "t2"], ["p1", "p2"], ["q1"])]
+           (["b1", "b2"], ["b3"], ["a1", "a2"], ["l1", "l2"], ["n1", "n2"], ["s1", "s2"], ["c1", "c2"], ["o1", "o2"], ["u1", "u2"], ["t1", "t2"], ["p1", "p2"], ["q1"])]
 # extraits de la chanson (aucun dans cette vidéo)
 EXTRAITS = {}
 AVANT_EXTRAIT, APRES_EXTRAIT = 0.30, 0.35
 # boucle sans couture : la première phrase est lue d'un trait, puis coupée après son n-ième mot ; la tête passe à la fin de la vidéo
 # (« … la voûte de la cathédrale » | retour au début : « s'est effondrée en 1284 »)
-BOUCLE = ("b1", 7)
+BOUCLE = None
 # écriture lue par la voix quand un mot est mal prononcé (le sous-titre garde l'écriture normale)
 PRONONCE = {"laon": "Lan", "metz": "Messe", "chœur": "cœur", "bœufs": "beuf"}
-START = 0.20      # début de la première syllabe
+START = 0.25      # début de la première syllabe
 ENTRE = 0.06      # respiration ajoutée à la pause voulue entre deux paragraphes
 PAUSE_K = 0.62    # facteur sur toutes les pauses voulues de SCRIPT
 OUT_SR = 48000
@@ -285,6 +285,29 @@ def aligne(attendus, events):
     return res
 
 
+def tempi(sortie, cap=0.07):
+    """Facteur de vitesse par paragraphe (g1, g2…) qui rapproche le débit de chaque prise retenue de la médiane (lu dans choix_log.txt, écrit par
+    choisir_prises.py) : une voix de synthèse qui change de vitesse d'un paragraphe à l'autre paraît saccadée. Au plus ±7 %."""
+    f = f"{sortie}/choix_log.txt"
+    if not os.path.exists(f):
+        return {}
+    deb = {int(m.group(1)): float(m.group(2)) for m in re.finditer(r"^g(\d+) → prise \d+ .*?débit ([\d.]+)", open(f, encoding="utf-8").read(), re.M)}
+    if not deb:
+        return {}
+    med = float(np.median(list(deb.values())))
+    return {g: float(np.clip(med / d, 1 - cap, 1 + cap)) for g, d in deb.items()}
+
+
+def etire(x, sr, f):
+    """Change la vitesse d'un son d'un facteur f (> 1 : plus rapide) sans changer la hauteur (atempo de ffmpeg)."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        sf.write(f"{d}/a.wav", x, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{d}/a.wav", "-af", f"atempo={f:.4f}", f"{d}/b.wav"], check=True)
+        y, _ = sf.read(f"{d}/b.wav", dtype="float32")
+    return y
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sortie")
@@ -297,6 +320,7 @@ def main():
     ap.add_argument("--fin", type=float, default=0.01, help="moteur externe : le paragraphe est coupé là où le volume passe sous cette part de son maximum (0,01 = −40 dB) ; plus haut, on coupe aussi la queue de souffle ou le « e » final lu « euh », mais on avale des syllabes finales douces (à 0,03 : « appétit » devenait « apé »)")
     ap.add_argument("--nivelle", type=float, default=0.7, help="moteur externe : part de l'écart de volume d'un paragraphe à la médiane qu'on corrige (0 : aucune, 1 : tous au même volume), au plus 6 dB ; une voix de synthèse a des paragraphes tantôt plus forts, tantôt plus doux sans raison")
     a = ap.parse_args()
+    TEMPI = tempi(a.sortie) if a.moteur else {}
     cache = f"{a.sortie}/edge/{a.voix}" if not a.moteur else f"{a.sortie}/ext/{a.etiquette}"
     os.makedirs(cache, exist_ok=True)
     refaire = set(a.refaire.split(","))
@@ -360,6 +384,10 @@ def main():
         audio[:fade] *= np.linspace(0, 1, fade)
         audio[-fade_fin:] *= np.linspace(1, 0, fade_fin)
         tm = [(x0 - lead / sr, x1 - lead / sr) for x0, x1 in tm]
+        fk = TEMPI.get(gi, 1.0) if a.moteur else 1.0
+        if abs(fk - 1) > 0.015:                # vitesse ramenée vers la médiane des paragraphes
+            audio = etire(audio, sr, fk); tm = [(x0 / fk, x1 / fk) for x0, x1 in tm]
+            print(f"   g{gi} : vitesse x{fk:.3f}")
         # mots de chaque phrase du paragraphe
         k, recs = 0, []
         for pid in ids:

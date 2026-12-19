@@ -72,13 +72,10 @@ const BV = lazy(() => {
   s.vc = chunks(130, '#d8cbaa', [-7, H * 0.5, -32, 7, H + RH, 26], 21, { vx: 12, vz: 8, s: 2.6 }); s.tc = chunks(170, '#d0c3a2', [-8, 25, tz - 8, 8, 125, tz + 8], 22, { vx: 34, vz: 34, s: 4.2 }); s.d1 = dust(60, 4); s.d2 = dust(80, 6);
   s.sc.add(s.vc, s.tc, s.d1, s.d2); s.tz = tz; s.H = H; return s;
 });
-const BVK = () => { const tR = wt('b2', 'tour'); return [[0, [0, 28, -2, 275, 23, -34]], [tR, [4, 30, -2, 262, 21, -38]], [tR + 1.8, [0, 70, -4, 345, 19, -46]], [P.b3.t0, [0, 68, -4, 355, 19, -52]]]; };
-function bvUpd(s, t) {                                                           // t = temps de l'histoire (0 pour l'arrivée de la boucle)
-  const tE = wt('b1', 'effondrée'), tP = wt('b2', 'Puis'), tR = wt('b2', 'tour'), tF = wt('b2', '1573'), nave = s.c.userData.nave, roof = s.c.userData.roof, H = s.H;
-  const f = t < tE ? 1 : t < tP ? 1 - 0.45 * eo(prog(t, tE, tE + 0.45)) : 0.55 + 0.45 * eio(prog(t, tP, tP + 1.4));
-  nave.scale.y = H * f; nave.position.y = H * f / 2; roof.position.y = H * f; roof.scale.y = lerp(0.1, 1, clamp((f - 0.55) / 0.45)); roof.visible = f > 0.56;
-  s.vc.userData.set(t - tE); s.d1.userData.set(t - tE, 0, H * 0.5, -4, 1);
-  const rise = eo(prog(t, tR, tR + 1.7)), fall = prog(t, tF, tF + 0.95);
+const BVK = () => { const tR = wt('b1', 'tour'), tM = wt('b1', 'mètres') + 0.3; return [[0, [0, 28, -2, 285, 23, -34]], [tR, [3, 30, -2, 280, 22, -36]], [tM, [0, 70, -4, 350, 19, -46]], [P.b3.t0, [0, 68, -4, 362, 19, -52]]]; };
+function bvUpd(s, t) {                                                           // t = temps de l'histoire
+  const tR = wt('b1', 'tour'), tM = wt('b1', 'mètres') + 0.3, tF = wt('b2', 'effondrée');
+  const rise = eo(prog(t, tR, tM)), fall = prog(t, tF, tF + 0.95);
   s.tg.visible = t > tR && fall < 1; s.tg.scale.y = Math.max(0.001, rise * (1 - fall * fall)); s.tg.rotation.x = -0.32 * sm(fall); s.tg.position.z = s.tz - 10 * sm(fall);
   s.tc.userData.set(t - tF); s.d2.userData.set(t - tF, 0, 20, s.tz - 4, 1.6);
   s.crowd.userData.upd(Math.max(0, t));
@@ -103,17 +100,16 @@ function bpMap(t, t0, o) {                                                      
 }
 // ───────────────────────── construction ─────────────────────────
 function buildScenes() {
-  const tE = wt('b1', 'effondrée'), tP = wt('b2', 'Puis'), tR = wt('b2', 'tour'), tF = wt('b2', '1573'), B3 = T0('b3');
-  // 1 · Beauvais : accroche
-  scene('beauvais', 0, { get: () => BV().sc, place: 'Cathédrale Saint-Pierre', idx: 0, noEnter: true,
-    cam(u, t, cam) { view(cam, K(t, BVK()), { ...shake(t, tE, 0.9, 0.8, tF, 2.2, 1.4) }); },
+  const tR = wt('b1', 'tour'), tM = wt('b1', 'mètres') + 0.3, tS = wt('b2', 'Six'), tF = wt('b2', 'effondrée'), B3 = T0('b3');
+  // 1 · Beauvais : accroche (la tour de 153 m monte, puis s'effondre)
+  scene('beauvais', 0, { get: () => BV().sc, place: 'Cathédrale Saint-Pierre', idx: 0,
+    cam(u, t, cam) { view(cam, K(t, BVK()), { ...shake(t, tF, 2.4, 1.4) }); },
     upd(u, t) { bvUpd(BV(), t); },
     ui(u, t) {
-      if (t < tE - 0.05) title('BEAUVAIS', t, -1); else if (t < tR - 0.05) title('1284', t, tE - 0.05); else if (t < tF - 0.05) title('153 M', t, tR - 0.05); else title('1573', t, tF - 0.05, { pal: FIRE });
-      if (t < tE) wpill('VOÛTE : 48,5 M', t, -1, { y: 540 }); else if (t < tP) wpill('1284 : EFFONDRÉE', t, tE, { y: 540, fill: '#e0452e', color: '#fff', border: '#6a1408' }); else if (t < tR) wpill('RECONSTRUITE', t, tP, { y: 540, fill: '#58c06a', border: '#1d5a2a' });
-      else if (t < tF) bars(t, tR, 590, [{ label: 'TOUR', value: fmt(153 * eo(prog(t, tR, tR + 1.7))) + ' M', frac: 1, color: '#ffc83d' }], { w: 760 }); else wpill('1573 : EFFONDRÉE', t, tF, { y: 540, fill: '#e0452e', color: '#fff', border: '#6a1408' });
+      if (t < tR - 0.05) title('BEAUVAIS', t, -1); else if (t < tS - 0.05) title('153 M', t, tR - 0.05); else if (t < tF - 0.05) title('6 ANS', t, tS - 0.05, { pal: ICE }); else title('1573', t, tF - 0.05, { pal: FIRE });
+      if (t >= tR && t < tS) bars(t, tR, 600, [{ label: 'TOUR', value: fmt(153 * eo(prog(t, tR, tM))) + ' M', frac: 1 }], { w: 760 }); else if (t >= tS && t < tF) wpill('1567 → 1573', t, tS, { y: 560, size: 46 }); else if (t >= tF) wpill('1573 : EFFONDRÉE', t, tF, { y: 560, fill: '#e0452e', color: '#fff', border: '#6a1408' });
     } });
-  ev(tE, 'crash'); ev(tP + 0.1, 'build'); ev(tR, 'rise'); ev(tF, 'crash2'); ev(tE + 0.25, 'tick'); ev(tR + 0.3, 'tick'); ev(tF + 0.25, 'tick');
+  ev(tR, 'rise'); ev(tR + 0.3, 'tick'); ev(tF, 'crash2'); ev(tF + 0.25, 'tick');
   // 2 · la carte de France
   scene('carte', B3, { get: () => mapScene().sc,
     cam(u, t, cam) { mapCam(cam, K(t - B3, [[0, [0, 0, 20, 4600, 56, 14]], [P.b3.t1 - B3 + 0.2, [0, 0, 20, 3900, 50, -6]]])); },
@@ -122,18 +118,9 @@ function buildScenes() {
   for (let i = 1; i < 9; i++) ev(pinPop(i), 'pop', i);
   buildB();
   // 11 · fin : la carte pour le vote
-  const Q = T0('q1'), BH = P.b1h.t0, dive = BH + 0.9;
+  const Q = T0('q1');
   scene('fin', Q, { get: () => mapScene().sc,
-    cam(u, t, cam) { mapCam(cam, K(t - Q, [[0, [0, 0, 20, 4500, 54, -10]], [BH - Q, [0, 0, 20, 4100, 48, 8]]]), { shift: -30 }); },
+    cam(u, t, cam) { mapCam(cam, K(t - Q, [[0, [0, 0, 20, 4500, 54, -10]], [DUR - Q, [0, 0, 20, 4100, 48, 8]]]), { shift: -30 }); },
     upd(u, t) { mapUpd(mapScene(), t, true); },
     ui(u, t) { title('LA PLUS BELLE ?', t, Q + 0.02, { size: 118 }); const k = eob(prog(t, Q + 0.5, Q + 0.8)); if (k > 0.01) { X.save(); X.globalAlpha *= clamp(k * 2); txt('POUR TOI,', W / 2, 372, 70, '#fff', { stroke: 14, strokeColor: '#16224a', shadow: 14, rot: -0.02 }); txt("C'EST LAQUELLE ?", W / 2, 452, 70, '#fff', { stroke: 14, strokeColor: '#16224a', shadow: 14, rot: -0.02 }); X.restore(); } mapBadges(t, true, true); } });
-  // 12 · boucle : plongée de la carte vers Beauvais, puis arrivée sur le plan de départ de la vidéo
-  scene('plongee', BH, { get: () => mapScene().sc,
-    cam(u, t, cam) { const k = eio(prog(u, 0.1, 0.95)); const a = [0, 0, 20, 4100, 48, 8], b = [PIN[0][0], 6, PIN[0][2], 420, 38, -20]; mapCam(cam, a.map((x, i) => lerp(x, b[i], i === 3 ? 1 - Math.pow(1 - k, 2.2) : k)), { shift: lerp(10, 190, k) }); },
-    upd(u, t) { mapUpd(mapScene(), t, true); },
-    ui(u, t) { title('BEAUVAIS', t, BH + 0.05); flash(t, dive - 0.12, dive, true); } });
-  scene('retour', dive, { get: () => BV().sc, place: 'Cathédrale Saint-Pierre', idx: 0, noEnter: true,
-    cam(u, t, cam) { const Dz = DUR - dive, k = eo(prog(u, 0, Dz)), a = [0, 90, 0, 700, 52, -20], b = K(0, BVK()); view(cam, a.map((x, i) => lerp(x, b[i], k))); },
-    upd(u, t) { bvUpd(BV(), 0); },
-    ui(u, t) { title('BEAUVAIS', t, -1); wpill('VOÛTE : 48,5 M', t, -1, { y: 540 }); flash(t, dive, dive + 0.14, false); } });
 }

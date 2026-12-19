@@ -5,7 +5,7 @@ const cv = document.getElementById('cv'), X = cv.getContext('2d');
 const TL = window.TL, P = {}; TL.phrases.forEach(p => P[p.id] = p);
 const norm = s => s.toLowerCase().replace(/’/g, "'").replace(/[.,:;!?…]/g, '');
 const wt = (id, txt, k = 0) => { const w = P[id].words.filter(w => norm(w.w) === norm(txt))[k]; if (!w) throw new Error('mot ' + id + ' ' + txt + ' ' + k + ' absent de ' + P[id].words.map(w => w.w).join(' ')); return w.t0; };
-const VOICE_END = TL.phrases[TL.phrases.length - 1].t1, DUR = VOICE_END + 0.03, NF = Math.ceil(DUR * FPS);
+const VOICE_END = TL.phrases[TL.phrases.length - 1].t1, DUR = VOICE_END + 0.7, NF = Math.ceil(DUR * FPS);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, prog = (t, a, b) => clamp((t - a) / (b - a)), sm = k => k * k * (3 - 2 * k);
 const eio = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, eo = k => 1 - Math.pow(1 - k, 3);
 const eob = k => { if (k <= 0) return 0; if (k >= 1) return 1; const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
