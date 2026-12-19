@@ -15,8 +15,8 @@ import { BANNIERE_DEFAUT, banniere, banniereLibre, bannieresProposees, type Bann
 import { TradeModal, TradesPanel } from './Trades';
 import { FriendReserveSheet } from './Reserve';
 import { useLive } from '../store/live';
-import { FamilyBadge, SerieBadge } from '../components/FamilyBadge';
-import { familyProgress, serieBadge, serieProgress } from '../engine/badges';
+import { BoosterBadge, FamilyBadge, SerieBadge } from '../components/FamilyBadge';
+import { BOOSTER_BADGE, BOOSTER_MILESTONE, familyProgress, serieBadge, serieProgress } from '../engine/badges';
 import { releasedSeries } from '../engine/series';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { SaisonHead } from '../components/Saison';
@@ -298,19 +298,30 @@ function Badges() {
   const badges = useGame((s) => s.badges);
   // séries suivantes déjà sorties : un badge chacune
   const countries = releasedSeries().filter((def) => def.number > 1);
-  const earned = SPORT_ORDER.filter((sport) => badges[sport]).length + countries.filter((def) => badges[serieBadge(def.number)]).length;
+  const packsOpened = useGame((s) => s.stats.packsOpened);
+  const earned = SPORT_ORDER.filter((sport) => badges[sport]).length + countries.filter((def) => badges[serieBadge(def.number)]).length + (badges[BOOSTER_BADGE] ? 1 : 0);
   return (
     <section className="panel" id="mes-badges">
       <h2>
-        {tr('Mes badges', 'My badges')} <small>· {earned}/{SPORT_ORDER.length + countries.length}</small>
+        {tr('Mes badges', 'My badges')} <small>· {earned}/{SPORT_ORDER.length + countries.length + 1}</small>
       </h2>
       <p className="muted small">
         {tr(
           'Découvre toutes les espèces d’une famille (les Icônes ne sont pas obligatoires) pour gagner son badge. Il est à toi pour toujours.',
           'Discover every species in a family (Icons are not required) to earn its badge. It is yours forever.',
-        )}
+        )}{' '}
+        {tr(`Ouvre ${BOOSTER_MILESTONE} boosters pour le badge ${BOOSTER_MILESTONE} boosters et un Pack Icônes offert.`, `Open ${BOOSTER_MILESTONE} boosters for the ${BOOSTER_MILESTONE} boosters badge and a free Icons Pack.`)}
       </p>
       <div className="badges">
+        <div className={`badges__item${badges[BOOSTER_BADGE] ? ' is-earned' : ''}`}>
+          <BoosterBadge count={BOOSTER_MILESTONE} label={tr('Boosters', 'Boosters')} earned={!!badges[BOOSTER_BADGE]} />
+          <span className="badges__name">{tr(`${BOOSTER_MILESTONE} boosters`, `${BOOSTER_MILESTONE} boosters`)}</span>
+          <span className="badges__state">
+            {badges[BOOSTER_BADGE]
+              ? tr(`Obtenu le ${new Date(badges[BOOSTER_BADGE]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, `Earned on ${new Date(badges[BOOSTER_BADGE]).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`)
+              : tr(`${Math.min(packsOpened, BOOSTER_MILESTONE)}/${BOOSTER_MILESTONE} boosters`, `${Math.min(packsOpened, BOOSTER_MILESTONE)}/${BOOSTER_MILESTONE} boosters`)}
+          </span>
+        </div>
         {countries.map((def) => {
           const earnedAt = badges[serieBadge(def.number)];
           const [owned, total] = serieProgress(discovered, def.number);

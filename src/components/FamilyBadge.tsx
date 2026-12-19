@@ -71,3 +71,22 @@ export function SerieBadge({ number, name, earned, size = 104 }: { number: numbe
     </div>
   );
 }
+
+/** Badge d'ouverture : le paysage du Pack Icônes et, au centre, le nombre de boosters ouverts. */
+export function BoosterBadge({ count, label, earned, size = 104 }: { count: number; label: string; earned: boolean; size?: number }) {
+  const scene = packScene('icon');
+  const style = {
+    '--badge-size': `${size}px`,
+    '--badge-near': scene.palette.near,
+    '--sport': scene.palette.accent,
+  } as CSSProperties;
+  return (
+    <div className={`fbadge fbadge--boosters${earned ? ' is-earned' : ' is-locked'}`} style={style}>
+      <div className="fbadge__medal">
+        <PackScene scene={scene} seed={`badge boosters ${count}`} className="fbadge__scene" shade={false} />
+        <span className="fbadge__emblem fbadge__emblem--count">{count}</span>
+      </div>
+      <span className="fbadge__ribbon">{label}</span>
+    </div>
+  );
+}

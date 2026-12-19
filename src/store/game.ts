@@ -33,7 +33,7 @@ import {
   seasonStartDivision,
   streakMultiplier,
 } from '../engine/league';
-import { newBadges } from '../engine/badges';
+import { BOOSTER_BADGE, BOOSTER_GIFT_PACK, BOOSTER_MILESTONE, boosterBadgeDue, newBadges } from '../engine/badges';
 import {
   ENCLOS_BY_ID,
   MAX_PLACES,
@@ -324,6 +324,8 @@ export interface GameState {
   resetGame: () => void;
   /** ouvre la case du jour du calendrier de l'Avent et donne son cadeau (null si elle ne peut pas s'ouvrir) */
   openAvent: (day: number) => AventDay | null;
+  /** 2000 boosters ouverts : donne le badge d'ouverture et ouvre le Pack Icônes offert (false s'il n'est pas dû) */
+  claimBoosterBadge: () => boolean;
   /** marché en ligne : ventes, achats et retours déjà réglés dans cette partie (clé « rôle:id ») */
   onlineDone: string[];
   /** retire une carte de la réserve pour la mettre en vente en ligne (null si elle n'est pas vendable) */
@@ -1330,6 +1332,22 @@ export const useGame = create<GameState>()(
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
         resetGame: () => set({ ...initialState(Date.now()) }),
 
+        claimBoosterBadge: () => {
+          const state = get();
+          const pack = packById(BOOSTER_GIFT_PACK);
+          if (!pack || state.opening || !boosterBadgeDue(state.stats.packsOpened, state.badges ?? {})) return false;
+          set((s) => ({ badges: { ...s.badges, [BOOSTER_BADGE]: Date.now() } }));
+          pushToast(
+            'gold',
+            tr(
+              `Badge ${BOOSTER_MILESTONE} boosters : tu as ouvert ${BOOSTER_MILESTONE} boosters ! Cadeau : un ${pack.name} offert`,
+              `${BOOSTER_MILESTONE} boosters badge: you opened ${BOOSTER_MILESTONE} boosters! Gift: a free ${pack.name}`,
+            ),
+          );
+          addCards(drawPack(pack), pack);
+          return true;
+        },
+
         openAvent: (day) => {
           const now = Date.now();
           const state = get();
@@ -1619,6 +1637,7 @@ const PASSIVE = new Set([
   'restoreCard',
   'reserveReceiveVisitors',
   'reserveRefreshRequests',
+  'claimBoosterBadge',
 ]);
 {
   const counted: Record<string, unknown> = {};
@@ -1652,9 +1671,18 @@ useGame.subscribe((state, previous) => {
   if (state.opening) return;
   if (previous.opening) for (const text of heldDailyToasts.splice(0)) state.toast('gold', text);
   if (state.discovered !== previous.discovered || previous.opening) awardBadges(state);
+  // 2000e booster refermé : son badge, et le Pack Icônes offert s'ouvre aussitôt
+  if (state.stats.packsOpened !== previous.stats.packsOpened || previous.opening || state.badges !== previous.badges) claimBoosterBadge();
 });
 // la sauvegarde du navigateur est relue avant cet abonnement : on vérifie aussi la partie chargée
 awardBadges(useGame.getState());
+
+/** Badge d'ouverture, s'il est dû et qu'aucun booster n'est à l'écran. */
+function claimBoosterBadge() {
+  const state = useGame.getState();
+  if (!state.opening && boosterBadgeDue(state.stats.packsOpened, state.badges ?? {})) state.claimBoosterBadge();
+}
+claimBoosterBadge();
 
 // Réparation de la ligue (version 23) : on prévient le joueur une fois, dès que sa partie réparée est chargée
 // (au démarrage ou en reprenant celle du compte).

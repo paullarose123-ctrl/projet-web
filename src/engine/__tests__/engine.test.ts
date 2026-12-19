@@ -6,7 +6,7 @@ import { ANIMEES } from '../../data/animees';
 import { advanceMarket, createAiListing, createMarket, createMyListing, marketPrice, netAfterTax, TARGET_LISTINGS, type MarketState } from '../market';
 import { MAX_QUESTIONS, RECORDS, RECORDS_BY_THEME, RECORD_ORDER, ROUNDS, THEMES, aiSkill, autoTeamFrom, classeOf, compare, createDuel, drawRecords, duelResult, formatRecordValue, playDuelRound, recordValue, type DuelCard, type Theme } from '../duel';
 import { mulberry32 } from '../random';
-import { completedFamilies, familyProgress, newBadges } from '../badges';
+import { BOOSTER_BADGE, boosterBadgeDue, completedFamilies, familyProgress, newBadges } from '../badges';
 import { SPORTS } from '../../data/sports';
 import type { SportId } from '../types';
 
@@ -286,6 +286,13 @@ describe('badges de collection', () => {
     // une espèce manquante : pas de badge
     delete discovered[felins[0].id];
     expect(completedFamilies(discovered)).toEqual([]);
+  });
+
+  it('donne le badge 2000 boosters une seule fois, dès le 2000e booster ouvert', () => {
+    expect(boosterBadgeDue(1999, {})).toBe(false);
+    expect(boosterBadgeDue(2000, {})).toBe(true);
+    expect(boosterBadgeDue(2500, {})).toBe(true);
+    expect(boosterBadgeDue(2500, { [BOOSTER_BADGE]: 1 })).toBe(false);
   });
 });
 

@@ -69,3 +69,18 @@ export function newBadges(discovered: Record<string, number>, badges: Record<str
     .map((number) => ({ id: serieBadge(number), text: tr(`Badge ${serieDef(number).name} : tu as complété la Série ${number} !`, `${serieDef(number).name} badge: you completed Series ${number}!`) }));
   return [...families, ...series];
 }
+
+// Badge d'ouverture : 2000 boosters ouverts (tous les boosters comptent : gratuits, boutique, cadeaux) donnent
+// le badge « 2000 boosters », avec un Pack Icônes offert, une seule fois.
+
+/** Nombre de boosters à ouvrir pour le badge d'ouverture. */
+export const BOOSTER_MILESTONE = 2000;
+/** Identifiant du badge d'ouverture. */
+export const BOOSTER_BADGE = `boosters-${BOOSTER_MILESTONE}`;
+/** Pack offert avec le badge d'ouverture. */
+export const BOOSTER_GIFT_PACK = 'icones';
+
+/** Le badge d'ouverture est-il dû (assez de boosters ouverts, pas encore gagné) ? */
+export function boosterBadgeDue(packsOpened: number, badges: Record<string, number>): boolean {
+  return packsOpened >= BOOSTER_MILESTONE && !badges[BOOSTER_BADGE];
+}
