@@ -6265,19 +6265,6 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
 
-/* badge d'ouverture : le nombre de boosters à la place de l'emblème */
-.fbadge__emblem--count {
-  width: 52%;
-  aspect-ratio: auto;
-  height: 30%;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: calc(var(--badge-size) * 0.15);
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
-}
-
 /* ruban au nom de la famille, à cheval sur le bas du médaillon */
 .fbadge__ribbon {
   position: absolute;

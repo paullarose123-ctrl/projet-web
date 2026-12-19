@@ -72,9 +72,35 @@ export function SerieBadge({ number, name, earned, size = 104 }: { number: numbe
   );
 }
 
-/** Badge d'ouverture : le paysage du Pack Icônes et, au centre, le nombre de boosters ouverts. */
-export function BoosterBadge({ count, label, earned, size = 104 }: { count: number; label: string; earned: boolean; size?: number }) {
-  const scene = packScene('icon');
+/** Étoile à cinq branches centrée en (cx, cy). */
+function starPath(cx: number, cy: number, r: number): string {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    d += `${i ? 'L' : 'M'}${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`;
+  }
+  return `${d}Z`;
+}
+
+/** Sachet de booster (soudures en dents de scie en haut et en bas), dans un repère 24 × 24. */
+function packPath(x: number, y: number, w: number, h: number): string {
+  const teeth = 6;
+  let d = `M${x} ${y + 1}`;
+  for (let i = 0; i < teeth; i++) d += `L${x + ((i + 0.5) * w) / teeth} ${y}L${x + ((i + 1) * w) / teeth} ${y + 1}`;
+  d += `L${x + w} ${y + h - 1}`;
+  for (let i = 0; i < teeth; i++) d += `L${x + w - ((i + 0.5) * w) / teeth} ${y + h}L${x + w - ((i + 1) * w) / teeth} ${y + h - 1}`;
+  return `${d}Z`;
+}
+
+const BACK_PACK = packPath(7, 4, 10, 16);
+const FRONT_PACK = packPath(7, 3.5, 10, 16.5);
+const PACK_STAR = starPath(12, 11.5, 3.2);
+
+/** Badge d'ouverture : une pile de boosters en éventail sur la nuit d'or, le nombre de boosters sur le ruban. */
+export function BoosterBadge({ count, earned, size = 104 }: { count: number; earned: boolean; size?: number }) {
+  // la nuit d'or du pack Légende : le fond le plus prestigieux, pour une récompense rare
+  const scene = packScene('black');
   const style = {
     '--badge-size': `${size}px`,
     '--badge-near': scene.palette.near,
@@ -84,9 +110,16 @@ export function BoosterBadge({ count, label, earned, size = 104 }: { count: numb
     <div className={`fbadge fbadge--boosters${earned ? ' is-earned' : ' is-locked'}`} style={style}>
       <div className="fbadge__medal">
         <PackScene scene={scene} seed={`badge boosters ${count}`} className="fbadge__scene" shade={false} />
-        <span className="fbadge__emblem fbadge__emblem--count">{count}</span>
+        <span className="fbadge__emblem">
+          <svg className="sport-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d={BACK_PACK} fill="currentColor" opacity={0.55} transform="rotate(-16 12 20)" />
+            <path d={BACK_PACK} fill="currentColor" opacity={0.75} transform="rotate(16 12 20)" />
+            <path d={FRONT_PACK} fill="currentColor" stroke="var(--badge-near)" strokeWidth={0.8} />
+            <path d={PACK_STAR} fill="var(--badge-near)" />
+          </svg>
+        </span>
       </div>
-      <span className="fbadge__ribbon">{label}</span>
+      <span className="fbadge__ribbon">{count}</span>
     </div>
   );
 }

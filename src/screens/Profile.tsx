@@ -314,7 +314,7 @@ function Badges() {
       </p>
       <div className="badges">
         <div className={`badges__item${badges[BOOSTER_BADGE] ? ' is-earned' : ''}`}>
-          <BoosterBadge count={BOOSTER_MILESTONE} label={tr('Boosters', 'Boosters')} earned={!!badges[BOOSTER_BADGE]} />
+          <BoosterBadge count={BOOSTER_MILESTONE} earned={!!badges[BOOSTER_BADGE]} />
           <span className="badges__name">{tr(`${BOOSTER_MILESTONE} boosters`, `${BOOSTER_MILESTONE} boosters`)}</span>
           <span className="badges__state">
             {badges[BOOSTER_BADGE]
