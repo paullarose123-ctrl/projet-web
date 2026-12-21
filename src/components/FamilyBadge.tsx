@@ -97,10 +97,10 @@ const BACK_PACK = packPath(7, 4, 10, 16);
 const FRONT_PACK = packPath(7, 3.5, 10, 16.5);
 const PACK_STAR = starPath(12, 11.5, 3.2);
 
-/** Badge d'ouverture : une pile de boosters en éventail sur la nuit d'or, le nombre de boosters sur le ruban. */
-export function BoosterBadge({ count, earned, size = 104 }: { count: number; earned: boolean; size?: number }) {
-  // la nuit d'or du pack Légende : le fond le plus prestigieux, pour une récompense rare
-  const scene = packScene('black');
+/** Badge d'ouverture : une pile de boosters en éventail sur un paysage de booster, le nombre de boosters sur le ruban. */
+export function BoosterBadge({ count, tone, earned, size = 104 }: { count: number; tone: 'gold' | 'violet' | 'black'; earned: boolean; size?: number }) {
+  // le paysage d'un booster, de plus en plus prestigieux avec le palier (savane, aurore, nuit d'or)
+  const scene = packScene(tone);
   const style = {
     '--badge-size': `${size}px`,
     '--badge-near': scene.palette.near,

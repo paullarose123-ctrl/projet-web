@@ -33,7 +33,7 @@ import {
   seasonStartDivision,
   streakMultiplier,
 } from '../engine/league';
-import { BOOSTER_BADGE, BOOSTER_GIFT_PACK, BOOSTER_MILESTONE, boosterBadgeDue, newBadges } from '../engine/badges';
+import { dueBoosterMilestone, newBadges } from '../engine/badges';
 import {
   ENCLOS_BY_ID,
   MAX_PLACES,
@@ -324,7 +324,7 @@ export interface GameState {
   resetGame: () => void;
   /** ouvre la case du jour du calendrier de l'Avent et donne son cadeau (null si elle ne peut pas s'ouvrir) */
   openAvent: (day: number) => AventDay | null;
-  /** 2000 boosters ouverts : donne le badge d'ouverture et ouvre le Pack Icônes offert (false s'il n'est pas dû) */
+  /** 500, 1000 ou 2000 boosters ouverts : donne le badge du palier et ouvre son pack offert (false si aucun n'est dû) */
   claimBoosterBadge: () => boolean;
   /** marché en ligne : ventes, achats et retours déjà réglés dans cette partie (clé « rôle:id ») */
   onlineDone: string[];
@@ -1334,14 +1334,15 @@ export const useGame = create<GameState>()(
 
         claimBoosterBadge: () => {
           const state = get();
-          const pack = packById(BOOSTER_GIFT_PACK);
-          if (!pack || state.opening || !boosterBadgeDue(state.stats.packsOpened, state.badges ?? {})) return false;
-          set((s) => ({ badges: { ...s.badges, [BOOSTER_BADGE]: Date.now() } }));
+          const due = dueBoosterMilestone(state.stats.packsOpened, state.badges ?? {});
+          const pack = due && packById(due.pack);
+          if (!due || !pack || state.opening) return false;
+          set((s) => ({ badges: { ...s.badges, [due.badge]: Date.now() } }));
           pushToast(
             'gold',
             tr(
-              `Badge ${BOOSTER_MILESTONE} boosters : tu as ouvert ${BOOSTER_MILESTONE} boosters ! Cadeau : un ${pack.name} offert`,
-              `${BOOSTER_MILESTONE} boosters badge: you opened ${BOOSTER_MILESTONE} boosters! Gift: a free ${pack.name}`,
+              `Badge ${due.count} boosters : tu as ouvert ${due.count} boosters ! Cadeau : un ${pack.name} offert`,
+              `${due.count} boosters badge: you opened ${due.count} boosters! Gift: a free ${pack.name}`,
             ),
           );
           addCards(drawPack(pack), pack);
@@ -1671,16 +1672,16 @@ useGame.subscribe((state, previous) => {
   if (state.opening) return;
   if (previous.opening) for (const text of heldDailyToasts.splice(0)) state.toast('gold', text);
   if (state.discovered !== previous.discovered || previous.opening) awardBadges(state);
-  // 2000e booster refermé : son badge, et le Pack Icônes offert s'ouvre aussitôt
+  // 500e, 1000e ou 2000e booster refermé : son badge, et son pack offert s'ouvre aussitôt
   if (state.stats.packsOpened !== previous.stats.packsOpened || previous.opening || state.badges !== previous.badges) claimBoosterBadge();
 });
 // la sauvegarde du navigateur est relue avant cet abonnement : on vérifie aussi la partie chargée
 awardBadges(useGame.getState());
 
-/** Badge d'ouverture, s'il est dû et qu'aucun booster n'est à l'écran. */
+/** Badge d'ouverture, s'il en est un de dû et qu'aucun booster n'est à l'écran. */
 function claimBoosterBadge() {
   const state = useGame.getState();
-  if (!state.opening && boosterBadgeDue(state.stats.packsOpened, state.badges ?? {})) state.claimBoosterBadge();
+  if (!state.opening && dueBoosterMilestone(state.stats.packsOpened, state.badges ?? {})) state.claimBoosterBadge();
 }
 claimBoosterBadge();
 

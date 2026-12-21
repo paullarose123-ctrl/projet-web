@@ -70,17 +70,26 @@ export function newBadges(discovered: Record<string, number>, badges: Record<str
   return [...families, ...series];
 }
 
-// Badge d'ouverture : 2000 boosters ouverts (tous les boosters comptent : gratuits, boutique, cadeaux) donnent
-// le badge « 2000 boosters », avec un Pack Icônes offert, une seule fois.
+// Badges d'ouverture : 500, 1000 et 2000 boosters ouverts (tous les boosters comptent : gratuits, boutique,
+// cadeaux) donnent chacun leur badge, avec un pack offert, une seule fois.
 
-/** Nombre de boosters à ouvrir pour le badge d'ouverture. */
-export const BOOSTER_MILESTONE = 2000;
-/** Identifiant du badge d'ouverture. */
-export const BOOSTER_BADGE = `boosters-${BOOSTER_MILESTONE}`;
-/** Pack offert avec le badge d'ouverture. */
-export const BOOSTER_GIFT_PACK = 'icones';
+/** Un palier de boosters ouverts : son badge, son pack offert et le fond de son médaillon. */
+export interface BoosterMilestone {
+  count: number;
+  /** identifiant du badge (« boosters-500 ») */
+  badge: string;
+  /** pack de la boutique offert avec le badge */
+  pack: string;
+  /** décor du médaillon (un paysage de booster), de plus en plus prestigieux */
+  scene: 'gold' | 'violet' | 'black';
+}
 
-/** Le badge d'ouverture est-il dû (assez de boosters ouverts, pas encore gagné) ? */
-export function boosterBadgeDue(packsOpened: number, badges: Record<string, number>): boolean {
-  return packsOpened >= BOOSTER_MILESTONE && !badges[BOOSTER_BADGE];
+const milestone = (count: number, pack: string, scene: BoosterMilestone['scene']): BoosterMilestone => ({ count, badge: `boosters-${count}`, pack, scene });
+
+/** Paliers de boosters ouverts, du plus petit au plus grand. */
+export const BOOSTER_MILESTONES: BoosterMilestone[] = [milestone(500, 'legende', 'gold'), milestone(1000, 'prime', 'violet'), milestone(2000, 'icones', 'black')];
+
+/** Premier palier atteint et pas encore gagné (les suivants viennent ensuite, un par un). */
+export function dueBoosterMilestone(packsOpened: number, badges: Record<string, number>): BoosterMilestone | undefined {
+  return BOOSTER_MILESTONES.find((m) => packsOpened >= m.count && !badges[m.badge]);
 }

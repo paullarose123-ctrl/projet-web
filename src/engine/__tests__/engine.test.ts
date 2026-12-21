@@ -6,7 +6,7 @@ import { ANIMEES } from '../../data/animees';
 import { advanceMarket, createAiListing, createMarket, createMyListing, marketPrice, netAfterTax, TARGET_LISTINGS, type MarketState } from '../market';
 import { MAX_QUESTIONS, RECORDS, RECORDS_BY_THEME, RECORD_ORDER, ROUNDS, THEMES, aiSkill, autoTeamFrom, classeOf, compare, createDuel, drawRecords, duelResult, formatRecordValue, playDuelRound, recordValue, type DuelCard, type Theme } from '../duel';
 import { mulberry32 } from '../random';
-import { BOOSTER_BADGE, boosterBadgeDue, completedFamilies, familyProgress, newBadges } from '../badges';
+import { dueBoosterMilestone, completedFamilies, familyProgress, newBadges } from '../badges';
 import { SPORTS } from '../../data/sports';
 import type { SportId } from '../types';
 
@@ -289,12 +289,17 @@ describe('badges de collection', () => {
     expect(completedFamilies(discovered)).toEqual([]);
   });
 
-  it('donne le badge 2000 boosters une seule fois, dès le 2000e booster ouvert', () => {
-    expect(boosterBadgeDue(1999, {})).toBe(false);
-    expect(boosterBadgeDue(2000, {})).toBe(true);
-    expect(boosterBadgeDue(2500, {})).toBe(true);
-    expect(boosterBadgeDue(2500, { [BOOSTER_BADGE]: 1 })).toBe(false);
+  it('donne les badges 500, 1000 et 2000 boosters une seule fois, le plus petit d’abord', () => {
+    expect(dueBoosterMilestone(499, {})).toBeUndefined();
+    expect(dueBoosterMilestone(500, {})).toMatchObject({ badge: 'boosters-500', pack: 'legende' });
+    expect(dueBoosterMilestone(1000, { 'boosters-500': 1 })).toMatchObject({ badge: 'boosters-1000', pack: 'prime' });
+    expect(dueBoosterMilestone(2500, {})?.badge).toBe('boosters-500');
+    expect(dueBoosterMilestone(2500, { 'boosters-500': 1, 'boosters-1000': 1 })).toMatchObject({ badge: 'boosters-2000', pack: 'icones' });
+    expect(dueBoosterMilestone(2500, { 'boosters-500': 1, 'boosters-1000': 1, 'boosters-2000': 1 })).toBeUndefined();
+    // un joueur qui avait déjà le badge 2000 reçoit quand même les deux nouveaux
+    expect(dueBoosterMilestone(2100, { 'boosters-2000': 1 })?.badge).toBe('boosters-500');
   });
+
 });
 
 describe('marché des transferts', () => {
