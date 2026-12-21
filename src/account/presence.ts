@@ -13,6 +13,9 @@ export interface PresenceCounts {
   accounts?: number;
   accountsToday?: number;
   accountsWeek?: number;
+  /** pseudos des joueurs en ligne connectés à leur compte, et nombre de joueurs en ligne sans compte (absents tant que la base n'est pas à jour) */
+  players?: string[];
+  guests?: number;
 }
 
 const VISITOR_KEY = 'animalcards-visiteur';
@@ -63,7 +66,7 @@ export function visitorId(): string {
 export async function pingPresence(online: boolean, token?: string): Promise<PresenceCounts | null> {
   if (!accountsEnabled() || !countsAsVisitor()) return null;
   try {
-    const counts = await call<{ online: number | null; today: number | null; accounts?: number; accountsToday?: number; accountsWeek?: number }>('/rest/v1/rpc/presence_ping', {
+    const counts = await call<{ online: number | null; today: number | null; accounts?: number; accountsToday?: number; accountsWeek?: number; players?: unknown; guests?: number }>('/rest/v1/rpc/presence_ping', {
       method: 'POST',
       body: { p_visitor: visitorId(), p_online: online },
       token,
@@ -72,7 +75,8 @@ export async function pingPresence(online: boolean, token?: string): Promise<Pre
     });
     if (!counts || typeof counts.online !== 'number' || typeof counts.today !== 'number') return null;
     const accounts = typeof counts.accounts === 'number' ? { accounts: counts.accounts, accountsToday: counts.accountsToday ?? 0, accountsWeek: counts.accountsWeek ?? 0 } : {};
-    return { online: counts.online, today: counts.today, ...accounts };
+    const players = Array.isArray(counts.players) ? { players: counts.players.filter((p): p is string => typeof p === 'string'), guests: counts.guests ?? 0 } : {};
+    return { online: counts.online, today: counts.today, ...accounts, ...players };
   } catch {
     return null;
   }

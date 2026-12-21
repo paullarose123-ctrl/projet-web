@@ -456,12 +456,15 @@ grant execute on function public.live_duel_forfeit(uuid) to authenticated;
 
 -- Joueurs en ligne : chaque navigateur ouvert sur le jeu (avec ou sans compte) envoie un signal toutes les minutes
 -- avec un identifiant anonyme tiré au hasard, et un dernier signal quand il se ferme ou passe en arrière-plan.
--- On n'en garde que l'heure du dernier signal : ni pseudo, ni adresse, rien qui permette de savoir qui c'est.
+-- On en garde l'heure du dernier signal et, pour un joueur connecté à son compte, ce compte (pour que les
+-- administrateurs voient les pseudos des joueurs en ligne) ; ni adresse, ni rien d'autre.
 create table if not exists public.presence (
   visitor uuid primary key,
   last_seen timestamptz not null default now(),
   online boolean not null default true
 );
+-- le compte du joueur, s'il est connecté (vide sans compte) ; oublié avec le reste au bout de deux jours
+alter table public.presence add column if not exists user_id uuid references auth.users (id) on delete cascade;
 create index if not exists presence_last_seen on public.presence (last_seen);
 alter table public.presence enable row level security;
 -- aucune règle d'accès : la table ne se lit et ne s'écrit qu'à travers presence_ping
@@ -482,15 +485,18 @@ revoke all on public.admins from anon, authenticated;
 -- Enregistre le signal d'un visiteur (en ligne, ou qui s'en va). Aux administrateurs seulement (connectés), renvoie
 -- les compteurs (joueurs en ligne, du jour, et comptes créés) ; aux autres, des compteurs vides (null) :
 -- « online » : les visiteurs dont le jeu est ouvert (signal reçu il y a moins de 2 min 30, sans départ depuis) ;
--- « today » : les visiteurs passés au moins une fois depuis minuit (heure de Paris).
+-- « today » : les visiteurs passés au moins une fois depuis minuit (heure de Paris) ;
+-- « players » : les pseudos des joueurs en ligne connectés à leur compte (50 au plus), « guests » : ceux sans compte.
 create or replace function public.presence_ping(p_visitor uuid, p_online boolean default true)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   midnight timestamptz := date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris';
 begin
   if p_visitor is not null then
-    insert into presence (visitor, last_seen, online) values (p_visitor, now(), coalesce(p_online, true))
-    on conflict (visitor) do update set last_seen = now(), online = excluded.online;
+    insert into presence (visitor, last_seen, online, user_id) values (p_visitor, now(), coalesce(p_online, true), auth.uid())
+    on conflict (visitor) do update set last_seen = now(), online = excluded.online,
+      -- le signal de départ part sans jeton : il ne fait pas oublier le compte
+      user_id = case when excluded.online then excluded.user_id else presence.user_id end;
   end if;
   -- ménage : on oublie les visiteurs qui ne sont pas revenus depuis deux jours
   delete from presence where last_seen < now() - interval '2 days';
@@ -503,7 +509,15 @@ begin
     -- comptes créés : en tout, depuis minuit (heure de Paris) et sur les 7 derniers jours
     'accounts', (select count(*) from auth.users),
     'accountsToday', (select count(*) from auth.users where created_at >= midnight),
-    'accountsWeek', (select count(*) from auth.users where created_at >= now() - interval '7 days')
+    'accountsWeek', (select count(*) from auth.users where created_at >= now() - interval '7 days'),
+    'players', (
+      select coalesce(jsonb_agg(pseudo order by lower(pseudo)), '[]'::jsonb) from (
+        select distinct pr.pseudo from presence p join profiles pr on pr.id = p.user_id
+        where p.online and p.last_seen > now() - interval '150 seconds'
+        limit 50
+      ) t
+    ),
+    'guests', (select count(*) from presence where online and last_seen > now() - interval '150 seconds' and user_id is null)
   );
 end $$;
 
