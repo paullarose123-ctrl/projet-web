@@ -17,9 +17,12 @@ interface PresenceState {
   accounts: number | null;
   accountsToday: number | null;
   accountsWeek: number | null;
+  /** pseudos des joueurs en ligne connectés à leur compte (null : inconnu) et nombre de joueurs en ligne sans compte */
+  players: string[] | null;
+  guests: number | null;
 }
 
-const EMPTY: PresenceState = { online: null, today: null, accounts: null, accountsToday: null, accountsWeek: null };
+const EMPTY: PresenceState = { online: null, today: null, accounts: null, accountsToday: null, accountsWeek: null, players: null, guests: null };
 
 export const usePresence = create<PresenceState>()(() => EMPTY);
 

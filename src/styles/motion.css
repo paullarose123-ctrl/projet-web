@@ -1657,6 +1657,42 @@ h3 {
   background: var(--line-2);
 }
 
+/* sous la pastille, pour les administrateurs : les pseudos des joueurs en ligne */
+.players-online__names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: min(640px, 100%);
+  margin: 10px auto 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  box-shadow: 0 10px 28px rgba(3, 10, 6, 0.35);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.players-online__names-title {
+  margin-right: 2px;
+}
+
+.players-online__name {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-3);
+  color: var(--text);
+}
+
+.players-online__guests {
+  margin-left: 2px;
+}
+
 @keyframes players-pop {
   from {
     transform: scale(1.4);
