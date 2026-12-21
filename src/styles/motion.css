@@ -1686,7 +1686,21 @@ h3 {
   border-radius: 999px;
   border: 1px solid var(--line-2);
   background: var(--bg-3);
+  color: var(--text-dim);
+}
+
+/* en ligne en ce moment : un point vert, et le pseudo bien lisible */
+.players-online__name.is-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--text);
+  border-color: rgba(143, 212, 126, 0.45);
+}
+
+.players-online__name .live-dot {
+  width: 7px;
+  height: 7px;
 }
 
 .players-online__guests {

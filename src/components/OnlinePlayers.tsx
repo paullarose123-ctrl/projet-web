@@ -2,7 +2,7 @@ import { usePresence } from '../store/presence';
 import { num, plural, tr } from '../i18n';
 
 // Les joueurs du moment : combien ont le jeu ouvert en ce moment, combien sont passés depuis minuit
-// (avec ou sans compte), les comptes créés, et les pseudos des joueurs en ligne. Visible des seuls administrateurs ;
+// (avec ou sans compte), les comptes créés, et les pseudos des joueurs du jour. Visible des seuls administrateurs ;
 // caché tant que le serveur n'a pas répondu.
 
 export function OnlinePlayers({ compact = false, className = '' }: { compact?: boolean; className?: string }) {
@@ -13,6 +13,8 @@ export function OnlinePlayers({ compact = false, className = '' }: { compact?: b
   const accountsWeek = usePresence((s) => s.accountsWeek);
   const players = usePresence((s) => s.players);
   const guests = usePresence((s) => s.guests);
+  const playersToday = usePresence((s) => s.playersToday);
+  const guestsToday = usePresence((s) => s.guestsToday);
   if (online === null || today === null) return null;
   // on compte au moins le joueur lui-même
   const now = Math.max(1, online);
@@ -22,10 +24,14 @@ export function OnlinePlayers({ compact = false, className = '' }: { compact?: b
     `${now} ${plural(now, 'player', 'players')} online, ${day} ${plural(day, 'player', 'players')} today`,
   );
 
-  // les pseudos des joueurs en ligne, et ceux qui jouent sans compte
-  const others = guests ?? 0;
-  const names =
-    players === null ? '' : [players.join(', '), others > 0 ? tr(`${others} sans compte`, `${others} without an account`) : ''].filter(Boolean).join(' · ');
+  // les pseudos des joueurs du jour, ceux en ligne d'abord, et combien sont venus sans compte ; tant que la base n'est
+  // pas à jour, seulement ceux en ligne
+  const isDay = playersToday !== null;
+  const list = playersToday ?? players?.map((pseudo) => ({ pseudo, online: true })) ?? null;
+  const others = (isDay ? guestsToday : guests) ?? 0;
+  const onlineNames = (list ?? []).filter((p) => p.online).map((p) => p.pseudo);
+  const names = [onlineNames.join(', '), (guests ?? 0) > 0 ? tr(`${guests} sans compte`, `${guests} without an account`) : ''].filter(Boolean).join(' · ');
+  const dayNames = (list ?? []).map((p) => p.pseudo).join(', ');
 
   if (compact) {
     return (
@@ -79,11 +85,17 @@ export function OnlinePlayers({ compact = false, className = '' }: { compact?: b
           </>
         )}
       </section>
-      {players !== null && (players.length > 0 || others > 0) && (
-        <p className="players-online__names" aria-label={tr(`En ligne : ${names}`, `Online: ${names}`)}>
-          <span className="players-online__names-title">{tr('En ligne', 'Online')}</span>
-          {players.map((pseudo) => (
-            <span key={pseudo} className="players-online__name">
+      {list !== null && (list.length > 0 || others > 0) && (
+        <p
+          className="players-online__names"
+          aria-label={
+            isDay ? tr(`Aujourd’hui : ${dayNames}. En ligne : ${names}`, `Today: ${dayNames}. Online: ${names}`) : tr(`En ligne : ${names}`, `Online: ${names}`)
+          }
+        >
+          <span className="players-online__names-title">{isDay ? tr('Aujourd’hui', 'Today') : tr('En ligne', 'Online')}</span>
+          {list.map(({ pseudo, online: on }) => (
+            <span key={pseudo} className={`players-online__name${on ? ' is-online' : ''}`} title={on ? tr('En ligne', 'Online') : undefined}>
+              {on && <span className="live-dot" aria-hidden="true" />}
               {pseudo}
             </span>
           ))}

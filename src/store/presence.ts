@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { pingPresence } from '../account/presence';
+import { pingPresence, type TodayPlayer } from '../account/presence';
 import { freshSession } from './account';
 import { giveAdminGifts } from './adminGifts';
 
@@ -20,9 +20,12 @@ interface PresenceState {
   /** pseudos des joueurs en ligne connectés à leur compte (null : inconnu) et nombre de joueurs en ligne sans compte */
   players: string[] | null;
   guests: number | null;
+  /** joueurs avec compte venus depuis minuit, ceux en ligne d'abord (null : inconnu), et nombre de joueurs du jour sans compte */
+  playersToday: TodayPlayer[] | null;
+  guestsToday: number | null;
 }
 
-const EMPTY: PresenceState = { online: null, today: null, accounts: null, accountsToday: null, accountsWeek: null, players: null, guests: null };
+const EMPTY: PresenceState = { online: null, today: null, accounts: null, accountsToday: null, accountsWeek: null, players: null, guests: null, playersToday: null, guestsToday: null };
 
 export const usePresence = create<PresenceState>()(() => EMPTY);
 
