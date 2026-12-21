@@ -66,6 +66,33 @@ interface AccountState {
   removeFriend: (fromId: string, toId: string) => Promise<void>;
 }
 
+/**
+ * Compte connecté d'après le stockage du navigateur, commun à tous les onglets du même site.
+ * Deux onglets ouverts partagent une seule partie dans ce stockage, mais chacun garde sa propre session en mémoire :
+ * si l'un change de compte (déconnexion, nouveau compte, connexion à un autre), l'autre enverrait la partie du nouveau
+ * compte dans l'ancien et l'écraserait (bug du 21 décembre 2026 : une partie neuve envoyée dans un vieux compte).
+ * undefined : stockage illisible, on ne peut pas savoir.
+ */
+function storedUserId(): string | null | undefined {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('animalcards-compte') ?? 'null') as { state?: { session?: { userId?: string } | null } } | null;
+    return saved?.state?.session?.userId ?? null;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Cet onglet est-il encore sur le compte enregistré dans le navigateur ? Sinon, un autre onglet a changé de compte :
+ * rien n'est envoyé ni repris, et l'onglet se recharge pour repartir du bon compte.
+ */
+function sameAccountAsOtherTabs(session: Session): boolean {
+  const stored = storedUserId();
+  if (stored === undefined || stored === session.userId) return true;
+  window.location.reload();
+  return false;
+}
+
 /** dernière sauvegarde envoyée ou reprise (pour ne pas renvoyer la même) */
 let lastSent: string | null = null;
 
@@ -174,6 +201,7 @@ export function progressOf(raw: string | null): number {
  * décidé : la prochaine sauvegarde refera la comparaison).
  */
 async function reconcile(session: Session): Promise<'adopted' | 'kept' | 'busy'> {
+  if (!sameAccountAsOtherTabs(session)) return 'busy';
   const stamp = await loadSaveStamp(session);
   if (!stamp) return 'kept';
   const synced = useAccount.getState().syncedAt;
@@ -186,6 +214,7 @@ async function reconcile(session: Session): Promise<'adopted' | 'kept' | 'busy'>
   if (useGame.getState().actions !== actionsBefore) return 'busy';
   // une version plus récente du jeu a sauvegardé : rien n'est repris ni envoyé depuis cet ancien jeu
   if (fromNewerGame(remote.data)) return 'busy';
+  if (!sameAccountAsOtherTabs(session)) return 'busy';
   const localRaw = readSave();
   const remoteRaw = JSON.stringify(remote.data);
   // la nôtre n'a rien de neuf depuis le dernier envoi : celle du compte est la plus récente, on la reprend ;
@@ -269,6 +298,11 @@ async function send(keepalive: boolean): Promise<boolean> {
     }
     // un autre appareil a sauvegardé entre-temps : on reprend sa partie au lieu de l'écraser
     if (!keepalive && (await reconcile(session)) !== 'kept') return true;
+    // un autre onglet a changé de compte : la partie du navigateur n'est plus celle de ce compte, on ne l'envoie pas
+    if (!sameAccountAsOtherTabs(session)) {
+      useAccount.setState({ status: 'idle' });
+      return true;
+    }
     const raw = readSave();
     if (!raw) return true;
     // keepalive (envoi qui survit à la fermeture de l'onglet) est limité à 64 Ko par le navigateur
@@ -495,6 +529,13 @@ export function startAutoSave(): void {
     timer = undefined;
     void upload(true);
   };
+  // un autre onglet s'est connecté, déconnecté ou a changé de compte : cet onglet se recharge sur le bon compte
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'animalcards-compte') return;
+    const session = useAccount.getState().session;
+    const stored = storedUserId();
+    if (stored !== undefined && stored !== (session?.userId ?? null)) window.location.reload();
+  });
   // fermeture de l'appli ou de l'onglet (plus fiable que visibilitychange sur iPhone)
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => {
