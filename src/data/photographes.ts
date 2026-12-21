@@ -13,6 +13,7 @@ export const ESPECE_PHOTO: Readonly<Record<string, string>> = {
   'ph-chevreuil': 'chevreuil',
   'ph-paon': 'paon',
   'ph-canard-colvert': 'canard',
+  'ph-sanglier': 'sanglier',
   'ph-cerf-silhouette': 'cerf',
   'ph-cerf-daguet': 'cerf',
   'ph-ecureuil-roux': 'ecureuil-roux',

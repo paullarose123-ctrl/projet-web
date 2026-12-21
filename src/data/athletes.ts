@@ -884,6 +884,7 @@ const PHOTOGRAPHIES: Athlete[] = [
     x('ph-foulque-macroule', 'Foulque macroule', 'oiseaux', 'oiseau-voyageur', 'Étangs', 'FR', 30, 40, 'Sa plaque blanche sur le front lui a valu son nom ; ses doigts sont bordés de lobes pour nager.', L('Fulica atra')),
     x('ph-aigrette-garzette', 'Aigrette garzette', 'oiseaux', 'oiseau-paradeur', 'Marais', 'FR', 36, 50, 'Ses pieds jaunes au bout de pattes noires lui servent à remuer la vase pour faire sortir les poissons.', L('Egretta garzetta')),
     reprise('ph-canard-colvert', 'canard'),
+    reprise('ph-sanglier', 'sanglier'),
     x('ph-grand-cormoran', 'Grand cormoran', 'oiseaux', 'oiseau-voyageur', 'Lacs et côtes', 'FR', 34, 56, 'Ses plumes se mouillent pour mieux plonger : après la pêche, il les sèche ailes ouvertes au soleil.', L('Phalacrocorax carbo')),
   ].map(ph('HD Wildpix')),
   ...[

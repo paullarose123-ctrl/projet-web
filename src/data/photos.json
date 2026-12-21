@@ -7195,5 +7195,18 @@
    1251
   ],
   "v": "5d642681"
+ },
+ "ph-sanglier": {
+  "file": "ph-sanglier.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1024,
+   1535
+  ],
+  "v": "ece3b2da"
  }
 }
