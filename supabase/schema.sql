@@ -486,7 +486,8 @@ revoke all on public.admins from anon, authenticated;
 -- les compteurs (joueurs en ligne, du jour, et comptes créés) ; aux autres, des compteurs vides (null) :
 -- « online » : les visiteurs dont le jeu est ouvert (signal reçu il y a moins de 2 min 30, sans départ depuis) ;
 -- « today » : les visiteurs passés au moins une fois depuis minuit (heure de Paris) ;
--- « players » : les pseudos des joueurs en ligne connectés à leur compte (50 au plus), « guests » : ceux sans compte.
+-- « players » : les pseudos des joueurs en ligne connectés à leur compte (50 au plus), « guests » : ceux sans compte ;
+-- « playersToday » : les joueurs avec compte venus depuis minuit (200 au plus), ceux en ligne d'abord, « guestsToday » : ceux sans compte.
 create or replace function public.presence_ping(p_visitor uuid, p_online boolean default true)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
@@ -495,8 +496,9 @@ begin
   if p_visitor is not null then
     insert into presence (visitor, last_seen, online, user_id) values (p_visitor, now(), coalesce(p_online, true), auth.uid())
     on conflict (visitor) do update set last_seen = now(), online = excluded.online,
-      -- le signal de départ part sans jeton : il ne fait pas oublier le compte
-      user_id = case when excluded.online then excluded.user_id else presence.user_id end;
+      -- le signal de départ part sans jeton, et un joueur qui se déconnecte reste celui venu dans la journée :
+      -- on ne fait pas oublier le compte, on le remplace seulement si un autre se connecte sur ce navigateur
+      user_id = coalesce(excluded.user_id, presence.user_id);
   end if;
   -- ménage : on oublie les visiteurs qui ne sont pas revenus depuis deux jours
   delete from presence where last_seen < now() - interval '2 days';
@@ -517,7 +519,18 @@ begin
         limit 50
       ) t
     ),
-    'guests', (select count(*) from presence where online and last_seen > now() - interval '150 seconds' and user_id is null)
+    'guests', (select count(*) from presence where online and last_seen > now() - interval '150 seconds' and user_id is null),
+    'playersToday', (
+      select coalesce(jsonb_agg(jsonb_build_object('pseudo', pseudo, 'online', is_online) order by is_online desc, lower(pseudo)), '[]'::jsonb) from (
+        select pr.pseudo, bool_or(p.online and p.last_seen > now() - interval '150 seconds') as is_online
+        from presence p join profiles pr on pr.id = p.user_id
+        where p.last_seen >= midnight
+        group by pr.pseudo
+        order by is_online desc, lower(pr.pseudo)
+        limit 200
+      ) t
+    ),
+    'guestsToday', (select count(*) from presence where last_seen >= midnight and user_id is null)
   );
 end $$;
 
