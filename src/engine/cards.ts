@@ -111,10 +111,10 @@ export const PRIME_MIN_VALUE = 500_000;
 
 // ───────────── Animée ─────────────
 // Quelques espèces de la Série 1 (src/data/animees.ts) existent en version Animée : une vraie vidéo à la place de la
-// photo, dans un contour rubis. Environ 1 carte sur 830 dans les boosters qui contiennent ces espèces : un peu plus
-// rare qu'une Prime (1 sur 300 à 750 selon le booster), un peu moins qu'une Icône (1 sur 1 000).
+// photo, dans un contour rubis. Environ 1 carte sur 625 dans les boosters qui contiennent ces espèces : à peu près
+// aussi rare qu'une Prime (1 sur 300 à 750 selon le booster), moins rare qu'une Icône (1 sur 1 000).
 // C'est la carte la plus chère du jeu : plus d'un million, de 1,2 million (espèce Commune) à 2 millions (Légendaire).
-export const ANIME_CHANCE = 0.0012;
+export const ANIME_CHANCE = 0.0016;
 export const ANIME_MIN_VALUE = 1_200_000;
 export const ANIME_MAX_VALUE = 2_000_000;
 /** Vente rapide d'une Animée : un prix fixe, plus d'un million. */

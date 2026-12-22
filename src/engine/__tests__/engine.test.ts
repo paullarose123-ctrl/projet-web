@@ -26,12 +26,13 @@ describe('boosters', () => {
     }
   });
 
-  it('sort parfois une carte Animée : plus rare qu’une Prime, moins qu’une Icône, des cinq espèces de la Série 1', () => {
+  it('sort parfois une carte Animée : à peu près aussi rare qu’une Prime, moins qu’une Icône, des cinq espèces de la Série 1', () => {
     expect(Object.keys(ANIMEES).sort()).toEqual(['cerf', 'hyene', 'lynx-pardelle', 'ours-brun', 'renard-roux']);
     for (const id of Object.keys(ANIMEES)) expect(ATHLETES_BY_ID[id]?.serie ?? 1, id).toBe(1);
     expect(ANIME_CHANCE).toBeGreaterThan(ICON_CHANCE);
     for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones')]) {
-      expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack));
+      // à peu près aussi rare qu'une Prime : jamais plus d'une fois et quart plus fréquente, quel que soit le booster
+      expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack) * 1.25);
       expect(animePool(pack).length, pack.id).toBe(5);
     }
     // le Pack Icônes aussi (tous les packs payants) : sur sa 1re carte, l'Icône restant la dernière

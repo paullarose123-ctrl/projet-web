@@ -505,11 +505,11 @@ export function CardDetail() {
               {tr(
                 <>
                   <b>Version Animée</b> : une vraie vidéo de l'animal à la place de sa photo, dans un contour rubis. Seules quelques espèces de la Série 1
-                  existent en Animée, un peu plus rares qu'une Prime et un peu moins qu'une Icône (environ 1 carte sur 830 dans les boosters).
+                  existent en Animée, à peu près aussi rares qu'une Prime et moins qu'une Icône (environ 1 carte sur 625 dans les boosters).
                 </>,
                 <>
                   <b>Animated version</b>: a real video of the animal instead of its photo, in a ruby frame. Only a few Series 1 species exist as
-                  Animated cards, a little rarer than a Prime and a little less rare than an Icon (about 1 card in 830 in boosters).
+                  Animated cards, about as rare as a Prime and less rare than an Icon (about 1 card in 625 in boosters).
                 </>,
               )}
             </p>
