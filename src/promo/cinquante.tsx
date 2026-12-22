@@ -8,7 +8,8 @@ import { Logo } from '../components/Logo';
 
 // Photo TikTok (1080 × 1920, capturée en 540 × 960 à ×2) : le jeu passe les 50 comptes créés.
 // Au centre, la capture de l'accueil fournie (public/aq/capture.jpg), avec le compteur entouré à la main.
-const FAN = ['loup', 'panthere-des-neiges', 'lion', 'tigre', 'orque'];
+// une ou deux cartes de chaque série : Hiver, Mexique, Animaux du monde, Mexique, Hiver
+const FAN = ['hv-renard-polaire', 'mx-jaguar', 'lion', 'mx-axolotl', 'hv-ours-polaire'];
 
 const css = `
   html, body { margin: 0; background: #0b1420; }
