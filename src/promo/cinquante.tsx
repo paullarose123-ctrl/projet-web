@@ -44,8 +44,6 @@ const css = `
     box-shadow: 0 0 0 2px rgba(169,207,126,.45), 0 24px 50px rgba(0,0,0,.65); }
   .c50__shot img { display: block; width: 100%; }
   .c50__arrow { position: absolute; inset: 0; width: 540px; height: 960px; overflow: visible; filter: drop-shadow(2px 3px 3px rgba(0,0,0,.55)); }
-  .c50__note { position: absolute; left: 18px; top: 802px; font-family: var(--font-card); font-style: italic; font-weight: 600;
-    font-size: 23px; color: #ffe39a; transform: rotate(-4deg); text-shadow: 0 2px 10px rgba(0,0,0,.7); }
   .c50__cta { position: absolute; left: 40px; right: 40px; bottom: 26px; padding: 12px 18px; border-radius: 22px;
     background: rgba(239,232,214,.08); box-shadow: inset 0 0 0 2px rgba(169,207,126,.35); }
   .c50__cta b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 24px; }
@@ -78,7 +76,6 @@ createRoot(document.getElementById('root')!).render(
         <path d="M 40 812 C 24 786, 28 758, 62 746 C 92 736, 122 734, 156 733" />
         <path d="M 136 717 L 158 733 L 137 751" />
       </svg>
-      <div className="c50__note">et ça grimpe !</div>
       <div className="c50__cta">
         <b>Merci ! Rejoins-nous gratuitement</b>
         <span>www.animalcards.fr</span>
