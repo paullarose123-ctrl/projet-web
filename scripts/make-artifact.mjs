@@ -12,6 +12,7 @@ const PAR_PAQUET = 16;
 // Un peu plus légères que public/photos (480 × 640) : c'est tout le jeu qui se télécharge.
 const LARGEUR = 420;
 const QUALITE = 74;
+const LARGEUR_PHOTOGRAPHES = 900;
 
 const html = readFileSync('dist-single/index.html', 'utf8');
 const title = html.match(/<title>[\s\S]*?<\/title>/)?.[0] ?? '<title>AnimalCards</title>';
@@ -28,7 +29,11 @@ console.log(`artifact/animalcards.html : ${(page.length / 1024 / 1024).toFixed(2
 
 const credits = JSON.parse(readFileSync('src/data/photos.json', 'utf8'));
 // la base est lue directement (Node 22.18 ou plus récent sait lire le TypeScript)
-const { ATHLETES } = await import(pathToFileURL('src/data/athletes.ts').href);
+// (si elle ne se lit pas, par exemple parce qu'un module importé sans extension, les photos restent par ordre alphabétique)
+const { ATHLETES } = await import(pathToFileURL('src/data/athletes.ts').href).catch((error) => {
+  console.warn(`Base des espèces illisible (${error.code ?? error.message}) : photos groupées par ordre alphabétique`);
+  return { ATHLETES: [] };
+});
 const info = Object.fromEntries(ATHLETES.map((a) => [a.id, { sport: a.sport, fame: a.fame }]));
 const ids = Object.keys(credits)
   .filter((id) => existsSync(`public/photos/${credits[id].file}`))
@@ -44,8 +49,9 @@ for (let start = 0; start < ids.length; start += PAR_PAQUET) {
   const chunk = {};
   for (const id of ids.slice(start, start + PAR_PAQUET)) {
     const image = await sharp(`public/photos/${credits[id].file}`)
-      .resize({ width: LARGEUR, withoutEnlargement: true })
-      .webp({ quality: QUALITE, alphaQuality: 90 })
+      // les photos de la Série 4 (Photographes) restent plus fines : ce sont elles qu'on vient voir
+      .resize({ width: id.startsWith('ph-') ? LARGEUR_PHOTOGRAPHES : LARGEUR, withoutEnlargement: true })
+      .webp({ quality: id.startsWith('ph-') ? 86 : QUALITE, alphaQuality: 90 })
       .toBuffer();
     chunk[id] = `data:image/webp;base64,${image.toString('base64')}`;
     index[id] = name;

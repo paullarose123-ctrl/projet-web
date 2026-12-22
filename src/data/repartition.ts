@@ -1,3 +1,4 @@
+import { withPhotoCards } from './photographes.ts';
 // Espèces qui vivent sur plusieurs continents : leur carte montre le logo « Plusieurs continents » (un globe)
 // au lieu d'un drapeau, et le duel de culture générale sait sur quels continents elles vivent.
 // Animaux domestiques et espèces répandues partout : les cinq continents habités.
@@ -142,6 +143,8 @@ export const CONTINENTS_MULTIPLES: Record<string, Continent[]> = {
   'bourdon-polaire': HOLARCTIQUE,
   'grand-pingouin': ['amerique', 'europe'],
 };
+// (les cartes de la Série 4 qui reprennent une espèce du jeu vivent sur les mêmes continents)
+withPhotoCards(CONTINENTS_MULTIPLES);
 
 /**
  * Pays où l'espèce est la plus présente aujourd'hui (son drapeau sur la carte), quand il diffère du pays

@@ -9,6 +9,7 @@ import { ALL_PACK_SCENES, PackArt, boosterButton, packScene } from '../component
 import { CardBack } from '../components/CardBack';
 import { CardBackMexique } from '../components/CardBackMexique';
 import { CardBackHiver } from '../components/CardBackHiver';
+import { CardBackPhotographes } from '../components/CardBackPhotographes';
 import { HABITATS_HIVER } from '../data/habitats';
 import { serieDef, serieOf } from '../engine/series';
 import { Landscape, type SceneDef } from '../components/PackScene';
@@ -59,6 +60,7 @@ function pickBackdrop(serie: number): Backdrop {
     lastMexico = pickOther(MEXICO_SCENES.length, lastMexico);
     return { mexique: MEXICO_SCENES[lastMexico], seed };
   }
+  if (serie === 4) return { scene: packScene('photographes'), seed };
   if (serie === 3) {
     lastWinter = pickOther(WINTER_BACKDROPS.length, lastWinter);
     return { scene: WINTER_BACKDROPS[lastWinter], seed };
@@ -92,6 +94,8 @@ const RARITY_GLOW: Record<string, string> = {
 };
 
 export function tierOf(card: CardFace): number {
+  // la Série 4 (Photographes) n'a pas de raretés : toutes ses cartes se retournent simplement, sans grande révélation
+  if (serieOf(ATHLETES_BY_ID[card.athleteId]) === 4) return 0;
   return rarityOf(ATHLETES_BY_ID[card.athleteId]).order;
 }
 
@@ -208,6 +212,8 @@ export function glowOf(card: CardFace): string {
   }
   if (card.variant === 'anime') return '#ff5a6e';
   if (card.variant === 'reverse') return '#e3c6ff';
+  // Série 4 : la même lueur pour toutes les photos, aucune ne trahit une rareté
+  if (serieOf(ATHLETES_BY_ID[card.athleteId]) === 4) return '#f6c08a';
   if (ATHLETES_BY_ID[card.athleteId].habitat) return '#e9c77b';
   // Icône : marbre blanc et or
   if (isIcon(ATHLETES_BY_ID[card.athleteId])) return '#f3dc9a';
@@ -300,6 +306,7 @@ function CardTag({ card }: { card: CardFace & { isNew?: boolean } }) {
 
 /** Dos de la carte : celui de sa série (le Mexique pour la Série 2, l'Hiver pour la Série 3). */
 function BackOf({ serie, mixed = false }: { serie: number; mixed?: boolean }) {
+  if (serie === 4) return <CardBackPhotographes />;
   if (serie === 3) return <CardBackHiver />;
   return serie === 2 ? <CardBackMexique /> : <CardBack label={mixed ? null : tr('Série 1', 'Series 1')} />;
 }

@@ -1,5 +1,6 @@
 import type { Athlete } from '../engine/types';
 import { locale, tr } from '../i18n';
+import { withPhotoCards } from './photographes';
 
 // Nombre d'individus encore vivants sur Terre, estimation arrondie (ordre de grandeur pour les espèces très
 // abondantes ou mal recensées). Population sauvage pour les espèces sauvages ; population mondiale, élevage compris,
@@ -625,7 +626,22 @@ export const POPULATIONS: Record<string, number> = {
   'meduse-a-criniere-de-lion': 1_000_000_000,
   'ver-des-glaciers': 1_000_000_000,
   'cheval-yakoute': 150_000,
+  // Série 4 · Photographes : les espèces nouvelles (les autres cartes reprennent leur espèce, voir photographes.ts)
+  'ph-aigle-des-steppes': 50_000,
+  'ph-martre-des-pins': 1_000_000,
+  'ph-foulque-macroule': 8_000_000,
+  'ph-aigrette-garzette': 1_500_000,
+  'ph-grand-cormoran': 1_500_000,
+  'ph-chouette-hulotte': 3_000_000,
+  'ph-mesange-bleue': 50_000_000,
+  'ph-cerf-axis': 500_000,
+  'ph-flamant-des-caraibes': 400_000,
+  'ph-mouette-rieuse': 5_000_000,
+  'ph-pic-epeiche': 75_000_000,
+  'ph-colibri-a-gorge-rubis': 34_000_000,
+  'ph-milan-des-marais': 1_000_000,
 };
+withPhotoCards(POPULATIONS);
 
 /** Espèces surtout domestiques : on compte la population mondiale, élevage compris. */
 /** Chiens dans le monde, toutes races confondues : sert à la rareté des races, qui n'ont pas de recensement propre. */
