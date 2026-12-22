@@ -7,7 +7,7 @@ import { Card } from '../components/Card';
 import { Logo } from '../components/Logo';
 
 // Photo TikTok (1080 × 1920, capturée en 540 × 960 à ×2) : le jeu passe les 50 comptes créés.
-// Au centre, la capture de l'accueil fournie (public/aq/capture.jpg), avec le compteur entouré à la main.
+// Au centre, la capture de l'accueil fournie (public/aq/capture.jpg), sur un fond uni.
 // des cartes des trois séries : Hiver, Mexique, Animaux du monde (dont la Panthère des neiges en Reverse), Hiver
 const FAN: [string, 'base' | 'reverse'][] = [
   ['hv-renard-polaire', 'base'],
@@ -20,8 +20,8 @@ const FAN: [string, 'base' | 'reverse'][] = [
 const css = `
   html, body { margin: 0; background: #0b1420; }
   .c50 { position: relative; width: 540px; height: 960px; overflow: hidden; color: #f7f3e6;
-    background: radial-gradient(120% 60% at 50% 34%, #1f3b5c 0%, #142a44 38%, #0c1726 75%, #08101b 100%); }
-  .c50__dots i { position: absolute; border-radius: 50%; background: #dfe9f5; }
+    background: #11213a; }
+  .c50 .card::before, .c50 .card::after, .c50 .card__glint { display: none !important; }
   .c50__logo { position: absolute; top: 44px; width: 100%; text-align: center; font-size: 46px; }
   .c50__big { position: absolute; top: 92px; width: 100%; text-align: center; font-family: var(--font-display);
     font-size: 215px; line-height: 1; letter-spacing: -0.02em;
@@ -35,23 +35,16 @@ const css = `
   .c50__shot { position: absolute; top: 604px; left: 26px; width: 488px; border-radius: 20px; overflow: hidden; transform: rotate(-2deg);
     border: 2px solid rgba(232,222,196,.35); box-shadow: 0 24px 50px rgba(0,0,0,.65), 0 0 0 6px rgba(143,208,164,.12); }
   .c50__shot img { display: block; width: 100%; }
-  .c50__ring { position: absolute; top: 604px; left: 26px; width: 488px; height: 258px; transform: rotate(-2deg); overflow: visible; }
   .c50__merci { position: absolute; top: 890px; width: 100%; text-align: center; }
   .c50__pill { display: inline-block; padding: 9px 22px; border-radius: 999px; background: #8fd0a4; color: #0c1f14;
     font-family: var(--font-display); font-size: 25px; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
 `;
 
-const rand = (i: number, n: number) => Math.abs((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1);
-const dots = Array.from({ length: 34 }, (_, i) => {
-  const s = 2 + rand(i, 3) * 6;
-  return <i key={i} style={{ left: `${rand(i, 1) * 100}%`, top: `${rand(i, 2) * 100}%`, width: s, height: s, opacity: 0.25 + rand(i, 4) * 0.5 }} />;
-});
 
 createRoot(document.getElementById('root')!).render(
   <>
     <style>{css}</style>
     <div className="c50" id="c50">
-      <div className="c50__dots">{dots}</div>
       <div className="c50__logo"><Logo withPaw /></div>
       <div className="c50__big">50</div>
       <div className="c50__title"><b>comptes créés</b><span>sur le jeu !</span></div>
@@ -66,9 +59,6 @@ createRoot(document.getElementById('root')!).render(
         })}
       </div>
       <div className="c50__shot"><img src="/aq/capture.jpg" alt="" /></div>
-      <svg className="c50__ring" viewBox="0 0 488 258" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round">
-        <path d="M 84 187 C 80 168, 140 160, 252 160 C 368 161, 420 170, 416 189 C 412 207, 330 213, 240 212 C 146 211, 80 205, 84 187 C 88 175, 126 165, 168 163" />
-      </svg>
       <div className="c50__merci"><span className="c50__pill">Merci ! Rejoins-nous : animalcards.fr</span></div>
     </div>
   </>,
