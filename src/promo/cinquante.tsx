@@ -8,8 +8,14 @@ import { Logo } from '../components/Logo';
 
 // Photo TikTok (1080 × 1920, capturée en 540 × 960 à ×2) : le jeu passe les 50 comptes créés.
 // Au centre, la capture de l'accueil fournie (public/aq/capture.jpg), avec le compteur entouré à la main.
-// une ou deux cartes de chaque série : Hiver, Mexique, Animaux du monde, Mexique, Hiver
-const FAN = ['hv-renard-polaire', 'mx-jaguar', 'lion', 'mx-axolotl', 'hv-ours-polaire'];
+// des cartes des trois séries : Hiver, Mexique, Animaux du monde (dont la Panthère des neiges en Reverse), Hiver
+const FAN: [string, 'base' | 'reverse'][] = [
+  ['hv-renard-polaire', 'base'],
+  ['mx-jaguar', 'base'],
+  ['lion', 'base'],
+  ['panthere-des-neiges', 'reverse'],
+  ['hv-ours-polaire', 'base'],
+];
 
 const css = `
   html, body { margin: 0; background: #0b1420; }
@@ -50,11 +56,11 @@ createRoot(document.getElementById('root')!).render(
       <div className="c50__big">50</div>
       <div className="c50__title"><b>comptes créés</b><span>sur le jeu !</span></div>
       <div className="c50__fan">
-        {FAN.map((id, i) => {
+        {FAN.map(([id, variant], i) => {
           const k = i - 2;
           return (
             <div key={id} style={{ transform: `translateX(-50%) translateX(${k * 112}px) translateY(${Math.abs(k) * k * 0 + k * k * 12}px) rotate(${k * 10}deg)`, zIndex: 10 - Math.abs(k) }}>
-              <Card card={{ athleteId: id, variant: 'base' }} size="sm" />
+              <Card card={{ athleteId: id, variant }} size="sm" />
             </div>
           );
         })}
