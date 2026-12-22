@@ -916,6 +916,12 @@ const PHOTOGRAPHIES: Athlete[] = [
     reprise('ph-chouette-lapone-jacob', 'chouette-lapone', { fact: 'Son immense disque de plumes autour des yeux renvoie les moindres bruits vers ses oreilles.' }),
     x('ph-milan-des-marais', 'Milan des marais', 'rapaces', 'rapace-planeur', 'Marais', 'BR', 30, 56, 'Il ne mange presque que des escargots d’eau : son bec très crochu les sort de leur coquille.', L('Rostrhamus sociabilis')),
   ].map(ph('Jacob Krueger')),
+  ...[
+    reprise('ph-chamois', 'chamois'),
+    reprise('ph-bouquetin', 'bouquetin'),
+    reprise('ph-chevreuils', 'chevreuil', { fact: 'La chevrette garde ses petits de l’année avec elle jusqu’au printemps suivant.' }),
+    reprise('ph-ecureuil-maxpi', 'ecureuil-roux'),
+  ].map(ph('maxpi.cture')),
 ];
 
 /** L'espèce d'une carte : elle-même, ou celle qu'une carte de la Série 4 reprend avec une autre photo. */

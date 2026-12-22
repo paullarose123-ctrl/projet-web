@@ -2063,6 +2063,23 @@
   --tier-ink: #050504;
 }
 
+/* maxpi.cture : orange vif, mise au point mandarine */
+.card.serie-4.ph-maxpi-cture {
+  --focus: #ffa24a;
+}
+
+.card.serie-4.ph-maxpi-cture:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil:
+    linear-gradient(172deg, #5a2408 0%, #8a3a0c 38%, #b8561a 68%, #6a2a0a 100%);
+  --panel: #1a0802;
+  --trim: #ffc890;
+  --metal: linear-gradient(180deg, #ffffff 0%, #fff1e2 55%, #ffd2a8 100%);
+  --metal-edge: #1a0802;
+  --plate-ink: #1a0802;
+  --tier-bg: linear-gradient(90deg, #ff9a3c, #f6e2c8);
+  --tier-ink: #1a0802;
+}
+
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */
 .card.serie-4 .card__bg::before {
   content: '';
@@ -2288,6 +2305,44 @@
 }
 .card.serie-4.is-reverse.ph-jacob-krueger .card__glint::before {
   background: linear-gradient(100deg, transparent 18%, rgba(229, 210, 154, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(229, 210, 154, 0.25) 67%, transparent 82%);
+}
+
+/* maxpi.cture : lavis mandarine et orange */
+.card.serie-4.is-reverse.ph-maxpi-cture {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(251, 194, 136, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(184, 100, 58, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(251, 194, 136, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(184, 100, 58, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(239, 148, 84) 0%, rgb(184, 100, 58) 35%, rgb(239, 148, 84) 60%, rgb(184, 100, 58) 85%, rgb(239, 148, 84) 100%);
+  --panel: #fde0c4;
+  --trim: #a84a10;
+  --metal: linear-gradient(180deg, #3e1604 0%, #3e1604 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #3e1604;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(251, 194, 136));
+  --tier-ink: #3e1604;
+  --hill-far: rgb(251, 194, 136);
+  --hill-near: rgb(239, 148, 84);
+  --reverse-tier: linear-gradient(90deg, rgb(184, 100, 58), #3e1604);
+  --filet: rgba(184, 100, 58, 0.95);
+}
+.card.serie-4.is-reverse.ph-maxpi-cture::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(255, 150, 60, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(251, 194, 136, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(255, 150, 60, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(251, 194, 136, 0.55);
+}
+.card.serie-4.is-reverse.ph-maxpi-cture::after {
+  filter: drop-shadow(0 0 0.35em rgba(255, 150, 60, 1));
+}
+.card.serie-4.is-reverse.ph-maxpi-cture .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(251, 194, 136, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(251, 194, 136, 0.25) 67%, transparent 82%);
 }
 
 /* la photo reste intacte : ni voile, ni reflet */

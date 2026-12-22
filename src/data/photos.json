@@ -7208,5 +7208,57 @@
    1535
   ],
   "v": "ece3b2da"
+ },
+ "ph-chamois": {
+  "file": "ph-chamois.webp",
+  "cutout": false,
+  "author": "maxpi.cture",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   719
+  ],
+  "v": "9b7db02f"
+ },
+ "ph-bouquetin": {
+  "file": "ph-bouquetin.webp",
+  "cutout": false,
+  "author": "maxpi.cture",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   723
+  ],
+  "v": "ff90c2c9"
+ },
+ "ph-chevreuils": {
+  "file": "ph-chevreuils.webp",
+  "cutout": false,
+  "author": "maxpi.cture",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1570
+  ],
+  "v": "319ea082"
+ },
+ "ph-ecureuil-maxpi": {
+  "file": "ph-ecureuil-maxpi.webp",
+  "cutout": false,
+  "author": "maxpi.cture",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1620
+  ],
+  "v": "12dfb1f0"
  }
 }
