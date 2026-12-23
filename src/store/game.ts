@@ -335,6 +335,8 @@ export interface GameState {
   /** règle une annonce en ligne dans la partie, une seule fois : carte achetée, graines d'une vente ou carte rendue */
   /** reçoit une carte une seule fois (clé déjà réglée : rien), avec une notification */
   receiveOnce: (key: string, card: CardFace, toast: string) => boolean;
+  /** pack de la boutique offert par l'administrateur, ouvert à l'écran (une fois par `key`) ; false si un pack est déjà à l'écran */
+  receiveAdminPack: (key: string, packId: string) => boolean;
   settleOnline: (role: 'buy' | 'sell' | 'back', listing: { id: string; card: CardFace; price: number; buyer?: string | null; expired?: boolean }) => boolean;
 }
 
@@ -1414,6 +1416,16 @@ export const useGame = create<GameState>()(
             onlineDone: [key, ...s.onlineDone].slice(0, 400),
           }));
           pushToast('gold', text);
+          return true;
+        },
+
+        receiveAdminPack: (key, packId) => {
+          const state = get();
+          const pack = packById(packId);
+          if (state.onlineDone.includes(key) || !pack || state.opening) return false;
+          set((s) => ({ onlineDone: [key, ...s.onlineDone].slice(0, 400) }));
+          pushToast('gold', tr(`Cadeau de l’administrateur : un ${pack.name} offert !`, `Gift from the administrator: a free ${pack.name}!`));
+          addCards(drawPack(pack), pack);
           return true;
         },
 

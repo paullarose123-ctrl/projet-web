@@ -601,3 +601,40 @@ notify pgrst, 'reload schema';
 -- Le décor choisi par le joueur derrière sa photo et son pseudo (identifiant de src/art/bannieres.ts ; vide : celui d'origine).
 -- Tant que cette colonne manque, le jeu envoie le profil sans elle : la bannière reste alors visible seulement par son joueur.
 alter table public.profiles add column if not exists banner text;
+
+-- ───────────── Cadeaux de l'administrateur ─────────────
+-- Un pack de la boutique offert à un joueur par l'administrateur. Le jeu du joueur le voit (admin_gifts_mine), l'ouvre
+-- avec le message « Cadeau de l'administrateur », puis le confirme (admin_gift_done) pour ne jamais le recevoir deux fois.
+-- Pour offrir un pack, dans l'éditeur SQL de Supabase (pack : identifiant de src/engine/packs.ts, comme 'prime') :
+--   insert into public.admin_gifts (to_id, pack)
+--   select id, 'prime' from public.profiles where lower(pseudo) = lower('PSEUDO_DU_JOUEUR');
+create table if not exists public.admin_gifts (
+  id uuid primary key default gen_random_uuid(),
+  to_id uuid not null references auth.users (id) on delete cascade,
+  pack text not null,
+  created_at timestamptz not null default now(),
+  done_at timestamptz
+);
+create index if not exists admin_gifts_to on public.admin_gifts (to_id) where done_at is null;
+alter table public.admin_gifts enable row level security;
+-- aucune règle d'accès : la table ne se lit et ne se confirme qu'à travers admin_gifts_mine et admin_gift_done
+revoke all on public.admin_gifts from anon, authenticated;
+
+-- Les cadeaux de l'administrateur pas encore reçus par le joueur connecté.
+create or replace function public.admin_gifts_mine()
+returns table (id uuid, pack text) language sql security definer set search_path = public as $$
+  select g.id, g.pack from admin_gifts g where g.to_id = auth.uid() and g.done_at is null order by g.created_at;
+$$;
+
+-- Le joueur a reçu ce cadeau : il ne reviendra plus.
+create or replace function public.admin_gift_done(p_id uuid)
+returns void language sql security definer set search_path = public as $$
+  update admin_gifts set done_at = now() where id = p_id and to_id = auth.uid() and done_at is null;
+$$;
+
+revoke all on function public.admin_gifts_mine() from public, anon;
+revoke all on function public.admin_gift_done(uuid) from public, anon;
+grant execute on function public.admin_gifts_mine() to authenticated;
+grant execute on function public.admin_gift_done(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
