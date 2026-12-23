@@ -632,6 +632,17 @@ returns void language sql security definer set search_path = public as $$
   update admin_gifts set done_at = now() where id = p_id and to_id = auth.uid() and done_at is null;
 $$;
 
+-- Mise à jour : les crédits offerts (une ligne sans pack). Pour offrir des crédits :
+--   insert into public.admin_gifts (to_id, credits)
+--   select id, 1000000 from public.profiles where lower(pseudo) = lower('PSEUDO_DU_JOUEUR');
+alter table public.admin_gifts alter column pack drop not null;
+alter table public.admin_gifts add column if not exists credits bigint check (credits > 0);
+drop function if exists public.admin_gifts_mine();
+create or replace function public.admin_gifts_mine()
+returns table (id uuid, pack text, credits bigint) language sql security definer set search_path = public as $$
+  select g.id, g.pack, g.credits from admin_gifts g where g.to_id = auth.uid() and g.done_at is null order by g.created_at;
+$$;
+
 revoke all on function public.admin_gifts_mine() from public, anon;
 revoke all on function public.admin_gift_done(uuid) from public, anon;
 grant execute on function public.admin_gifts_mine() to authenticated;

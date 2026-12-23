@@ -1,13 +1,15 @@
 import { call, type Session } from './supabase';
 
 // Cadeaux de l'administrateur (table admin_gifts et fonctions admin_gift* de supabase/schema.sql) : un pack de la
-// boutique offert à un joueur. Son jeu le reçoit, l'ouvre, puis le confirme (admin_gift_done) pour ne jamais le
+// boutique ou des crédits offerts à un joueur. Son jeu le reçoit, l'ouvre, puis le confirme (admin_gift_done) pour ne jamais le
 // recevoir deux fois.
 
 export interface AdminGift {
   id: string;
-  /** identifiant du pack de la boutique (src/engine/packs.ts) */
-  pack: string;
+  /** identifiant du pack de la boutique (src/engine/packs.ts), ou null pour des crédits */
+  pack: string | null;
+  /** crédits offerts (quand pack est null) */
+  credits: number | null;
 }
 
 /** Les cadeaux de l'administrateur pas encore reçus. */
