@@ -337,6 +337,8 @@ export interface GameState {
   receiveOnce: (key: string, card: CardFace, toast: string) => boolean;
   /** pack de la boutique offert par l'administrateur, ouvert à l'écran (une fois par `key`) ; false si un pack est déjà à l'écran */
   receiveAdminPack: (key: string, packId: string) => boolean;
+  /** crédits offerts par l'administrateur (une fois par `key`) */
+  receiveAdminCredits: (key: string, amount: number) => boolean;
   settleOnline: (role: 'buy' | 'sell' | 'back', listing: { id: string; card: CardFace; price: number; buyer?: string | null; expired?: boolean }) => boolean;
 }
 
@@ -1416,6 +1418,13 @@ export const useGame = create<GameState>()(
             onlineDone: [key, ...s.onlineDone].slice(0, 400),
           }));
           pushToast('gold', text);
+          return true;
+        },
+
+        receiveAdminCredits: (key, amount) => {
+          if (get().onlineDone.includes(key) || !(amount > 0)) return false;
+          set((s) => ({ balles: s.balles + amount, onlineDone: [key, ...s.onlineDone].slice(0, 400) }));
+          pushToast('gold', tr(`Cadeau de l’administrateur : ${formatBalles(amount)} offerts !`, `Gift from the administrator: ${formatBalles(amount)} for free!`));
           return true;
         },
 

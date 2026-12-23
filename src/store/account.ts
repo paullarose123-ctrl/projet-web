@@ -223,7 +223,7 @@ function checkAdminGifts(): void {
 }
 
 /**
- * Ouvre les packs offerts par l'administrateur, un à la fois (celui qui arrive pendant qu'un pack est à l'écran attend
+ * Donne les crédits et ouvre les packs offerts par l'administrateur, un pack à la fois (celui qui arrive pendant qu'un pack est à l'écran attend
  * la prochaine fois). Chacun n'est confirmé au serveur qu'une fois la partie qui le contient sauvegardée ; d'ici là,
  * onlineDone l'empêche d'être reçu deux fois.
  */
@@ -231,7 +231,9 @@ async function receiveAdminGifts(session: Session): Promise<void> {
   const gifts = await adminGiftsMine(session);
   for (const gift of gifts) {
     const key = `admin-gift:${gift.id}`;
-    if (!useGame.getState().onlineDone.includes(key) && !useGame.getState().receiveAdminPack(key, gift.pack)) continue;
+    const game = useGame.getState();
+    const received = gift.pack ? game.receiveAdminPack(key, gift.pack) : game.receiveAdminCredits(key, Number(gift.credits ?? 0));
+    if (!game.onlineDone.includes(key) && !received) continue;
     if (await send(false)) await adminGiftDone(session, gift.id);
   }
 }
