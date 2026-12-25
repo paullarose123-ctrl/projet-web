@@ -7836,3 +7836,118 @@ html.lite .snowfall--front {
 .friend--banniere .friend__who .muted {
   color: rgba(255, 248, 236, 0.82);
 }
+
+/* ───────────── Collections des joueurs (onglet Joueurs de la collection) ───────────── */
+.players-intro h2 {
+  margin: 0 0 4px;
+}
+
+.players-search {
+  max-width: 420px;
+  margin: 12px 0 4px;
+}
+
+.players__row {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.players__row:hover .btn {
+  border-color: var(--accent);
+}
+
+.players__tag {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--info);
+  color: #08160e;
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.players__back {
+  justify-self: start;
+  margin-bottom: 12px;
+}
+
+.players__who {
+  margin-bottom: 10px;
+}
+
+.players__new {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--honey);
+  color: #2b1d06;
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+/* Accueil : les joueurs en ligne en ce moment */
+.online-now h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.online-now__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+}
+
+.online-now__player {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(232, 222, 196, 0.04);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.15s;
+}
+
+.online-now__player:hover {
+  border-color: var(--accent);
+}
+
+.online-now__player b {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.online-now__cards {
+  display: flex;
+  gap: 4px;
+}
+
+.online-now__cards .card {
+  width: 54px;
+}

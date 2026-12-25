@@ -24,6 +24,7 @@ import {
 } from '../account/supabase';
 import type { CardFace } from '../engine/types';
 import { reserveSnapshot } from '../engine/reserve';
+import { collectionSnapshot } from '../engine/collectionShare';
 import { SAVE_VERSION, readSave, useGame, writeSave } from './game';
 import { tr } from '../i18n';
 import { adminGiftDone, adminGiftsMine } from '../account/adminGifts';
@@ -262,13 +263,19 @@ function reserveView() {
   return reserveSnapshot(reserve, (uid) => byUid.get(uid));
 }
 
-/** Les cartes de la vitrine, telles que les autres joueurs les verront. */
+/** La collection, telle que les autres joueurs la voient (seulement les cartes et trois compteurs). */
+function collectionView() {
+  const { collection, discovered, stats } = useGame.getState();
+  return collectionSnapshot(collection, Object.keys(discovered).length, stats.packsOpened);
+}
+
 /** La photo et la bannière du profil, telles que les amis les voient. */
 function profileLook(): ProfileLook {
   const { avatar, banner } = useGame.getState();
   return { avatar, banner };
 }
 
+/** Les cartes de la vitrine, telles que les autres joueurs les verront. */
 function favoriteFaces(): CardFace[] {
   const { favorites, collection } = useGame.getState();
   return favorites
@@ -324,7 +331,7 @@ async function adopt(session: Session, fresh: boolean): Promise<void> {
       markSent(readSave());
       useAccount.setState({ status: 'saved', lastSavedAt: Date.parse(remote.updatedAt) || Date.now(), syncedAt: remote.updatedAt });
       useGame.getState().toast('success', tr(`Bon retour ${session.pseudo} ! Ta progression est rechargée.`, `Welcome back ${session.pseudo}! Your progress is reloaded.`));
-      await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
+      await storeProfile(session, favoriteFaces(), profileLook(), reserveView(), collectionView()).catch(() => undefined);
       void useAccount.getState().refreshFriends();
       return;
     }
@@ -332,7 +339,7 @@ async function adopt(session: Session, fresh: boolean): Promise<void> {
   markSent(null);
   useAccount.setState({ syncedAt: null });
   await upload();
-  await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
+  await storeProfile(session, favoriteFaces(), profileLook(), reserveView(), collectionView()).catch(() => undefined);
   void useAccount.getState().refreshFriends();
   useGame.getState().toast(
     'gold',
@@ -457,7 +464,7 @@ export const useAccount = create<AccountState>()(
       saveNow: async () => {
         const ok = await upload();
         const session = get().session;
-        if (ok && session) await storeProfile(session, favoriteFaces(), profileLook(), reserveView()).catch(() => undefined);
+        if (ok && session) await storeProfile(session, favoriteFaces(), profileLook(), reserveView(), collectionView()).catch(() => undefined);
         return ok;
       },
     }),
@@ -495,10 +502,17 @@ export function startAutoSave(): void {
   let reserve = useGame.getState().reserve;
   let reserveSent = JSON.stringify(reserveView());
   let reserveTimer: number | undefined;
+  // la collection change à chaque booster : elle part quelques secondes après le dernier changement, si elle a changé
+  let collection = useGame.getState().collection;
+  let collectionSent = JSON.stringify(collectionView());
+  let collectionTimer: number | undefined;
   const sendProfile = () => {
     const session = useAccount.getState().session;
-    if (session) void freshSession().then((s) => s && storeProfile(s, favoriteFaces(), profileLook(), reserveView())).catch(() => undefined);
+    if (session) void freshSession().then((s) => s && storeProfile(s, favoriteFaces(), profileLook(), reserveView(), collectionView())).catch(() => undefined);
   };
+  // au démarrage, la collection part une fois : celle d'un joueur venu avant les collections partagées apparaît ainsi
+  // tout de suite dans la liste des joueurs
+  sendProfile();
   useGame.subscribe((state) => {
     if (state.reserve !== reserve) {
       reserve = state.reserve;
@@ -507,6 +521,16 @@ export function startAutoSave(): void {
         const view = JSON.stringify(reserveView());
         if (view === reserveSent) return;
         reserveSent = view;
+        sendProfile();
+      }, SAVE_EVERY);
+    }
+    if (state.collection !== collection) {
+      collection = state.collection;
+      window.clearTimeout(collectionTimer);
+      collectionTimer = window.setTimeout(() => {
+        const view = JSON.stringify(collectionView());
+        if (view === collectionSent) return;
+        collectionSent = view;
         sendProfile();
       }, SAVE_EVERY);
     }

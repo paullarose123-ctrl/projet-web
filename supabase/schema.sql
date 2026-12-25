@@ -649,3 +649,34 @@ grant execute on function public.admin_gifts_mine() to authenticated;
 grant execute on function public.admin_gift_done(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ───────────── Collections des joueurs ─────────────
+-- Les cartes de chaque joueur, visibles par tous les joueurs (comme le reste du profil) : espèce → exemplaires de
+-- chaque finition [base, reverse, prime, anime], et un résumé (espèces, cartes, espèces découvertes, boosters ouverts).
+-- Rien d'autre de la sauvegarde n'y est copié (voir src/engine/collectionShare.ts).
+-- Tant que cette colonne manque, le jeu envoie le profil sans elle et la page « Joueurs » de la collection reste vide.
+alter table public.profiles add column if not exists collection jsonb;
+
+notify pgrst, 'reload schema';
+
+-- ───────────── Joueurs en ligne, pour tous ─────────────
+-- Les joueurs connectés à leur compte qui ont le jeu ouvert en ce moment (signal de presence_ping reçu il y a moins
+-- de 2 min 30), visibles par tous les joueurs sur l'accueil : seulement ce que leur profil public montre déjà
+-- (pseudo, photo, vitrine et résumé de la collection). Rien sur les joueurs sans compte, ni le nombre de visiteurs.
+create or replace function public.players_online()
+returns table (id uuid, pseudo text, avatar text, favorites jsonb, summary jsonb)
+language sql stable security definer set search_path = public as $$
+  select pr.id, pr.pseudo, pr.avatar, pr.favorites, pr.collection -> 'summary'
+  from profiles pr
+  where pr.id in (
+    select p.user_id from presence p
+    where p.user_id is not null and p.online and p.last_seen > now() - interval '150 seconds'
+  )
+  order by lower(pr.pseudo)
+  limit 30;
+$$;
+
+revoke all on function public.players_online() from public;
+grant execute on function public.players_online() to anon, authenticated;
+
+notify pgrst, 'reload schema';

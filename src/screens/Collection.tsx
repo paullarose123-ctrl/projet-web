@@ -16,6 +16,7 @@ import { WorldMap } from '../components/WorldMap';
 import { SCREEN_SCENES } from '../art/scenes';
 import { SaisonHead } from '../components/Saison';
 import { num, tr } from '../i18n';
+import { PlayersView } from './Players';
 
 type Sort = 'number' | 'rarity' | 'recent' | 'name';
 
@@ -533,7 +534,17 @@ function Album() {
 }
 
 export function CollectionScreen() {
-  const [view, setView] = useState<'club' | 'album' | 'carte'>('album');
+  const viewedPlayer = useUi((s) => s.viewedPlayer);
+  const [view, setView] = useState<'club' | 'album' | 'carte' | 'joueurs'>(() => (viewedPlayer ? 'joueurs' : 'album'));
+  // « Sa collection » depuis la liste des amis : on arrive directement sur la collection de ce joueur
+  useEffect(() => {
+    if (viewedPlayer) setView('joueurs');
+  }, [viewedPlayer]);
+  // en quittant l'onglet Joueurs ou la collection, on revient la fois suivante à la liste des joueurs
+  useEffect(() => {
+    if (view !== 'joueurs' && useUi.getState().viewedPlayer) useUi.getState().viewPlayer(null);
+  }, [view]);
+  useEffect(() => () => useUi.getState().viewPlayer(null), []);
   const discovered = useGame((s) => s.discovered);
   const extras = useExtraCopies().length;
   const total = releasedAthletes().length;
@@ -571,13 +582,16 @@ export function CollectionScreen() {
           <button type="button" role="tab" aria-selected={view === 'carte'} className={view === 'carte' ? 'is-active' : ''} onClick={() => setView('carte')}>
             {tr('Carte du monde', 'World map')}
           </button>
+          <button type="button" role="tab" aria-selected={view === 'joueurs'} className={view === 'joueurs' ? 'is-active' : ''} onClick={() => setView('joueurs')}>
+            {tr('Joueurs', 'Players')}
+          </button>
         </div>
       </header>
       {view === 'carte' ? (
         <WorldMap />
       ) : (
         // un seul grand bloc pour tout l'Album ou Mes cartes : séries, familles, filtres et cartes
-        <section className="panel coll-panel">{view === 'club' ? <Club /> : <Album />}</section>
+        <section className="panel coll-panel">{view === 'club' ? <Club /> : view === 'joueurs' ? <PlayersView /> : <Album />}</section>
       )}
     </div>
   );
