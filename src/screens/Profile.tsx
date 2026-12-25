@@ -372,6 +372,7 @@ function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: ()
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [trading, setTrading] = useState(false);
   const [visiting, setVisiting] = useState(false);
+  const viewPlayer = useUi((s) => s.viewPlayer);
   const faces: CardFace[] = profile.favorites.filter((face) => ATHLETES_BY_ID[face?.athleteId]).slice(0, FAVORITES_SIZE);
 
   const look = profile.banner ? banniere(profile.banner) : null;
@@ -396,6 +397,11 @@ function FriendRow({ profile, onRemove }: { profile: PublicProfile; onRemove: ()
           {profile.reserve && (
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setVisiting(true)} title={tr('Visiter sa réserve et lui envoyer des visiteurs', 'Visit their reserve and send them visitors')}>
               {tr('Sa réserve', 'Their reserve')}
+            </button>
+          )}
+          {profile.collection && (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => viewPlayer(profile.id)} title={tr('Parcourir toutes ses cartes', 'Browse all their cards')}>
+              {tr('Sa collection', 'Their collection')}
             </button>
           )}
           <button type="button" className="btn btn--gold btn--sm" onClick={() => setTrading(true)} title={tr('Lui proposer une de tes cartes contre une des siennes, de même rareté', 'Offer one of your cards for one of theirs, of the same rarity')}>

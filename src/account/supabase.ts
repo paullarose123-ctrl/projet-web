@@ -1,6 +1,7 @@
 import type { CardFace } from '../engine/types';
 import type { ReserveSnapshot } from '../engine/reserve';
 import { currentFace } from '../engine/cards';
+import { readCollection, readSummary, type CollectionSnapshot, type CollectionSummary } from '../engine/collectionShare';
 import { PSEUDO_EMAIL_DOMAIN, SUPABASE_KEY, SUPABASE_URL } from './config';
 import { tr } from '../i18n';
 
@@ -28,6 +29,8 @@ export interface PublicProfile {
   favorites: CardFace[];
   /** sa réserve, telle que ses amis la voient (null : pas encore partagée) */
   reserve: ReserveSnapshot | null;
+  /** ses cartes, telles que tous les joueurs les voient (null : pas encore partagées) */
+  collection: CollectionSnapshot | null;
   updatedAt: string;
 }
 
@@ -94,7 +97,7 @@ function explain(status: number, data: unknown): string {
   if (code === 'email_not_confirmed') return tr('Ce compte attend une confirmation par e-mail : la confirmation doit être coupée dans Supabase.', 'This account is waiting for an email confirmation: confirmation must be turned off in Supabase.');
   if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || status === 429) return tr('Trop d’essais d’un coup. Attends une minute et réessaie.', 'Too many attempts at once. Wait a minute and try again.');
   if (code === 'signup_disabled') return tr('Les inscriptions sont fermées pour le moment.', 'Sign-ups are closed for now.');
-  if (code === 'PGRST205' || code === '42P01') return tr('Cette fonction n’est pas encore activée sur le serveur du jeu.', 'This feature is not enabled on the game server yet.');
+  if (code === 'PGRST205' || code === '42P01' || code === '42703') return tr('Cette fonction n’est pas encore activée sur le serveur du jeu.', 'This feature is not enabled on the game server yet.');
   // erreurs levées par les fonctions du marché en ligne (supabase/schema.sql)
   if (code === 'P0001') {
     if (text.includes('indisponible')) return tr('Trop tard : cette carte ou cet échange n’est plus disponible.', 'Too late: this card or trade is no longer available.');
@@ -185,7 +188,15 @@ export interface ProfileLook {
   banner: string;
 }
 
-export async function storeProfile(session: Session, favorites: CardFace[], look: ProfileLook, reserve?: ReserveSnapshot): Promise<void> {
+/**
+ * Colonnes du profil ajoutées au fil des mises à jour, de la plus récente à la plus ancienne. Sur une base où les plus
+ * récentes manquent, le reste du profil part quand même : on retire les colonnes une à une en commençant par la plus
+ * récente, et on retient jusqu'où il a fallu descendre pour ne pas refaire les essais à chaque envoi.
+ */
+const PROFILE_EXTRAS = ['collection', 'banner', 'reserve', 'avatar'] as const;
+let profileLevel = 0;
+
+export async function storeProfile(session: Session, favorites: CardFace[], look: ProfileLook, reserve?: ReserveSnapshot, collection?: CollectionSnapshot): Promise<void> {
   const send = (extra: Record<string, unknown>) =>
     call('/rest/v1/profiles?on_conflict=id', {
       method: 'POST',
@@ -193,20 +204,15 @@ export async function storeProfile(session: Session, favorites: CardFace[], look
       prefer: 'resolution=merge-duplicates,return=minimal',
       body: { id: session.userId, pseudo: session.pseudo, favorites, updated_at: new Date().toISOString(), ...extra },
     });
-  const { avatar, banner } = look;
-  // base créée avant la bannière, la réserve ou la photo de profil (colonne absente) : le reste du profil part quand même
-  const attempts: Array<Record<string, unknown>> = [
-    reserve ? { avatar, banner, reserve } : { avatar, banner },
-    ...(reserve ? [{ avatar, reserve }] : []),
-    { avatar },
-    {},
-  ];
-  for (let i = 0; i < attempts.length; i++) {
+  const values: Record<(typeof PROFILE_EXTRAS)[number], unknown> = { collection, banner: look.banner, reserve, avatar: look.avatar };
+  for (let level = profileLevel; level <= PROFILE_EXTRAS.length; level++) {
+    const extra = Object.fromEntries(PROFILE_EXTRAS.slice(level).filter((key) => values[key] !== undefined).map((key) => [key, values[key]]));
     try {
-      await send(attempts[i]);
+      await send(extra);
+      profileLevel = level;
       return;
     } catch (error) {
-      if (i === attempts.length - 1) throw error;
+      if (level === PROFILE_EXTRAS.length) throw error;
     }
   }
 }
@@ -229,6 +235,7 @@ interface ProfileRow {
   avatar?: string | null;
   banner?: string | null;
   reserve?: ReserveSnapshot | null;
+  collection?: unknown;
   updated_at: string;
 }
 
@@ -240,10 +247,35 @@ const toProfile = (row: ProfileRow): PublicProfile => ({
   // une vitrine enregistrée avant le remplacement d'une espèce (ou d'une finition retirée) montre la carte d'aujourd'hui
   favorites: Array.isArray(row.favorites) ? row.favorites.map((f) => (f ? currentFace(f) : f)) : [],
   reserve: row.reserve && typeof row.reserve === 'object' && row.reserve.enclos ? row.reserve : null,
+  collection: readCollection(row.collection),
   updatedAt: row.updated_at,
 });
 
 /** Pseudos des joueurs les plus récemment actifs (la pioche miracle les mêle aux collectionneurs inventés). */
+// ───────────── Collections des joueurs ─────────────
+// Chaque joueur connecté partage ses cartes (colonne collection du profil, voir src/engine/collectionShare.ts) :
+// tout joueur peut parcourir la collection de n'importe quel autre.
+
+export interface PlayerEntry {
+  id: string;
+  pseudo: string;
+  avatar: string;
+  banner: string;
+  summary: CollectionSummary | null;
+  updatedAt: string;
+}
+
+/** Joueurs qui partagent leur collection : les plus récemment actifs, ou ceux dont le pseudo contient `query`. */
+export async function listPlayers(query = '', limit = 40): Promise<PlayerEntry[]> {
+  const q = query.trim();
+  if (q && !/^[A-Za-z0-9_-]{1,20}$/.test(q)) return [];
+  const search = q ? `&pseudo=ilike.*${encodeURIComponent(q)}*` : '';
+  const rows = await call<Array<{ id: string; pseudo: string; avatar?: string | null; banner?: string | null; summary?: unknown; updated_at: string }>>(
+    `/rest/v1/profiles?select=id,pseudo,avatar,banner,summary:collection->summary,updated_at&collection=not.is.null${search}&order=updated_at.desc&limit=${limit}`,
+  );
+  return rows.map((r) => ({ id: r.id, pseudo: r.pseudo, avatar: r.avatar ?? '', banner: r.banner ?? '', summary: readSummary(r.summary), updatedAt: r.updated_at }));
+}
+
 export async function recentPseudos(limit = 60): Promise<string[]> {
   const rows = await call<Array<{ pseudo: string }>>(`/rest/v1/profiles?select=pseudo&order=updated_at.desc&limit=${limit}`);
   return rows.map((row) => row.pseudo).filter((pseudo) => !pseudoProblem(pseudo));

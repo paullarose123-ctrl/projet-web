@@ -37,6 +37,10 @@ interface UiState {
   setMarketFilters: (patch: Partial<MarketFilters>) => void;
   setMarketTab: (tab: UiState['marketTab']) => void;
   searchMarketFor: (athleteName: string) => void;
+  /** joueur dont la collection est ouverte dans l'onglet Joueurs de la collection (null : la liste des joueurs) */
+  viewedPlayer: string | null;
+  /** ouvre la collection d'un joueur (null : revient à la liste) */
+  viewPlayer: (id: string | null) => void;
 }
 
 const TABS: Tab[] = ['boosters', 'collection', 'reserve', 'mercato', 'matchs', 'boutique', 'profil'];
@@ -73,4 +77,16 @@ export const useUi = create<UiState>()((set) => ({
   setMarketTab: (marketTab) => set({ marketTab }),
   searchMarketFor: (athleteName) =>
     set({ tab: 'mercato', marketTab: 'buy', detail: null, marketFilters: { ...DEFAULT_FILTERS, query: athleteName } }),
+  viewedPlayer: null,
+  viewPlayer: (viewedPlayer) => {
+    if (viewedPlayer) {
+      try {
+        window.history.replaceState(null, '', '#collection');
+      } catch {
+        /* rien */
+      }
+      set({ tab: 'collection', viewedPlayer, detail: null });
+      window.scrollTo({ top: 0 });
+    } else set({ viewedPlayer: null });
+  },
 }));

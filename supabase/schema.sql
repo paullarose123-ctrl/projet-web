@@ -649,3 +649,12 @@ grant execute on function public.admin_gifts_mine() to authenticated;
 grant execute on function public.admin_gift_done(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ───────────── Collections des joueurs ─────────────
+-- Les cartes de chaque joueur, visibles par tous les joueurs (comme le reste du profil) : espèce → exemplaires de
+-- chaque finition [base, reverse, prime, anime], et un résumé (espèces, cartes, espèces découvertes, boosters ouverts).
+-- Rien d'autre de la sauvegarde n'y est copié (voir src/engine/collectionShare.ts).
+-- Tant que cette colonne manque, le jeu envoie le profil sans elle et la page « Joueurs » de la collection reste vide.
+alter table public.profiles add column if not exists collection jsonb;
+
+notify pgrst, 'reload schema';
