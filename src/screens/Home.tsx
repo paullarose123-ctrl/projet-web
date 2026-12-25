@@ -18,6 +18,7 @@ import { sfx } from '../audio/sfx';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { OnlinePlayers } from '../components/OnlinePlayers';
+import { OnlineNow } from '../components/OnlineNow';
 import { SaisonBanner, SaisonHead, useSeason } from '../components/Saison';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dailyProgress, nextMidnight } from '../engine/daily';
 import { tr } from '../i18n';
@@ -402,6 +403,8 @@ export function HomeScreen() {
   return (
     <div className="screen screen--home">
       <FreePackHero />
+      {/* les joueurs en ligne en ce moment et leur vitrine : toucher l'un d'eux ouvre sa collection */}
+      <OnlineNow />
       {/* sans compte : l'invitation à créer un compte (masquable pour la journée), juste sous les boosters */}
       <AccountInvite />
       {/* puis les objectifs et le résumé de la collection */}

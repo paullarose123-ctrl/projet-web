@@ -1,4 +1,8 @@
 import { accountsEnabled, call } from './supabase';
+import type { CardFace } from '../engine/types';
+import { currentFace } from '../engine/cards';
+import { ATHLETES_BY_ID } from '../data/athletes';
+import { readSummary, type CollectionSummary } from '../engine/collectionShare';
 
 // Joueurs en ligne (table presence et fonction presence_ping de supabase/schema.sql), visibles des seuls administrateurs.
 // Chaque navigateur reçoit un identifiant anonyme tiré au hasard, gardé dans le navigateur : le même joueur revenu
@@ -109,6 +113,36 @@ export async function pingPresence(online: boolean, token?: string): Promise<Pre
         }
       : {};
     return { online: counts.online, today: counts.today, ...accounts, ...players, ...today };
+  } catch {
+    return null;
+  }
+}
+
+/** Un joueur connecté à son compte qui a le jeu ouvert en ce moment (fonction players_online de supabase/schema.sql). */
+export interface OnlinePlayer {
+  id: string;
+  pseudo: string;
+  avatar: string;
+  /** sa vitrine */
+  favorites: CardFace[];
+  summary: CollectionSummary | null;
+}
+
+/** Les joueurs en ligne, visibles par tous (null si le serveur ne répond pas ou n'a pas encore la fonction). */
+export async function onlinePlayers(): Promise<OnlinePlayer[] | null> {
+  if (!accountsEnabled()) return null;
+  try {
+    const rows = await call<Array<{ id: string; pseudo: string; avatar: string | null; favorites: unknown; summary: unknown }>>('/rest/v1/rpc/players_online', {
+      method: 'POST',
+      body: {},
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      pseudo: r.pseudo,
+      avatar: r.avatar ?? '',
+      favorites: (Array.isArray(r.favorites) ? (r.favorites as CardFace[]) : []).filter((f) => f && ATHLETES_BY_ID[f.athleteId]).map((f) => currentFace(f)),
+      summary: readSummary(r.summary),
+    }));
   } catch {
     return null;
   }

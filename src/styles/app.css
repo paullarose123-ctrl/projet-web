@@ -7863,3 +7863,55 @@ html.lite .snowfall--front {
   font-size: 0.7rem;
   font-weight: 800;
 }
+
+/* Accueil : les joueurs en ligne en ce moment */
+.online-now h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.online-now__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(200px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+}
+
+.online-now__player {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(232, 222, 196, 0.04);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.15s;
+}
+
+.online-now__player:hover {
+  border-color: var(--accent);
+}
+
+.online-now__player b {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.online-now__cards {
+  display: flex;
+  gap: 4px;
+}
+
+.online-now__cards .card {
+  width: 54px;
+}
