@@ -41,6 +41,53 @@ function ago(time: number, now: number): string {
   return tr(`il y a ${Math.round(h / 24)} jours`, `${Math.round(h / 24)} days ago`);
 }
 
+/** Champ de mot de passe avec un bouton œil pour afficher ou cacher ce qu'on tape. */
+function PasswordInput({
+  value,
+  onChange,
+  autoComplete,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
+  placeholder?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const label = visible ? tr('Cacher le mot de passe', 'Hide password') : tr('Afficher le mot de passe', 'Show password');
+  return (
+    <span className="password-input">
+      <input
+        type={visible ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        className="password-input__toggle"
+        onClick={(e) => {
+          e.preventDefault();
+          setVisible((v) => !v);
+        }}
+        aria-label={label}
+        aria-pressed={visible}
+        title={label}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {visible && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+    </span>
+  );
+}
+
 function AccountForm() {
   const register = useAccount((s) => s.register);
   const login = useAccount((s) => s.login);
@@ -109,10 +156,9 @@ function AccountForm() {
         </label>
         <label className="field">
           <span>{tr('Mot de passe', 'Password')}</span>
-          <input
-            type="password"
+          <PasswordInput
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={setPassword}
             autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
             placeholder={tr(`${MIN_PASSWORD} caractères minimum`, `${MIN_PASSWORD} characters minimum`)}
           />
@@ -120,7 +166,7 @@ function AccountForm() {
         {mode === 'register' && (
           <label className="field">
             <span>{tr('Encore le mot de passe', 'Password again')}</span>
-            <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+            <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" />
           </label>
         )}
         {error && (

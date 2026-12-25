@@ -5338,6 +5338,42 @@
   justify-self: start;
 }
 
+.password-input {
+  position: relative;
+  display: block;
+}
+
+.field .password-input input {
+  padding-right: 46px;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.password-input__toggle:hover,
+.password-input__toggle[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.password-input__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .account__error {
   margin: 0;
   padding: 10px 12px;
