@@ -276,6 +276,24 @@ export async function listPlayers(query = '', limit = 40): Promise<PlayerEntry[]
   return rows.map((r) => ({ id: r.id, pseudo: r.pseudo, avatar: r.avatar ?? '', banner: r.banner ?? '', summary: readSummary(r.summary), updatedAt: r.updated_at }));
 }
 
+// ───────────── Classement des collectionneurs ─────────────
+// Fonction collectors_leaderboard de supabase/schema.sql : les premiers du classement, plus la place du joueur.
+
+export type LeaderboardBy = 'score' | 'species' | 'value';
+
+export interface LeaderboardEntry extends PlayerEntry {
+  rank: number;
+}
+
+/** `token` : la session du joueur, pour recevoir aussi sa propre place s'il est plus loin que les premiers. */
+export async function collectorsLeaderboard(by: LeaderboardBy, token?: string, limit = 50): Promise<LeaderboardEntry[]> {
+  const rows = await call<Array<{ rank: number; id: string; pseudo: string; avatar?: string | null; banner?: string | null; summary?: unknown }>>(
+    '/rest/v1/rpc/collectors_leaderboard',
+    { method: 'POST', body: { p_by: by, p_limit: limit }, token },
+  );
+  return rows.map((r) => ({ rank: Number(r.rank) || 0, id: r.id, pseudo: r.pseudo, avatar: r.avatar ?? '', banner: r.banner ?? '', summary: readSummary(r.summary), updatedAt: '' }));
+}
+
 export async function recentPseudos(limit = 60): Promise<string[]> {
   const rows = await call<Array<{ pseudo: string }>>(`/rest/v1/profiles?select=pseudo&order=updated_at.desc&limit=${limit}`);
   return rows.map((row) => row.pseudo).filter((pseudo) => !pseudoProblem(pseudo));

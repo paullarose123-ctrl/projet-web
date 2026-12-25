@@ -17,6 +17,7 @@ import { SCREEN_SCENES } from '../art/scenes';
 import { SaisonHead } from '../components/Saison';
 import { num, tr } from '../i18n';
 import { PlayersView } from './Players';
+import { LeaderboardView } from './Leaderboard';
 
 type Sort = 'number' | 'rarity' | 'recent' | 'name';
 
@@ -535,7 +536,7 @@ function Album() {
 
 export function CollectionScreen() {
   const viewedPlayer = useUi((s) => s.viewedPlayer);
-  const [view, setView] = useState<'club' | 'album' | 'carte' | 'joueurs'>(() => (viewedPlayer ? 'joueurs' : 'album'));
+  const [view, setView] = useState<'club' | 'album' | 'carte' | 'joueurs' | 'classement'>(() => (viewedPlayer ? 'joueurs' : 'album'));
   // « Sa collection » depuis la liste des amis : on arrive directement sur la collection de ce joueur
   useEffect(() => {
     if (viewedPlayer) setView('joueurs');
@@ -585,13 +586,16 @@ export function CollectionScreen() {
           <button type="button" role="tab" aria-selected={view === 'joueurs'} className={view === 'joueurs' ? 'is-active' : ''} onClick={() => setView('joueurs')}>
             {tr('Joueurs', 'Players')}
           </button>
+          <button type="button" role="tab" aria-selected={view === 'classement'} className={view === 'classement' ? 'is-active' : ''} onClick={() => setView('classement')}>
+            {tr('Classement', 'Leaderboard')}
+          </button>
         </div>
       </header>
       {view === 'carte' ? (
         <WorldMap />
       ) : (
         // un seul grand bloc pour tout l'Album ou Mes cartes : séries, familles, filtres et cartes
-        <section className="panel coll-panel">{view === 'club' ? <Club /> : view === 'joueurs' ? <PlayersView /> : <Album />}</section>
+        <section className="panel coll-panel">{view === 'club' ? <Club /> : view === 'joueurs' ? <PlayersView /> : view === 'classement' ? <LeaderboardView /> : <Album />}</section>
       )}
     </div>
   );

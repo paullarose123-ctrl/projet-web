@@ -20,7 +20,7 @@ describe('collections partagées', () => {
     expect(snap.cards[a.id]).toEqual([2, 0, 1, 0]);
     expect(snap.cards[b.id]).toEqual([0, 1, 0, 0]);
     expect(snap.cards['espece-inconnue']).toBeUndefined();
-    expect(snap.summary).toEqual({ species: 2, cards: 4, discovered: 12, packs: 40 });
+    expect(snap.summary).toMatchObject({ species: 2, cards: 4, discovered: 12, packs: 40 });
     expect(copiesOf(snap, a.id)).toBe(3);
     expect(bestVariant(snap, a.id)).toBe('prime');
     expect(bestVariant(snap, b.id)).toBe('reverse');

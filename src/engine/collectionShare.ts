@@ -1,5 +1,6 @@
 import { ATHLETES_BY_ID } from '../data/athletes';
 import type { OwnedCard, Variant } from './types';
+import { collectionValue, collectorScore } from './collectorScore';
 
 // Collections des joueurs : ce que les autres joueurs voient de la collection d'un joueur. Seulement ses cartes
 // (espèce et nombre d'exemplaires de chaque finition) et trois compteurs ; rien d'autre de sa sauvegarde.
@@ -16,6 +17,10 @@ export interface CollectionSummary {
   discovered: number;
   /** boosters ouverts */
   packs: number;
+  /** score de collectionneur (src/engine/collectorScore.ts) */
+  score: number;
+  /** valeur de la collection en graines */
+  value: number;
 }
 
 export interface CollectionSnapshot {
@@ -34,7 +39,7 @@ export function collectionSnapshot(collection: Pick<OwnedCard, 'athleteId' | 'va
     row[i]++;
     count++;
   }
-  return { cards, summary: { species: Object.keys(cards).length, cards: count, discovered, packs } };
+  return { cards, summary: { species: Object.keys(cards).length, cards: count, discovered, packs, score: collectorScore(cards), value: collectionValue(cards) } };
 }
 
 /** Relit une collection partagée (venue du serveur) : null si elle est absente ou abîmée. */
@@ -48,14 +53,14 @@ export function readCollection(raw: unknown): CollectionSnapshot | null {
     const counts = SHARED_VARIANTS.map((_, i) => Math.max(0, Math.floor(Number(row[i]) || 0)));
     if (counts.some((n) => n > 0)) clean[id] = counts;
   }
-  return { cards: clean, summary: readSummary(summary) ?? { species: Object.keys(clean).length, cards: 0, discovered: 0, packs: 0 } };
+  return { cards: clean, summary: readSummary(summary) ?? { species: Object.keys(clean).length, cards: 0, discovered: 0, packs: 0, score: collectorScore(clean), value: collectionValue(clean) } };
 }
 
 export function readSummary(raw: unknown): CollectionSummary | null {
   if (!raw || typeof raw !== 'object') return null;
   const s = raw as Partial<Record<keyof CollectionSummary, unknown>>;
   const n = (v: unknown) => Math.max(0, Math.floor(Number(v) || 0));
-  return { species: n(s.species), cards: n(s.cards), discovered: n(s.discovered), packs: n(s.packs) };
+  return { species: n(s.species), cards: n(s.cards), discovered: n(s.discovered), packs: n(s.packs), score: n(s.score), value: n(s.value) };
 }
 
 /** Exemplaires d'une espèce, toutes finitions confondues. */

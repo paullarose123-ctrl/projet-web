@@ -680,3 +680,29 @@ revoke all on function public.players_online() from public;
 grant execute on function public.players_online() to anon, authenticated;
 
 notify pgrst, 'reload schema';
+
+-- ───────────── Classement des collectionneurs ─────────────
+-- Les joueurs qui partagent leur collection (colonne collection, bloc « Collections des joueurs » ci-dessus), classés
+-- par score de collectionneur, par espèces possédées ou par valeur de la collection (le résumé que le jeu calcule,
+-- voir src/engine/collectorScore.ts). Renvoie les p_limit premiers, plus la ligne du joueur qui demande s'il est plus
+-- loin. Seulement ce que le profil public montre déjà.
+create or replace function public.collectors_leaderboard(p_by text default 'score', p_limit int default 50)
+returns table (rank bigint, id uuid, pseudo text, avatar text, banner text, summary jsonb)
+language sql stable set search_path = public as $$
+  with ranked as (
+    select pr.id, pr.pseudo, pr.avatar, pr.banner, pr.collection -> 'summary' as summary,
+      rank() over (
+        order by coalesce((pr.collection -> 'summary' ->> (case p_by when 'species' then 'species' when 'value' then 'value' else 'score' end))::numeric, 0) desc
+      ) as rank
+    from profiles pr
+    where pr.collection is not null
+  )
+  select r.rank, r.id, r.pseudo, r.avatar, r.banner, r.summary
+  from ranked r
+  where r.rank <= least(greatest(p_limit, 1), 100) or r.id = (select auth.uid())
+  order by r.rank, lower(r.pseudo);
+$$;
+
+grant execute on function public.collectors_leaderboard(text, int) to anon, authenticated;
+
+notify pgrst, 'reload schema';
