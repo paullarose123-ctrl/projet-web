@@ -1764,13 +1764,28 @@
 .card.serie-3 {
   /* les flocons sont imprimés de la couleur du cadre, en léger */
   --givre: color-mix(in srgb, var(--panel) 55%, transparent);
-  /* collines bleu glacier : le nom, écrit en clair, passe dessus */
-  --hill-far: #6f93b6;
-  --hill-near: #1f4466;
+  /* collines bleu nuit de glacier : le nom, écrit en clair, passe dessus et doit ressortir même en petit */
+  --hill-far: #2b4f73;
+  --hill-near: #12304d;
 }
 
 .card.serie-3:is(.is-reverse, .is-habitat) {
   --givre: color-mix(in srgb, var(--trim) 80%, transparent);
+}
+
+/* Habitat : les sapins de son vert de nuit, sous son nom doré */
+.card.serie-3.is-habitat {
+  --hill-far: #1d3a2a;
+  --hill-near: #12261b;
+}
+
+/* le givre des collines (mêlé de --trim) reste léger, pour ne pas éclaircir le fond du nom */
+.card.serie-3:not(.is-reverse) .card__hills::before {
+  background: color-mix(in srgb, var(--trim) 12%, var(--hill-far));
+}
+
+.card.serie-3:not(.is-reverse) .card__hills::after {
+  background: color-mix(in srgb, var(--trim) 6%, var(--hill-near));
 }
 
 /* Icônes de l'hiver : les collines sous le nom gardent le blanc et or des Icônes, et le givre se dessine en or */
