@@ -7,7 +7,7 @@ import { useNow } from '../hooks/useNow';
 import { dayKey } from '../engine/daily';
 import { EMPTY_QUIZ, QUIZ_CONSOLATION, QUIZ_STREAK, actuOf, currentStreak, questionOf, quizPackOf } from '../engine/quiz';
 import { sfx } from '../audio/sfx';
-import { MiniPack } from './MiniPack';
+import { PackArt } from './PackArt';
 import { tr } from '../i18n';
 
 // Accueil, entre les objectifs et la collection : l'actu biodiversité du jour (une vraie information, avec sa photo
@@ -37,7 +37,9 @@ export function QuizDuJour() {
   const right = picked === 0;
   const streak = currentStreak(quiz, today);
   // la série affichée : complète le jour où elle vient de se finir, sinon ce qu'il en reste
-  const packName = packById(quizPackOf(today))?.name ?? '';
+  const pack = packById(quizPackOf(today));
+  const packName = pack?.name ?? '';
+  const packIcon = pack && <PackArt tone={pack.tone} name={pack.name} size={pack.size} />;
   const pips = streak >= QUIZ_STREAK && quiz.lastRight !== today ? 0 : streak;
 
   const pick = (choice: number) => {
@@ -77,9 +79,7 @@ export function QuizDuJour() {
       </div>
       {!done && (
         <p className="qz__prize">
-          <span className="chip__pack is-ready">
-            <MiniPack />
-          </span>
+          <span className="qz__pack">{packIcon}</span>
           <span>
             {tr('Bonne réponse :', 'Right answer:')} <b>{tr(`un ${packName} ouvert aussitôt`, `a ${packName} opened right away`)}</b>
           </span>
@@ -92,9 +92,7 @@ export function QuizDuJour() {
           </p>
           {right ? (
             <div className="qz__won">
-              <span className="chip__pack is-ready qz__won-pack">
-                <MiniPack />
-              </span>
+              <span className="qz__pack qz__pack--won">{packIcon}</span>
               <span className="qz__won-text">
                 {streak === QUIZ_STREAK && quiz.lastRight === today
                   ? tr(`Série de ${QUIZ_STREAK} jours : deux packs ouverts (${packName})`, `${QUIZ_STREAK}-day streak: two packs opened (${packName})`)

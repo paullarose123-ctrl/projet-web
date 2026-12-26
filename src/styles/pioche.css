@@ -766,3 +766,7 @@
   .home-jour > .ac .ac__img img { position: absolute; inset: 0; }
 }
 .qz__won-text small { display: block; font-size: 0.8rem; color: var(--text-dim); }
+/* l'icône du pack du jour (le sachet de la boutique en miniature) */
+.qz__pack { flex: none; display: block; width: 30px; transform: rotate(-6deg); }
+.qz__pack .pack-art { filter: drop-shadow(0 3px 4px rgba(3, 10, 6, 0.5)); }
+.qz__pack--won { width: 44px; }
