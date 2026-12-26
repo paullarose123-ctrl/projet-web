@@ -6436,13 +6436,6 @@
   background: color-mix(in srgb, #e9c77b 12%, var(--bg-3));
 }
 
-/* la Série 2 aux couleurs du Mexique : vert, blanc, rouge */
-.serie-switch__tab--2.is-active {
-  border-color: #2fa36b;
-  box-shadow: 0 0 0 1px #2fa36b inset;
-  background: linear-gradient(100deg, color-mix(in srgb, #2fa36b 20%, var(--bg-3)), var(--bg-3) 55%, color-mix(in srgb, #c4213a 18%, var(--bg-3)));
-}
-
 .serie-goal {
   margin: -4px 0 10px;
 }
