@@ -15,8 +15,8 @@ import { BANNIERE_DEFAUT, banniere, banniereLibre, bannieresProposees, type Bann
 import { TradeModal, TradesPanel } from './Trades';
 import { FriendReserveSheet } from './Reserve';
 import { useLive } from '../store/live';
-import { FamilyBadge, SerieBadge } from '../components/FamilyBadge';
-import { familyProgress, serieBadge, serieProgress } from '../engine/badges';
+import { BoosterBadge, FamilyBadge, SerieBadge } from '../components/FamilyBadge';
+import { BOOSTER_MILESTONES, familyProgress, serieBadge, serieProgress } from '../engine/badges';
 import { releasedSeries } from '../engine/series';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { SaisonHead } from '../components/Saison';
@@ -39,6 +39,53 @@ function ago(time: number, now: number): string {
   const h = Math.round(min / 60);
   if (h < 48) return tr(`il y a ${h} h`, `${h} h ago`);
   return tr(`il y a ${Math.round(h / 24)} jours`, `${Math.round(h / 24)} days ago`);
+}
+
+/** Champ de mot de passe avec un bouton œil pour afficher ou cacher ce qu'on tape. */
+function PasswordInput({
+  value,
+  onChange,
+  autoComplete,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
+  placeholder?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const label = visible ? tr('Cacher le mot de passe', 'Hide password') : tr('Afficher le mot de passe', 'Show password');
+  return (
+    <span className="password-input">
+      <input
+        type={visible ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        className="password-input__toggle"
+        onClick={(e) => {
+          e.preventDefault();
+          setVisible((v) => !v);
+        }}
+        aria-label={label}
+        aria-pressed={visible}
+        title={label}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {visible && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+    </span>
+  );
 }
 
 function AccountForm() {
@@ -109,10 +156,9 @@ function AccountForm() {
         </label>
         <label className="field">
           <span>{tr('Mot de passe', 'Password')}</span>
-          <input
-            type="password"
+          <PasswordInput
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={setPassword}
             autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
             placeholder={tr(`${MIN_PASSWORD} caractères minimum`, `${MIN_PASSWORD} characters minimum`)}
           />
@@ -120,7 +166,7 @@ function AccountForm() {
         {mode === 'register' && (
           <label className="field">
             <span>{tr('Encore le mot de passe', 'Password again')}</span>
-            <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+            <PasswordInput value={confirm} onChange={setConfirm} autoComplete="new-password" />
           </label>
         )}
         {error && (
@@ -298,19 +344,35 @@ function Badges() {
   const badges = useGame((s) => s.badges);
   // séries suivantes déjà sorties : un badge chacune
   const countries = releasedSeries().filter((def) => def.number > 1);
-  const earned = SPORT_ORDER.filter((sport) => badges[sport]).length + countries.filter((def) => badges[serieBadge(def.number)]).length;
+  const packsOpened = useGame((s) => s.stats.packsOpened);
+  const earned = SPORT_ORDER.filter((sport) => badges[sport]).length + countries.filter((def) => badges[serieBadge(def.number)]).length + BOOSTER_MILESTONES.filter((m) => badges[m.badge]).length;
   return (
     <section className="panel" id="mes-badges">
       <h2>
-        {tr('Mes badges', 'My badges')} <small>· {earned}/{SPORT_ORDER.length + countries.length}</small>
+        {tr('Mes badges', 'My badges')} <small>· {earned}/{SPORT_ORDER.length + countries.length + BOOSTER_MILESTONES.length}</small>
       </h2>
       <p className="muted small">
         {tr(
           'Découvre toutes les espèces d’une famille (les Icônes ne sont pas obligatoires) pour gagner son badge. Il est à toi pour toujours.',
           'Discover every species in a family (Icons are not required) to earn its badge. It is yours forever.',
-        )}
+        )}{' '}
+        {tr('Ouvre 500, 1000 puis 2000 boosters pour leurs badges, avec un Pack Légende, un Pack Prime puis un Pack Icônes offerts.', 'Open 500, 1000 then 2000 boosters for their badges, with a free Legend Pack, Prime Pack and Icons Pack.')}
       </p>
       <div className="badges">
+        {BOOSTER_MILESTONES.map((m) => {
+          const earnedAt = badges[m.badge];
+          return (
+            <div key={m.badge} className={`badges__item${earnedAt ? ' is-earned' : ''}`}>
+              <BoosterBadge count={m.count} tone={m.scene} earned={!!earnedAt} />
+              <span className="badges__name">{tr(`${m.count} boosters`, `${m.count} boosters`)}</span>
+              <span className="badges__state">
+                {earnedAt
+                  ? tr(`Obtenu le ${new Date(earnedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`, `Earned on ${new Date(earnedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}`)
+                  : tr(`${Math.min(packsOpened, m.count)}/${m.count} boosters`, `${Math.min(packsOpened, m.count)}/${m.count} boosters`)}
+              </span>
+            </div>
+          );
+        })}
         {countries.map((def) => {
           const earnedAt = badges[serieBadge(def.number)];
           const [owned, total] = serieProgress(discovered, def.number);

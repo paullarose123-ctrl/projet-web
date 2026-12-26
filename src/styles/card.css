@@ -174,12 +174,8 @@
   }
 }
 
-/* Icônes de la Série 1 : un cadre de musée. La bordure s'élargit (cadre réduit à 95 %) et un liseré d'or aux coins
+/* Icônes de la Série 1 : un cadre de musée. La bordure garde la largeur des autres cartes, et un liseré d'or aux coins
    creusés, ponctué de losanges, en fait le tour. Les Icônes du Mexique gardent leur frise. */
-.card.is-icon:not(.is-prime, .is-reverse, .is-habitat, .serie-2, .serie-3) .card__inner {
-  transform: scale(0.95);
-}
-
 .card.is-icon:not(.is-prime, .is-reverse, .is-habitat, .serie-2, .serie-3) .card__body::before {
   content: '';
   position: absolute;
@@ -232,16 +228,12 @@
   --panel: #262a78;
   --trim: #ffe6f4;
   --tier-bg: linear-gradient(90deg, #2b2c72, #3b3d97);
-  /* le cadre est réduit à 95 % : la fenêtre de la photo est plus petite */
-  --window-hole: 58.8% 23.1% / 80.56% 75.62%;
+  /* trou de la fenêtre de la photo (même bordure que les autres cartes de la Série 1) */
+  --window-hole: 61.8% 16.2% / 84.8% 79.6%;
 }
 
-/* la bordure de nacre s'élargit (cadre réduit à 95 %, comme sur les cartes du Mexique), et un liseré de nacre blanche
-   aux coins creusés, ponctué de losanges, en fait le tour comme le cadre d'un tableau */
-.card.is-prime:not(.serie-2, .serie-3) .card__inner {
-  transform: scale(0.95);
-}
-
+/* la bordure de nacre garde la largeur des autres cartes de la Série 1, et un liseré de nacre blanche aux coins
+   creusés, ponctué de losanges, en fait le tour comme le cadre d'un tableau */
 .card.is-prime:not(.serie-2, .serie-3) .card__body::before {
   content: '';
   position: absolute;
@@ -1084,7 +1076,8 @@
 .card__hills {
   position: absolute;
   left: 3.6%;
-  right: 3.6%;
+  /* elles s'arrêtent avant le liseré qui borde la photo et la plaque, à droite (x = 94,2) */
+  right: 6%;
   top: 83.4%;
   height: 8.2%;
   pointer-events: none;
@@ -1397,7 +1390,10 @@
   font-family: var(--font-card);
   font-weight: 600;
   line-height: 1.15;
-  padding-right: 0.1em;
+  /* de la marge en haut et en bas, pour que le métal (posé sur le fond du texte) et le rognage couvrent toute la
+     hauteur des lettres : sans elle, le bas du g, du j, du p ou du y était coupé */
+  padding: 0.2em 0.1em 0.2em 0;
+  margin: -0.2em 0;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
@@ -1633,15 +1629,10 @@
   --greca: rgba(190, 145, 52, 0.65);
 }
 
-/* la bordure s'élargit pour porter la frise : un peu (cadre réduit à 97,5 %) sur les cartes ordinaires, entre la Série 1
-   et la bordure large, et autant que les Icônes et Prime de la Série 1 (95 %) sur les leurs ; la frise se dessine à la
-   taille de la bordure (voir Card.tsx) */
+/* la bordure s'élargit un peu pour porter la frise (cadre réduit à 97,5 %), la même sur toutes les cartes de la série,
+   Icônes et Prime comprises ; la frise se dessine à la taille de la bordure (voir Card.tsx) */
 .card.serie-2 .card__inner {
   transform: scale(0.975);
-}
-
-.card.serie-2:is(.is-prime, .is-icon:not(.is-reverse, .is-habitat)) .card__inner {
-  transform: scale(0.95);
 }
 
 .card__greca {
@@ -1751,22 +1742,11 @@
   color: var(--plate-ink);
 }
 
-.card.serie-2 .card__hills::before {
-  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V20C8 18 14 19 21 20H56V17.5H58.5V15H61V12.5H63.5V10H66.5V8H71.5V10H74.5V12.5H77V15H79.5V17.5H82V20H100V30Z M15.6 20V8.6Q16.6 7 17.6 8.6V20Z M15.6 15.5H13.2V11.2Q12.5 10.2 11.8 11.2V16.8H15.6Z M17.6 13.6H19.6V10Q20.3 9 21 10V14.9H17.6Z M90 20V12Q90.8 10.8 91.6 12V20Z M91.6 16.4H93.2V13.4Q93.8 12.6 94.4 13.4V17.6H91.6Z'/%3E%3C/svg%3E");
-}
-
-.card.serie-2 .card__hills::after {
-  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V23C12 21 22 24 34 22C46 20 56 24 68 22C80 20 90 23 100 21V30Z M40 22L37 15L40.6 20.5L41.2 13.5L42.4 20.4L45.6 15.2L43.6 22Z M28 23L26.4 18.6L28.6 21.6L29.2 17.4L30 21.6L32 18.8L31 23Z'/%3E%3C/svg%3E");
-}
-
-/* ─── Série 3 · Hiver (maquette) : bordure de givre semée de flocons, glaçons sous le cadre, montagnes et sapins
+/* ─── Série 3 · Hiver (maquette) : bordure de givre semée de flocons, montagnes et sapins
    enneigés sur l'horizon de la photo ; la Prime porte un voile d'aurore boréale ─── */
 .card.serie-3 {
   /* les flocons sont imprimés de la couleur du cadre, en léger */
   --givre: color-mix(in srgb, var(--panel) 55%, transparent);
-  /* collines bleu glacier : le nom, écrit en clair, passe dessus */
-  --hill-far: #6f93b6;
-  --hill-near: #1f4466;
 }
 
 .card.serie-3:is(.is-reverse, .is-habitat) {
@@ -1780,13 +1760,9 @@
   --givre: color-mix(in srgb, var(--trim) 55%, transparent);
 }
 
-/* comme au Mexique : bordure moyenne sur les cartes ordinaires, large sur les Icônes et les Prime */
+/* comme au Mexique : la même bordure moyenne sur toutes les cartes */
 .card.serie-3 .card__inner {
   transform: scale(0.975);
-}
-
-.card.serie-3:is(.is-prime, .is-icon:not(.is-reverse, .is-habitat)) .card__inner {
-  transform: scale(0.95);
 }
 
 .card__givre {
@@ -1799,28 +1775,6 @@
   stroke: var(--givre);
   stroke-width: 0.32;
   stroke-linecap: round;
-}
-
-.card__icicles {
-  fill: var(--panel);
-}
-
-/* fleurs de givre dans les coins, par-dessus le cadre, comme sur une vitre gelée */
-.card__ferns {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 0.26;
-  stroke-linecap: round;
-}
-
-.card__ferns-glow {
-  stroke: rgba(225, 242, 255, 0.35);
-  stroke-width: 0.8;
 }
 
 /* les couleurs de chaque rareté, en tons d'hiver, avec le même code que les autres séries (vert, bleu, orange,
@@ -1934,12 +1888,20 @@
 }
 
 /* l'horizon de la photo : des sommets enneigés et des sapins, puis une congère avec de petits sapins */
-.card.serie-3 .card__hills::before {
-  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V18L9 12L15 16L26 6L36 15L44 11L53 18H100V30Z M72 18L75 9L78 18Z M77 18L80.5 6.5L84 18Z M83 18L86 10.5L89 18Z M91 18L93.5 12L96 18Z'/%3E%3C/svg%3E");
+/* Mexique et Hiver : les mêmes collines que la Série 1 sous le nom, teintées du cadre de chaque carte ; elles restent
+   sombres pour que le nom, écrit en clair, se lise toujours bien */
+.card:is(.serie-2, .serie-3):not(.is-icon, .is-reverse) {
+  --hill-far: color-mix(in srgb, var(--panel) 80%, #ffffff);
+  --hill-near: color-mix(in srgb, var(--panel) 90%, #ffffff);
 }
 
-.card.serie-3 .card__hills::after {
-  --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V24C14 21 28 25 42 23C56 21 70 25 84 22C92 21 96 22 100 21V30Z M10 23.5L12.4 17L14.8 23.5Z M15 23.6L16.8 19.2L18.6 23.6Z M58 22.5L60.6 15.5L63.2 22.5Z'/%3E%3C/svg%3E");
+/* Reverse du Mexique et de l'hiver : leur nom, en couleurs pastel, passe sur des collines presque blanches */
+.card:is(.serie-2, .serie-3).is-reverse .card__hills::before {
+  background: color-mix(in srgb, var(--hill-far) 45%, #ffffff);
+}
+
+.card:is(.serie-2, .serie-3).is-reverse .card__hills::after {
+  background: color-mix(in srgb, var(--hill-near) 35%, #ffffff);
 }
 
 

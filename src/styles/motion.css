@@ -519,6 +519,11 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* le solde abrégé (« 28,6 M ») n'apparaît que dans la barre du haut d'un téléphone (voir plus bas) */
+.balles .balles__value--court {
+  display: none;
+}
+
 .balles.is-up .balles__value {
   animation: count-up 0.6s var(--ease-spring);
   color: #ffe39a;
@@ -1284,6 +1289,48 @@ h3 {
     width: 34px;
     height: 34px;
   }
+  .chip--profile {
+    height: 34px;
+    padding: 0 8px 0 4px;
+  }
+  .chip--profile .avatar {
+    width: 26px;
+    height: 26px;
+  }
+  /* le pseudo prend toute la place qui reste sur la ligne, et se coupe avec « … » au-delà */
+  .chip__pseudo {
+    max-width: 12ch;
+    font-size: 0.85rem;
+  }
+  /* gros solde abrégé (« 28,6 M ») pour que le compte et son pseudo tiennent sur la ligne */
+  .balles--compact .balles__value {
+    display: none;
+  }
+  .balles--compact .balles__value--court {
+    display: inline-block;
+  }
+}
+
+/* tous les téléphones (jusqu’à 440 px) : on resserre encore, les ronds de la musique, du son et du drapeau restent égaux */
+@media (max-width: 440px) {
+  .topbar {
+    padding-inline: 8px;
+  }
+  .topbar__right {
+    gap: 4px;
+  }
+  .chip {
+    padding: 0 6px;
+  }
+  .icon-btn,
+  .chip--profile {
+    width: 32px;
+    height: 32px;
+  }
+  .chip--profile {
+    width: auto;
+    padding: 0 6px 0 3px;
+  }
 }
 
 /* ───────────── Mini booster de la barre du haut ───────────── */
@@ -1666,6 +1713,56 @@ h3 {
   width: 1px;
   height: 20px;
   background: var(--line-2);
+}
+
+/* sous la pastille, pour les administrateurs : les pseudos des joueurs en ligne */
+.players-online__names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: min(640px, 100%);
+  margin: 10px auto 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  box-shadow: 0 10px 28px rgba(3, 10, 6, 0.35);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.players-online__names-title {
+  margin-right: 2px;
+}
+
+.players-online__name {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-3);
+  color: var(--text-dim);
+}
+
+/* en ligne en ce moment : un point vert, et le pseudo bien lisible */
+.players-online__name.is-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  border-color: rgba(143, 212, 126, 0.45);
+}
+
+.players-online__name .live-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.players-online__guests {
+  margin-left: 2px;
 }
 
 @keyframes players-pop {
@@ -4759,4 +4856,22 @@ html.sous-ouverture .app > .snowfall *,
 html.sous-ouverture .app > .fireflies *,
 html.sous-ouverture #contenu * {
   animation-play-state: paused !important;
+}
+
+/* petits téléphones (360 à 380 px) : la patte du logo rétrécit un peu pour laisser le compte entier */
+@media (max-width: 380px) {
+  .topbar {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .brand {
+    padding: 2px;
+    font-size: 0.8em;
+  }
+  .topbar__right {
+    gap: 3px;
+  }
+  .chip__pseudo {
+    font-size: 0.8rem;
+  }
 }

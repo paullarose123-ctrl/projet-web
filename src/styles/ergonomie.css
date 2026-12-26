@@ -562,13 +562,36 @@
 
 .summary__rarities li {
   display: flex;
+  min-width: 0;
+}
+
+/* chaque rareté ouvre Mes cartes filtrée sur elle */
+.summary__rarity {
+  display: flex;
+  flex: 1;
   align-items: center;
   gap: 7px;
   min-width: 0;
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.summary__rarity:hover,
+.summary__rarity:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.summary__rarity:active {
+  transform: scale(0.97);
 }
 
 .summary__rarity-name {
@@ -977,6 +1000,87 @@
   background: rgba(14, 23, 18, 0.5);
   font-size: 0.82rem;
   font-weight: 700;
+}
+
+/* la ligue du joueur, en grand dans l'en-tête du duel : blason, nom de la division et barre de points */
+.duel-league {
+  /* --metal vient de la classe division--<métal> */
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+  margin: 14px 0 0;
+  padding: 10px 16px 10px 10px;
+  border-radius: 20px;
+  border: 2px solid var(--metal, #eebf98);
+  background: rgba(14, 23, 18, 0.72);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--metal, #eebf98) 18%, transparent);
+}
+
+.duel-league:hover,
+.duel-league:focus-visible {
+  background: rgba(14, 23, 18, 0.88);
+}
+
+.dbadge.duel-league__badge {
+  width: 72px;
+  flex: none;
+}
+
+.duel-league__text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.duel-league__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--metal, #eebf98);
+}
+
+.duel-league__name {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: #fff8ec;
+}
+
+.duel-league__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.duel-league__progress .meter {
+  flex: 1;
+}
+
+.duel-league__progress .meter__fill {
+  background: var(--metal, #eebf98);
+}
+
+.duel-league__points {
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .dbadge.duel-league__badge {
+    width: 60px;
+  }
+  .duel-league__name {
+    font-size: 1.3rem;
+  }
 }
 
 .duel-pills .is-hot {

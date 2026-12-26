@@ -7,6 +7,7 @@ import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { canBePrime, canBeReverse, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import { FREE_PACK, MAX_FREE_PACKS, NO_DUPE_WINDOW, SHOP_PACKS, addFreePacks, freePackById, freePackOf, openPack, sportPack, type PackDef } from '../engine/packs';
 import { isReleased, releasedAthletes, serieOf } from '../engine/series';
+import { EMPTY_QUIZ, QUIZ_CONSOLATION, answerQuiz as answerQuizOf, quizPackOf, type QuizState } from '../engine/quiz';
 import { PIOCHE_MAX, PIOCHE_INTERVAL, emptyPioche, piocheOffer, rechargePioche, spendPioche, type PiocheState } from '../engine/pioche';
 import { AVENT, AVENT_ENERGY_CREDITS, EMPTY_AVENT, canOpenAvent, markAvent, type AventDay, type AventState } from '../engine/avent';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dayKey, emptyDaily, isDailyDone, type DailyCounts, type DailyState } from '../engine/daily';
@@ -33,7 +34,7 @@ import {
   seasonStartDivision,
   streakMultiplier,
 } from '../engine/league';
-import { newBadges } from '../engine/badges';
+import { dueBoosterMilestone, newBadges } from '../engine/badges';
 import {
   ENCLOS_BY_ID,
   MAX_PLACES,
@@ -246,12 +247,16 @@ export interface GameState {
   pioche: PiocheState;
   /** calendrier de l'Avent : les cases ouvertes cette année (voir engine/avent.ts) */
   avent: AventState;
+  /** question du jour : réponse du jour et série de bonnes réponses (voir engine/quiz.ts) */
+  quiz: QuizState;
   /**
    * Nombre d'actions du joueur sur cet appareil et ceux dont il a repris la partie (voir PASSIVE plus bas). Quand
    * deux appareils ont chacun changé la partie, la sauvegarde garde celle du joueur le plus actif (store/account.ts).
    */
   actions: number;
   opening: Opening | null;
+  /** boosters gagnés d'un coup (calendrier de l'Avent…) qui s'ouvrent l'un après l'autre, après celui à l'écran */
+  nextOpenings: Opening[];
   toasts: Toast[];
 
   tick: (now?: number) => void;
@@ -261,6 +266,12 @@ export interface GameState {
    * pioche miracle : dépense l'énergie du booster et prend une de ses 5 cartes au hasard ; renvoie la carte obtenue
    * et sa place dans le booster (null si la pioche est impossible)
    */
+  /**
+   * question du jour : enregistre la réponse (sa place dans la liste de la banque, 0 = la bonne) et donne la
+   * récompense (bonne réponse : le pack du jour s'ouvre aussitôt, deux au bout de la série) ; null si le joueur a
+   * déjà répondu aujourd'hui
+   */
+  answerQuiz: (choice: number) => { right: boolean; packs: number } | null;
   piocher: (offerId: string) => { card: CardFace & { uid: string; isNew: boolean }; index: number } | null;
   buyPack: (packId: string) => boolean;
   closeOpening: () => void;
@@ -322,6 +333,8 @@ export interface GameState {
   resetGame: () => void;
   /** ouvre la case du jour du calendrier de l'Avent et donne son cadeau (null si elle ne peut pas s'ouvrir) */
   openAvent: (day: number) => AventDay | null;
+  /** 500, 1000 ou 2000 boosters ouverts : donne le badge du palier et ouvre son pack offert (false si aucun n'est dû) */
+  claimBoosterBadge: () => boolean;
   /** marché en ligne : ventes, achats et retours déjà réglés dans cette partie (clé « rôle:id ») */
   onlineDone: string[];
   /** retire une carte de la réserve pour la mettre en vente en ligne (null si elle n'est pas vendable) */
@@ -331,6 +344,10 @@ export interface GameState {
   /** règle une annonce en ligne dans la partie, une seule fois : carte achetée, graines d'une vente ou carte rendue */
   /** reçoit une carte une seule fois (clé déjà réglée : rien), avec une notification */
   receiveOnce: (key: string, card: CardFace, toast: string) => boolean;
+  /** pack de la boutique offert par l'administrateur, ouvert à l'écran (une fois par `key`) ; false si un pack est déjà à l'écran */
+  receiveAdminPack: (key: string, packId: string) => boolean;
+  /** crédits offerts par l'administrateur (une fois par `key`) */
+  receiveAdminCredits: (key: string, amount: number) => boolean;
   settleOnline: (role: 'buy' | 'sell' | 'back', listing: { id: string; card: CardFace; price: number; buyer?: string | null; expired?: boolean }) => boolean;
 }
 
@@ -467,8 +484,10 @@ function initialState(now: number) {
     reserve: emptyReserve(now),
     pioche: emptyPioche(now),
     avent: EMPTY_AVENT,
+    quiz: EMPTY_QUIZ,
     actions: 0,
     opening: null as Opening | null,
+    nextOpenings: [] as Opening[],
     toasts: [] as Toast[],
   };
 }
@@ -669,7 +688,8 @@ export const useGame = create<GameState>()(
         return cards;
       };
 
-      const addCards = (faces: CardFace[], pack: PackDef) => {
+      /** Donne les cartes d'un pack et l'ouvre à l'écran ; avec `queue`, si un pack est déjà à l'écran, celui-ci attend son tour. */
+      const addCards = (faces: CardFace[], pack: PackDef, queue = false) => {
         const now = Date.now();
         const state = get();
         const discovered = { ...state.discovered };
@@ -694,11 +714,12 @@ export const useGame = create<GameState>()(
             rarityOf(ATHLETES_BY_ID[c.athleteId]).order * 100 + (c.variant === 'anime' ? 80 : c.variant === 'prime' ? 50 : c.variant === 'reverse' ? 20 : 0) + rarityScore(ATHLETES_BY_ID[c.athleteId]);
           if (!best || rank(face) > rank(best)) best = face;
         }
+        const opening: Opening = { packName: pack.name, tone: pack.tone, sport: pack.sport, serie: pack.serie ?? 1, mixed: !pack.serie && isReleased(2, now), cards: owned };
         set((s) => ({
           collection: [...s.collection, ...newCards],
           discovered,
           primesFound,
-          opening: { packName: pack.name, tone: pack.tone, sport: pack.sport, serie: pack.serie ?? 1, mixed: !pack.serie && isReleased(2, now), cards: owned },
+          ...(queue && s.opening ? { nextOpenings: [...s.nextOpenings, opening] } : { opening }),
           stats: { ...s.stats, packsOpened: s.stats.packsOpened + 1, bestPull: best },
         }));
         bumpDaily({
@@ -847,6 +868,22 @@ export const useGame = create<GameState>()(
           return true;
         },
 
+        answerQuiz: (choice) => {
+          const today = dayKey(Date.now());
+          const result = answerQuizOf(get().quiz ?? EMPTY_QUIZ, today, choice);
+          if (!result) return null;
+          if (!result.right) {
+            set((s) => ({ quiz: result.state, balles: s.balles + QUIZ_CONSOLATION }));
+            return { right: false, packs: 0 };
+          }
+          // le pack de la boutique du jour s'ouvre tout de suite (même avec la réserve de boosters pleine) ; au bout
+          // de la série, un deuxième suit
+          set({ quiz: result.state });
+          const pack = packById(quizPackOf(today))!;
+          addCards(drawPack(pack), pack);
+          if (result.bonus) addCards(drawPack(pack), pack, true);
+          return { right: true, packs: result.bonus ? 2 : 1 };
+        },
         piocher: (offerId) => {
           const now = Date.now();
           const state = get();
@@ -891,7 +928,7 @@ export const useGame = create<GameState>()(
           return true;
         },
 
-        closeOpening: () => set({ opening: null }),
+        closeOpening: () => set((s) => ({ opening: s.nextOpenings[0] ?? null, nextOpenings: s.nextOpenings.slice(1) })),
 
         quickSell: (uids) => {
           const state = get();
@@ -1325,6 +1362,23 @@ export const useGame = create<GameState>()(
         dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
         resetGame: () => set({ ...initialState(Date.now()) }),
 
+        claimBoosterBadge: () => {
+          const state = get();
+          const due = dueBoosterMilestone(state.stats.packsOpened, state.badges ?? {});
+          const pack = due && packById(due.pack);
+          if (!due || !pack || state.opening) return false;
+          set((s) => ({ badges: { ...s.badges, [due.badge]: Date.now() } }));
+          pushToast(
+            'gold',
+            tr(
+              `Badge ${due.count} boosters : tu as ouvert ${due.count} boosters ! Cadeau : un ${pack.name} offert`,
+              `${due.count} boosters badge: you opened ${due.count} boosters! Gift: a free ${pack.name}`,
+            ),
+          );
+          addCards(drawPack(pack), pack);
+          return true;
+        },
+
         openAvent: (day) => {
           const now = Date.now();
           const state = get();
@@ -1337,17 +1391,17 @@ export const useGame = create<GameState>()(
             set((s) => ({ balles: s.balles + reward.amount }));
             pushToast('gold', `${label} : +${formatBalles(reward.amount)}`);
           } else if (reward.kind === 'boosters') {
-            // ceux qui tiennent dans la réserve y vont ; les autres ne sont pas changés en crédits : ils s'ouvrent tout de suite
+            // ceux qui tiennent dans la réserve y vont ; les autres ne sont pas changés en crédits : ils s'ouvrent tout de
+            // suite, chacun son booster, l'un après l'autre
             const packs = addFreePacks(get().freePacks, reward.count);
             set({ freePacks: packs.freePacks });
             if (packs.overflow) {
               const pack = freePackOf(3, now);
-              const faces = Array.from({ length: packs.overflow }, () => drawPack(pack)).flat();
+              for (let i = 0; i < packs.overflow; i++) addCards(drawPack(pack), pack, true);
               if (packs.overflow < reward.count) {
                 const n = reward.count - packs.overflow;
                 pushToast('gold', tr(`${label} : ${n} booster${n > 1 ? 's' : ''} gratuit${n > 1 ? 's' : ''} dans ta réserve`, `${label}: ${n} free booster${n > 1 ? 's' : ''} in your stock`));
               }
-              addCards(faces, packs.overflow > 1 ? { ...pack, name: `${packs.overflow} boosters gratuits` } : pack);
             } else {
               pushToast('gold', tr(`${label} : ${reward.count} boosters gratuits`, `${label}: ${reward.count} free boosters`));
             }
@@ -1390,6 +1444,23 @@ export const useGame = create<GameState>()(
             onlineDone: [key, ...s.onlineDone].slice(0, 400),
           }));
           pushToast('gold', text);
+          return true;
+        },
+
+        receiveAdminCredits: (key, amount) => {
+          if (get().onlineDone.includes(key) || !(amount > 0)) return false;
+          set((s) => ({ balles: s.balles + amount, onlineDone: [key, ...s.onlineDone].slice(0, 400) }));
+          pushToast('gold', tr(`Cadeau de l’administrateur : ${formatBalles(amount)} offerts !`, `Gift from the administrator: ${formatBalles(amount)} for free!`));
+          return true;
+        },
+
+        receiveAdminPack: (key, packId) => {
+          const state = get();
+          const pack = packById(packId);
+          if (state.onlineDone.includes(key) || !pack || state.opening) return false;
+          set((s) => ({ onlineDone: [key, ...s.onlineDone].slice(0, 400) }));
+          pushToast('gold', tr(`Cadeau de l’administrateur : un ${pack.name} offert !`, `Gift from the administrator: a free ${pack.name}!`));
+          addCards(drawPack(pack), pack);
           return true;
         },
 
@@ -1592,9 +1663,10 @@ export const useGame = create<GameState>()(
       },
       partialize: (state) => {
         // les notifications et l'ouverture en cours ne sont pas sauvegardées
-        const { toasts: _toasts, opening: _opening, ...rest } = state;
+        const { toasts: _toasts, opening: _opening, nextOpenings: _nextOpenings, ...rest } = state;
         void _toasts;
         void _opening;
+        void _nextOpenings;
         return rest;
       },
     },
@@ -1613,6 +1685,7 @@ const PASSIVE = new Set([
   'restoreCard',
   'reserveReceiveVisitors',
   'reserveRefreshRequests',
+  'claimBoosterBadge',
 ]);
 {
   const counted: Record<string, unknown> = {};
@@ -1646,9 +1719,18 @@ useGame.subscribe((state, previous) => {
   if (state.opening) return;
   if (previous.opening) for (const text of heldDailyToasts.splice(0)) state.toast('gold', text);
   if (state.discovered !== previous.discovered || previous.opening) awardBadges(state);
+  // 500e, 1000e ou 2000e booster refermé : son badge, et son pack offert s'ouvre aussitôt
+  if (state.stats.packsOpened !== previous.stats.packsOpened || previous.opening || state.badges !== previous.badges) claimBoosterBadge();
 });
 // la sauvegarde du navigateur est relue avant cet abonnement : on vérifie aussi la partie chargée
 awardBadges(useGame.getState());
+
+/** Badge d'ouverture, s'il en est un de dû et qu'aucun booster n'est à l'écran. */
+function claimBoosterBadge() {
+  const state = useGame.getState();
+  if (!state.opening && dueBoosterMilestone(state.stats.packsOpened, state.badges ?? {})) state.claimBoosterBadge();
+}
+claimBoosterBadge();
 
 // Réparation de la ligue (version 23) : on prévient le joueur une fois, dès que sa partie réparée est chargée
 // (au démarrage ou en reprenant celle du compte).

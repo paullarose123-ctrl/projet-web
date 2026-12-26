@@ -27,8 +27,13 @@ export function BallIcon({ className = '' }: { className?: string }) {
 /** au-delà, le solde est celui des crédits illimités (voir UNLIMITED_BALLES dans store/game.ts) */
 const INFINITE = 99_999_999_999;
 
-export function Balles({ value, className = '' }: { value: number; className?: string }) {
+/**
+ * compact : sur un petit écran (barre du haut d'un téléphone), un solde d'au moins un million s'écrit en abrégé
+ * (« 28,6 M ») pour laisser la place au compte ; le nombre entier reste affiché partout ailleurs.
+ */
+export function Balles({ value, className = '', compact = false }: { value: number; className?: string; compact?: boolean }) {
   const infinite = value >= INFINITE;
+  const short = compact && !infinite && value >= 1_000_000;
   // le solde saute vers le haut quand on gagne des graines, s'enfonce quand on en dépense
   const previous = useRef(value);
   const [move, setMove] = useState<{ dir: 'up' | 'down'; key: number } | null>(null);
@@ -40,9 +45,14 @@ export function Balles({ value, className = '' }: { value: number; className?: s
     return () => window.clearTimeout(id);
   }, [value]);
   return (
-    <span className={`balles ${className}${move ? ` is-${move.dir}` : ''}`} key={move?.key}>
+    <span className={`balles ${className}${short ? ' balles--compact' : ''}${move ? ` is-${move.dir}` : ''}`} key={move?.key}>
       <BallIcon />
       <span className="balles__value">{infinite ? '∞' : num(value)}</span>
+      {short && (
+        <span className="balles__value balles__value--court" aria-hidden="true">
+          {num(value, { notation: 'compact', maximumFractionDigits: 1 })}
+        </span>
+      )}
       <span className="visually-hidden">{infinite ? tr(' crédits illimités', ' unlimited credits') : tr(' crédits', ' credits')}</span>
     </span>
   );

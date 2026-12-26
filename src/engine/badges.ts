@@ -69,3 +69,27 @@ export function newBadges(discovered: Record<string, number>, badges: Record<str
     .map((number) => ({ id: serieBadge(number), text: tr(`Badge ${serieDef(number).name} : tu as complété la Série ${number} !`, `${serieDef(number).name} badge: you completed Series ${number}!`) }));
   return [...families, ...series];
 }
+
+// Badges d'ouverture : 500, 1000 et 2000 boosters ouverts (tous les boosters comptent : gratuits, boutique,
+// cadeaux) donnent chacun leur badge, avec un pack offert, une seule fois.
+
+/** Un palier de boosters ouverts : son badge, son pack offert et le fond de son médaillon. */
+export interface BoosterMilestone {
+  count: number;
+  /** identifiant du badge (« boosters-500 ») */
+  badge: string;
+  /** pack de la boutique offert avec le badge */
+  pack: string;
+  /** décor du médaillon (un paysage de booster), de plus en plus prestigieux */
+  scene: 'gold' | 'violet' | 'black';
+}
+
+const milestone = (count: number, pack: string, scene: BoosterMilestone['scene']): BoosterMilestone => ({ count, badge: `boosters-${count}`, pack, scene });
+
+/** Paliers de boosters ouverts, du plus petit au plus grand. */
+export const BOOSTER_MILESTONES: BoosterMilestone[] = [milestone(500, 'legende', 'gold'), milestone(1000, 'prime', 'violet'), milestone(2000, 'icones', 'black')];
+
+/** Premier palier atteint et pas encore gagné (les suivants viennent ensuite, un par un). */
+export function dueBoosterMilestone(packsOpened: number, badges: Record<string, number>): BoosterMilestone | undefined {
+  return BOOSTER_MILESTONES.find((m) => packsOpened >= m.count && !badges[m.badge]);
+}

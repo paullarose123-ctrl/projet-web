@@ -143,7 +143,7 @@ export const SHOP_PACKS: PackDef[] = [
     get tagline() {
       return tr('3 cartes dont 1 version Prime garantie : l’individu le plus célèbre d’une espèce vedette', '3 cards with 1 guaranteed Prime version: the most famous individual of a star species');
     },
-    price: 250_000,
+    price: 500_000,
     size: 3,
     odds: { commune: 10, 'peu-commune': 35, rare: 40, epique: 12, legendaire: 3 },
     primeChance: PRIME_CHANCE,

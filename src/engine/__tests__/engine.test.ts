@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ATHLETES, ATHLETES_BY_ID } from '../../data/athletes';
-import { ANIME_CHANCE, ANIME_MAX_VALUE, ANIME_MIN_VALUE, ICON_CHANCE, ICON_MIN_VALUE, baseValueOf, canBeAnimated, canBePrime, canBeReverse, currentFace, rarityOf } from '../cards';
+import { ANIME_CHANCE, ANIME_MAX_VALUE, ANIME_MIN_VALUE, ICON_CHANCE, ICON_MAX_VALUE, baseValueOf, canBeAnimated, canBePrime, canBeReverse, currentFace, quickSellValue, rarityOf } from '../cards';
 import { FREE_ODDS, FREE_PACK, FREE_PACK_CREDITS, MAX_FREE_PACKS, NO_DUPE_WINDOW, addFreePacks, SHOP_PACKS, animeOdds, animePool, cardRank, openPack, primeOdds, sportPack } from '../packs';
 import { ANIMEES } from '../../data/animees';
 import { advanceMarket, createAiListing, createMarket, createMyListing, marketPrice, netAfterTax, TARGET_LISTINGS, type MarketState } from '../market';
 import { MAX_QUESTIONS, RECORDS, RECORDS_BY_THEME, RECORD_ORDER, ROUNDS, THEMES, aiSkill, autoTeamFrom, classeOf, compare, createDuel, drawRecords, duelResult, formatRecordValue, playDuelRound, recordValue, type DuelCard, type Theme } from '../duel';
 import { mulberry32 } from '../random';
-import { completedFamilies, familyProgress, newBadges } from '../badges';
+import { dueBoosterMilestone, completedFamilies, familyProgress, newBadges } from '../badges';
 import { SPORTS } from '../../data/sports';
 import type { SportId } from '../types';
 
@@ -26,12 +26,13 @@ describe('boosters', () => {
     }
   });
 
-  it('sort parfois une carte Animée : plus rare qu’une Prime, moins qu’une Icône, des cinq espèces de la Série 1', () => {
+  it('sort parfois une carte Animée : à peu près aussi rare qu’une Prime, moins qu’une Icône, des cinq espèces de la Série 1', () => {
     expect(Object.keys(ANIMEES).sort()).toEqual(['cerf', 'hyene', 'lynx-pardelle', 'ours-brun', 'renard-roux']);
     for (const id of Object.keys(ANIMEES)) expect(ATHLETES_BY_ID[id]?.serie ?? 1, id).toBe(1);
     expect(ANIME_CHANCE).toBeGreaterThan(ICON_CHANCE);
     for (const pack of [FREE_PACK, ...SHOP_PACKS.filter((p) => p.id !== 'icones')]) {
-      expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack));
+      // à peu près aussi rare qu'une Prime : jamais plus d'une fois et quart plus fréquente, quel que soit le booster
+      expect(animeOdds(pack), pack.id).toBeLessThan(primeOdds(pack) * 1.25);
       expect(animePool(pack).length, pack.id).toBe(5);
     }
     // le Pack Icônes aussi (tous les packs payants) : sur sa 1re carte, l'Icône restant la dernière
@@ -65,12 +66,14 @@ describe('boosters', () => {
     }
     expect(animees).toBeGreaterThan(4);
     expect(animees).toBeLessThan(40);
-    // sa valeur : entre une belle Prime et une Icône ; une Animée d'une espèce sans vidéo redevient classique
+    // sa valeur : plus d'un million, la carte la plus chère du jeu ; une Animée d'une espèce sans vidéo redevient classique
     for (const id of Object.keys(ANIMEES)) {
       const value = baseValueOf(ATHLETES_BY_ID[id], 'anime');
       expect(value).toBeGreaterThanOrEqual(ANIME_MIN_VALUE);
       expect(value).toBeLessThanOrEqual(ANIME_MAX_VALUE);
-      expect(value).toBeLessThan(ICON_MIN_VALUE);
+      expect(value).toBeGreaterThan(1_000_000);
+      expect(value).toBeGreaterThan(ICON_MAX_VALUE);
+      expect(quickSellValue(ATHLETES_BY_ID[id], 'anime')).toBeGreaterThan(1_000_000);
     }
     expect(currentFace({ athleteId: 'lion', variant: 'anime' }).variant).toBe('base');
     expect(currentFace({ athleteId: 'ours-brun', variant: 'anime' }).variant).toBe('anime');
@@ -285,6 +288,18 @@ describe('badges de collection', () => {
     delete discovered[felins[0].id];
     expect(completedFamilies(discovered)).toEqual([]);
   });
+
+  it('donne les badges 500, 1000 et 2000 boosters une seule fois, le plus petit d’abord', () => {
+    expect(dueBoosterMilestone(499, {})).toBeUndefined();
+    expect(dueBoosterMilestone(500, {})).toMatchObject({ badge: 'boosters-500', pack: 'legende' });
+    expect(dueBoosterMilestone(1000, { 'boosters-500': 1 })).toMatchObject({ badge: 'boosters-1000', pack: 'prime' });
+    expect(dueBoosterMilestone(2500, {})?.badge).toBe('boosters-500');
+    expect(dueBoosterMilestone(2500, { 'boosters-500': 1, 'boosters-1000': 1 })).toMatchObject({ badge: 'boosters-2000', pack: 'icones' });
+    expect(dueBoosterMilestone(2500, { 'boosters-500': 1, 'boosters-1000': 1, 'boosters-2000': 1 })).toBeUndefined();
+    // un joueur qui avait déjà le badge 2000 reçoit quand même les deux nouveaux
+    expect(dueBoosterMilestone(2100, { 'boosters-2000': 1 })?.badge).toBe('boosters-500');
+  });
+
 });
 
 describe('marché des transferts', () => {

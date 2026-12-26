@@ -26,6 +26,7 @@ import type { CardFace } from '../engine/types';
 import { reserveSnapshot } from '../engine/reserve';
 import { SAVE_VERSION, readSave, useGame, writeSave } from './game';
 import { tr } from '../i18n';
+import { adminGiftDone, adminGiftsMine } from '../account/adminGifts';
 
 // Compte du joueur : la session Supabase (gardée dans le navigateur) et la sauvegarde automatique.
 // En invité, la partie reste dans ce navigateur. Une fois connecté, elle est envoyée au compte SAVE_EVERY
@@ -208,7 +209,33 @@ function checkOtherDevices(): void {
   void serial(async () => {
     const session = await freshSession();
     if (session) await reconcile(session);
+    if (session) await receiveAdminGifts(session);
   }).catch(() => undefined);
+}
+
+/** Cherche les cadeaux de l'administrateur depuis le jeu ouvert (sans rien faire si un envoi est en cours). */
+function checkAdminGifts(): void {
+  if (!useAccount.getState().session) return;
+  void serial(async () => {
+    const session = await freshSession();
+    if (session) await receiveAdminGifts(session);
+  }).catch(() => undefined);
+}
+
+/**
+ * Donne les crédits et ouvre les packs offerts par l'administrateur, un pack à la fois (celui qui arrive pendant qu'un pack est à l'écran attend
+ * la prochaine fois). Chacun n'est confirmé au serveur qu'une fois la partie qui le contient sauvegardée ; d'ici là,
+ * onlineDone l'empêche d'être reçu deux fois.
+ */
+async function receiveAdminGifts(session: Session): Promise<void> {
+  const gifts = await adminGiftsMine(session);
+  for (const gift of gifts) {
+    const key = `admin-gift:${gift.id}`;
+    const game = useGame.getState();
+    const received = gift.pack ? game.receiveAdminPack(key, gift.pack) : game.receiveAdminCredits(key, Number(gift.credits ?? 0));
+    if (!game.onlineDone.includes(key) && !received) continue;
+    if (await send(false)) await adminGiftDone(session, gift.id);
+  }
 }
 
 /** La session, avec un jeton encore valable au moins une minute (rafraîchi au besoin). */
@@ -506,7 +533,10 @@ export function startAutoSave(): void {
   });
   // les demandes d'ami reçues arrivent toutes seules (pastille sur le bouton Profil)
   const pollFriends = () => {
-    if (useAccount.getState().session && document.visibilityState === 'visible') void useAccount.getState().refreshFriends();
+    if (!useAccount.getState().session || document.visibilityState !== 'visible') return;
+    void useAccount.getState().refreshFriends();
+    // les cadeaux de l'administrateur arrivent aussi pendant qu'on joue
+    checkAdminGifts();
   };
   pollFriends();
   window.setInterval(pollFriends, 90_000);

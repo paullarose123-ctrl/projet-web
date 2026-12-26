@@ -1,4 +1,3 @@
-import { AnimeesAnnonce } from '../components/AnimeesAnnonce';
 import { PhotoAnnonce, type PhotoLook } from '../components/PhotoAnnonce';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
@@ -14,7 +13,7 @@ import { Card } from '../components/Card';
 import { PHOTOGRAPHES } from '../data/photographes';
 import { cardsOfSerie, currentSerie, isReleased, isSerieAPart, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
 import { Balles } from '../components/Balles';
-import { PiocheMiracle } from '../components/PiocheMiracle';
+import { QuizDuJour, ActuDuJour } from '../components/QuizDuJour';
 import { sfx } from '../audio/sfx';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
@@ -193,6 +192,7 @@ function FreePackHero() {
 function CollectionSummary() {
   const discovered = useGame((s) => s.discovered);
   const setTab = useUi((s) => s.setTab);
+  const showRarity = useUi((s) => s.showCollectionRarity);
 
   const stats = useMemo(() => {
     const totals = Object.fromEntries(RARITY_TIERS.map((id) => [id, { owned: 0, total: 0 }])) as Record<string, { owned: number; total: number }>;
@@ -255,11 +255,18 @@ function CollectionSummary() {
           .reverse()
           .map((id) => (
             <li key={id} className={`rarity-row--${id}`}>
-              <span className="rarity-dot" />
-              <span className="summary__rarity-name">{RARITIES[id].name}</span>
-              <span className="summary__rarity-count">
-                {stats.totals[id].owned}/{stats.totals[id].total}
-              </span>
+              <button
+                type="button"
+                className="summary__rarity"
+                onClick={() => showRarity(id)}
+                aria-label={tr(`Voir mes cartes ${RARITIES[id].name}`, `See my ${RARITIES[id].name} cards`)}
+              >
+                <span className="rarity-dot" />
+                <span className="summary__rarity-name">{RARITIES[id].name}</span>
+                <span className="summary__rarity-count">
+                  {stats.totals[id].owned}/{stats.totals[id].total}
+                </span>
+              </button>
             </li>
           ))}
       </ul>
@@ -408,15 +415,15 @@ export function HomeScreen() {
       {/* sans compte : l'invitation à créer un compte (masquable pour la journée), juste sous les boosters */}
       <AccountInvite />
       {/* puis les objectifs et le résumé de la collection */}
-      <div className="grid-2 grid-2--even">
+      {/* objectifs, puis l'actu et la question du jour, puis la collection (sur ordi : deux rangées de deux) */}
+      <div className="grid-2 grid-2--even home-jour">
         <Objectives />
+        <ActuDuJour />
+        <QuizDuJour />
         <CollectionSummary />
       </div>
-      {/* jusqu'à fin janvier : les cinq cartes Animées de la Série 1 */}
-      <AnimeesAnnonce look="eventail" />
       {/* du 1er au 24 décembre, le calendrier de l'Avent */}
       <AdventCalendar />
-      <PiocheMiracle />
       <SaisonBanner />
       {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée de l'Hiver) */}
       {!isReleased(4) && <PhotoAnnonce look={PHOTO_LOOK} />}

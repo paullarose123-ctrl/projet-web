@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { memo, useCallback, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react';
 import type { CardFace, OwnedCard } from '../engine/types';
 import { collectionNumber, displayName, extinctionLabel, getAthlete, isIcon, rarityOf } from '../engine/cards';
 import { SPORTS } from '../data/sports';
@@ -43,9 +43,57 @@ interface CardProps {
   video?: { mp4: string; webm?: string };
 }
 
-/** Taille du nom : le serif est plus large qu'une police condensée, on réduit pour les noms longs. */
-function nameSize(name: string): number {
-  return Math.min(1.9, 20.5 / Math.max(name.length, 1));
+/** Taille maximale du nom, en em de la carte (la hauteur de la bannière). */
+const NAME_MAX = 1.9;
+/** Largeur utile de la bannière du nom, en em de la carte (68,7 % de 24 em, moins les marges), avec une petite réserve. */
+const NAME_ROOM = 14.6;
+
+// Largeur réelle de chaque nom, mesurée dans la police des cartes (Fraunces, graisse 600), en em de sa taille.
+const nameWidths = new Map<string, number>();
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+let fontsVersion = 0;
+const fontListeners = new Set<() => void>();
+if (typeof document !== 'undefined' && document.fonts) {
+  // quand la police arrive, on mesure à nouveau (avant, le navigateur mesurerait une police de secours)
+  document.fonts.addEventListener('loadingdone', () => {
+    nameWidths.clear();
+    fontsVersion++;
+    fontListeners.forEach((l) => l());
+  });
+}
+
+function useFontsVersion(): number {
+  return useSyncExternalStore(
+    (l) => {
+      fontListeners.add(l);
+      return () => fontListeners.delete(l);
+    },
+    () => fontsVersion,
+    () => 0,
+  );
+}
+
+function measureName(name: string): number | null {
+  const known = nameWidths.get(name);
+  if (known !== undefined) return known;
+  if (typeof document === 'undefined') return null;
+  const font = "600 100px 'Fraunces'";
+  if (document.fonts && !document.fonts.check(font, name)) return null;
+  if (measureCtx === undefined) measureCtx = document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return null;
+  measureCtx.font = font;
+  // l'espacement des lettres du nom (-0,01 em) le resserre un peu
+  const width = measureCtx.measureText(name).width / 100 - 0.01 * name.length;
+  nameWidths.set(name, width);
+  return width;
+}
+
+/** Taille du nom : aussi grand que la bannière le permet, sans en dépasser. */
+function nameSize(name: string, max = NAME_MAX): number {
+  const width = measureName(name);
+  // police pas encore chargée : estimation d'après le nombre de lettres
+  const fit = width ? NAME_ROOM / width : 23 / Math.max(name.length, 1);
+  return Math.min(max, fit);
 }
 
 /** Cadre sombre percé de deux fenêtres (photo et plaque du poste). */
@@ -93,23 +141,7 @@ const MX = {
   diamond: steppedDiamond(6.5, 86, 0.5),
 };
 
-// Glaçons de l'hiver (Série 3), pendus sous le haut du cadre, au-dessus de la photo.
-const ICICLES = (() => {
-  let d = '';
-  const spans: [number, number, number][] = [
-    [26, 91, 4.6],
-    [12.5, 15.5, 11.2],
-  ];
-  for (const [x0, x1, y] of spans) {
-    for (let x = x0, i = 0; x + 1.6 <= x1; x += 2.3 + (i % 3) * 0.5, i++) {
-      const len = [1.6, 2.6, 1.1, 2.1, 1.4][i % 5];
-      d += `M${pt(x, y - 0.2)}L${pt(x + 0.75, y + len)}L${pt(x + 1.5, y - 0.2)}Z`;
-    }
-  }
-  return d;
-})();
-
-function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: boolean }) {
+function Frame({ mexique = false }: { mexique?: boolean }) {
   if (mexique) {
     return (
       <svg className="card__frame" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
@@ -135,7 +167,6 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
       <path className="card__trim card__trim--window" d={WINDOW} />
       <rect className="card__trim card__trim--thin" x="25.5" y="117.6" width="68.7" height="9.2" rx="1.2" />
       <path className="card__trim" d={PLATE} />
-      {hiver && <path className="card__icicles" d={ICICLES} />}
       <g className="card__rail">
         {/* le haut du rail, de part et d'autre du nom de la famille, est tracé par .card__sport */}
         <path d="M6.5 91 V105" />
@@ -147,9 +178,8 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
 
 // Frise aztèque des cartes de la Série 2 (Mexique) : la greca escalonada des palais de Mitla, un escalier qui monte
 // et finit en crochet, répétée tout autour de la carte dans la bordure, avec un losange à degrés dans chaque coin.
-// Deux tailles : la bordure moyenne des cartes ordinaires (cadre réduit à 97,5 %, entre la Série 1 et l'ancienne
-// bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas), et la bordure large des Icônes et des Prime, dont le
-// cadre est réduit à 95 % comme en Série 1 (voir card.css) : elle fait alors 6 unités sur 100.
+// Elle se dessine dans la bordure moyenne de toutes les cartes de la série (cadre réduit à 97,5 %, entre la Série 1 et
+// l'ancienne bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas).
 interface Bordure {
   /** épaisseur de la bordure : haut, droite, bas, gauche */
   bands: [number, number, number, number];
@@ -165,7 +195,6 @@ interface Bordure {
   cornerAt: [number, number, number];
 }
 
-const BORDURE_LARGE: Bordure = { bands: [5.97, 5.92, 6.35, 5.92], motif: 3.6, repeat: 6.7, corner: 6.4, cornerSize: 0.5, cornerAt: [3.3, 3.3, 3.4] };
 const BORDURE_MOYENNE: Bordure = { bands: [4.29, 4.76, 4.68, 4.76], motif: 2.75, repeat: 5.1, corner: 5.1, cornerSize: 0.4, cornerAt: [2.5, 2.3, 2.45] };
 
 function greca({ bands: [top, right, bottom, left], motif, repeat, corner, cornerSize, cornerAt: [cx, ct, cb] }: Bordure): string {
@@ -204,7 +233,7 @@ function greca({ bands: [top, right, bottom, left], motif, repeat, corner, corne
   return d;
 }
 
-const GRECA = { moyenne: greca(BORDURE_MOYENNE), large: greca(BORDURE_LARGE) };
+const GRECA = greca(BORDURE_MOYENNE);
 
 // Frise de givre des cartes de la Série 3 (Hiver) : des flocons à six branches tout autour de la carte, dans la
 // bordure, et un plus grand flocon dans chaque coin. Les mêmes deux tailles de bordure qu'au Mexique.
@@ -226,7 +255,7 @@ function givre(large: boolean): string {
   };
   // flocons au milieu de la bordure : haut, droite, bas, gauche
   const [top, right, bottom, left] = large ? [3, 3, 3, 3] : [2.15, 2.4, 2.35, 2.4];
-  const [big, small, corner, gap, end] = large ? [1.15, 0.9, 2.1, 7, 10] : [1, 0.78, 1.75, 5.8, 8];
+  const [big, small, gap, end] = large ? [1.15, 0.9, 7, 10] : [1, 0.78, 5.8, 8];
   let d = '';
   for (const [from, to, fixed, horizontal] of [
     [end, 100 - end, top, true],
@@ -240,8 +269,7 @@ function givre(large: boolean): string {
       d += horizontal ? flake(u, fixed, i % 2 ? small : big) : flake(fixed, u, i % 2 ? small : big);
     }
   }
-  const c = large ? [3.6, 3.6, 3.6, 3.6] : [2.9, 2.9, 2.9, 2.9];
-  for (const [x, y] of [[c[0], c[1]], [100 - c[2], c[1]], [100 - c[2], 140 - c[3]], [c[0], 140 - c[3]]]) d += flake(x, y, corner);
+  // pas de flocon dans les coins
   return d;
 }
 
@@ -276,71 +304,20 @@ function Viseur() {
   );
 }
 
-const GIVRE = { moyenne: givre(false), large: givre(true) };
+const GIVRE = givre(false);
 
-function Givre({ large }: { large: boolean }) {
+function Givre() {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={large ? GIVRE.large : GIVRE.moyenne} />
+      <path d={GIVRE} />
     </svg>
   );
 }
 
-// Fleurs de givre de la Série 3 : des plumes de glace qui poussent depuis les quatre coins de la carte, comme sur une
-// vitre gelée (une tige, et des barbes de chaque côté qui raccourcissent vers la pointe). Toujours les mêmes.
-const FERNS = (() => {
-  let seed = 7;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  const feather = (x: number, y: number, angle: number, length: number) => {
-    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
-    let d = `M${pt(x, y)}L${pt(x + dx * length, y + dy * length)}`;
-    const steps = Math.floor(length / 0.85);
-    for (let i = 1; i < steps; i++) {
-      const u = (i / steps) * length;
-      const [bx, by] = [x + dx * u, y + dy * u];
-      const barb = (1 - i / steps) * length * 0.34 + 0.25;
-      for (const s of [-1, 1]) {
-        const b = angle + s * 0.95;
-        d += `M${pt(bx, by)}L${pt(bx + Math.cos(b) * barb, by + Math.sin(b) * barb)}`;
-      }
-    }
-    return d;
-  };
-  let d = '';
-  // chaque coin : cinq plumes en éventail ; les plus longues longent les bords (dans la bordure), les plus courtes
-  // partent en diagonale vers le cadre
-  for (const [x, y, base] of [
-    [0.4, 0.4, Math.PI / 4],
-    [99.6, 0.4, (3 * Math.PI) / 4],
-    [99.6, 139.6, (-3 * Math.PI) / 4],
-    [0.4, 139.6, -Math.PI / 4],
-  ] as [number, number, number][]) {
-    for (let k = 0; k < 5; k++) {
-      const off = (k - 2) * 0.33;
-      const angle = base + off + (rnd() - 0.5) * 0.12;
-      // la plume du milieu reste courte : elle ne doit pas mordre sur la photo
-      d += feather(x, y, angle, 6 + Math.abs(off) * 14 + rnd() * 2);
-    }
-  }
-  return d;
-})();
-
-function Ferns() {
-  return (
-    <svg className="card__ferns" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path className="card__ferns-glow" d={FERNS} />
-      <path d={FERNS} />
-    </svg>
-  );
-}
-
-function Greca({ large }: { large: boolean }) {
+function Greca() {
   return (
     <svg className="card__greca" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={large ? GRECA.large : GRECA.moyenne} fillRule="evenodd" />
+      <path d={GRECA} fillRule="evenodd" />
     </svg>
   );
 }
@@ -371,9 +348,9 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const showPhoto = !!photo.src && !photoFailed;
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
+  // la taille du nom se recalcule quand la police des cartes a fini de charger
+  useFontsVersion();
   const habitat = athlete.habitat;
-  // bordure large (cadre réduit à 95 %) des Icônes et des Prime, comme en Série 1 ; les autres cartes ont la bordure moyenne
-  const largeBorder = prime || (icon && !reverse && !habitat);
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
@@ -429,7 +406,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     habitat ? 'is-habitat' : '',
     // les cartes du Mexique : bordure pastel et frise aztèque, cadre à gradins, pyramide sur l'horizon
     mexique ? 'serie-2' : '',
-    // les cartes de l'hiver : bordure de givre et flocons, glaçons sous le cadre, montagnes et sapins enneigés
+    // les cartes de l'hiver : bordure de givre et flocons, montagnes et sapins enneigés
     hiver ? 'serie-3' : '',
     // les cartes des photographes : repères de mise au point verts dans les coins
     photographes ? 'serie-4' : '',
@@ -474,8 +451,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     >
       <div className="card__body">
         <div className="card__bg" />
-        {mexique && <Greca large={largeBorder} />}
-        {hiver && <Givre large={largeBorder} />}
+        {mexique && <Greca />}
+        {hiver && <Givre />}
         {photographes && <Viseur />}
 
         {/* le cadre et tout ce qu'il porte (réduit sur les cartes du Mexique, pour élargir la bordure) */}
@@ -513,7 +490,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
             </div>
           </div>
 
-          <Frame mexique={mexique} hiver={hiver} />
+          <Frame mexique={mexique} />
           <div className="card__hills" aria-hidden="true" />
 
           <div className="card__badge">
@@ -547,7 +524,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           {!tiny && !hideFacts && !habitat && (mesures || population) && <Facts mesures={mesures} population={population} compact={compact} />}
 
           <div className="card__banner">
-            <span className="card__name metal-text" style={{ fontSize: `${nameSize(fullName) * (compact ? 1.08 : 1)}em` }}>
+            <span className="card__name metal-text" style={{ fontSize: `${nameSize(fullName, NAME_MAX * (compact ? 1.08 : 1))}em` }}>
               {fullName}
             </span>
           </div>
@@ -561,7 +538,6 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           {!compact && athlete.latin && <div className="card__latin">{athlete.latin}</div>}
         </div>
 
-        {hiver && <Ferns />}
         <div className="card__holo" aria-hidden="true" />
         <div className="card__shine" aria-hidden="true" />
         {/* Prime et Reverse : un reflet de lumière balaie la carte de temps en temps (voir card.css) */}

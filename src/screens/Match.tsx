@@ -657,16 +657,40 @@ export function MatchScreen() {
               `Face a player over ${ROUNDS} rounds: for each question, send the right animal. The measurements are hidden.`,
             )}
           </p>
-          <p className="duel-pills">
-            <span>
-              {tr(`Division ${shortDivisionName(division)}`, `${shortDivisionName(division)} division`)} · {points} pt{points > 1 ? 's' : ''}
+          {/* la ligue du joueur, en grand : c'est la première chose qu'on veut voir en arrivant sur le duel */}
+          <button
+            type="button"
+            className={`duel-league division--${divisionInfo(division).tier}`}
+            onClick={() => setView('ligue')}
+            aria-label={tr(`Ta ligue : division ${divisionName(division)}. Voir la ligue et la saison`, `Your league: ${divisionName(division)} division. See league and season`)}
+          >
+            <DivisionBadge number={division} state="current" className="duel-league__badge" />
+            <span className="duel-league__text">
+              <span className="duel-league__eyebrow">
+                {tr('Ta ligue', 'Your league')}
+              </span>
+              <strong className="duel-league__name">{divisionName(division)}</strong>
+              {division > TOP_DIVISION ? (
+                <span className="duel-league__progress">
+                  <span className="meter">
+                    <span className="meter__fill" style={{ width: `${Math.min(100, (points / pointsToPromote(division)) * 100)}%` }} />
+                  </span>
+                  <span className="duel-league__points">
+                    {points}/{pointsToPromote(division)} pts
+                  </span>
+                </span>
+              ) : (
+                <span className="duel-league__points">{tr(`${points} étoile${points > 1 ? 's' : ''}`, `${points} star${points === 1 ? '' : 's'}`)}</span>
+              )}
             </span>
-            {winStreak > 0 && (
+          </button>
+          {winStreak > 0 && (
+            <p className="duel-pills">
               <span className="is-hot">
                 {tr(`${winStreak} victoire${winStreak > 1 ? 's' : ''} d’affilée`, `${winStreak} win${winStreak > 1 ? 's' : ''} in a row`)}
               </span>
-            )}
-          </p>
+            </p>
+          )}
         </div>
         <div className="segmented" role="tablist" aria-label={tr('Sections du duel', 'Duel sections')}>
           {(

@@ -90,7 +90,6 @@ export type Creature =
   | 'lapin'
   | 'manchots'
   | 'panda'
-  | 'renard'
   | 'baudroie'
   | 'chauves-souris';
 
@@ -277,18 +276,6 @@ function panda(light: string, dark: string): ReactNode {
       <ellipse cx={0} cy={-11.2} rx={0.7} ry={0.45} fill={dark} />
       <path d="M5.4 -1L7.6 -16" stroke={mix(light, dark, 0.35)} strokeWidth={0.8} strokeLinecap="round" />
       <path d="M7 -12q2.4 -1 3.6 -0.2q-2 1 -3.6 0.2ZM7.4 -15q-2.2 -1.6 -3.4 -1q1.6 1.6 3.4 1Z" fill={mix(light, dark, 0.35)} />
-    </g>
-  );
-}
-
-/** Renard assis, de profil, la queue enroulée devant lui. */
-export function fox(fill: string, tip: string): ReactNode {
-  return (
-    <g>
-      <path d="M-6 0C-9.6 0 -11 -2.6 -9.8 -4.4C-8.6 -6 -6 -5 -4.2 -3.6Z" fill={fill} />
-      <path d="M-10.2 -2.2C-10.6 -1 -10 0 -8.6 0L-7.2 0C-8.6 -0.6 -9.6 -1.2 -10.2 -2.2Z" fill={tip} />
-      <path d="M-4.8 0C-5.6 -3 -5 -6.6 -2.8 -9.2C-1.8 -10.4 -0.6 -11.2 0.4 -11.6L0 -14.6L1.6 -12.4L2.6 -14.8L3 -11.8C4.2 -11.4 5.8 -10.8 6.8 -10.2L6.6 -9.6C5.2 -9.4 3.6 -9.2 2.8 -8.6C3 -6 2.4 -3.4 1.6 -1.2L2.6 -0.4L2.6 0Z" fill={fill} />
-      <path d="M0.8 -8.2C1.6 -6.4 1.8 -4 1.2 -2.2C0.4 -3.8 0.2 -6 0.8 -8.2Z" fill={tip} opacity={0.7} />
     </g>
   );
 }
@@ -1491,8 +1478,7 @@ function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true):
       };
       layer(112, 3, 0.3, 8, 13, 4);
       mist(100, 124, 0.35);
-      const l2 = layer(124, 3, 0.6, 14, 22, 6);
-      if (c === 'renard') place(X(62), l2(X(62)) + 2, 1.5, fox(p.accent2 ?? '#e8742c', snow));
+      layer(124, 3, 0.6, 14, 22, 6);
       const l3 = hills(r, 136, 2.5);
       path(area(l3), mix(snow, p.near, 0.45));
       for (const [x, h] of [

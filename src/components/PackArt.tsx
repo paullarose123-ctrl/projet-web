@@ -77,7 +77,8 @@ export function boosterButton(serie: number | undefined): string {
 /** Le paysage d'un pack (les packs par famille ont chacun le leur). */
 export function packScene(tone: Tone, sport?: SportId): SceneDef {
   if (tone === 'sport') return FAMILY_SCENES[sport ?? 'felins'];
-  return PACK_SCENES[tone];
+  // un pack retiré de la boutique (une ouverture sauvegardée) garde un décor
+  return PACK_SCENES[tone] ?? PACK_SCENES.bronze;
 }
 
 // Plis du plastique, dans le repère du sachet (120 × 172) : ils partent des soudures (dont le bord est à

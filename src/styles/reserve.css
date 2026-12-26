@@ -6,6 +6,40 @@
   vertical-align: -0.17em;
 }
 
+/* la page posée sur des blocs bleu nuit séparés, comme l'accueil et la collection :
+   l'en-tête avec la billetterie, le plan, puis un bloc par titre (enclos, demandes, expéditions, amis) */
+.rsv-block,
+.rsv-side > .rsv-panel {
+  padding: 18px 14px 20px;
+  border-radius: 26px;
+  border: 1px solid rgba(169, 201, 226, 0.22);
+  background:
+    radial-gradient(60% 40% at 85% 0%, rgba(191, 227, 247, 0.08), transparent 70%),
+    radial-gradient(ellipse at 30% 10%, #17334f, #081626 70%);
+  box-shadow: inset 0 1px 0 rgba(232, 222, 196, 0.06), 0 18px 40px rgba(3, 10, 6, 0.4);
+}
+
+.rsv-top,
+.rsv-main {
+  display: grid;
+  gap: 18px;
+}
+
+.rsv-main > * {
+  min-width: 0;
+}
+
+.rsv-map {
+  display: grid;
+}
+
+@media (min-width: 760px) {
+  .rsv-block,
+  .rsv-side > .rsv-panel {
+    padding: 24px 22px 26px;
+  }
+}
+
 .rsv-head {
   display: flex;
   flex-wrap: wrap;
@@ -906,21 +940,19 @@
 
 /* ordinateur : le plan à gauche, les enclos à droite ; la fenêtre d'un enclos au centre de l'écran */
 @media (min-width: 900px) {
-  .rsv-screen {
+  .rsv-main {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
     align-items: start;
     column-gap: 24px;
   }
 
-  .rsv-head,
-  .rsv-hint {
-    grid-column: 1 / -1;
-  }
-
-  .rsv-scene {
-    max-width: 620px;
+  .rsv-map {
     position: sticky;
     top: 80px;
+  }
+
+  .rsv-map .rsv-scene {
+    max-width: 620px;
   }
 
   .rsv-sheet-backdrop {

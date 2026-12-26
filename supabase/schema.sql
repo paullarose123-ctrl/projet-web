@@ -456,12 +456,15 @@ grant execute on function public.live_duel_forfeit(uuid) to authenticated;
 
 -- Joueurs en ligne : chaque navigateur ouvert sur le jeu (avec ou sans compte) envoie un signal toutes les minutes
 -- avec un identifiant anonyme tiré au hasard, et un dernier signal quand il se ferme ou passe en arrière-plan.
--- On n'en garde que l'heure du dernier signal : ni pseudo, ni adresse, rien qui permette de savoir qui c'est.
+-- On en garde l'heure du dernier signal et, pour un joueur connecté à son compte, ce compte (pour que les
+-- administrateurs voient les pseudos des joueurs en ligne) ; ni adresse, ni rien d'autre.
 create table if not exists public.presence (
   visitor uuid primary key,
   last_seen timestamptz not null default now(),
   online boolean not null default true
 );
+-- le compte du joueur, s'il est connecté (vide sans compte) ; oublié avec le reste au bout de deux jours
+alter table public.presence add column if not exists user_id uuid references auth.users (id) on delete cascade;
 create index if not exists presence_last_seen on public.presence (last_seen);
 alter table public.presence enable row level security;
 -- aucune règle d'accès : la table ne se lit et ne s'écrit qu'à travers presence_ping
@@ -482,15 +485,20 @@ revoke all on public.admins from anon, authenticated;
 -- Enregistre le signal d'un visiteur (en ligne, ou qui s'en va). Aux administrateurs seulement (connectés), renvoie
 -- les compteurs (joueurs en ligne, du jour, et comptes créés) ; aux autres, des compteurs vides (null) :
 -- « online » : les visiteurs dont le jeu est ouvert (signal reçu il y a moins de 2 min 30, sans départ depuis) ;
--- « today » : les visiteurs passés au moins une fois depuis minuit (heure de Paris).
+-- « today » : les visiteurs passés au moins une fois depuis minuit (heure de Paris) ;
+-- « players » : les pseudos des joueurs en ligne connectés à leur compte (50 au plus), « guests » : ceux sans compte ;
+-- « playersToday » : les joueurs avec compte venus depuis minuit (200 au plus), ceux en ligne d'abord, « guestsToday » : ceux sans compte.
 create or replace function public.presence_ping(p_visitor uuid, p_online boolean default true)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   midnight timestamptz := date_trunc('day', now() at time zone 'Europe/Paris') at time zone 'Europe/Paris';
 begin
   if p_visitor is not null then
-    insert into presence (visitor, last_seen, online) values (p_visitor, now(), coalesce(p_online, true))
-    on conflict (visitor) do update set last_seen = now(), online = excluded.online;
+    insert into presence (visitor, last_seen, online, user_id) values (p_visitor, now(), coalesce(p_online, true), auth.uid())
+    on conflict (visitor) do update set last_seen = now(), online = excluded.online,
+      -- le signal de départ part sans jeton, et un joueur qui se déconnecte reste celui venu dans la journée :
+      -- on ne fait pas oublier le compte, on le remplace seulement si un autre se connecte sur ce navigateur
+      user_id = coalesce(excluded.user_id, presence.user_id);
   end if;
   -- ménage : on oublie les visiteurs qui ne sont pas revenus depuis deux jours
   delete from presence where last_seen < now() - interval '2 days';
@@ -503,7 +511,26 @@ begin
     -- comptes créés : en tout, depuis minuit (heure de Paris) et sur les 7 derniers jours
     'accounts', (select count(*) from auth.users),
     'accountsToday', (select count(*) from auth.users where created_at >= midnight),
-    'accountsWeek', (select count(*) from auth.users where created_at >= now() - interval '7 days')
+    'accountsWeek', (select count(*) from auth.users where created_at >= now() - interval '7 days'),
+    'players', (
+      select coalesce(jsonb_agg(pseudo order by lower(pseudo)), '[]'::jsonb) from (
+        select distinct pr.pseudo from presence p join profiles pr on pr.id = p.user_id
+        where p.online and p.last_seen > now() - interval '150 seconds'
+        limit 50
+      ) t
+    ),
+    'guests', (select count(*) from presence where online and last_seen > now() - interval '150 seconds' and user_id is null),
+    'playersToday', (
+      select coalesce(jsonb_agg(jsonb_build_object('pseudo', pseudo, 'online', is_online) order by is_online desc, lower(pseudo)), '[]'::jsonb) from (
+        select pr.pseudo, bool_or(p.online and p.last_seen > now() - interval '150 seconds') as is_online
+        from presence p join profiles pr on pr.id = p.user_id
+        where p.last_seen >= midnight
+        group by pr.pseudo
+        order by is_online desc, lower(pr.pseudo)
+        limit 200
+      ) t
+    ),
+    'guestsToday', (select count(*) from presence where last_seen >= midnight and user_id is null)
   );
 end $$;
 
@@ -574,3 +601,51 @@ notify pgrst, 'reload schema';
 -- Le décor choisi par le joueur derrière sa photo et son pseudo (identifiant de src/art/bannieres.ts ; vide : celui d'origine).
 -- Tant que cette colonne manque, le jeu envoie le profil sans elle : la bannière reste alors visible seulement par son joueur.
 alter table public.profiles add column if not exists banner text;
+
+-- ───────────── Cadeaux de l'administrateur ─────────────
+-- Un pack de la boutique offert à un joueur par l'administrateur. Le jeu du joueur le voit (admin_gifts_mine), l'ouvre
+-- avec le message « Cadeau de l'administrateur », puis le confirme (admin_gift_done) pour ne jamais le recevoir deux fois.
+-- Pour offrir un pack, dans l'éditeur SQL de Supabase (pack : identifiant de src/engine/packs.ts, comme 'prime') :
+--   insert into public.admin_gifts (to_id, pack)
+--   select id, 'prime' from public.profiles where lower(pseudo) = lower('PSEUDO_DU_JOUEUR');
+create table if not exists public.admin_gifts (
+  id uuid primary key default gen_random_uuid(),
+  to_id uuid not null references auth.users (id) on delete cascade,
+  pack text not null,
+  created_at timestamptz not null default now(),
+  done_at timestamptz
+);
+create index if not exists admin_gifts_to on public.admin_gifts (to_id) where done_at is null;
+alter table public.admin_gifts enable row level security;
+-- aucune règle d'accès : la table ne se lit et ne se confirme qu'à travers admin_gifts_mine et admin_gift_done
+revoke all on public.admin_gifts from anon, authenticated;
+
+-- Les cadeaux de l'administrateur pas encore reçus par le joueur connecté.
+create or replace function public.admin_gifts_mine()
+returns table (id uuid, pack text) language sql security definer set search_path = public as $$
+  select g.id, g.pack from admin_gifts g where g.to_id = auth.uid() and g.done_at is null order by g.created_at;
+$$;
+
+-- Le joueur a reçu ce cadeau : il ne reviendra plus.
+create or replace function public.admin_gift_done(p_id uuid)
+returns void language sql security definer set search_path = public as $$
+  update admin_gifts set done_at = now() where id = p_id and to_id = auth.uid() and done_at is null;
+$$;
+
+-- Mise à jour : les crédits offerts (une ligne sans pack). Pour offrir des crédits :
+--   insert into public.admin_gifts (to_id, credits)
+--   select id, 1000000 from public.profiles where lower(pseudo) = lower('PSEUDO_DU_JOUEUR');
+alter table public.admin_gifts alter column pack drop not null;
+alter table public.admin_gifts add column if not exists credits bigint check (credits > 0);
+drop function if exists public.admin_gifts_mine();
+create or replace function public.admin_gifts_mine()
+returns table (id uuid, pack text, credits bigint) language sql security definer set search_path = public as $$
+  select g.id, g.pack, g.credits from admin_gifts g where g.to_id = auth.uid() and g.done_at is null order by g.created_at;
+$$;
+
+revoke all on function public.admin_gifts_mine() from public, anon;
+revoke all on function public.admin_gift_done(uuid) from public, anon;
+grant execute on function public.admin_gifts_mine() to authenticated;
+grant execute on function public.admin_gift_done(uuid) to authenticated;
+
+notify pgrst, 'reload schema';

@@ -91,6 +91,20 @@ describe('Noël et calendrier de l’Avent', () => {
     vi.setSystemTime(at(11, 14));
     expect(useGame.getState().openAvent(14)).toBe(null);
 
+    // 16 décembre, réserve pleine : 5 boosters gratuits qui s'ouvrent chacun à son tour (pas un pack de 25 cartes)
+    vi.setSystemTime(at(11, 16));
+    useGame.setState({ opening: null, freePacks: MAX_FREE_PACKS });
+    const opened = useGame.getState().stats.packsOpened;
+    useGame.getState().openAvent(16);
+    expect(useGame.getState().freePacks).toBe(MAX_FREE_PACKS);
+    expect(useGame.getState().stats.packsOpened).toBe(opened + 5);
+    for (let i = 0; i < 5; i++) {
+      expect(useGame.getState().opening?.cards).toHaveLength(5);
+      expect(useGame.getState().nextOpenings).toHaveLength(4 - i);
+      useGame.getState().closeOpening();
+    }
+    expect(useGame.getState().opening).toBe(null);
+
     // 20 décembre : une Prime de l'Hiver
     vi.setSystemTime(at(11, 20));
     useGame.setState({ opening: null });
@@ -98,6 +112,6 @@ describe('Noël et calendrier de l’Avent', () => {
     const prime = useGame.getState().opening!.cards[0];
     expect(prime.variant).toBe('prime');
     expect(serieOf(ATHLETES_BY_ID[prime.athleteId])).toBe(3);
-    expect(aventOpened(useGame.getState().avent, at(11, 20))).toEqual([2, 4, 5, 13, 20]);
+    expect(aventOpened(useGame.getState().avent, at(11, 20))).toEqual([2, 4, 5, 13, 16, 20]);
   });
 });

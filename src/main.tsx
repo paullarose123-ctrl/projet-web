@@ -6,7 +6,6 @@ import './styles/card.css';
 import './styles/app.css';
 import './styles/motion.css';
 import './styles/pioche.css';
-import './styles/annonce.css';
 import './styles/photo-annonce.css';
 import './styles/ergonomie.css';
 import { App } from './App';

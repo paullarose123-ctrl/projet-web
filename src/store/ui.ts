@@ -31,12 +31,16 @@ interface UiState {
   detail: DetailTarget | null;
   marketFilters: MarketFilters;
   marketTab: 'buy' | 'mine' | 'watch';
+  /** rareté demandée depuis l'accueil : la Collection s'ouvre sur « Mes cartes » filtrée sur elle, puis l'oublie */
+  collectionRarity: RarityId | '';
   setTab: (tab: Tab) => void;
   openDetail: (target: DetailTarget) => void;
   closeDetail: () => void;
   setMarketFilters: (patch: Partial<MarketFilters>) => void;
   setMarketTab: (tab: UiState['marketTab']) => void;
   searchMarketFor: (athleteName: string) => void;
+  showCollectionRarity: (rarity: RarityId) => void;
+  clearCollectionRarity: () => void;
 }
 
 const TABS: Tab[] = ['boosters', 'collection', 'reserve', 'mercato', 'matchs', 'boutique', 'profil'];
@@ -58,6 +62,7 @@ export const useUi = create<UiState>()((set) => ({
   detail: null,
   marketFilters: DEFAULT_FILTERS,
   marketTab: 'buy',
+  collectionRarity: '',
   setTab: (tab) => {
     try {
       window.history.replaceState(null, '', `#${tab}`);
@@ -73,4 +78,14 @@ export const useUi = create<UiState>()((set) => ({
   setMarketTab: (marketTab) => set({ marketTab }),
   searchMarketFor: (athleteName) =>
     set({ tab: 'mercato', marketTab: 'buy', detail: null, marketFilters: { ...DEFAULT_FILTERS, query: athleteName } }),
+  showCollectionRarity: (rarity) => {
+    try {
+      window.history.replaceState(null, '', '#collection');
+    } catch {
+      /* rien */
+    }
+    set({ tab: 'collection', collectionRarity: rarity, detail: null });
+    window.scrollTo({ top: 0 });
+  },
+  clearCollectionRarity: () => set({ collectionRarity: '' }),
 }));

@@ -304,6 +304,7 @@
 
 .topbar__right {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 8px;
 }
@@ -363,6 +364,8 @@
   place-items: center;
   width: 38px;
   height: 38px;
+  /* sans marge intérieure : celle des boutons par défaut (6 px de chaque côté) poussait le drapeau vers la droite */
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--line-2);
   background: var(--bg-3);
@@ -393,23 +396,33 @@
   fill: currentColor;
 }
 
-/* le choix de la langue : une pastille ronde au drapeau de l'autre langue (Royaume-Uni, ou France en anglais) */
+/* le choix de la langue : un rond pareil à ceux de la musique et du son (.icon-btn), avec dedans un petit rond au
+   drapeau de l'autre langue (Royaume-Uni, ou France en anglais), de la taille de leurs icônes */
 .lang-btn {
+  cursor: pointer;
+}
+
+.lang-btn__rond {
+  display: block;
+  width: 20px;
+  height: 20px;
   overflow: hidden;
-  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(223, 231, 243, 0.55);
 }
 
 .icon-btn.lang-btn .lang-btn__flag {
+  display: block;
+  /* le drapeau (30×20) est recadré au centre (slice) : il remplit tout le petit rond */
   width: 100%;
   height: 100%;
-  border-radius: 50%;
   /* les réglages des icônes au trait (.icon-btn svg) ne s'appliquent pas au drapeau */
   fill: initial;
   stroke: none;
   stroke-width: initial;
 }
 
-.icon-btn.lang-btn .lang-btn__flag rect:last-child {
+.lang-btn__flag rect:last-child {
   display: none;
 }
 
@@ -5285,16 +5298,31 @@
 /* ───────────── Profil et compte ───────────── */
 .chip--profile {
   position: relative;
+  min-width: 0;
+  flex-shrink: 1;
   padding: 0 12px 0 4px;
   color: var(--text);
   cursor: pointer;
+}
+
+/* le compte : même hauteur que les ronds de la musique et du son (.icon-btn, 38 px, 34 px sur téléphone) */
+.chip--profile {
+  height: 38px;
+}
+
+.chip--profile .avatar {
+  width: 30px;
+  height: 30px;
 }
 
 .chip--profile.is-active {
   border-color: var(--accent);
 }
 
+/* un long pseudo se coupe avec « … » : le bouton du compte rétrécit pour que la barre tienne toujours dans l'écran */
 .chip__pseudo {
+  display: block;
+  min-width: 0;
   max-width: 12ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5313,14 +5341,6 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-@media (max-width: 640px) {
-  .chip--profile {
-    padding: 0 4px;
-  }
-  .chip__pseudo {
-    display: none;
-  }
-}
 
 .account {
   display: grid;
@@ -5341,6 +5361,42 @@
 
 .account__form .btn {
   justify-self: start;
+}
+
+.password-input {
+  position: relative;
+  display: block;
+}
+
+.field .password-input input {
+  padding-right: 46px;
+}
+
+.password-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.password-input__toggle:hover,
+.password-input__toggle[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.password-input__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .account__error {
