@@ -73,19 +73,41 @@ function useFontsVersion(): number {
   );
 }
 
-function measureName(name: string): number | null {
-  const known = nameWidths.get(name);
+/** Largeur d'un texte dans la police des cartes, en em de sa taille ; null tant que la police n'est pas chargée. */
+function measureText(text: string, style: string, spacing: number): number | null {
+  const key = `${style}|${text}`;
+  const known = nameWidths.get(key);
   if (known !== undefined) return known;
   if (typeof document === 'undefined') return null;
-  const font = "600 100px 'Fraunces'";
-  if (document.fonts && !document.fonts.check(font, name)) return null;
+  const font = `${style} 100px 'Fraunces'`;
+  if (document.fonts && !document.fonts.check(font, text)) return null;
   if (measureCtx === undefined) measureCtx = document.createElement('canvas').getContext('2d');
   if (!measureCtx) return null;
   measureCtx.font = font;
-  // l'espacement des lettres du nom (-0,01 em) le resserre un peu
-  const width = measureCtx.measureText(name).width / 100 - 0.01 * name.length;
-  nameWidths.set(name, width);
+  const width = measureCtx.measureText(text).width / 100 + spacing * text.length;
+  nameWidths.set(key, width);
   return width;
+}
+
+// l'espacement des lettres du nom (-0,01 em) le resserre un peu
+const measureName = (name: string) => measureText(name, '600', -0.01);
+
+// Lieu de vie, sous le nom : en italique, à 0,86 em (1 em sur les petites cartes), entre deux filets. S'il est trop long, les filets s'effacent et
+// il rapetisse un peu ; s'il ne tient toujours pas, il passe sur deux lignes. Il ne se coupe jamais.
+const SUBTITLE_SIZE = 0.86;
+const SUBTITLE_MIN = 0.72;
+/** largeur de la plaque du lieu de vie, en em de la carte (67,5 % de 24 em) */
+const SUBTITLE_ROOM = 16.2;
+
+function subtitleFit(text: string, base = SUBTITLE_SIZE): { size: number; mode: '' | 'is-long' | 'is-two-lines' } {
+  // italique, graisse 600, espacement 0,01 em, et une petite réserve
+  const measured = measureText(text, 'italic 600', 0.01);
+  const width = (measured ?? text.length * 0.5) * 1.03;
+  // avec les filets, le texte a 82 % de la plaque
+  if (width * base <= SUBTITLE_ROOM * 0.82) return { size: base, mode: '' };
+  const fit = SUBTITLE_ROOM / width;
+  if (fit >= SUBTITLE_MIN) return { size: Math.min(base, fit), mode: 'is-long' };
+  return { size: SUBTITLE_MIN, mode: 'is-two-lines' };
 }
 
 /** Taille du nom : aussi grand que la bannière le permet, sans en dépasser. */
@@ -326,6 +348,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   // le losange porte le numéro de la carte dans l'album
   const number = collectionNumber(athlete);
   const subtitle = [athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
+  const subtitleLayout = subtitleFit(subtitle, compact ? 1 : SUBTITLE_SIZE);
 
   const handleMove = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
@@ -488,8 +511,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           </div>
 
           {!tiny && (
-            <div className="card__subtitle">
-              <span>{subtitle}</span>
+            <div className={`card__subtitle ${subtitleLayout.mode}`}>
+              <span style={{ fontSize: `${subtitleLayout.size}em` }}>{subtitle}</span>
             </div>
           )}
 

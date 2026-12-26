@@ -1428,8 +1428,6 @@
 .card__subtitle span {
   flex: none;
   max-width: 82%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-card);
   font-style: italic;
@@ -1437,6 +1435,28 @@
   font-size: 0.86em;
   line-height: 1.1;
   letter-spacing: 0.01em;
+}
+
+/* lieu de vie trop long (voir Card.tsx) : les filets s'effacent pour lui laisser toute la plaque, et s'il ne tient
+   toujours pas il passe sur deux lignes, sans jamais être coupé */
+.card__subtitle:is(.is-long, .is-two-lines) {
+  justify-content: center;
+}
+
+.card__subtitle:is(.is-long, .is-two-lines)::before,
+.card__subtitle:is(.is-long, .is-two-lines)::after {
+  display: none;
+}
+
+.card__subtitle:is(.is-long, .is-two-lines) span {
+  max-width: 100%;
+  text-align: center;
+}
+
+.card__subtitle.is-two-lines span {
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.02;
 }
 
 /* ─── reflets ─── */
