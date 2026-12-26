@@ -3,8 +3,9 @@ import { ACTUS, type Actu } from '../data/actus';
 import { hashString, mulberry32 } from './random';
 
 // Question du jour : chaque jour (à minuit, heure du joueur), une question tirée de la banque (data/quiz.ts), la même
-// pour tous. Une seule réponse : juste, un booster gratuit ; fausse, quelques crédits. Sept bonnes réponses d'affilée
-// (sur des jours qui se suivent) rapportent un booster de plus, puis la série repart.
+// pour tous. Une seule réponse : juste, un pack de la boutique qui s'ouvre aussitôt (Découverte en semaine, Pro le
+// samedi, Élite le dimanche) ; fausse, quelques crédits. Sept bonnes réponses d'affilée (sur des jours qui se suivent)
+// ouvrent un pack de plus, puis la série repart.
 // Actu du jour : celle du jour dans data/actus.ts, ou la plus récente déjà passée.
 
 /** Crédits de consolation pour une mauvaise réponse. */
@@ -84,4 +85,11 @@ export function actuOf(day: string): Actu | undefined {
   let best: Actu | undefined;
   for (const actu of ACTUS) if (actu.date <= day && (!best || actu.date > best.date)) best = actu;
   return best;
+}
+
+/** Le pack de la boutique gagné ce jour-là : Découverte du lundi au vendredi, Pro le samedi, Élite le dimanche. */
+export function quizPackOf(day: string): 'decouverte' | 'pro' | 'elite' {
+  const [y, m, d] = day.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return weekday === 0 ? 'elite' : weekday === 6 ? 'pro' : 'decouverte';
 }

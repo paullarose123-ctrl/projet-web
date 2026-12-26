@@ -7,7 +7,7 @@ import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { canBePrime, canBeReverse, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import { FREE_PACK, MAX_FREE_PACKS, NO_DUPE_WINDOW, SHOP_PACKS, addFreePacks, freePackById, freePackOf, openPack, sportPack, type PackDef } from '../engine/packs';
 import { isReleased, releasedAthletes, serieOf } from '../engine/series';
-import { EMPTY_QUIZ, QUIZ_CONSOLATION, answerQuiz as answerQuizOf, type QuizState } from '../engine/quiz';
+import { EMPTY_QUIZ, QUIZ_CONSOLATION, answerQuiz as answerQuizOf, quizPackOf, type QuizState } from '../engine/quiz';
 import { PIOCHE_MAX, PIOCHE_INTERVAL, emptyPioche, piocheOffer, rechargePioche, spendPioche, type PiocheState } from '../engine/pioche';
 import { AVENT, AVENT_ENERGY_CREDITS, EMPTY_AVENT, canOpenAvent, markAvent, type AventDay, type AventState } from '../engine/avent';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dayKey, emptyDaily, isDailyDone, type DailyCounts, type DailyState } from '../engine/daily';
@@ -268,9 +268,10 @@ export interface GameState {
    */
   /**
    * question du jour : enregistre la réponse (sa place dans la liste de la banque, 0 = la bonne) et donne la
-   * récompense ; null si le joueur a déjà répondu aujourd'hui
+   * récompense (bonne réponse : le pack du jour s'ouvre aussitôt, deux au bout de la série) ; null si le joueur a
+   * déjà répondu aujourd'hui
    */
-  answerQuiz: (choice: number) => { right: boolean; boosters: number; credits: number } | null;
+  answerQuiz: (choice: number) => { right: boolean; packs: number } | null;
   piocher: (offerId: string) => { card: CardFace & { uid: string; isNew: boolean }; index: number } | null;
   buyPack: (packId: string) => boolean;
   closeOpening: () => void;
@@ -873,14 +874,15 @@ export const useGame = create<GameState>()(
           if (!result) return null;
           if (!result.right) {
             set((s) => ({ quiz: result.state, balles: s.balles + QUIZ_CONSOLATION }));
-            return { right: false, boosters: 0, credits: QUIZ_CONSOLATION };
+            return { right: false, packs: 0 };
           }
-          // un booster gratuit, deux au bout de la série ; au-delà du maximum, ils sont convertis en crédits
-          const boosters = result.bonus ? 2 : 1;
-          const packs = addFreePacks(get().freePacks, boosters);
-          // (l'encadré de la question dit déjà ce qui a été changé en crédits)
-          set((s) => ({ quiz: result.state, freePacks: packs.freePacks, balles: s.balles + packs.credits }));
-          return { right: true, boosters, credits: packs.credits };
+          // le pack de la boutique du jour s'ouvre tout de suite (même avec la réserve de boosters pleine) ; au bout
+          // de la série, un deuxième suit
+          set({ quiz: result.state });
+          const pack = packById(quizPackOf(today))!;
+          addCards(drawPack(pack), pack);
+          if (result.bonus) addCards(drawPack(pack), pack, true);
+          return { right: true, packs: result.bonus ? 2 : 1 };
         },
         piocher: (offerId) => {
           const now = Date.now();

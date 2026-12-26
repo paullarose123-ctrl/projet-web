@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { QUIZ } from '../../data/quiz';
 import { ACTUS } from '../../data/actus';
 import { ATHLETES_BY_ID } from '../../data/athletes';
-import { EMPTY_QUIZ, QUIZ_STREAK, actuOf, answerQuiz, currentStreak, previousDay, questionOf } from '../quiz';
+import { EMPTY_QUIZ, QUIZ_STREAK, actuOf, answerQuiz, currentStreak, previousDay, questionOf, quizPackOf } from '../quiz';
 
 const next = (day: string) => {
   const [y, m, d] = day.split('-').map(Number);
@@ -60,6 +60,15 @@ describe('réponses et série', () => {
     expect(currentStreak(a, '2026-12-28')).toBe(0);
     expect(answerQuiz(a, '2026-12-27', 1)!.state.streak).toBe(0);
     expect(previousDay('2027-01-01')).toBe('2026-12-31');
+  });
+});
+
+describe('pack gagné', () => {
+  it('Découverte en semaine, Pro le samedi, Élite le dimanche', () => {
+    expect(quizPackOf('2026-12-26')).toBe('pro');
+    expect(quizPackOf('2026-12-27')).toBe('elite');
+    expect(quizPackOf('2026-12-28')).toBe('decouverte');
+    expect(quizPackOf('2027-01-01')).toBe('decouverte');
   });
 });
 
