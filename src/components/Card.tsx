@@ -93,7 +93,23 @@ const MX = {
   diamond: steppedDiamond(6.5, 86, 0.5),
 };
 
-function Frame({ mexique = false }: { mexique?: boolean }) {
+// Glaçons de l'hiver (Série 3), pendus sous le haut du cadre, au-dessus de la photo.
+const ICICLES = (() => {
+  let d = '';
+  const spans: [number, number, number][] = [
+    [26, 91, 4.6],
+    [12.5, 15.5, 11.2],
+  ];
+  for (const [x0, x1, y] of spans) {
+    for (let x = x0, i = 0; x + 1.6 <= x1; x += 2.3 + (i % 3) * 0.5, i++) {
+      const len = [1.6, 2.6, 1.1, 2.1, 1.4][i % 5];
+      d += `M${pt(x, y - 0.2)}L${pt(x + 0.75, y + len)}L${pt(x + 1.5, y - 0.2)}Z`;
+    }
+  }
+  return d;
+})();
+
+function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: boolean }) {
   if (mexique) {
     return (
       <svg className="card__frame" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
@@ -119,6 +135,7 @@ function Frame({ mexique = false }: { mexique?: boolean }) {
       <path className="card__trim card__trim--window" d={WINDOW} />
       <rect className="card__trim card__trim--thin" x="25.5" y="117.6" width="68.7" height="9.2" rx="1.2" />
       <path className="card__trim" d={PLATE} />
+      {hiver && <path className="card__icicles" d={ICICLES} />}
       <g className="card__rail">
         {/* le haut du rail, de part et d'autre du nom de la famille, est tracé par .card__sport */}
         <path d="M6.5 91 V105" />
@@ -209,7 +226,7 @@ function givre(large: boolean): string {
   };
   // flocons au milieu de la bordure : haut, droite, bas, gauche
   const [top, right, bottom, left] = large ? [3, 3, 3, 3] : [2.15, 2.4, 2.35, 2.4];
-  const [big, small, corner, gap, end] = large ? [1.15, 0.9, 2.1, 7, 10] : [1, 0.78, 1.75, 5.8, 8];
+  const [big, small, gap, end] = large ? [1.15, 0.9, 7, 10] : [1, 0.78, 5.8, 8];
   let d = '';
   for (const [from, to, fixed, horizontal] of [
     [end, 100 - end, top, true],
@@ -223,8 +240,7 @@ function givre(large: boolean): string {
       d += horizontal ? flake(u, fixed, i % 2 ? small : big) : flake(fixed, u, i % 2 ? small : big);
     }
   }
-  const c = large ? [3.6, 3.6, 3.6, 3.6] : [2.9, 2.9, 2.9, 2.9];
-  for (const [x, y] of [[c[0], c[1]], [100 - c[2], c[1]], [100 - c[2], 140 - c[3]], [c[0], 140 - c[3]]]) d += flake(x, y, corner);
+  // pas de flocon dans les coins
   return d;
 }
 
@@ -234,57 +250,6 @@ function Givre({ large }: { large: boolean }) {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
       <path d={large ? GIVRE.large : GIVRE.moyenne} />
-    </svg>
-  );
-}
-
-// Fleurs de givre de la Série 3 : des plumes de glace qui poussent depuis les quatre coins de la carte, comme sur une
-// vitre gelée (une tige, et des barbes de chaque côté qui raccourcissent vers la pointe). Toujours les mêmes.
-const FERNS = (() => {
-  let seed = 7;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  const feather = (x: number, y: number, angle: number, length: number) => {
-    const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
-    let d = `M${pt(x, y)}L${pt(x + dx * length, y + dy * length)}`;
-    const steps = Math.floor(length / 0.85);
-    for (let i = 1; i < steps; i++) {
-      const u = (i / steps) * length;
-      const [bx, by] = [x + dx * u, y + dy * u];
-      const barb = (1 - i / steps) * length * 0.34 + 0.25;
-      for (const s of [-1, 1]) {
-        const b = angle + s * 0.95;
-        d += `M${pt(bx, by)}L${pt(bx + Math.cos(b) * barb, by + Math.sin(b) * barb)}`;
-      }
-    }
-    return d;
-  };
-  let d = '';
-  // chaque coin : cinq plumes en éventail ; les plus longues longent les bords (dans la bordure), les plus courtes
-  // partent en diagonale vers le cadre
-  for (const [x, y, base] of [
-    [0.4, 0.4, Math.PI / 4],
-    [99.6, 0.4, (3 * Math.PI) / 4],
-    [99.6, 139.6, (-3 * Math.PI) / 4],
-    [0.4, 139.6, -Math.PI / 4],
-  ] as [number, number, number][]) {
-    for (let k = 0; k < 5; k++) {
-      const off = (k - 2) * 0.33;
-      const angle = base + off + (rnd() - 0.5) * 0.12;
-      // la plume du milieu reste courte : elle ne doit pas mordre sur la photo
-      d += feather(x, y, angle, 6 + Math.abs(off) * 14 + rnd() * 2);
-    }
-  }
-  return d;
-})();
-
-function Ferns() {
-  return (
-    <svg className="card__ferns" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path className="card__ferns-glow" d={FERNS} />
-      <path d={FERNS} />
     </svg>
   );
 }
@@ -379,7 +344,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     habitat ? 'is-habitat' : '',
     // les cartes du Mexique : bordure pastel et frise aztèque, cadre à gradins, pyramide sur l'horizon
     mexique ? 'serie-2' : '',
-    // les cartes de l'hiver : bordure de givre et flocons, montagnes et sapins enneigés
+    // les cartes de l'hiver : bordure de givre et flocons, glaçons sous le cadre, montagnes et sapins enneigés
     hiver ? 'serie-3' : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
@@ -458,7 +423,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
             </div>
           </div>
 
-          <Frame mexique={mexique} />
+          <Frame mexique={mexique} hiver={hiver} />
           <div className="card__hills" aria-hidden="true" />
 
           <div className="card__badge">
@@ -502,7 +467,6 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           {!compact && athlete.latin && <div className="card__latin">{athlete.latin}</div>}
         </div>
 
-        {hiver && <Ferns />}
         <div className="card__holo" aria-hidden="true" />
         <div className="card__shine" aria-hidden="true" />
         {/* Prime et Reverse : un reflet de lumière balaie la carte de temps en temps (voir card.css) */}
