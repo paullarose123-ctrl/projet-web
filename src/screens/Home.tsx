@@ -12,7 +12,7 @@ import { AdventCalendar } from '../components/Avent';
 import { Card } from '../components/Card';
 import { cardsOfSerie, currentSerie, isReleased, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
 import { Balles } from '../components/Balles';
-import { PiocheMiracle } from '../components/PiocheMiracle';
+import { QuizDuJour, ActuDuJour } from '../components/QuizDuJour';
 import { sfx } from '../audio/sfx';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
@@ -410,7 +410,10 @@ export function HomeScreen() {
       </div>
       {/* du 1er au 24 décembre, le calendrier de l'Avent */}
       <AdventCalendar />
-      <PiocheMiracle />
+      <div className="quiz-row">
+        <QuizDuJour />
+        <ActuDuJour />
+      </div>
       <SaisonBanner />
       {/* la prochaine série, celle des photographes, en annonce (à la place de l'arrivée de l'Hiver) */}
       <PhotoAnnonce look={PHOTO_LOOK} />
