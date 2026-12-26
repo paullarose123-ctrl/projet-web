@@ -6,9 +6,10 @@
   vertical-align: -0.17em;
 }
 
-/* la page posée sur deux blocs bleu nuit, comme l'accueil et la collection :
-   l'en-tête avec la billetterie, puis le plan et les panneaux */
-.rsv-block {
+/* la page posée sur des blocs bleu nuit séparés, comme l'accueil et la collection :
+   l'en-tête avec la billetterie, le plan, puis un bloc par titre (enclos, demandes, expéditions, amis) */
+.rsv-block,
+.rsv-side > .rsv-panel {
   padding: 18px 14px 20px;
   border-radius: 26px;
   border: 1px solid rgba(169, 201, 226, 0.22);
@@ -28,8 +29,13 @@
   min-width: 0;
 }
 
+.rsv-map {
+  display: grid;
+}
+
 @media (min-width: 760px) {
-  .rsv-block {
+  .rsv-block,
+  .rsv-side > .rsv-panel {
     padding: 24px 22px 26px;
   }
 }
@@ -940,10 +946,13 @@
     column-gap: 24px;
   }
 
-  .rsv-scene {
-    max-width: 620px;
+  .rsv-map {
     position: sticky;
     top: 80px;
+  }
+
+  .rsv-map .rsv-scene {
+    max-width: 620px;
   }
 
   .rsv-sheet-backdrop {

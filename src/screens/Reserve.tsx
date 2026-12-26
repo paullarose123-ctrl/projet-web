@@ -1025,7 +1025,7 @@ export function ReserveScreen() {
 
   return (
     <div className="screen rsv-screen">
-      {/* deux blocs bleu nuit : l'en-tête et la billetterie, puis le plan et les panneaux */}
+      {/* des blocs bleu nuit séparés : l'en-tête et la billetterie, le plan, puis un bloc par panneau */}
       <div className="rsv-block rsv-top">
       <header className="rsv-head">
         <div>
@@ -1091,8 +1091,10 @@ export function ReserveScreen() {
         </p>
       )}
       </div>
-      <div className="rsv-block rsv-main">
-      <Scene model={model} onOpen={setSheet} />
+      <div className="rsv-main">
+      <div className="rsv-block rsv-map">
+        <Scene model={model} onOpen={setSheet} />
+      </div>
       <div className="rsv-side">
       <section className="rsv-panel rsv-panel--enclos" aria-label={tr('Mes enclos', 'My enclosures')}>
         <h2>{tr('Mes enclos', 'My enclosures')}</h2>
