@@ -393,39 +393,27 @@
   fill: currentColor;
 }
 
-/* le choix de la langue : un petit rond au drapeau de l'autre langue (Royaume-Uni, ou France en anglais), entouré
-   d'un fin cercle clair */
+/* le choix de la langue : un rond pareil à ceux de la musique et du son (.icon-btn), avec dedans un petit rond au
+   drapeau de l'autre langue (Royaume-Uni, ou France en anglais), de la taille de leurs icônes */
 .lang-btn {
-  color: var(--text);
   cursor: pointer;
 }
 
-/* le drapeau : un rond sans pastille autour, de la taille exacte des ronds de la musique et du son (.icon-btn) */
-.chip.lang-btn {
-  height: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
 .lang-btn__rond {
-  display: inline-block;
-  flex: none;
-  /* 36 px + 1 px de cercle tout autour = 38 px, comme le bouton du son et son bord */
-  width: 36px;
-  height: 36px;
-  margin: 1px;
+  display: block;
+  width: 20px;
+  height: 20px;
   overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(223, 231, 243, 0.7);
+  box-shadow: 0 0 0 1px rgba(223, 231, 243, 0.55);
 }
 
-.chip.lang-btn .lang-btn__flag {
+.icon-btn.lang-btn .lang-btn__flag {
   display: block;
-  /* le drapeau (30×20) est recadré au centre (slice) : il remplit tout le rond, sans bande vide */
+  /* le drapeau (30×20) est recadré au centre (slice) : il remplit tout le petit rond */
   width: 100%;
   height: 100%;
-  /* les réglages des icônes au trait (.chip svg) ne s'appliquent pas au drapeau */
+  /* les réglages des icônes au trait (.icon-btn svg) ne s'appliquent pas au drapeau */
   fill: initial;
   stroke: none;
   stroke-width: initial;
