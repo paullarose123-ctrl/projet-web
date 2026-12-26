@@ -1390,7 +1390,10 @@
   font-family: var(--font-card);
   font-weight: 600;
   line-height: 1.15;
-  padding-right: 0.1em;
+  /* de la marge en haut et en bas, pour que le métal (posé sur le fond du texte) et le rognage couvrent toute la
+     hauteur des lettres : sans elle, le bas du g, du j, du p ou du y était coupé */
+  padding: 0.2em 0.1em 0.2em 0;
+  margin: -0.2em 0;
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
