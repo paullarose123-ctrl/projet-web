@@ -277,10 +277,10 @@ function givre(large: boolean): string {
 // bordure et, au milieu des bords, les petites graduations d'une bague d'objectif.
 const VISEUR = (() => {
   // les coins se tiennent au milieu de la bordure, entre le bord de la carte et le cadre, et s'arrondissent comme elle
-  // bordure fine, la même que les cartes de la Série 1 : les coins se serrent contre le bord de la carte, plus courts,
-  // pour ne pas toucher le liseré du cadre
-  const [l, r] = [4.2, 1.1];
-  const [x0, y0, x1, y1] = [1.05, 0.8, 98.95, 139.2];
+  // bordure fine, la même que les cartes de la Série 1 (3,45 unités sur les côtés, 2,45 en haut, 2,9 en bas) : les coins
+  // se tiennent à mi-chemin entre le bord de la carte et le liseré du cadre
+  const [l, r] = [4.6, 1.6];
+  const [x0, y0, x1, y1] = [1.72, 1.22, 98.22, 138.55];
   const corners =
     `M${x0} ${y0 + l}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}H${x0 + l}` +
     `M${x1 - l} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y0 + l}` +
