@@ -1801,24 +1801,6 @@
   fill: var(--panel);
 }
 
-/* fleurs de givre dans les coins, par-dessus le cadre, comme sur une vitre gelée */
-.card__ferns {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 0.26;
-  stroke-linecap: round;
-}
-
-.card__ferns-glow {
-  stroke: rgba(225, 242, 255, 0.35);
-  stroke-width: 0.8;
-}
-
 /* les couleurs de chaque rareté, en tons d'hiver, avec le même code que les autres séries (vert, bleu, orange,
    violet, puis l'aurore) pour qu'on les reconnaisse d'un coup d'œil : sapin givré, glacier, soleil d'hiver, nuit
    violette et aurore boréale */
