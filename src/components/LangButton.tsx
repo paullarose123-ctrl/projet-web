@@ -3,8 +3,8 @@ import { sfx } from '../audio/sfx';
 import { Flag } from './Flag';
 
 /**
- * Le choix de la langue, dans la barre du haut entre le son et le compte : un rond
- * rond au drapeau de l'autre langue (le Royaume-Uni quand le jeu est en français, la France quand il est en anglais), qui y passe d'un
+ * Le choix de la langue, dans la barre du haut entre le son et le compte : un rond pareil à celui du son, avec
+ * dedans un petit rond au drapeau de l'autre langue (le Royaume-Uni quand le jeu est en français, la France quand il est en anglais), qui y passe d'un
  * clic. Cachée tant que la traduction n'est pas finie (voir i18n.ts), sauf pour l'essai avec ?lang=en dans l'adresse.
  */
 export function LangButton() {
@@ -16,7 +16,7 @@ export function LangButton() {
   return (
     <button
       type="button"
-      className="chip lang-btn"
+      className="icon-btn lang-btn"
       onClick={() => {
         sfx.click();
         setLang(next);
