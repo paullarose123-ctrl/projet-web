@@ -220,8 +220,8 @@ export const FREE_PACK_PHOTOGRAPHES: PackDef = {
 /** Le booster gratuit de chaque série. */
 const FREE_PACKS: PackDef[] = [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER, FREE_PACK_PHOTOGRAPHES];
 
-/** Série 4 : chance qu'une photo sorte en Reverse (environ un booster sur cinq en contient une). */
-export const PHOTO_REVERSE_CHANCE = 0.07;
+/** Série 4 : chance qu’une photo sorte en Reverse, un peu plus rare que dans les autres séries (5 %) : environ un booster sur onze en contient une. */
+export const PHOTO_REVERSE_CHANCE = 0.03;
 
 /** Booster de la Série 4 : des photos au hasard, sans raretés, jamais deux fois la même dans le sachet. */
 function openPhotoPack(pack: PackDef, rng: Rng, avoid: ReadonlySet<string>): CardFace[] {
