@@ -1923,7 +1923,7 @@
 
 .card__viseur-corners {
   stroke: var(--focus);
-  stroke-width: 0.7;
+  stroke-width: 0.55;
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 0 0.6px rgba(20, 60, 35, 0.6));
