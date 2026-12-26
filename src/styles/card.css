@@ -1911,11 +1911,6 @@
   --focus: #5fe08a;
 }
 
-/* bordure « entre-deux », comme les cartes ordinaires des séries 2 et 3 (cadre réduit à 97,5 %) */
-.card.serie-4 .card__inner {
-  transform: scale(0.975);
-}
-
 .card__viseur {
   position: absolute;
   inset: 0;
