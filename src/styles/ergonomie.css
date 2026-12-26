@@ -562,13 +562,36 @@
 
 .summary__rarities li {
   display: flex;
+  min-width: 0;
+}
+
+/* chaque rareté ouvre Mes cartes filtrée sur elle */
+.summary__rarity {
+  display: flex;
+  flex: 1;
   align-items: center;
   gap: 7px;
   min-width: 0;
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--line-2);
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.summary__rarity:hover,
+.summary__rarity:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.summary__rarity:active {
+  transform: scale(0.97);
 }
 
 .summary__rarity-name {

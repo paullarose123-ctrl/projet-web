@@ -87,6 +87,20 @@ function Club() {
   const [confirmDupes, setConfirmDupes] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const released = releasedSeries();
+  const pendingRarity = useUi((s) => s.collectionRarity);
+  const clearPendingRarity = useUi((s) => s.clearCollectionRarity);
+
+  // arrivée depuis une rareté de l'accueil : on filtre sur elle seule
+  useEffect(() => {
+    if (!pendingRarity) return;
+    setRarity(pendingRarity);
+    setFinish('');
+    setQuery('');
+    setSport('');
+    setSerie(0);
+    setDupesOnly(false);
+    clearPendingRarity();
+  }, [pendingRarity, clearPendingRarity]);
 
   useEffect(() => setLimit(PAGE), [query, sport, rarity, finish, serie, sort, dupesOnly]);
 
@@ -533,7 +547,11 @@ function Album() {
 }
 
 export function CollectionScreen() {
-  const [view, setView] = useState<'club' | 'album' | 'carte'>('album');
+  const pendingRarity = useUi((s) => s.collectionRarity);
+  const [view, setView] = useState<'club' | 'album' | 'carte'>(() => (pendingRarity ? 'club' : 'album'));
+  useEffect(() => {
+    if (pendingRarity) setView('club');
+  }, [pendingRarity]);
   const discovered = useGame((s) => s.discovered);
   const extras = useExtraCopies().length;
   const total = releasedAthletes().length;

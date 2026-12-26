@@ -189,6 +189,7 @@ function FreePackHero() {
 function CollectionSummary() {
   const discovered = useGame((s) => s.discovered);
   const setTab = useUi((s) => s.setTab);
+  const showRarity = useUi((s) => s.showCollectionRarity);
 
   const stats = useMemo(() => {
     const totals = Object.fromEntries(RARITY_TIERS.map((id) => [id, { owned: 0, total: 0 }])) as Record<string, { owned: number; total: number }>;
@@ -251,11 +252,18 @@ function CollectionSummary() {
           .reverse()
           .map((id) => (
             <li key={id} className={`rarity-row--${id}`}>
-              <span className="rarity-dot" />
-              <span className="summary__rarity-name">{RARITIES[id].name}</span>
-              <span className="summary__rarity-count">
-                {stats.totals[id].owned}/{stats.totals[id].total}
-              </span>
+              <button
+                type="button"
+                className="summary__rarity"
+                onClick={() => showRarity(id)}
+                aria-label={tr(`Voir mes cartes ${RARITIES[id].name}`, `See my ${RARITIES[id].name} cards`)}
+              >
+                <span className="rarity-dot" />
+                <span className="summary__rarity-name">{RARITIES[id].name}</span>
+                <span className="summary__rarity-count">
+                  {stats.totals[id].owned}/{stats.totals[id].total}
+                </span>
+              </button>
             </li>
           ))}
       </ul>
