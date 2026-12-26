@@ -44,10 +44,11 @@ interface CardProps {
   video?: { mp4: string; webm?: string };
 }
 
-/** Taille maximale du nom, en em de la carte (la hauteur de la bannière). */
-const NAME_MAX = 1.9;
-/** Largeur utile de la bannière du nom, en em de la carte (68,7 % de 24 em, moins les marges), avec une petite réserve. */
-const NAME_ROOM = 14.6;
+/** Taille maximale du nom, en em de la carte : un peu sous la hauteur de la bannière, pour qu'il respire. */
+const NAME_MAX = 1.7;
+/** Largeur que le nom peut occuper, en em de la carte : environ 85 % de la bannière (68,7 % de 24 em, moins les
+    marges), pour garder de l'air de chaque côté. */
+const NAME_ROOM = 12.8;
 
 // Largeur réelle de chaque nom, mesurée dans la police des cartes (Fraunces, graisse 600), en em de sa taille.
 const nameWidths = new Map<string, number>();
