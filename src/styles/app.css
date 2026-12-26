@@ -5299,6 +5299,16 @@
   cursor: pointer;
 }
 
+/* le compte, élément principal de la barre : pastille et photo un peu plus grandes que les autres */
+.chip--profile {
+  height: 40px;
+}
+
+.chip--profile .avatar {
+  width: 32px;
+  height: 32px;
+}
+
 .chip--profile.is-active {
   border-color: var(--accent);
 }
