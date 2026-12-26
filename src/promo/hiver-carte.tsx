@@ -45,7 +45,7 @@ function Planche() {
       <header>
         <p className="eyebrow">Premier visuel</p>
         <h1>Une carte de la Série 3 · Hiver</h1>
-        <p>Bordure de givre semée de flocons, glaçons sous le cadre, sommets et sapins enneigés sur l’horizon de la photo ; la Prime porte une aurore boréale.</p>
+        <p>Bordure de givre semée de flocons, sommets et sapins enneigés sur l’horizon de la photo ; la Prime porte une aurore boréale.</p>
       </header>
       <div className="hiver-planche__hero">
         <Card card={{ athleteId: 'ours-polaire', variant: 'base' }} size="xl" serie={3} />
