@@ -1025,6 +1025,8 @@ export function ReserveScreen() {
 
   return (
     <div className="screen rsv-screen">
+      {/* deux blocs bleu nuit : l'en-tête et la billetterie, puis le plan et les panneaux */}
+      <div className="rsv-block rsv-top">
       <header className="rsv-head">
         <div>
           <p className="eyebrow">{tr(`Niveau ${level.level}`, `Level ${level.level}`)}</p>
@@ -1088,6 +1090,8 @@ export function ReserveScreen() {
           )}
         </p>
       )}
+      </div>
+      <div className="rsv-block rsv-main">
       <Scene model={model} onOpen={setSheet} />
       <div className="rsv-side">
       <section className="rsv-panel rsv-panel--enclos" aria-label={tr('Mes enclos', 'My enclosures')}>
@@ -1135,6 +1139,7 @@ export function ReserveScreen() {
       <RequestsPanel now={now} />
       <ExpeditionsPanel now={now} />
       <FriendsPanel />
+      </div>
       </div>
       {sheet && <EnclosSheet id={sheet} onClose={() => setSheet(null)} />}
     </div>
