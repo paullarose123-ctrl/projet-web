@@ -304,6 +304,7 @@
 
 .topbar__right {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 8px;
 }
@@ -5278,6 +5279,8 @@
 /* ───────────── Profil et compte ───────────── */
 .chip--profile {
   position: relative;
+  min-width: 0;
+  flex-shrink: 1;
   padding: 0 12px 0 4px;
   color: var(--text);
   cursor: pointer;
@@ -5297,7 +5300,10 @@
   border-color: var(--accent);
 }
 
+/* un long pseudo se coupe avec « … » : le bouton du compte rétrécit pour que la barre tienne toujours dans l'écran */
 .chip__pseudo {
+  display: block;
+  min-width: 0;
   max-width: 12ch;
   overflow: hidden;
   text-overflow: ellipsis;
