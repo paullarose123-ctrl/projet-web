@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { memo, useCallback, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent } from 'react';
 import type { CardFace, OwnedCard } from '../engine/types';
 import { collectionNumber, displayName, extinctionLabel, getAthlete, isIcon, rarityOf } from '../engine/cards';
 import { SPORTS } from '../data/sports';
@@ -43,9 +43,57 @@ interface CardProps {
   video?: { mp4: string; webm?: string };
 }
 
-/** Taille du nom : le serif est plus large qu'une police condensée, on réduit pour les noms longs. */
-function nameSize(name: string): number {
-  return Math.min(1.9, 20.5 / Math.max(name.length, 1));
+/** Taille maximale du nom, en em de la carte (la hauteur de la bannière). */
+const NAME_MAX = 1.9;
+/** Largeur utile de la bannière du nom, en em de la carte (68,7 % de 24 em, moins les marges), avec une petite réserve. */
+const NAME_ROOM = 14.6;
+
+// Largeur réelle de chaque nom, mesurée dans la police des cartes (Fraunces, graisse 600), en em de sa taille.
+const nameWidths = new Map<string, number>();
+let measureCtx: CanvasRenderingContext2D | null | undefined;
+let fontsVersion = 0;
+const fontListeners = new Set<() => void>();
+if (typeof document !== 'undefined' && document.fonts) {
+  // quand la police arrive, on mesure à nouveau (avant, le navigateur mesurerait une police de secours)
+  document.fonts.addEventListener('loadingdone', () => {
+    nameWidths.clear();
+    fontsVersion++;
+    fontListeners.forEach((l) => l());
+  });
+}
+
+function useFontsVersion(): number {
+  return useSyncExternalStore(
+    (l) => {
+      fontListeners.add(l);
+      return () => fontListeners.delete(l);
+    },
+    () => fontsVersion,
+    () => 0,
+  );
+}
+
+function measureName(name: string): number | null {
+  const known = nameWidths.get(name);
+  if (known !== undefined) return known;
+  if (typeof document === 'undefined') return null;
+  const font = "600 100px 'Fraunces'";
+  if (document.fonts && !document.fonts.check(font, name)) return null;
+  if (measureCtx === undefined) measureCtx = document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return null;
+  measureCtx.font = font;
+  // l'espacement des lettres du nom (-0,01 em) le resserre un peu
+  const width = measureCtx.measureText(name).width / 100 - 0.01 * name.length;
+  nameWidths.set(name, width);
+  return width;
+}
+
+/** Taille du nom : aussi grand que la bannière le permet, sans en dépasser. */
+function nameSize(name: string, max = NAME_MAX): number {
+  const width = measureName(name);
+  // police pas encore chargée : estimation d'après le nombre de lettres
+  const fit = width ? NAME_ROOM / width : 23 / Math.max(name.length, 1);
+  return Math.min(max, fit);
 }
 
 /** Cadre sombre percé de deux fenêtres (photo et plaque du poste). */
@@ -268,6 +316,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const showPhoto = !!photo.src && !photoFailed;
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
+  // la taille du nom se recalcule quand la police des cartes a fini de charger
+  useFontsVersion();
   const habitat = athlete.habitat;
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
@@ -432,7 +482,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           {!tiny && !hideFacts && !habitat && (mesures || population) && <Facts mesures={mesures} population={population} compact={compact} />}
 
           <div className="card__banner">
-            <span className="card__name metal-text" style={{ fontSize: `${nameSize(fullName) * (compact ? 1.08 : 1)}em` }}>
+            <span className="card__name metal-text" style={{ fontSize: `${nameSize(fullName, NAME_MAX * (compact ? 1.08 : 1))}em` }}>
               {fullName}
             </span>
           </div>
