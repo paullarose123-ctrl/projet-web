@@ -1749,6 +1749,26 @@
   gap: 14px 8px;
 }
 
+/* Mes cartes et l'Album : des cartes complètes (mesures, nom et lieu de vie), aussi larges que leur case,
+   deux par ligne sur un téléphone */
+.card-grid--full {
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 5px)), 1fr));
+  justify-items: stretch;
+}
+
+.card-grid--full > .card-cell {
+  container-type: inline-size;
+  contain-intrinsic-size: auto 260px;
+}
+
+.card-grid--full .card {
+  --w: min(100cqw, 210px);
+}
+
+.card-grid--full .album-name {
+  max-width: none;
+}
+
 .card-cell {
   position: relative;
   display: grid;
