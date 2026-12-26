@@ -2,17 +2,17 @@ import { useMemo, useState } from 'react';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { t } from '../data/quiz';
 import { photoCredit, usePhoto } from '../photos';
-import { useGame, formatBalles } from '../store/game';
+import { useGame, formatBalles, packById } from '../store/game';
 import { useNow } from '../hooks/useNow';
 import { dayKey } from '../engine/daily';
-import { EMPTY_QUIZ, QUIZ_CONSOLATION, QUIZ_STREAK, actuOf, currentStreak, questionOf } from '../engine/quiz';
+import { EMPTY_QUIZ, QUIZ_CONSOLATION, QUIZ_STREAK, actuOf, currentStreak, questionOf, quizPackOf } from '../engine/quiz';
 import { sfx } from '../audio/sfx';
 import { MiniPack } from './MiniPack';
 import { tr } from '../i18n';
 
 // Accueil, entre les objectifs et la collection : l'actu biodiversité du jour (une vraie information, avec sa photo
 // et sa source) puis la question du jour (une question précise sur un animal, illustrée par la photo de sa carte,
-// avec 4 réponses ; la bonne rapporte un booster gratuit). Voir engine/quiz.ts, data/quiz.ts et data/actus.ts.
+// avec 4 réponses ; la bonne ouvre aussitôt le pack de la boutique du jour). Voir engine/quiz.ts, data/quiz.ts et data/actus.ts.
 
 /** Le jour du joueur (change à minuit). */
 function useToday(): string {
@@ -30,7 +30,6 @@ export function QuizDuJour() {
   const quiz = useGame((s) => s.quiz ?? EMPTY_QUIZ);
   const answer = useGame((s) => s.answerQuiz);
   const { question, order } = useMemo(() => questionOf(today), [today]);
-  const [won, setWon] = useState<{ boosters: number; credits: number } | null>(null);
   const athlete = ATHLETES_BY_ID[question.animal];
   const photo = usePhoto(athlete);
   const picked = quiz.day === today ? quiz.picked : null;
@@ -38,15 +37,13 @@ export function QuizDuJour() {
   const right = picked === 0;
   const streak = currentStreak(quiz, today);
   // la série affichée : complète le jour où elle vient de se finir, sinon ce qu'il en reste
+  const packName = packById(quizPackOf(today))?.name ?? '';
   const pips = streak >= QUIZ_STREAK && quiz.lastRight !== today ? 0 : streak;
 
   const pick = (choice: number) => {
     const result = answer(choice);
     if (!result) return;
-    if (result.right) {
-      sfx.coin();
-      setWon(result);
-    } else sfx.click();
+    if (!result.right) sfx.click();
   };
 
   return (
@@ -83,7 +80,9 @@ export function QuizDuJour() {
           <span className="chip__pack is-ready">
             <MiniPack />
           </span>
-          {tr('Bonne réponse :', 'Right answer:')} <b>{tr('+1 booster gratuit', '+1 free booster')}</b>
+          <span>
+            {tr('Bonne réponse :', 'Right answer:')} <b>{tr(`un ${packName} ouvert aussitôt`, `a ${packName} opened right away`)}</b>
+          </span>
         </p>
       )}
       {done && (
@@ -97,16 +96,10 @@ export function QuizDuJour() {
                 <MiniPack />
               </span>
               <span className="qz__won-text">
-                {(won?.boosters ?? (streak === QUIZ_STREAK ? 2 : 1)) > 1
-                  ? tr(`Série de ${QUIZ_STREAK} jours : +2 boosters gratuits`, `${QUIZ_STREAK}-day streak: +2 free boosters`)
-                  : tr('+1 booster gratuit gagné', '+1 free booster won')}
-                {!!won?.credits && <small>{tr(`Réserve pleine : changé en ${formatBalles(won.credits)}`, `Stock full: turned into ${formatBalles(won.credits)}`)}</small>}
+                {streak === QUIZ_STREAK && quiz.lastRight === today
+                  ? tr(`Série de ${QUIZ_STREAK} jours : deux packs ouverts (${packName})`, `${QUIZ_STREAK}-day streak: two packs opened (${packName})`)
+                  : tr(`${packName} gagné et ouvert`, `${packName} won and opened`)}
               </span>
-              {!won?.credits && (
-                <button type="button" className="btn btn--primary btn--sm" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-                  {tr('Ouvrir', 'Open')}
-                </button>
-              )}
             </div>
           ) : (
             <p className="qz__consol">{tr(`+${formatBalles(QUIZ_CONSOLATION)} · nouvelle question demain`, `+${formatBalles(QUIZ_CONSOLATION)} · new question tomorrow`)}</p>
