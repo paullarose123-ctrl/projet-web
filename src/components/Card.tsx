@@ -93,7 +93,23 @@ const MX = {
   diamond: steppedDiamond(6.5, 86, 0.5),
 };
 
-function Frame({ mexique = false }: { mexique?: boolean }) {
+// Glaçons de l'hiver (Série 3), pendus sous le haut du cadre, au-dessus de la photo.
+const ICICLES = (() => {
+  let d = '';
+  const spans: [number, number, number][] = [
+    [26, 91, 4.6],
+    [12.5, 15.5, 11.2],
+  ];
+  for (const [x0, x1, y] of spans) {
+    for (let x = x0, i = 0; x + 1.6 <= x1; x += 2.3 + (i % 3) * 0.5, i++) {
+      const len = [1.6, 2.6, 1.1, 2.1, 1.4][i % 5];
+      d += `M${pt(x, y - 0.2)}L${pt(x + 0.75, y + len)}L${pt(x + 1.5, y - 0.2)}Z`;
+    }
+  }
+  return d;
+})();
+
+function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: boolean }) {
   if (mexique) {
     return (
       <svg className="card__frame" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
@@ -119,6 +135,7 @@ function Frame({ mexique = false }: { mexique?: boolean }) {
       <path className="card__trim card__trim--window" d={WINDOW} />
       <rect className="card__trim card__trim--thin" x="25.5" y="117.6" width="68.7" height="9.2" rx="1.2" />
       <path className="card__trim" d={PLATE} />
+      {hiver && <path className="card__icicles" d={ICICLES} />}
       <g className="card__rail">
         {/* le haut du rail, de part et d'autre du nom de la famille, est tracé par .card__sport */}
         <path d="M6.5 91 V105" />
@@ -379,7 +396,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     habitat ? 'is-habitat' : '',
     // les cartes du Mexique : bordure pastel et frise aztèque, cadre à gradins, pyramide sur l'horizon
     mexique ? 'serie-2' : '',
-    // les cartes de l'hiver : bordure de givre et flocons, montagnes et sapins enneigés
+    // les cartes de l'hiver : bordure de givre et flocons, glaçons sous le cadre, montagnes et sapins enneigés
     hiver ? 'serie-3' : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
@@ -458,7 +475,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
             </div>
           </div>
 
-          <Frame mexique={mexique} />
+          <Frame mexique={mexique} hiver={hiver} />
           <div className="card__hills" aria-hidden="true" />
 
           <div className="card__badge">
