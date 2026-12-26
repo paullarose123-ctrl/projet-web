@@ -364,6 +364,8 @@
   place-items: center;
   width: 38px;
   height: 38px;
+  /* sans marge intérieure : celle des boutons par défaut (6 px de chaque côté) poussait le drapeau vers la droite */
+  padding: 0;
   border-radius: 50%;
   border: 1px solid var(--line-2);
   background: var(--bg-3);
