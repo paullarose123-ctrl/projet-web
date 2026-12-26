@@ -1286,8 +1286,9 @@ h3 {
     width: 26px;
     height: 26px;
   }
+  /* le pseudo prend toute la place qui reste sur la ligne, et se coupe avec « … » au-delà */
   .chip__pseudo {
-    max-width: 8ch;
+    max-width: 12ch;
     font-size: 0.85rem;
   }
   /* gros solde abrégé (« 28,6 M ») pour que le compte et son pseudo tiennent sur la ligne */
@@ -1299,8 +1300,8 @@ h3 {
   }
 }
 
-/* la plupart des téléphones (jusqu’à 420 px) : on resserre encore, les ronds de la musique, du son et du drapeau restent égaux */
-@media (max-width: 420px) {
+/* tous les téléphones (jusqu’à 440 px) : on resserre encore, les ronds de la musique, du son et du drapeau restent égaux */
+@media (max-width: 440px) {
   .topbar {
     padding-inline: 8px;
   }
@@ -1318,9 +1319,6 @@ h3 {
   .chip--profile {
     width: auto;
     padding: 0 6px 0 3px;
-  }
-  .chip__pseudo {
-    max-width: 6ch;
   }
 }
 
@@ -4863,7 +4861,6 @@ html.sous-ouverture #contenu * {
     gap: 3px;
   }
   .chip__pseudo {
-    max-width: 5ch;
     font-size: 0.8rem;
   }
 }
