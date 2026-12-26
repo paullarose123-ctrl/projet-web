@@ -1076,7 +1076,8 @@
 .card__hills {
   position: absolute;
   left: 3.6%;
-  right: 3.6%;
+  /* elles s'arrêtent avant le liseré qui borde la photo et la plaque, à droite (x = 94,2) */
+  right: 6%;
   top: 83.4%;
   height: 8.2%;
   pointer-events: none;
