@@ -61,7 +61,7 @@ export function QuizDuJour() {
       </div>
       {athlete && (
         <div className="qz__hero">
-          {photo.src && <img src={photo.src} alt={athlete.last} style={bandeau(question.animal)} />}
+          {photo.src && <BandeauPhoto src={photo.src} alt={athlete.last} animal={question.animal} />}
           <span className="qz__animal">{athlete.last}</span>
         </div>
       )}
@@ -110,16 +110,30 @@ export function QuizDuJour() {
 }
 
 /**
- * Hauteur gardée quand une photo de carte (portrait 600 × 800) est montrée en bandeau large : 0 = le haut de la
- * photo, 100 = le bas. Par défaut 30 % ; data/cadrage-bandeau.json corrige les photos où la tête sortirait du cadre.
+ * Cadrage d'une photo de carte (portrait 600 × 800) montrée en bandeau large, dans data/cadrage-bandeau.json :
+ * - un nombre : la hauteur gardée, 0 = le haut de la photo, 100 = le bas (30 par défaut) ;
+ * - [haut, part] : pour un animal trop haut pour le bandeau (les bois du cerf), la photo est moins zoomée : on montre
+ *   la part de sa hauteur indiquée (0,5 = la moitié) à partir de « haut » (en % de la hauteur), et les côtés laissés
+ *   libres sont remplis par la même photo floutée.
  */
-const CADRAGE_BANDEAU = cadrageBandeau as Record<string, number>;
-const bandeau = (animal: string, y?: number) => ({ objectPosition: `center ${y ?? CADRAGE_BANDEAU[animal] ?? 30}%` });
+const CADRAGE_BANDEAU = cadrageBandeau as unknown as Record<string, number | [number, number]>;
+
+function BandeauPhoto({ src, alt, animal }: { src: string; alt: string; animal: string }) {
+  const cadrage = CADRAGE_BANDEAU[animal] ?? 30;
+  if (typeof cadrage === 'number') return <img src={src} alt={alt} style={{ objectPosition: `center ${cadrage}%` }} />;
+  const [top, part] = cadrage;
+  return (
+    <>
+      <img src={src} alt="" aria-hidden className="bandeau__flou" />
+      <img src={src} alt={alt} className="bandeau__zoom" style={{ height: `${100 / part}%`, top: `${-top / part}%` }} />
+    </>
+  );
+}
 
 function ActuPhoto({ animal }: { animal: string }) {
   const athlete = ATHLETES_BY_ID[animal];
   const photo = usePhoto(athlete);
-  return photo.src ? <img src={photo.src} alt={athlete.last} style={bandeau(animal)} /> : null;
+  return photo.src ? <BandeauPhoto src={photo.src} alt={athlete.last} animal={animal} /> : null;
 }
 
 export function ActuDuJour() {

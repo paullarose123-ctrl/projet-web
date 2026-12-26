@@ -772,3 +772,7 @@
 .qz__pack { --w: 30px; --k: 0.1875; flex: none; display: block; position: relative; width: var(--w); height: calc(var(--w) * 172 / 120); transform: rotate(-6deg); }
 .qz__pack--won { --w: 44px; --k: 0.275; }
 .qz__pack-art { position: absolute; top: 0; left: 0; width: 160px; transform: scale(var(--k)); transform-origin: top left; }
+/* photo moins zoomée (cadrage [haut, part]) : la photo entière au milieu, ses côtés remplis par elle-même floutée */
+.qz__hero img.bandeau__flou, .ac__img img.bandeau__flou { position: absolute; inset: 0; object-position: center 20%; filter: blur(14px) brightness(.85); transform: scale(1.15); }
+.qz__hero img.bandeau__zoom, .ac__img img.bandeau__zoom { position: absolute; left: 50%; width: auto; transform: translateX(-50%); object-fit: initial; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.ac__img { overflow: hidden; }
