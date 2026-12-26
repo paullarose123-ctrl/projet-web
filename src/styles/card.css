@@ -1746,7 +1746,7 @@
   --hill-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V23C12 21 22 24 34 22C46 20 56 24 68 22C80 20 90 23 100 21V30Z M40 22L37 15L40.6 20.5L41.2 13.5L42.4 20.4L45.6 15.2L43.6 22Z M28 23L26.4 18.6L28.6 21.6L29.2 17.4L30 21.6L32 18.8L31 23Z'/%3E%3C/svg%3E");
 }
 
-/* ─── Série 3 · Hiver (maquette) : bordure de givre semée de flocons, glaçons sous le cadre, montagnes et sapins
+/* ─── Série 3 · Hiver (maquette) : bordure de givre semée de flocons, montagnes et sapins
    enneigés sur l'horizon de la photo ; la Prime porte un voile d'aurore boréale ─── */
 .card.serie-3 {
   /* les flocons sont imprimés de la couleur du cadre, en léger */
@@ -1782,10 +1782,6 @@
   stroke: var(--givre);
   stroke-width: 0.32;
   stroke-linecap: round;
-}
-
-.card__icicles {
-  fill: var(--panel);
 }
 
 /* les couleurs de chaque rareté, en tons d'hiver, avec le même code que les autres séries (vert, bleu, orange,
