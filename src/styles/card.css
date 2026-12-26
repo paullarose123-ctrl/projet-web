@@ -1437,26 +1437,19 @@
   letter-spacing: 0.01em;
 }
 
-/* lieu de vie trop long (voir Card.tsx) : les filets s'effacent pour lui laisser toute la plaque, et s'il ne tient
-   toujours pas il passe sur deux lignes, sans jamais être coupé */
-.card__subtitle:is(.is-long, .is-two-lines) {
+/* lieu de vie trop long (voir Card.tsx) : les filets s'effacent pour lui laisser toute la plaque */
+.card__subtitle.is-long {
   justify-content: center;
 }
 
-.card__subtitle:is(.is-long, .is-two-lines)::before,
-.card__subtitle:is(.is-long, .is-two-lines)::after {
+.card__subtitle.is-long::before,
+.card__subtitle.is-long::after {
   display: none;
 }
 
-.card__subtitle:is(.is-long, .is-two-lines) span {
+.card__subtitle.is-long span {
   max-width: 100%;
   text-align: center;
-}
-
-.card__subtitle.is-two-lines span {
-  white-space: normal;
-  text-wrap: balance;
-  line-height: 1.02;
 }
 
 /* ─── reflets ─── */
