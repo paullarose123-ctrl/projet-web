@@ -323,12 +323,12 @@ function Club() {
       <p className="muted small">
         {tr(`${groups.length} carte${groups.length > 1 ? 's' : ''} affichée${groups.length > 1 ? 's' : ''}`, `${groups.length} card${groups.length === 1 ? '' : 's'} shown`)}
       </p>
-      <div className="card-grid">
+      <div className="card-grid card-grid--full">
         {groups.slice(0, limit).map((group) => {
           const card = group.cards[0];
           return (
             <div key={group.key} className="card-cell">
-              <Card card={card} size="sm" tilt onClick={() => openDetail({ card })} />
+              <Card card={card} size="sm" full tilt onClick={() => openDetail({ card })} />
               {group.cards.length > 1 && <span className="count-badge">×{group.cards.length}</span>}
               {group.cards.some((c) => team.includes(c.uid)) && <span className="team-badge">{tr('Équipe', 'Team')}</span>}
               {group.cards.some((c) => reserved.has(c.uid)) && <span className="team-badge team-badge--reserve">{group.cards.some((c) => inPens.has(c.uid)) ? tr('Réserve', 'Reserve') : tr('Expédition', 'Expedition')}</span>}
@@ -525,7 +525,7 @@ function Album() {
           </button>
         ))}
       </div>
-      <div className="card-grid card-grid--album">
+      <div className="card-grid card-grid--full">
         {shown.slice(0, limit).map((athlete) => {
           // onglet des Animées : la version Animée de l'espèce, à obtenir en plus de sa carte classique
           const anime = sport === 'animees';
@@ -535,7 +535,7 @@ function Album() {
           return (
             <div key={athlete.id} className={`card-cell${have ? '' : ' card-cell--missing'}`}>
               {/* une carte pas encore découverte reste grisée, et ne s'ouvre pas : rien à lire dessus avant de l'avoir */}
-              <Card card={card} size="xs" locked={!have} onClick={have ? () => openDetail({ card }) : undefined} />
+              <Card card={card} size={have ? 'sm' : 'xs'} full={have} locked={!have} onClick={have ? () => openDetail({ card }) : undefined} />
               {!have && <span className="album-name">{athlete.last}</span>}
             </div>
           );

@@ -35,6 +35,8 @@ interface CardProps {
   locked?: boolean;
   /** cache le bandeau des mesures et le drapeau (duel de culture générale) */
   hideFacts?: boolean;
+  /** toutes les infos (mesures, nom complet, nom latin) même sur une petite carte, et largeur de la case de la grille */
+  full?: boolean;
   onClick?: () => void;
   className?: string;
   style?: CSSProperties;
@@ -314,7 +316,7 @@ function Greca() {
   );
 }
 
-export const Card = memo(function Card({ card, size = 'md', tilt = false, locked = false, hideFacts = false, onClick, className = '', style, serie, video }: CardProps) {
+export const Card = memo(function Card({ card, size = 'md', tilt = false, locked = false, hideFacts = false, full = false, onClick, className = '', style, serie, video }: CardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -330,14 +332,15 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const clip = video ?? (anime && !locked ? animeeVideo(athlete.id) : undefined);
   const sport = SPORTS[athlete.sport];
   const width = WIDTHS[size];
-  const tiny = size === 'xs';
-  const compact = size === 'xs' || size === 'sm';
+  const small = size === 'xs' || size === 'sm';
+  const tiny = size === 'xs' && !full;
+  const compact = small && !full;
   const cardSerie = serie ?? serieOf(athlete);
   const mexique = cardSerie === 2;
   const hiver = cardSerie === 3;
   const photo = usePhoto(athlete);
   const showPhoto = !!photo.src && !photoFailed;
-  const useMini = compact && !!photo.mini && !miniFailed;
+  const useMini = small && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   // la taille du nom se recalcule quand la police des cartes a fini de charger
   useFontsVersion();
@@ -402,6 +405,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     hiver ? 'serie-3' : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
+    full ? 'is-full' : '',
     locked ? 'is-locked' : '',
     tilt ? 'has-tilt' : '',
     onClick ? 'is-clickable' : '',
