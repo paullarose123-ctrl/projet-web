@@ -148,7 +148,7 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
 // Frise aztèque des cartes de la Série 2 (Mexique) : la greca escalonada des palais de Mitla, un escalier qui monte
 // et finit en crochet, répétée tout autour de la carte dans la bordure, avec un losange à degrés dans chaque coin.
 // Deux tailles : la bordure moyenne des cartes ordinaires (cadre réduit à 97,5 %, entre la Série 1 et l'ancienne
-// bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas), et la bordure large des Icônes et des Prime, dont le
+// bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas), et la bordure large des Icônes, dont le
 // cadre est réduit à 95 % comme en Série 1 (voir card.css) : elle fait alors 6 unités sur 100.
 interface Bordure {
   /** épaisseur de la bordure : haut, droite, bas, gauche */
@@ -340,8 +340,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   const habitat = athlete.habitat;
-  // bordure large (cadre réduit à 95 %) des Icônes et des Prime, comme en Série 1 ; les autres cartes ont la bordure moyenne
-  const largeBorder = prime || (icon && !reverse && !habitat);
+  // bordure large (cadre réduit à 95 %) des Icônes, comme en Série 1 ; les autres cartes, Prime comprises, ont la bordure moyenne
+  const largeBorder = icon && !reverse && !habitat;
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
