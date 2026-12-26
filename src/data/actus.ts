@@ -12,7 +12,8 @@ export interface Actu {
   suite: [fr: string, en: string];
   source: { nom: string; url: string; date: string };
   /** photo libre (public/actus/…) et son crédit */
-  image?: { file: string; credit: string; alt: [fr: string, en: string] };
+  /** cadrage : hauteur gardée dans le bandeau (0 = haut, 100 = bas, 50 par défaut) */
+  image?: { file: string; credit: string; alt: [fr: string, en: string]; cadrage?: number };
   /** sinon, la photo de la carte de cette espèce */
   animal?: string;
 }
