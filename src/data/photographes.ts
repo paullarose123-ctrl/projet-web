@@ -1,6 +1,6 @@
 // Série 4 · Photographes : les photographes de la communauté, dans l'ordre de l'album. Leurs cartes sont numérotées
 // à la suite (P1, P2… pour le premier, puis le deuxième…). Sa couleur de carte est dans card.css (classe ph-<nom>).
-export const PHOTOGRAPHES: readonly string[] = ['Maxim Seddini', 'HD Wildpix', 'tom_wildphotography', 'Paul Photographe', 'Jacob Krueger', 'maxpi.cture'];
+export const PHOTOGRAPHES: readonly string[] = ['Maxim Seddini', 'HD Wildpix', 'tom_wildphotography', 'Paul Photographe', 'Jacob Krueger', 'maxpi.cture', 'FOCARYN'];
 
 /**
  * Cartes de la Série 4 dont l'espèce est déjà dans le jeu : identifiant de la carte → identifiant de l'espèce. Elles

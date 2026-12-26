@@ -922,6 +922,11 @@ const PHOTOGRAPHIES: Athlete[] = [
     reprise('ph-chevreuils', 'chevreuil', { fact: 'La chevrette garde ses petits de l’année avec elle jusqu’au printemps suivant.' }),
     reprise('ph-ecureuil-maxpi', 'ecureuil-roux'),
   ].map(ph('maxpi.cture')),
+  ...[
+    x('ph-roitelet-huppe', 'Roitelet huppé', 'oiseaux', 'oiseau-malin', 'Forêts de conifères', 'FR', 36, 28, 'Le plus petit oiseau d’Europe : il pèse 5 à 6 grammes, à peine plus qu’un morceau de sucre.', L('Regulus regulus')),
+    x('ph-mesange-charbonniere', 'Mésange charbonnière', 'oiseaux', 'oiseau-malin', 'Forêts et jardins', 'FR', 46, 32, 'La plus grande mésange d’Europe : la cravate noire du mâle est plus large que celle de la femelle.', L('Parus major')),
+    x('ph-rougegorge', 'Rougegorge familier', 'oiseaux', 'oiseau-malin', 'Jardins et sous-bois', 'FR', 50, 30, 'Il chante même en plein hiver, et parfois la nuit près des lampadaires des villes.', L('Erithacus rubecula')),
+  ].map(ph('FOCARYN')),
 ];
 
 /** L'espèce d'une carte : elle-même, ou celle qu'une carte de la Série 4 reprend avec une autre photo. */

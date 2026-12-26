@@ -7260,5 +7260,44 @@
    1620
   ],
   "v": "12dfb1f0"
+ },
+ "ph-roitelet-huppe": {
+  "file": "ph-roitelet-huppe.webp",
+  "cutout": false,
+  "author": "FOCARYN",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "70c740c5"
+ },
+ "ph-mesange-charbonniere": {
+  "file": "ph-mesange-charbonniere.webp",
+  "cutout": false,
+  "author": "FOCARYN",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "8bcad0d0"
+ },
+ "ph-rougegorge": {
+  "file": "ph-rougegorge.webp",
+  "cutout": false,
+  "author": "FOCARYN",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1350
+  ],
+  "v": "61993454"
  }
 }

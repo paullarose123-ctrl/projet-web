@@ -21,4 +21,7 @@ export const CARDS_EN_10: Record<string, CardEn> = {
   'ph-chevreuils': { n: 'Roe deer', f: 'The doe keeps her young of the year with her until the following spring.' },
   'ph-milan-des-marais': { n: 'Snail kite', f: 'It eats almost nothing but water snails: its sharply hooked bill pulls them out of their shells.' },
   'ph-pic-epeiche': { n: 'Great spotted woodpecker', f: 'It drums on trunks up to twenty times a second to mark its territory.' },
+  'ph-roitelet-huppe': { n: 'Goldcrest', f: 'Europe’s smallest bird: it weighs 5 to 6 grams, barely more than a sugar cube.' },
+  'ph-mesange-charbonniere': { n: 'Great tit', f: 'Europe’s largest tit: the male’s black tie is wider than the female’s.' },
+  'ph-rougegorge': { n: 'European robin', f: 'It sings even in midwinter, and sometimes at night under city street lights.' },
 };
