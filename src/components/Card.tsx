@@ -147,9 +147,8 @@ function Frame({ mexique = false, hiver = false }: { mexique?: boolean; hiver?: 
 
 // Frise aztèque des cartes de la Série 2 (Mexique) : la greca escalonada des palais de Mitla, un escalier qui monte
 // et finit en crochet, répétée tout autour de la carte dans la bordure, avec un losange à degrés dans chaque coin.
-// Deux tailles : la bordure moyenne des cartes ordinaires (cadre réduit à 97,5 %, entre la Série 1 et l'ancienne
-// bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas), et la bordure large des Icônes, dont le
-// cadre est réduit à 95 % comme en Série 1 (voir card.css) : elle fait alors 6 unités sur 100.
+// Elle se dessine dans la bordure moyenne de toutes les cartes de la série (cadre réduit à 97,5 %, entre la Série 1 et
+// l'ancienne bordure : 4,8 unités sur les côtés, 4,3 en haut, 4,7 en bas).
 interface Bordure {
   /** épaisseur de la bordure : haut, droite, bas, gauche */
   bands: [number, number, number, number];
@@ -165,7 +164,6 @@ interface Bordure {
   cornerAt: [number, number, number];
 }
 
-const BORDURE_LARGE: Bordure = { bands: [5.97, 5.92, 6.35, 5.92], motif: 3.6, repeat: 6.7, corner: 6.4, cornerSize: 0.5, cornerAt: [3.3, 3.3, 3.4] };
 const BORDURE_MOYENNE: Bordure = { bands: [4.29, 4.76, 4.68, 4.76], motif: 2.75, repeat: 5.1, corner: 5.1, cornerSize: 0.4, cornerAt: [2.5, 2.3, 2.45] };
 
 function greca({ bands: [top, right, bottom, left], motif, repeat, corner, cornerSize, cornerAt: [cx, ct, cb] }: Bordure): string {
@@ -204,7 +202,7 @@ function greca({ bands: [top, right, bottom, left], motif, repeat, corner, corne
   return d;
 }
 
-const GRECA = { moyenne: greca(BORDURE_MOYENNE), large: greca(BORDURE_LARGE) };
+const GRECA = greca(BORDURE_MOYENNE);
 
 // Frise de givre des cartes de la Série 3 (Hiver) : des flocons à six branches tout autour de la carte, dans la
 // bordure, et un plus grand flocon dans chaque coin. Les mêmes deux tailles de bordure qu'au Mexique.
@@ -244,20 +242,20 @@ function givre(large: boolean): string {
   return d;
 }
 
-const GIVRE = { moyenne: givre(false), large: givre(true) };
+const GIVRE = givre(false);
 
-function Givre({ large }: { large: boolean }) {
+function Givre() {
   return (
     <svg className="card__givre" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={large ? GIVRE.large : GIVRE.moyenne} />
+      <path d={GIVRE} />
     </svg>
   );
 }
 
-function Greca({ large }: { large: boolean }) {
+function Greca() {
   return (
     <svg className="card__greca" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
-      <path d={large ? GRECA.large : GRECA.moyenne} fillRule="evenodd" />
+      <path d={GRECA} fillRule="evenodd" />
     </svg>
   );
 }
@@ -288,8 +286,6 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const useMini = compact && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   const habitat = athlete.habitat;
-  // bordure large (cadre réduit à 95 %) des Icônes, comme en Série 1 ; les autres cartes, Prime comprises, ont la bordure moyenne
-  const largeBorder = icon && !reverse && !habitat;
   const mesures = habitat ? null : mesuresOf(athlete.id);
   const population = populationOf(athlete);
   // losange : les versions spéciales gardent leur nom, sinon le milieu de vie en un mot (Ville, Campagne, Océan…)
@@ -385,8 +381,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     >
       <div className="card__body">
         <div className="card__bg" />
-        {mexique && <Greca large={largeBorder} />}
-        {hiver && <Givre large={largeBorder} />}
+        {mexique && <Greca />}
+        {hiver && <Givre />}
 
         {/* le cadre et tout ce qu'il porte (réduit sur les cartes du Mexique, pour élargir la bordure) */}
         <div className="card__inner">
