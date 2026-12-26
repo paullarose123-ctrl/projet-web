@@ -1273,6 +1273,14 @@ h3 {
     width: 34px;
     height: 34px;
   }
+  .chip--profile {
+    width: 34px;
+    height: 34px;
+  }
+  .chip--profile .avatar {
+    width: 26px;
+    height: 26px;
+  }
 }
 
 /* ───────────── Mini booster de la barre du haut ───────────── */

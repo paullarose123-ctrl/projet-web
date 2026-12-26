@@ -5299,14 +5299,14 @@
   cursor: pointer;
 }
 
-/* le compte, élément principal de la barre : pastille et photo un peu plus grandes que les autres */
+/* le compte : même hauteur que les ronds de la musique et du son (.icon-btn, 38 px, 34 px sur téléphone) */
 .chip--profile {
-  height: 40px;
+  height: 38px;
 }
 
 .chip--profile .avatar {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
 }
 
 .chip--profile.is-active {
@@ -5333,8 +5333,11 @@
 }
 
 @media (max-width: 640px) {
+  /* sans le pseudo, le compte devient un rond de la taille exacte du bouton du son */
   .chip--profile {
-    padding: 0 4px;
+    justify-content: center;
+    width: 38px;
+    padding: 0;
   }
   .chip__pseudo {
     display: none;
