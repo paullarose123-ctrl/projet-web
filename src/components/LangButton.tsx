@@ -3,8 +3,8 @@ import { sfx } from '../audio/sfx';
 import { Flag } from './Flag';
 
 /**
- * Le choix de la langue, dans la barre du haut à côté de la musique et du son : comme la photo de profil, une
- * pastille ovale avec dedans un rond au drapeau de l'autre langue (le Royaume-Uni quand le jeu est en français, la France quand il est en anglais), qui y passe d'un
+ * Le choix de la langue, dans la barre du haut entre le son et le compte : un petit
+ * rond au drapeau de l'autre langue (le Royaume-Uni quand le jeu est en français, la France quand il est en anglais), qui y passe d'un
  * clic. Cachée tant que la traduction n'est pas finie (voir i18n.ts), sauf pour l'essai avec ?lang=en dans l'adresse.
  */
 export function LangButton() {

@@ -128,35 +128,6 @@ function Topbar() {
         <Balles value={balles} className="chip chip--balles" />
         <button
           type="button"
-          className={`chip chip--profile${tab === 'profil' ? ' is-active' : ''}${pseudo ? '' : ' is-guest'}`}
-          onClick={() => setTab('profil')}
-          aria-label={
-            pseudo
-              ? tr(
-                  `Profil de ${pseudo}${requests ? `, ${requests} demande${requests > 1 ? 's' : ''} en attente` : ''}`,
-                  `${pseudo}'s profile${requests ? `, ${requests} pending request${requests > 1 ? 's' : ''}` : ''}`,
-                )
-              : tr('Profil : crée ton compte', 'Profile: create your account')
-          }
-          title={
-            syncError
-              ? tr('La dernière sauvegarde n’est pas partie', 'The last save did not go through')
-              : pseudo
-                ? tr(`Profil de ${pseudo}`, `${pseudo}'s profile`)
-                : tr('Crée ton compte pour sauvegarder ta progression', 'Create your account to save your progress')
-          }
-        >
-          <Avatar athleteId={avatar} pseudo={pseudo} />
-          <span className="chip__pseudo">{pseudo ?? tr('Profil', 'Profile')}</span>
-          {syncError && <i className="chip__alert" aria-hidden="true" />}
-          {requests > 0 && (
-            <i className="badge chip__badge" title={tr(`${requests} demande${requests > 1 ? 's' : ''} en attente`, `${requests} pending request${requests > 1 ? 's' : ''}`)}>
-              {requests}
-            </i>
-          )}
-        </button>
-        <button
-          type="button"
           className={`icon-btn${musicOff || muted ? ' is-off' : ''}`}
           onClick={toggleMusic}
           disabled={muted}
@@ -190,6 +161,36 @@ function Topbar() {
           </svg>
         </button>
         <LangButton />
+        {/* le compte, ce qu’il y a de plus important dans la barre : tout à droite */}
+        <button
+          type="button"
+          className={`chip chip--profile${tab === 'profil' ? ' is-active' : ''}${pseudo ? '' : ' is-guest'}`}
+          onClick={() => setTab('profil')}
+          aria-label={
+            pseudo
+              ? tr(
+                  `Profil de ${pseudo}${requests ? `, ${requests} demande${requests > 1 ? 's' : ''} en attente` : ''}`,
+                  `${pseudo}'s profile${requests ? `, ${requests} pending request${requests > 1 ? 's' : ''}` : ''}`,
+                )
+              : tr('Profil : crée ton compte', 'Profile: create your account')
+          }
+          title={
+            syncError
+              ? tr('La dernière sauvegarde n’est pas partie', 'The last save did not go through')
+              : pseudo
+                ? tr(`Profil de ${pseudo}`, `${pseudo}'s profile`)
+                : tr('Crée ton compte pour sauvegarder ta progression', 'Create your account to save your progress')
+          }
+        >
+          <Avatar athleteId={avatar} pseudo={pseudo} />
+          <span className="chip__pseudo">{pseudo ?? tr('Profil', 'Profile')}</span>
+          {syncError && <i className="chip__alert" aria-hidden="true" />}
+          {requests > 0 && (
+            <i className="badge chip__badge" title={tr(`${requests} demande${requests > 1 ? 's' : ''} en attente`, `${requests} pending request${requests > 1 ? 's' : ''}`)}>
+              {requests}
+            </i>
+          )}
+        </button>
       </div>
     </header>
   );
