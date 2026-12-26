@@ -79,7 +79,7 @@ export function QuizDuJour() {
       </div>
       {!done && (
         <p className="qz__prize">
-          <span className="qz__pack">{packIcon}</span>
+          <span className="qz__pack"><span className="qz__pack-art">{packIcon}</span></span>
           <span>
             {tr('Bonne réponse :', 'Right answer:')} <b>{tr(`un ${packName} ouvert aussitôt`, `a ${packName} opened right away`)}</b>
           </span>
@@ -92,7 +92,7 @@ export function QuizDuJour() {
           </p>
           {right ? (
             <div className="qz__won">
-              <span className="qz__pack qz__pack--won">{packIcon}</span>
+              <span className="qz__pack qz__pack--won"><span className="qz__pack-art">{packIcon}</span></span>
               <span className="qz__won-text">
                 {streak === QUIZ_STREAK && quiz.lastRight === today
                   ? tr(`Série de ${QUIZ_STREAK} jours : deux packs ouverts (${packName})`, `${QUIZ_STREAK}-day streak: two packs opened (${packName})`)

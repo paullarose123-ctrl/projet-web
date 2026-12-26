@@ -766,7 +766,9 @@
   .home-jour > .ac .ac__img img { position: absolute; inset: 0; }
 }
 .qz__won-text small { display: block; font-size: 0.8rem; color: var(--text-dim); }
-/* l'icône du pack du jour (le sachet de la boutique en miniature) */
-.qz__pack { flex: none; display: block; width: 30px; transform: rotate(-6deg); }
-.qz__pack .pack-art { filter: drop-shadow(0 3px 4px rgba(3, 10, 6, 0.5)); }
-.qz__pack--won { width: 44px; }
+/* l'icône du pack du jour : le sachet de la boutique dessiné à sa vraie taille (160 px) puis réduit, pour que ses
+   textes gardent leur place (dessiné directement en tout petit, Safari sur iPhone grossit les textes trop fins et
+   « animalcards » glissait au milieu du sachet) */
+.qz__pack { --w: 30px; --k: 0.1875; flex: none; display: block; position: relative; width: var(--w); height: calc(var(--w) * 172 / 120); transform: rotate(-6deg); }
+.qz__pack--won { --w: 44px; --k: 0.275; }
+.qz__pack-art { position: absolute; top: 0; left: 0; width: 160px; transform: scale(var(--k)); transform-origin: top left; }
