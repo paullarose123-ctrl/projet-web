@@ -90,3 +90,14 @@ describe('actus', () => {
     expect(actuOf('2000-01-01')).toBeUndefined();
   });
 });
+
+describe('cadrage des bandeaux', () => {
+  it('ne recadre que des espèces du jeu, entre 0 et 100 %', async () => {
+    const cadrage = (await import('../../data/cadrage-bandeau.json')).default as Record<string, number>;
+    for (const [id, y] of Object.entries(cadrage)) {
+      expect(ATHLETES_BY_ID[id], id).toBeTruthy();
+      expect(y >= 0 && y <= 100, id).toBe(true);
+    }
+    for (const a of ACTUS) if (a.image?.cadrage !== undefined) expect(a.image.cadrage >= 0 && a.image.cadrage <= 100, a.date).toBe(true);
+  });
+});

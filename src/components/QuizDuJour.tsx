@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { t } from '../data/quiz';
 import { photoCredit, usePhoto } from '../photos';
+import cadrageBandeau from '../data/cadrage-bandeau.json';
 import { useGame, formatBalles, packById } from '../store/game';
 import { useNow } from '../hooks/useNow';
 import { dayKey } from '../engine/daily';
@@ -60,7 +61,7 @@ export function QuizDuJour() {
       </div>
       {athlete && (
         <div className="qz__hero">
-          {photo.src && <img src={photo.src} alt={athlete.last} />}
+          {photo.src && <img src={photo.src} alt={athlete.last} style={bandeau(question.animal)} />}
           <span className="qz__animal">{athlete.last}</span>
         </div>
       )}
@@ -108,10 +109,17 @@ export function QuizDuJour() {
   );
 }
 
+/**
+ * Hauteur gardée quand une photo de carte (portrait 600 × 800) est montrée en bandeau large : 0 = le haut de la
+ * photo, 100 = le bas. Par défaut 30 % ; data/cadrage-bandeau.json corrige les photos où la tête sortirait du cadre.
+ */
+const CADRAGE_BANDEAU = cadrageBandeau as Record<string, number>;
+const bandeau = (animal: string, y?: number) => ({ objectPosition: `center ${y ?? CADRAGE_BANDEAU[animal] ?? 30}%` });
+
 function ActuPhoto({ animal }: { animal: string }) {
   const athlete = ATHLETES_BY_ID[animal];
   const photo = usePhoto(athlete);
-  return photo.src ? <img src={photo.src} alt={athlete.last} /> : null;
+  return photo.src ? <img src={photo.src} alt={athlete.last} style={bandeau(animal)} /> : null;
 }
 
 export function ActuDuJour() {
@@ -123,7 +131,7 @@ export function ActuDuJour() {
   return (
     <section className="panel ac cv" aria-labelledby="actu-title">
       <div className="ac__img">
-        {actu.image ? <img src={`${import.meta.env.BASE_URL}actus/${actu.image.file}`} alt={t(actu.image.alt)} /> : actu.animal ? <ActuPhoto animal={actu.animal} /> : null}
+        {actu.image ? <img src={`${import.meta.env.BASE_URL}actus/${actu.image.file}`} alt={t(actu.image.alt)} style={{ objectPosition: `center ${actu.image.cadrage ?? 50}%` }} /> : actu.animal ? <ActuPhoto animal={actu.animal} /> : null}
         <span className="ac__tag">📰 {tr('Actu du jour', 'Today’s news')}</span>
         {credit && <span className="ac__credit">{tr('Photo', 'Photo')} {credit}</span>}
       </div>
