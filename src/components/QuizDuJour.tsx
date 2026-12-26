@@ -1,57 +1,59 @@
 import { useState } from 'react';
 import { ATHLETES_BY_ID } from '../data/athletes';
+import { usePhoto } from '../photos';
 import { tr } from '../i18n';
 import { MiniPack } from './MiniPack';
 
 // MAQUETTE v3 : la question et l'actu biodiversité du jour, à la place de la pioche miracle (données d'exemple).
-// Moins de texte : réponses en texte, le statut s'affiche en pastille, une phrase d'explication.
+// Moins de texte : une image de l'animal, une question précise sur lui, 4 réponses en texte, le statut s'affiche en pastille, une phrase d'explication.
 
 const QUESTION = {
-  text: tr('Lequel est en danger critique ?', 'Which one is critically endangered?'),
+  animal: 'renard-roux',
+  text: 'Quel est le cri du renard ?',
   choices: [
-    { id: 'renard-roux', uicn: 'LC' },
-    { id: 'herisson', uicn: 'NT' },
-    { id: 'gorille', uicn: 'CR' },
-    { id: 'ecureuil-roux', uicn: 'LC' },
+    { id: 'glapit', label: 'Il glapit' },
+    { id: 'brame', label: 'Il brame' },
+    { id: 'hulule', label: 'Il hulule' },
+    { id: 'barrit', label: 'Il barrit' },
   ],
-  answer: 'gorille',
-  pourquoi: 'Braconnage et déforestation : il en reste très peu.',
+  answer: 'glapit',
+  pourquoi: 'Un cri aigu qu’on entend surtout l’hiver, à la saison des amours.',
 };
 
 const STREAK = 4;
-
-function Tile({ id, uicn, state, onPick, disabled }: { id: string; uicn: string; state: string; onPick: () => void; disabled: boolean }) {
-  const athlete = ATHLETES_BY_ID[id];
-  return (
-    <button type="button" className={`qz-tile${state}`} disabled={disabled} onClick={onPick}>
-      <span className="qz-tile__name">{athlete.last}</span>
-      {state && <span className={`qz-uicn qz-uicn--${uicn}`}>{uicn}</span>}
-      {state === ' is-right' && <span className="qz-tile__mark">✓</span>}
-      {state === ' is-wrong' && <span className="qz-tile__mark">✕</span>}
-    </button>
-  );
-}
 
 export function QuizDuJour() {
   const [picked, setPicked] = useState<string | null>(null);
   const done = picked !== null;
   const right = picked === QUESTION.answer;
+  const athlete = ATHLETES_BY_ID[QUESTION.animal];
+  const photo = usePhoto(athlete);
+  const good = QUESTION.choices.find((c) => c.id === QUESTION.answer)!;
   return (
     <section className="panel qz cv" aria-labelledby="quiz-title">
       <div className="qz__head">
         <h2 id="quiz-title">{tr('Question du jour', 'Question of the day')}</h2>
+        <div className="qz__streak" aria-label={`${STREAK} jours de suite sur 7`}>
+          {Array.from({ length: 7 }, (_, i) => (
+            <i key={i} className={i < STREAK ? 'is-on' : i === STREAK ? 'is-today' : ''} />
+          ))}
+        </div>
       </div>
-      <div className="qz__streak" aria-label={`${STREAK} jours de suite sur 7`}>
-        {Array.from({ length: 7 }, (_, i) => (
-          <i key={i} className={i < STREAK ? 'is-on' : i === STREAK ? 'is-today' : ''} />
-        ))}
-        <span>{STREAK}/7</span>
+      <div className="qz__hero">
+        {photo.src && <img src={photo.src} alt={athlete.last} />}
+        <span className="qz__animal">{athlete.last}</span>
       </div>
       <p className="qz__q">{QUESTION.text}</p>
       <div className="qz__grid">
         {QUESTION.choices.map((c) => {
           const state = !done ? '' : c.id === QUESTION.answer ? ' is-right' : c.id === picked ? ' is-wrong' : ' is-dim';
-          return <Tile key={c.id} id={c.id} uicn={c.uicn} state={state} disabled={done} onPick={() => setPicked(c.id)} />;
+          return (
+            <button key={c.id} type="button" className={`qz-tile${state}`} disabled={done} onClick={() => setPicked(c.id)}>
+              <span className="qz-tile__name">{c.label}</span>
+              {state === ' is-right' && <span className="qz-tile__mark">✓</span>}
+              {state === ' is-wrong' && <span className="qz-tile__mark">✕</span>}
+            </button>
+          );
         })}
       </div>
       {!done && (
@@ -62,7 +64,7 @@ export function QuizDuJour() {
       )}
       {done && (
         <div className={`qz__result${right ? ' is-right' : ''}`}>
-          <p className="qz__verdict">{right ? 'Bravo !' : 'Raté !'} <span>{QUESTION.pourquoi}</span></p>
+          <p className="qz__verdict">{right ? 'Bravo !' : `Raté : ${good.label.toLowerCase()} !`} <span>{QUESTION.pourquoi}</span></p>
           {right ? (
             <div className="qz__won">
               <span className="chip__pack is-ready qz__won-pack"><MiniPack /></span>
