@@ -699,7 +699,7 @@
   }
 }
 
-/* ───────────── MAQUETTE v2 : question et actu du jour ───────────── */
+/* ───────────── Actu et question du jour (accueil) ───────────── */
 .qz, .ac { display: grid; gap: 12px; align-content: start; }
 .qz__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .qz__head h2 { margin: 0; }
@@ -743,8 +743,8 @@
 .ac__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .ac__source { font-size: 0.8rem; color: var(--accent-text); }
 
-/* accueil sur ordi : objectifs | collection, puis actu | question */
-@media (min-width: 900px) { .home-jour > .objectives-panel { order: 0; } .home-jour > .cv:last-child { order: 1; } .home-jour > .ac { order: 2; } .home-jour > .qz { order: 3; } }
+/* accueil sur ordi : objectifs | collection, puis actu | question, ces deux-là de la même hauteur */
+@media (min-width: 900px) { .home-jour > .objectives-panel { order: 0; } .home-jour > .summary { order: 1; } .home-jour > .ac { order: 2; } .home-jour > .qz { order: 3; } }
 .qz__prize { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.9rem; color: var(--text-dim); }
 .qz__prize b { color: var(--text); }
 .qz__won { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(127,196,138,.12); border: 1px solid rgba(127,196,138,.4); }
@@ -759,3 +759,10 @@
 .qz__head h2 { white-space: nowrap; }
 .qz__streak i { width: 12px; }
 .qz__hero { aspect-ratio: 2 / 1; }
+@media (min-width: 900px) {
+  .home-jour > .ac, .home-jour > .qz { align-self: stretch; }
+  .home-jour > .ac { grid-template-rows: 1fr auto; }
+  .home-jour > .ac .ac__img { aspect-ratio: auto; min-height: 200px; }
+  .home-jour > .ac .ac__img img { position: absolute; inset: 0; }
+}
+.qz__won-text small { display: block; font-size: 0.8rem; color: var(--text-dim); }

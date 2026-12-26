@@ -7,6 +7,7 @@ import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { canBePrime, canBeReverse, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import { FREE_PACK, MAX_FREE_PACKS, NO_DUPE_WINDOW, SHOP_PACKS, addFreePacks, freePackById, freePackOf, openPack, sportPack, type PackDef } from '../engine/packs';
 import { isReleased, releasedAthletes, serieOf } from '../engine/series';
+import { EMPTY_QUIZ, QUIZ_CONSOLATION, answerQuiz as answerQuizOf, type QuizState } from '../engine/quiz';
 import { PIOCHE_MAX, PIOCHE_INTERVAL, emptyPioche, piocheOffer, rechargePioche, spendPioche, type PiocheState } from '../engine/pioche';
 import { AVENT, AVENT_ENERGY_CREDITS, EMPTY_AVENT, canOpenAvent, markAvent, type AventDay, type AventState } from '../engine/avent';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dayKey, emptyDaily, isDailyDone, type DailyCounts, type DailyState } from '../engine/daily';
@@ -246,6 +247,8 @@ export interface GameState {
   pioche: PiocheState;
   /** calendrier de l'Avent : les cases ouvertes cette année (voir engine/avent.ts) */
   avent: AventState;
+  /** question du jour : réponse du jour et série de bonnes réponses (voir engine/quiz.ts) */
+  quiz: QuizState;
   /**
    * Nombre d'actions du joueur sur cet appareil et ceux dont il a repris la partie (voir PASSIVE plus bas). Quand
    * deux appareils ont chacun changé la partie, la sauvegarde garde celle du joueur le plus actif (store/account.ts).
@@ -263,6 +266,11 @@ export interface GameState {
    * pioche miracle : dépense l'énergie du booster et prend une de ses 5 cartes au hasard ; renvoie la carte obtenue
    * et sa place dans le booster (null si la pioche est impossible)
    */
+  /**
+   * question du jour : enregistre la réponse (sa place dans la liste de la banque, 0 = la bonne) et donne la
+   * récompense ; null si le joueur a déjà répondu aujourd'hui
+   */
+  answerQuiz: (choice: number) => { right: boolean; boosters: number; credits: number } | null;
   piocher: (offerId: string) => { card: CardFace & { uid: string; isNew: boolean }; index: number } | null;
   buyPack: (packId: string) => boolean;
   closeOpening: () => void;
@@ -475,6 +483,7 @@ function initialState(now: number) {
     reserve: emptyReserve(now),
     pioche: emptyPioche(now),
     avent: EMPTY_AVENT,
+    quiz: EMPTY_QUIZ,
     actions: 0,
     opening: null as Opening | null,
     nextOpenings: [] as Opening[],
@@ -858,6 +867,21 @@ export const useGame = create<GameState>()(
           return true;
         },
 
+        answerQuiz: (choice) => {
+          const today = dayKey(Date.now());
+          const result = answerQuizOf(get().quiz ?? EMPTY_QUIZ, today, choice);
+          if (!result) return null;
+          if (!result.right) {
+            set((s) => ({ quiz: result.state, balles: s.balles + QUIZ_CONSOLATION }));
+            return { right: false, boosters: 0, credits: QUIZ_CONSOLATION };
+          }
+          // un booster gratuit, deux au bout de la série ; au-delà du maximum, ils sont convertis en crédits
+          const boosters = result.bonus ? 2 : 1;
+          const packs = addFreePacks(get().freePacks, boosters);
+          // (l'encadré de la question dit déjà ce qui a été changé en crédits)
+          set((s) => ({ quiz: result.state, freePacks: packs.freePacks, balles: s.balles + packs.credits }));
+          return { right: true, boosters, credits: packs.credits };
+        },
         piocher: (offerId) => {
           const now = Date.now();
           const state = get();
