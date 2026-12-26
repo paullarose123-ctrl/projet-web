@@ -125,7 +125,7 @@ function Topbar() {
           <b>{freePacks}</b>
           <span className="chip__timer">{full ? tr('plein', 'full') : formatDuration(nextFreePackAt - now)}</span>
         </button>
-        <Balles value={balles} className="chip chip--balles" />
+        <Balles value={balles} className="chip chip--balles" compact />
         <button
           type="button"
           className={`icon-btn${musicOff || muted ? ' is-off' : ''}`}

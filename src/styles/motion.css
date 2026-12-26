@@ -508,6 +508,11 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* le solde abrégé (« 28,6 M ») n'apparaît que dans la barre du haut d'un téléphone (voir plus bas) */
+.balles .balles__value--court {
+  display: none;
+}
+
 .balles.is-up .balles__value {
   animation: count-up 0.6s var(--ease-spring);
   color: #ffe39a;
@@ -1274,12 +1279,56 @@ h3 {
     height: 34px;
   }
   .chip--profile {
-    width: 34px;
     height: 34px;
+    padding: 0 8px 0 4px;
   }
   .chip--profile .avatar {
     width: 26px;
     height: 26px;
+  }
+  .chip__pseudo {
+    max-width: 8ch;
+    font-size: 0.85rem;
+  }
+  .lang-btn__rond {
+    width: 32px;
+    height: 32px;
+  }
+  /* gros solde abrégé (« 28,6 M ») pour que le compte et son pseudo tiennent sur la ligne */
+  .balles--compact .balles__value {
+    display: none;
+  }
+  .balles--compact .balles__value--court {
+    display: inline-block;
+  }
+}
+
+/* la plupart des téléphones (jusqu’à 420 px) : on resserre encore, les ronds de la musique, du son et du drapeau restent égaux */
+@media (max-width: 420px) {
+  .topbar {
+    padding-inline: 8px;
+  }
+  .topbar__right {
+    gap: 4px;
+  }
+  .chip {
+    padding: 0 6px;
+  }
+  .icon-btn,
+  .chip--profile {
+    width: 32px;
+    height: 32px;
+  }
+  .chip--profile {
+    width: auto;
+    padding: 0 6px 0 3px;
+  }
+  .lang-btn__rond {
+    width: 30px;
+    height: 30px;
+  }
+  .chip__pseudo {
+    max-width: 6ch;
   }
 }
 
@@ -4806,4 +4855,23 @@ html.sous-ouverture .app > .snowfall *,
 html.sous-ouverture .app > .fireflies *,
 html.sous-ouverture #contenu * {
   animation-play-state: paused !important;
+}
+
+/* petits téléphones (360 à 380 px) : la patte du logo rétrécit un peu pour laisser le compte entier */
+@media (max-width: 380px) {
+  .topbar {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .brand {
+    padding: 2px;
+    font-size: 0.8em;
+  }
+  .topbar__right {
+    gap: 3px;
+  }
+  .chip__pseudo {
+    max-width: 5ch;
+    font-size: 0.8rem;
+  }
 }

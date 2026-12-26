@@ -400,28 +400,24 @@
   cursor: pointer;
 }
 
-/* le drapeau reste discret : un petit rond sans pastille autour, pour ne pas prendre le regard au compte */
+/* le drapeau : un rond sans pastille autour, de la taille exacte des ronds de la musique et du son (.icon-btn) */
 .chip.lang-btn {
   height: auto;
-  padding: 4px;
+  padding: 0;
   border: 0;
   background: none;
-  opacity: 0.85;
-}
-
-.chip.lang-btn:hover,
-.chip.lang-btn:focus-visible {
-  opacity: 1;
 }
 
 .lang-btn__rond {
   display: inline-block;
   flex: none;
-  width: 20px;
-  height: 20px;
+  /* 36 px + 1 px de cercle tout autour = 38 px, comme le bouton du son et son bord */
+  width: 36px;
+  height: 36px;
+  margin: 1px;
   overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 0 1.5px rgba(223, 231, 243, 0.7);
+  box-shadow: 0 0 0 1px rgba(223, 231, 243, 0.7);
 }
 
 .chip.lang-btn .lang-btn__flag {
@@ -5332,17 +5328,6 @@
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-@media (max-width: 640px) {
-  /* sans le pseudo, le compte devient un rond de la taille exacte du bouton du son */
-  .chip--profile {
-    justify-content: center;
-    width: 38px;
-    padding: 0;
-  }
-  .chip__pseudo {
-    display: none;
-  }
-}
 
 .account {
   display: grid;
