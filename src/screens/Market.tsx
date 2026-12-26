@@ -18,6 +18,7 @@ import type { OnlineListing } from '../account/market';
 import type { CardFace } from '../engine/types';
 import type { MarketFilters } from '../store/ui';
 import { SaisonHead } from '../components/Saison';
+import { PiocheMiracle } from '../components/PiocheMiracle';
 import { releasedSeries, serieOf } from '../engine/series';
 import { tr } from '../i18n';
 
@@ -609,6 +610,8 @@ export function MarketScreen() {
       {tab === 'buy' && <BuyTab />}
       {tab === 'mine' && <MineTab />}
       {tab === 'watch' && <WatchTab />}
+      {/* la pioche miracle, déplacée de l'accueil à la fin du marché */}
+      <PiocheMiracle />
     </div>
   );
 }

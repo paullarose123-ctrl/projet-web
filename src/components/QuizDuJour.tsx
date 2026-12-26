@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ATHLETES_BY_ID } from '../data/athletes';
-import { usePhoto } from '../photos';
 import { tr } from '../i18n';
+import { MiniPack } from './MiniPack';
 
-// MAQUETTE v2 : la question et l'actu biodiversité du jour, à la place de la pioche miracle (données d'exemple).
-// Moins de texte : on répond en touchant une photo, le statut s'affiche en pastille, une phrase d'explication.
+// MAQUETTE v3 : la question et l'actu biodiversité du jour, à la place de la pioche miracle (données d'exemple).
+// Moins de texte : réponses en texte, le statut s'affiche en pastille, une phrase d'explication.
 
 const QUESTION = {
   text: tr('Lequel est en danger critique ?', 'Which one is critically endangered?'),
@@ -22,10 +22,8 @@ const STREAK = 4;
 
 function Tile({ id, uicn, state, onPick, disabled }: { id: string; uicn: string; state: string; onPick: () => void; disabled: boolean }) {
   const athlete = ATHLETES_BY_ID[id];
-  const photo = usePhoto(athlete);
   return (
     <button type="button" className={`qz-tile${state}`} disabled={disabled} onClick={onPick}>
-      {photo.src && <img src={photo.src} alt="" loading="lazy" />}
       <span className="qz-tile__name">{athlete.last}</span>
       {state && <span className={`qz-uicn qz-uicn--${uicn}`}>{uicn}</span>}
       {state === ' is-right' && <span className="qz-tile__mark">✓</span>}
@@ -42,7 +40,6 @@ export function QuizDuJour() {
     <section className="panel qz cv" aria-labelledby="quiz-title">
       <div className="qz__head">
         <h2 id="quiz-title">{tr('Question du jour', 'Question of the day')}</h2>
-        <span className="qz__gift" title={tr('Bonne réponse : un booster gratuit', 'Right answer: a free booster')}>🎁 Booster</span>
       </div>
       <div className="qz__streak" aria-label={`${STREAK} jours de suite sur 7`}>
         {Array.from({ length: 7 }, (_, i) => (
@@ -57,13 +54,23 @@ export function QuizDuJour() {
           return <Tile key={c.id} id={c.id} uicn={c.uicn} state={state} disabled={done} onPick={() => setPicked(c.id)} />;
         })}
       </div>
+      {!done && (
+        <p className="qz__prize">
+          <span className="chip__pack is-ready"><MiniPack /></span>
+          Bonne réponse : <b>+1 booster gratuit</b>
+        </p>
+      )}
       {done && (
         <div className={`qz__result${right ? ' is-right' : ''}`}>
           <p className="qz__verdict">{right ? 'Bravo !' : 'Raté !'} <span>{QUESTION.pourquoi}</span></p>
           {right ? (
-            <button type="button" className="btn btn--primary qz__cta">🎁 Ouvrir mon booster</button>
+            <div className="qz__won">
+              <span className="chip__pack is-ready qz__won-pack"><MiniPack /></span>
+              <span className="qz__won-text"><b>+1 booster</b> gratuit gagné</span>
+              <button type="button" className="btn btn--primary btn--sm">Ouvrir</button>
+            </div>
           ) : (
-            <p className="qz__consol">+50 🪙 · à demain</p>
+            <p className="qz__consol">+50 crédits · à demain</p>
           )}
         </div>
       )}

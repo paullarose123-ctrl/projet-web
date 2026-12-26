@@ -700,8 +700,6 @@
 }
 
 /* ───────────── MAQUETTE v2 : question et actu du jour ───────────── */
-.quiz-row { display: grid; gap: 16px; }
-@media (min-width: 900px) { .quiz-row { grid-template-columns: 1fr 1fr; } }
 .qz, .ac { display: grid; gap: 12px; align-content: start; }
 .qz__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .qz__head h2 { margin: 0; }
@@ -713,19 +711,18 @@
 .qz__streak span { margin-left: 4px; font-size: 0.8rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .qz__q { margin: 0; font-family: var(--font-card); font-size: 1.3rem; line-height: 1.25; }
 .qz__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.qz-tile { position: relative; overflow: hidden; aspect-ratio: 4 / 3; padding: 0; border: 2px solid var(--line-2); border-radius: 14px; background: var(--bg-3, #1b2a22); color: #fff; cursor: pointer; transition: transform .15s, border-color .2s, opacity .25s, filter .25s; }
+.qz-tile { position: relative; overflow: hidden; min-height: 64px; padding: 12px 40px 12px 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px; text-align: left; border: 2px solid var(--line-2); border-radius: 14px; background: rgba(232, 222, 196, 0.04); color: inherit; font: inherit; cursor: pointer; transition: transform .15s, border-color .2s, opacity .25s, filter .25s; }
 .qz-tile:active:not(:disabled) { transform: scale(0.97); }
 .qz-tile:hover:not(:disabled) { border-color: var(--accent); }
 .qz-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.qz-tile::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
-.qz-tile__name { position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 1; font-weight: 700; font-size: 0.95rem; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.qz-uicn { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; letter-spacing: .04em; }
+.qz-tile__name { font-weight: 700; font-size: 1rem; }
+.qz-uicn { align-self: flex-start; color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; letter-spacing: .04em; }
 .qz-uicn--LC { background: #5f9e6e; } .qz-uicn--NT { background: #b7a33a; } .qz-uicn--VU { background: #d18b2c; } .qz-uicn--EN { background: #d0612c; } .qz-uicn--CR { background: #c53a32; }
-.qz-tile__mark { position: absolute; top: 6px; right: 8px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 900; background: #7fc48a; color: #10261a; }
-.qz-tile.is-right { border-color: #7fc48a; box-shadow: 0 0 0 3px rgba(127,196,138,.25); }
-.qz-tile.is-wrong { border-color: #d77a6a; }
+.qz-tile__mark { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: grid; place-items: center; width: 24px; height: 24px; font-size: .8rem; border-radius: 50%; font-weight: 900; background: #7fc48a; color: #10261a; }
+.qz-tile.is-right { background: rgba(127,196,138,.14); border-color: #7fc48a; box-shadow: 0 0 0 3px rgba(127,196,138,.25); }
+.qz-tile.is-wrong { background: rgba(215,122,106,.12); border-color: #d77a6a; }
 .qz-tile.is-wrong .qz-tile__mark { background: #d77a6a; color: #2a0f0b; }
-.qz-tile.is-dim { opacity: .5; filter: grayscale(.6); }
+.qz-tile.is-dim { opacity: .5; }
 .qz__result { display: grid; gap: 10px; animation: quizIn .4s ease both; }
 .qz__verdict { margin: 0; font-weight: 800; font-size: 1.05rem; color: #d77a6a; }
 .qz__result.is-right .qz__verdict { color: #7fc48a; }
@@ -745,4 +742,12 @@
 .ac__more { color: var(--text); animation: quizIn .3s ease both; }
 .ac__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .ac__source { font-size: 0.8rem; color: var(--accent-text); }
-@media (min-width: 900px) { .ac { grid-template-rows: 1fr auto; } .ac__img { aspect-ratio: auto; min-height: 220px; } }
+
+/* accueil sur ordi : objectifs | collection, puis actu | question */
+@media (min-width: 900px) { .home-jour > .objectives-panel { order: 0; } .home-jour > .cv:last-child { order: 1; } .home-jour > .ac { order: 2; } .home-jour > .qz { order: 3; } }
+.qz__prize { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.9rem; color: var(--text-dim); }
+.qz__prize b { color: var(--text); }
+.qz__won { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(127,196,138,.12); border: 1px solid rgba(127,196,138,.4); }
+.qz__won-pack { margin: 0; }
+.qz .qz__won-pack .mini-pack { width: 30px !important; height: 42px !important; }
+.qz__won-text { flex: 1; }
