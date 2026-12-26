@@ -5,6 +5,7 @@ import { SPORTS } from '../data/sports';
 import { mesuresOf, type MesuresAffichees } from '../data/mesures';
 import { populationOf, type PopulationAffichee } from '../data/populations';
 import { milieuCourt } from '../data/milieux';
+import { LIEUX_COURTS } from '../data/lieuxCourts';
 import { noMiniPhotos, usePhoto } from '../photos';
 import { Flag } from './Flag';
 import { Bust } from './Bust';
@@ -93,21 +94,20 @@ function measureText(text: string, style: string, spacing: number): number | nul
 const measureName = (name: string) => measureText(name, '600', -0.01);
 
 // Lieu de vie, sous le nom : en italique, à 0,86 em (1 em sur les petites cartes), entre deux filets. S'il est trop long, les filets s'effacent et
-// il rapetisse un peu ; s'il ne tient toujours pas, il passe sur deux lignes. Il ne se coupe jamais.
+// il rapetisse un peu, toujours sur une seule ligne ; les lieux les plus longs ont une version courte (data/lieuxCourts.ts).
+// Il ne se coupe jamais.
 const SUBTITLE_SIZE = 0.86;
-const SUBTITLE_MIN = 0.72;
 /** largeur de la plaque du lieu de vie, en em de la carte (67,5 % de 24 em) */
 const SUBTITLE_ROOM = 16.2;
 
-function subtitleFit(text: string, base = SUBTITLE_SIZE): { size: number; mode: '' | 'is-long' | 'is-two-lines' } {
+function subtitleFit(text: string, base = SUBTITLE_SIZE): { size: number; mode: '' | 'is-long' } {
   // italique, graisse 600, espacement 0,01 em, et une petite réserve
   const measured = measureText(text, 'italic 600', 0.01);
   const width = (measured ?? text.length * 0.5) * 1.03;
   // avec les filets, le texte a 82 % de la plaque
   if (width * base <= SUBTITLE_ROOM * 0.82) return { size: base, mode: '' };
-  const fit = SUBTITLE_ROOM / width;
-  if (fit >= SUBTITLE_MIN) return { size: Math.min(base, fit), mode: 'is-long' };
-  return { size: SUBTITLE_MIN, mode: 'is-two-lines' };
+  // un lieu sans version courte qui ne tiendrait pas à la taille minimale rapetisse encore, plutôt que d'être coupé
+  return { size: Math.min(base, SUBTITLE_ROOM / width), mode: 'is-long' };
 }
 
 /** Taille du nom : aussi grand que la bannière le permet, sans en dépasser. */
@@ -347,7 +347,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? tr('Animée', 'Animated') : icon ? tr('Icône', 'Icon') : milieuCourt(athlete);
   // le losange porte le numéro de la carte dans l'album
   const number = collectionNumber(athlete);
-  const subtitle = [athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
+  // un lieu trop long pour la plaque prend sa version courte (le texte complet reste dans la fiche)
+  const subtitle = [LIEUX_COURTS[athlete.role] ?? athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
   const subtitleLayout = subtitleFit(subtitle, compact ? 1 : SUBTITLE_SIZE);
 
   const handleMove = useCallback(
