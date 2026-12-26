@@ -232,16 +232,12 @@
   --panel: #262a78;
   --trim: #ffe6f4;
   --tier-bg: linear-gradient(90deg, #2b2c72, #3b3d97);
-  /* le cadre est réduit à 95 % : la fenêtre de la photo est plus petite */
-  --window-hole: 58.8% 23.1% / 80.56% 75.62%;
+  /* trou de la fenêtre de la photo (même bordure que les autres cartes de la Série 1) */
+  --window-hole: 61.8% 16.2% / 84.8% 79.6%;
 }
 
-/* la bordure de nacre s'élargit (cadre réduit à 95 %, comme sur les cartes du Mexique), et un liseré de nacre blanche
-   aux coins creusés, ponctué de losanges, en fait le tour comme le cadre d'un tableau */
-.card.is-prime:not(.serie-2, .serie-3) .card__inner {
-  transform: scale(0.95);
-}
-
+/* la bordure de nacre garde la largeur des autres cartes de la Série 1, et un liseré de nacre blanche aux coins
+   creusés, ponctué de losanges, en fait le tour comme le cadre d'un tableau */
 .card.is-prime:not(.serie-2, .serie-3) .card__body::before {
   content: '';
   position: absolute;
@@ -1640,7 +1636,7 @@
   transform: scale(0.975);
 }
 
-.card.serie-2:is(.is-prime, .is-icon:not(.is-reverse, .is-habitat)) .card__inner {
+.card.serie-2.is-icon:not(.is-prime, .is-reverse, .is-habitat) .card__inner {
   transform: scale(0.95);
 }
 
@@ -1780,12 +1776,12 @@
   --givre: color-mix(in srgb, var(--trim) 55%, transparent);
 }
 
-/* comme au Mexique : bordure moyenne sur les cartes ordinaires, large sur les Icônes et les Prime */
+/* comme au Mexique : bordure moyenne sur les cartes ordinaires et les Prime, large sur les Icônes */
 .card.serie-3 .card__inner {
   transform: scale(0.975);
 }
 
-.card.serie-3:is(.is-prime, .is-icon:not(.is-reverse, .is-habitat)) .card__inner {
+.card.serie-3.is-icon:not(.is-prime, .is-reverse, .is-habitat) .card__inner {
   transform: scale(0.95);
 }
 
