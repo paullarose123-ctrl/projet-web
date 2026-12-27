@@ -18,6 +18,8 @@ const CUT = 1 - 0.115;
 const SEAL = 0.055;
 const BULGE = 0.25;
 const NX = 40;
+/** la bande, finement découpée dans sa longueur pour s'enrouler et se vriller en douceur */
+const NX_STRIP = 72;
 const NY_BODY = 46;
 const NY_STRIP = 14;
 const CW = PW * 0.78;
@@ -196,8 +198,8 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
 
     const bodyFront = new THREE.Mesh(grid(NX, NY_BODY, 0, CUT, false));
     const bodyBack = new THREE.Mesh(grid(NX, NY_BODY, 0, CUT, true));
-    const stripFront = new THREE.Mesh(grid(NX, NY_STRIP, CUT, 1, false));
-    const stripBack = new THREE.Mesh(grid(NX, NY_STRIP, CUT, 1, true));
+    const stripFront = new THREE.Mesh(grid(NX_STRIP, NY_STRIP, CUT, 1, false));
+    const stripBack = new THREE.Mesh(grid(NX_STRIP, NY_STRIP, CUT, 1, true));
     packGroup.add(bodyFront, bodyBack);
     strip.add(stripFront, stripBack);
 
@@ -320,24 +322,25 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       rim.geometry.computeBoundingSphere();
     };
     /**
-     * La bande, décollée au doigt comme un vrai sachet : `front` est la distance, depuis le bord où le geste
-     * commence, jusqu'où elle est déjà arrachée. La partie arrachée pivote autour du front de déchirure : son coin
-     * se soulève et s'écarte du sachet (une fente s'ouvre dessous), en se cambrant vers l'arrière. `lift` (le doigt
-     * qui monte au-dessus du trait) la soulève davantage : le coin suit le doigt. `wave` la fait onduler en vol.
+     * La bande, décollée au doigt comme un vrai sachet. `front` : jusqu'où elle est arrachée, depuis le bord où le
+     * geste commence. La partie arrachée est un ruban souple qui part du front de déchirure :
+     * - phi : de combien elle se relève au départ (le coin suit le doigt quand il monte) ;
+     * - curl : sa courbure, elle s'enroule de plus en plus loin du front ;
+     * - twist : sa vrille autour de sa longueur (on voit tour à tour l'endroit et l'envers) ;
+     * - back : elle se cambre vers l'arrière ; wave / phase : l'ondulation qui court le long du ruban.
      */
-    const shapeStrip = (mesh: THREE.Mesh, side: 1 | -1, ripFront: number, lift: number, wave: number, phase: number, open = 1) => {
+    const pose = { phi: 0, curl: 0, twist: 0, back: 0, wave: 0, phase: 0 };
+    const shapeStrip = (mesh: THREE.Mesh, side: 1 | -1, ripFront: number, q: typeof pose) => {
       const g = mesh.geometry;
       const b = g.userData.base as Float32Array;
       const p = g.attributes.position.array as Float32Array;
       const cutLocal = CUT_Y - STRIP_CY;
-      // angle d'ouverture : grandit à mesure qu'on déchire, et quand le doigt monte
-      const angle = open * (0.12 + 0.3 * smooth(0, 0.7, ripFront / PW) + 0.55 * lift);
-      const ca = Math.cos(angle);
-      const sa = Math.sin(angle);
-      for (let k = 0; k < b.length / 2; k++) {
-        const u = b[k * 2];
-        const v = b[k * 2 + 1];
-        // abscisse depuis le bord de départ du geste
+      const k = Math.max(1e-3, q.curl);
+      const s0Phi = Math.sin(q.phi);
+      const c0Phi = Math.cos(q.phi);
+      for (let i = 0; i < b.length / 2; i++) {
+        const u = b[i * 2];
+        const v = b[i * 2 + 1];
         const s0 = (dir > 0 ? u : 1 - u) * PW;
         const h = (v - CUT) / (1 - CUT);
         let y = v * PH - PH / 2 - STRIP_CY;
@@ -345,21 +348,43 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         let z = side * bulge(u, v);
         const d = ripFront - s0;
         if (d > 0) {
-          // rotation autour du front de déchirure, dans le plan du sachet : le coin de départ monte
-          const rx = -d;
+          // ligne du bord déchiré : un arc de cercle qui part du front en remontant (cap phi + curl × d)
+          const th = q.phi + k * d;
+          const st = Math.sin(th);
+          const ct = Math.cos(th);
+          const cx = -(st - s0Phi) / k;
+          const cy = -(ct - c0Phi) / k;
+          // la hauteur de la bande, perpendiculaire à cette ligne, vrillée vers nous ou vers l'arrière
           const ry = y - cutLocal;
-          along = ripFront + rx * ca + ry * sa;
-          y = cutLocal - rx * sa + ry * ca;
-          // le plastique arraché se cambre vers l'arrière, d'autant plus loin du front
-          z = side * bulge(u, v) * (1 - 0.5 * smooth(0, 0.4, d)) - 0.6 * open * (d * d) / PW + 0.12 * open * d * (1 - h);
-          z += wave * 0.14 * Math.sin((s0 / PW) * Math.PI * 2.4 - phase) * (0.5 + 0.5 * h);
+          const tw = q.twist * d + 0.25 * q.wave * Math.sin(d * 3.2 - q.phase * 0.7);
+          const cw = Math.cos(tw);
+          const sw = Math.sin(tw);
+          along = ripFront + cx + ry * cw * st;
+          y = cutLocal + cy + ry * cw * ct;
+          // plastique fin une fois arraché, cambré vers l'arrière, qui ondule
+          const thin = 0.4 + 0.6 * (1 - smooth(0, 0.35, d));
+          z = side * bulge(u, v) * thin + ry * sw - q.back * d * d;
+          z += q.wave * 0.13 * Math.sin(d * 4.2 - q.phase) * (0.55 + 0.45 * h);
         }
-        p[k * 3] = dir > 0 ? along - PW / 2 : PW / 2 - along;
-        p[k * 3 + 1] = y;
-        p[k * 3 + 2] = z;
+        p[i * 3] = dir > 0 ? along - PW / 2 : PW / 2 - along;
+        p[i * 3 + 1] = y;
+        p[i * 3 + 2] = z;
       }
       g.attributes.position.needsUpdate = true;
       g.computeVertexNormals();
+    };
+    const restPose = { phi: 0, curl: 0, twist: 0, back: 0, wave: 0, phase: 0 };
+    // ressorts : la bande suit le doigt avec un peu d'élan, et oscille un peu quand il s'arrête
+    const spring = { phi: 0, vphi: 0, curl: 0, vcurl: 0, twist: 0, vtwist: 0 };
+    const stepSpring = (dt: number, phi: number, curl: number, twist: number) => {
+      const K = 140;
+      const D = 11;
+      spring.vphi += (K * (phi - spring.phi) - D * spring.vphi) * dt;
+      spring.phi += spring.vphi * dt;
+      spring.vcurl += (K * (curl - spring.curl) - D * spring.vcurl) * dt;
+      spring.curl += spring.vcurl * dt;
+      spring.vtwist += (K * (twist - spring.twist) - D * spring.vtwist) * dt;
+      spring.twist += spring.vtwist * dt;
     };
 
     // ─── état ───
@@ -373,6 +398,8 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     let ripFront = 0;
     let frontAtTear = 0;
     let lift = 0;
+    let speed = 0;
+    let prevTarget = 0;
     let auto = 0;
     const sway = { x: 0, y: 0, tx: 0, ty: 0 };
     let trailAlpha = 0;
@@ -386,8 +413,9 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     const reset = () => {
       shapeBody(bodyFront, 1, 0);
       shapeBody(bodyBack, -1, 0);
-      shapeStrip(stripFront, 1, 0, 0, 0, 0);
-      shapeStrip(stripBack, -1, 0, 0, 0, 0);
+      shapeStrip(stripFront, 1, 0, restPose);
+      shapeStrip(stripBack, -1, 0, restPose);
+      Object.assign(spring, { phi: 0, vphi: 0, curl: 0, vcurl: 0, twist: 0, vtwist: 0 });
       ripFront = 0;
       card.position.set(0, CUT_Y - CH / 2 - 0.02, 0);
       // cachée dans le sachet fermé (le bas cranté de la soudure la laisserait deviner)
@@ -497,7 +525,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     canvas.addEventListener('pointercancel', onUp);
 
     // ─── chronologie après la déchirure (secondes) ───
-    const animateTorn = (T: number) => {
+    const animateTorn = (T: number, dt: number) => {
       guide.visible = false;
       // le trait embrase toute la largeur, puis la barre de lumière traverse l'écran
       trail.scale.set(PW + 0.2, 1 + 1.5 * smooth(0, 0.06, T), 1);
@@ -508,18 +536,19 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       (band.material as THREE.MeshBasicMaterial).opacity = bandOn;
       band.scale.y = 0.5 + 0.9 * smooth(0, 0.08, T) - 0.9 * smooth(0.2, 0.55, T);
       band.position.set(0, root.position.y + CUT_Y + packGroup.position.y, BULGE + 0.2);
-      // la bande finit de s'arracher d'un coup, puis part sur le côté (du côté du geste) en tournoyant et en
-      // ondulant ; elle monte un peu puis retombe hors de l'écran
-      const peelOff = easeOut(T / 0.18);
-      const fly = clamp01((T - 0.1) / 1.3);
+      // la bande finit de s'arracher d'un coup puis s'envole sur le côté (du côté du geste) comme un ruban :
+      // elle s'enroule, se vrille, ondule, monte un peu et retombe hors de l'écran
+      const peelOff = easeOut(T / 0.2);
+      const fly = clamp01((T - 0.08) / 1.35);
       const e = easeOut(fly);
       const fall = smooth(0.5, 1, fly);
-      const ripped = frontAtTear + (PW + 0.05 - frontAtTear) * peelOff;
-      const settleOpen = 1 - 0.6 * smooth(0.05, 0.5, fly);
-      shapeStrip(stripFront, 1, ripped, lift, smooth(0.1, 0.45, fly), T * 10, settleOpen);
-      shapeStrip(stripBack, -1, ripped, lift, smooth(0.1, 0.45, fly), T * 10, settleOpen);
-      strip.position.set(dir * (visW * 0.5 * e + 0.6 * fall), STRIP_CY + 0.45 * Math.sin(Math.PI * Math.min(1, fly * 1.5)) - 1.8 * fall * fall, 1.1 * Math.sin(Math.PI * Math.min(1, fly * 1.2)));
-      strip.rotation.set(1.1 * e, dir * 1.5 * e, -dir * (0.45 * e + 0.6 * fall));
+      const ripped = frontAtTear + (PW - frontAtTear) * peelOff;
+      stepSpring(dt, 0.22 + 0.4 * lift - 0.3 * e, 0.38 + 0.32 * Math.sin(T * 5) * e, 0.4 * Math.sin(T * 4.2 + 0.6) * (0.4 + e));
+      shapeStrip(stripFront, 1, ripped, { phi: spring.phi, curl: spring.curl, twist: spring.twist, back: 0.12, wave: 0.4 + 0.6 * smooth(0.05, 0.4, fly), phase: T * 11 });
+      shapeStrip(stripBack, -1, ripped, { phi: spring.phi, curl: spring.curl, twist: spring.twist, back: 0.12, wave: 0.4 + 0.6 * smooth(0.05, 0.4, fly), phase: T * 11 });
+      // la bande tourne autour du coin qu'on tient (le bout opposé au geste), puis le lâche
+      strip.position.set(dir * (visW * 0.5 * e + 0.5 * fall), STRIP_CY + 0.2 * Math.sin(Math.PI * Math.min(1, fly * 1.4)) - 2.2 * fall * fall, 0.9 * Math.sin(Math.PI * Math.min(1, fly * 1.2)));
+      strip.rotation.set(0.9 * e + 0.3 * Math.sin(T * 6) * e, dir * 1.2 * e, -dir * (0.35 * e + 0.7 * fall));
       strip.visible = fly < 1;
       // la bouche s'ouvre, bordée de bleu
       const open = easeOut((T - 0.12) / 0.4);
@@ -567,7 +596,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         dir = 1;
         if (auto >= 1 && ripFront > PW * 0.85) tear();
       }
-      if (state === 'torn' || state === 'done') animateTorn(clock - tornAt);
+      if (state === 'torn' || state === 'done') animateTorn(clock - tornAt, dt);
       else if (state !== 'loading') {
         // arrivée : le sachet monte depuis le bas de l'écran
         const enter = easeOut((clock - enterAt) / 0.7);
@@ -591,8 +620,14 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         if (ripFront < 0.002) ripFront = 0;
         const liftTarget = state === 'swipe' ? clamp01((gesture.y - CUT_Y) / (PH * 0.25)) : 0.2;
         lift += (liftTarget - lift) * Math.min(1, dt * 12);
-        shapeStrip(stripFront, 1, ripFront, lift, 0, 0);
-        shapeStrip(stripBack, -1, ripFront, lift, 0, 0);
+        const torn = smooth(0, 0.7, ripFront / PW);
+        // vitesse du doigt : un geste rapide fait davantage onduler la bande
+        speed += (Math.abs(target - prevTarget) / Math.max(dt, 1e-3) - speed) * Math.min(1, dt * 8);
+        prevTarget = target;
+        stepSpring(dt, 0.06 + 0.2 * torn + 0.5 * lift, 0.12 + 0.36 * torn, -0.22 * torn);
+        const q = { phi: spring.phi, curl: spring.curl, twist: spring.twist, back: 0.14, wave: Math.min(1, 0.15 + speed * 0.12), phase: clock * 9 };
+        shapeStrip(stripFront, 1, ripFront, q);
+        shapeStrip(stripBack, -1, ripFront, q);
       }
       // le sachet penche vers le doigt (et se redresse pendant l'ouverture)
       const still = state === 'torn' || state === 'done' ? 0 : 1;
