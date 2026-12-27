@@ -2054,6 +2054,16 @@
   --tier-ink: #1e0802;
 }
 
+/* wildbypierre : nacre irisée */
+.card.serie-4.ph-wildbypierre { --focus: #c8b6ee; }
+.card.serie-4.ph-wildbypierre:not(.is-icon, .is-prime, .is-reverse, .is-habitat) {
+  --foil: linear-gradient(172deg, #c9ccd6 0%, #eef0f6 38%, #ffffff 68%, #d4d4e2 100%);
+  --panel: #121418; --trim: #b8a6d8;
+  --metal: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #e8e2f6 100%);
+  --metal-edge: #121418; --plate-ink: #121418;
+  --tier-bg: linear-gradient(90deg, #c8b6ee, #ffffff); --tier-ink: #121418;
+}
+
 /* un liseré clair borde la carte, comme le bord d'un écran de visée */
 .card.serie-4 .card__bg::before {
   content: '';
@@ -2355,6 +2365,44 @@
 }
 .card.serie-4.is-reverse.ph-focaryn .card__glint::before {
   background: linear-gradient(100deg, transparent 18%, rgba(255, 196, 120, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 196, 120, 0.25) 67%, transparent 82%);
+}
+
+/* wildbypierre : lavis nacré, lilas et perle */
+.card.serie-4.is-reverse.ph-wildbypierre {
+  --foil:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.95) 0 0.04em, transparent 0.1em) 0 0 / 0.8em 1em,
+    radial-gradient(circle at 70% 20%, rgba(255, 255, 255, 0.75) 0 0.05em, transparent 0.11em) 0 0 / 1.3em 1.5em,
+    linear-gradient(125deg, transparent 14%, rgba(255, 255, 255, 0.35) 21%, transparent 28%, transparent 50%, rgba(255, 255, 255, 0.25) 56%, transparent 62%),
+    radial-gradient(50% 34% at 10% 8%, rgba(226, 216, 246, 0.9), transparent 72%),
+    radial-gradient(44% 30% at 94% 20%, rgba(150, 136, 190, 0.85), transparent 72%),
+    radial-gradient(48% 32% at 88% 80%, rgba(226, 216, 246, 0.85), transparent 72%),
+    radial-gradient(46% 30% at 8% 84%, rgba(150, 136, 190, 0.85), transparent 72%),
+    linear-gradient(165deg, rgb(190, 178, 224) 0%, rgb(150, 136, 190) 35%, rgb(190, 178, 224) 60%, rgb(150, 136, 190) 85%, rgb(190, 178, 224) 100%);
+  --panel: #f2eefa;
+  --trim: #5a4a8a;
+  --metal: linear-gradient(180deg, #1c1630 0%, #1c1630 100%);
+  --metal-edge: rgba(255, 255, 255, 0.85);
+  --plate-ink: #1c1630;
+  --tier-bg: linear-gradient(180deg, #ffffff, rgb(226, 216, 246));
+  --tier-ink: #1c1630;
+  --hill-far: rgb(226, 216, 246);
+  --hill-near: rgb(190, 178, 224);
+  --reverse-tier: linear-gradient(90deg, rgb(150, 136, 190), #1c1630);
+  --filet: rgba(150, 136, 190, 0.95);
+}
+.card.serie-4.is-reverse.ph-wildbypierre::before {
+  box-shadow:
+    0 0 0.8em 0.3em rgba(255, 255, 255, 0.55),
+    -0.6em -0.4em 2.4em 0.7em rgba(190, 160, 255, 0.6),
+    0.6em -0.4em 2.4em 0.7em rgba(226, 216, 246, 0.55),
+    0.6em 0.5em 2.4em 0.7em rgba(190, 160, 255, 0.6),
+    -0.6em 0.5em 2.4em 0.7em rgba(226, 216, 246, 0.55);
+}
+.card.serie-4.is-reverse.ph-wildbypierre::after {
+  filter: drop-shadow(0 0 0.35em rgba(190, 160, 255, 1));
+}
+.card.serie-4.is-reverse.ph-wildbypierre .card__glint::before {
+  background: linear-gradient(100deg, transparent 18%, rgba(226, 216, 246, 0.25) 33%, rgba(255, 255, 255, 0.6) 50%, rgba(226, 216, 246, 0.25) 67%, transparent 82%);
 }
 
 /* la photo reste intacte : ni voile, ni reflet */
