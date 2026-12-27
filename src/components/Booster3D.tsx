@@ -317,29 +317,41 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       rim.geometry.computeBoundingSphere();
     };
     /**
-     * La bande : peel décolle le coin d'où part le doigt, wave la fait onduler (vague qui court le long),
-     * bend la cintre en arc. dir : sens du geste (1 vers la droite).
+     * La bande, décollée au doigt comme un vrai sachet : `front` est la distance, depuis le bord où le geste
+     * commence, jusqu'où elle est déjà arrachée. La partie arrachée pivote autour du front de déchirure : son coin
+     * se soulève et s'écarte du sachet (une fente s'ouvre dessous), en se cambrant vers l'arrière. `lift` (le doigt
+     * qui monte au-dessus du trait) la soulève davantage : le coin suit le doigt. `wave` la fait onduler en vol.
      */
-    const shapeStrip = (mesh: THREE.Mesh, side: 1 | -1, peel: number, wave: number, phase: number, bend: number) => {
+    const shapeStrip = (mesh: THREE.Mesh, side: 1 | -1, ripFront: number, lift: number, wave: number, phase: number, open = 1) => {
       const g = mesh.geometry;
       const b = g.userData.base as Float32Array;
       const p = g.attributes.position.array as Float32Array;
+      const cutLocal = CUT_Y - STRIP_CY;
+      // angle d'ouverture : grandit à mesure qu'on déchire, et quand le doigt monte
+      const angle = open * (0.12 + 0.3 * smooth(0, 0.7, ripFront / PW) + 0.55 * lift);
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
       for (let k = 0; k < b.length / 2; k++) {
         const u = b[k * 2];
         const v = b[k * 2 + 1];
-        const s = dir > 0 ? u : 1 - u;
+        // abscisse depuis le bord de départ du geste
+        const s0 = (dir > 0 ? u : 1 - u) * PW;
         const h = (v - CUT) / (1 - CUT);
-        let x = (u - 0.5) * PW;
         let y = v * PH - PH / 2 - STRIP_CY;
-        let z = side * bulge(u, v) * (1 - 0.6 * Math.min(1, wave + bend));
-        // le coin de départ se décolle vers l'arrière
-        const corner = peel * Math.pow(1 - s, 3) * (0.4 + 0.6 * (1 - h));
-        z -= corner * 0.5;
-        y += corner * 0.12;
-        x += (dir > 0 ? 1 : -1) * corner * 0.12;
-        z += wave * 0.16 * Math.sin(s * Math.PI * 2.2 - phase) * (0.6 + 0.4 * h);
-        z -= bend * 0.55 * Math.pow(2 * s - 1, 2);
-        p[k * 3] = x;
+        let along = s0;
+        let z = side * bulge(u, v);
+        const d = ripFront - s0;
+        if (d > 0) {
+          // rotation autour du front de déchirure, dans le plan du sachet : le coin de départ monte
+          const rx = -d;
+          const ry = y - cutLocal;
+          along = ripFront + rx * ca + ry * sa;
+          y = cutLocal - rx * sa + ry * ca;
+          // le plastique arraché se cambre vers l'arrière, d'autant plus loin du front
+          z = side * bulge(u, v) * (1 - 0.5 * smooth(0, 0.4, d)) - 0.32 * open * (d * d) / PW;
+          z += wave * 0.14 * Math.sin((s0 / PW) * Math.PI * 2.4 - phase) * (0.5 + 0.5 * h);
+        }
+        p[k * 3] = dir > 0 ? along - PW / 2 : PW / 2 - along;
         p[k * 3 + 1] = y;
         p[k * 3 + 2] = z;
       }
@@ -353,7 +365,11 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     let clock = 0;
     let tornAt = 0;
     let enterAt = 0;
-    const gesture = { x0: 0, min: 0, max: 0, moved: false, lastRip: 0 };
+    const gesture = { x0: 0, min: 0, max: 0, moved: false, lastRip: 0, y: CUT_Y };
+    // déchirure en cours : jusqu'où la bande est arrachée (elle suit le doigt), et la hauteur du doigt
+    let ripFront = 0;
+    let frontAtTear = 0;
+    let lift = 0;
     let auto = 0;
     let trailAlpha = 0;
     let headX = 0;
@@ -368,6 +384,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       shapeBody(bodyBack, -1, 0);
       shapeStrip(stripFront, 1, 0, 0, 0, 0);
       shapeStrip(stripBack, -1, 0, 0, 0, 0);
+      ripFront = 0;
       card.position.set(0, CUT_Y - CH / 2 - 0.02, 0);
       // cachée dans le sachet fermé (le bas cranté de la soudure la laisserait deviner)
       card.visible = false;
@@ -419,6 +436,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       if (state === 'torn' || state === 'done') return;
       state = 'torn';
       tornAt = clock;
+      frontAtTear = ripFront;
       callbacks.current.onTear();
     };
     const onDown = (event: PointerEvent) => {
@@ -431,7 +449,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         return;
       }
       canvas.setPointerCapture(event.pointerId);
-      Object.assign(gesture, { x0: p.x, min: p.x, max: p.x, moved: false, lastRip: p.x });
+      Object.assign(gesture, { x0: p.x, min: p.x, max: p.x, moved: false, lastRip: p.x, y: p.y });
       headX = p.x;
       trailAlpha = 1;
       state = 'swipe';
@@ -444,13 +462,15 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       gesture.min = Math.min(gesture.min, x);
       gesture.max = Math.max(gesture.max, x);
       if (gesture.max - gesture.min > 0.08) gesture.moved = true;
-      dir = x >= gesture.x0 ? 1 : -1;
+      // le sens se décide au premier mouvement (tant que rien n'est arraché)
+      if (ripFront < 0.05) dir = x >= gesture.x0 ? 1 : -1;
       headX = x;
+      gesture.y = p.y;
       if (Math.abs(x - gesture.lastRip) > 0.22) {
         callbacks.current.onRip?.();
         gesture.lastRip = x;
       }
-      if (gesture.max - gesture.min >= PW * 0.85) tear();
+      if ((dir > 0 ? x + PW / 2 : PW / 2 - x) >= PW * 0.93) tear();
     };
     const onUp = () => {
       if (state === 'idle' || state === 'loading') {
@@ -481,15 +501,18 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       (band.material as THREE.MeshBasicMaterial).opacity = bandOn;
       band.scale.y = 0.5 + 0.9 * smooth(0, 0.08, T) - 0.9 * smooth(0.2, 0.55, T);
       band.position.set(0, root.position.y + CUT_Y + packGroup.position.y, BULGE + 0.2);
-      // la bande : un petit temps immobile dans la lumière, puis elle part en l'air vers le côté du geste
-      const fly = clamp01((T - 0.16) / 1.25);
+      // la bande finit de s'arracher d'un coup, puis part sur le côté (du côté du geste) en tournoyant et en
+      // ondulant ; elle monte un peu puis retombe hors de l'écran
+      const peelOff = easeOut(T / 0.18);
+      const fly = clamp01((T - 0.1) / 1.3);
       const e = easeOut(fly);
-      const fall = smooth(0.55, 1, fly);
-      strip.position.set(dir * (0.15 * smooth(0.12, 0.3, T) + 1.6 * e + 0.6 * fall), STRIP_CY + 0.55 * e + 0.15 * smooth(0.12, 0.35, T) - 1.1 * fall * fall, 0.3 * e - 0.6 * fall);
-      strip.rotation.set(1.25 * smooth(0.2, 0.75, fly), dir * 0.5 * e, -dir * (0.38 * smooth(0, 0.35, fly) - 0.2 * smooth(0.5, 1, fly)));
-      const wave = smooth(0.15, 0.5, fly);
-      shapeStrip(stripFront, 1, 1 - smooth(0, 0.3, fly), wave, T * 9, 0.25 * smooth(0, 0.3, fly));
-      shapeStrip(stripBack, -1, 1 - smooth(0, 0.3, fly), wave, T * 9, 0.25 * smooth(0, 0.3, fly));
+      const fall = smooth(0.5, 1, fly);
+      const ripped = frontAtTear + (PW + 0.05 - frontAtTear) * peelOff;
+      const settleOpen = 1 - 0.6 * smooth(0.05, 0.5, fly);
+      shapeStrip(stripFront, 1, ripped, lift, smooth(0.1, 0.45, fly), T * 10, settleOpen);
+      shapeStrip(stripBack, -1, ripped, lift, smooth(0.1, 0.45, fly), T * 10, settleOpen);
+      strip.position.set(dir * (visW * 0.5 * e + 0.6 * fall), STRIP_CY + 0.35 * Math.sin(Math.PI * Math.min(1, fly * 1.5)) - 1.8 * fall * fall, 0.25 * e);
+      strip.rotation.set(0.3 * e, dir * 0.7 * e, -dir * (0.35 * e + 0.6 * fall));
       strip.visible = fly < 1;
       // la bouche s'ouvre, bordée de bleu
       const open = easeOut((T - 0.12) / 0.4);
@@ -535,7 +558,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         gesture.max = headX = -PW / 2 + PW * easeInOut(auto);
         trailAlpha = 1;
         dir = 1;
-        if (auto >= 1) tear();
+        if (auto >= 1 && ripFront > PW * 0.85) tear();
       }
       if (state === 'torn' || state === 'done') animateTorn(clock - tornAt);
       else if (state !== 'loading') {
@@ -555,8 +578,14 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         // l'écran s'assombrit et le coin se décolle à mesure que le trait avance
         const progress = swiping ? clamp01(span / (PW * 0.85)) : trailAlpha * clamp01(span / (PW * 0.85));
         if (dim.current) dim.current.style.opacity = String(0.55 * smooth(0, 0.25, progress) * (swiping ? 1 : trailAlpha));
-        shapeStrip(stripFront, 1, progress * 0.35, 0, 0, 0);
-        shapeStrip(stripBack, -1, progress * 0.35, 0, 0, 0);
+        // la bande s'arrache jusqu'au doigt (et se recolle doucement si on lâche avant la fin)
+        const target = swiping ? Math.max(0, Math.min(PW, dir > 0 ? headX + PW / 2 : PW / 2 - headX)) : 0;
+        ripFront += (target - ripFront) * Math.min(1, dt * (swiping ? 28 : 7));
+        if (ripFront < 0.002) ripFront = 0;
+        const liftTarget = state === 'swipe' ? clamp01((gesture.y - CUT_Y) / (PH * 0.25)) : 0.2;
+        lift += (liftTarget - lift) * Math.min(1, dt * 12);
+        shapeStrip(stripFront, 1, ripFront, lift, 0, 0);
+        shapeStrip(stripBack, -1, ripFront, lift, 0, 0);
       }
       root.rotation.x = 0.14;
       renderer.render(scene, camera);
@@ -571,10 +600,12 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         const inside = new THREE.Color(near).multiplyScalar(0.55);
         const frontMat = packMaterial(packTex, inside);
         const backMat = packMaterial(backTexture(packTex, near), inside);
+        // la bande arrachée montre l'envers de son plastique : un film argenté
+        const foil = new THREE.Color('#c7d0dc');
         bodyFront.material = frontMat;
-        stripFront.material = frontMat;
+        stripFront.material = packMaterial(packTex, foil);
         bodyBack.material = backMat;
-        stripBack.material = backMat;
+        stripBack.material = packMaterial(backTexture(packTex, '#aab4c2'), foil);
         cardMat.map = backTex;
         cardMat.needsUpdate = true;
         state = 'idle';
