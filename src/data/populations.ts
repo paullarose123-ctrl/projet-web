@@ -629,6 +629,7 @@ export const POPULATIONS: Record<string, number> = {
   // Série 4 · Photographes : les espèces nouvelles (les autres cartes reprennent leur espèce, voir photographes.ts)
   'ph-aigle-des-steppes': 50_000,
   'ph-martre-des-pins': 1_000_000,
+  'ph-oie-cendree': 1_000_000,
   'ph-foulque-macroule': 8_000_000,
   'ph-aigrette-garzette': 1_500_000,
   'ph-grand-cormoran': 1_500_000,

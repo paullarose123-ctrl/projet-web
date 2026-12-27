@@ -7196,18 +7196,31 @@
   ],
   "v": "5d642681"
  },
- "ph-sanglier": {
-  "file": "ph-sanglier.webp",
+ "ph-oie": {
+  "file": "ph-oie.webp",
   "cutout": false,
   "author": "HD Wildpix",
   "license": "Photo prêtée pour le jeu",
   "licenseUrl": "",
   "page": "",
   "brut": [
-   1024,
-   1535
+   1080,
+   1620
   ],
-  "v": "ece3b2da"
+  "v": "8762276a"
+ },
+ "ph-oie-cendree": {
+  "file": "ph-oie-cendree.webp",
+  "cutout": false,
+  "author": "HD Wildpix",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1620
+  ],
+  "v": "29c02062"
  },
  "ph-chamois": {
   "file": "ph-chamois.webp",

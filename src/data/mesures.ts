@@ -684,6 +684,7 @@ export const MESURES: Record<string, Mesure> = {
   // Série 4 · Photographes : les espèces nouvelles (les autres cartes reprennent leur espèce, voir photographes.ts)
   'ph-aigle-des-steppes': [3.5, 1.9, 'E', 40],
   'ph-martre-des-pins': [1.5, 0.75, 'L', 10],
+  'ph-oie-cendree': [3.3, 1.6, 'E', 20],
   'ph-foulque-macroule': [0.8, 0.75, 'E', 15],
   'ph-aigrette-garzette': [0.5, 0.95, 'E', 20],
   'ph-grand-cormoran': [2.5, 1.45, 'E', 20],

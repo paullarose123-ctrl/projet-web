@@ -5,6 +5,7 @@ import type { CardEn } from './types';
 export const CARDS_EN_10: Record<string, CardEn> = {
   'ph-aigle-des-steppes': { n: 'Steppe eagle', f: 'Every autumn it migrates from the steppes of Central Asia to East Africa.' },
   'ph-martre-des-pins': { n: 'Pine marten', f: 'Nimble as a squirrel, it chases one from branch to branch right up to the treetops.' },
+  'ph-oie-cendree': { n: 'Greylag goose', f: 'The ancestor of almost all farm geese; it honks loudly to defend its nest.' },
   'ph-foulque-macroule': { n: 'Eurasian coot', f: 'Its white forehead shield gave it its name; its toes are edged with lobes for swimming.' },
   'ph-aigrette-garzette': { n: 'Little egret', f: 'Its yellow feet, at the end of black legs, stir up the mud to flush out fish.' },
   'ph-grand-cormoran': { n: 'Great cormorant', f: 'Its feathers get wet so it can dive better: after fishing, it dries them with its wings spread in the sun.' },
