@@ -13,17 +13,18 @@ import * as THREE from 'three';
 
 const PW = 2;
 const PH = (2 * 1102) / 768;
-/** découpe sous le logo et le nom de la série, à 28 % du haut */
-const CUT = 1 - 0.28;
+/** découpe juste au-dessus du logo, à 11,5 % du haut (sous la soudure crantée) */
+const CUT = 1 - 0.115;
 const SEAL = 0.055;
-const BULGE = 0.17;
+const BULGE = 0.25;
 const NX = 40;
 const NY_BODY = 46;
 const NY_STRIP = 14;
-const CW = PW * 0.66;
+const CW = PW * 0.78;
 const CH = CW * 1.4;
 const CUT_Y = CUT * PH - PH / 2;
 const STRIP_CY = ((CUT + 1) / 2) * PH - PH / 2;
+
 
 const PINK = '255, 70, 200';
 
@@ -42,6 +43,8 @@ const easeInOut = (t: number) => {
 const sx = (u: number) => Math.pow(Math.sin(Math.PI * u), 0.5);
 const sy = (v: number) => smooth(SEAL * 0.6, SEAL + 0.18, v) * smooth(SEAL * 0.6, SEAL + 0.18, 1 - v);
 const bulge = (u: number, v: number) => 0.01 + BULGE * sx(u) * sy(v);
+/** le trait lumineux, posé sur le plastique bombé */
+const LINE_Z = bulge(0.5, CUT) + 0.03;
 
 /** Grille d'une face (avant ou arrière) entre deux hauteurs du sachet. */
 function grid(nx: number, ny: number, v0: number, v1: number, back: boolean) {
@@ -176,7 +179,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     canvas.className = 'booster3d__canvas';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
     scene.add(new THREE.AmbientLight(0xffffff, 1.6));
     const key = new THREE.DirectionalLight(0xffffff, 1.5);
     key.position.set(-1.5, 2.5, 5);
@@ -256,11 +259,11 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     };
     // le fin trait rose qui marque où déchirer
     const guide = front(new THREE.Mesh(new THREE.PlaneGeometry(PW * 0.97, 0.05), additive(lineTex, { depthTest: false })), 9);
-    guide.position.set(0, CUT_Y, BULGE + 0.05);
+    guide.position.set(0, CUT_Y, LINE_Z);
     packGroup.add(guide);
     // la traînée qui suit le doigt
     const trail = front(new THREE.Mesh(new THREE.PlaneGeometry(1, 0.2), additive(lineTex, { depthTest: false })), 10);
-    trail.position.set(0, CUT_Y, BULGE + 0.06);
+    trail.position.set(0, CUT_Y, LINE_Z + 0.01);
     packGroup.add(trail);
     const head = front(new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), additive(dotTex, { depthTest: false })), 11);
     packGroup.add(head);
@@ -348,7 +351,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
           along = ripFront + rx * ca + ry * sa;
           y = cutLocal - rx * sa + ry * ca;
           // le plastique arraché se cambre vers l'arrière, d'autant plus loin du front
-          z = side * bulge(u, v) * (1 - 0.5 * smooth(0, 0.4, d)) - 0.32 * open * (d * d) / PW;
+          z = side * bulge(u, v) * (1 - 0.5 * smooth(0, 0.4, d)) - 0.6 * open * (d * d) / PW + 0.12 * open * d * (1 - h);
           z += wave * 0.14 * Math.sin((s0 / PW) * Math.PI * 2.4 - phase) * (0.5 + 0.5 * h);
         }
         p[k * 3] = dir > 0 ? along - PW / 2 : PW / 2 - along;
@@ -371,6 +374,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     let frontAtTear = 0;
     let lift = 0;
     let auto = 0;
+    const sway = { x: 0, y: 0, tx: 0, ty: 0 };
     let trailAlpha = 0;
     let headX = 0;
     let visW = 1;
@@ -455,6 +459,9 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       state = 'swipe';
     };
     const onMove = (event: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      sway.ty = ((event.clientX - r.left) / r.width - 0.5) * 0.5;
+      sway.tx = ((event.clientY - r.top) / r.height - 0.5) * 0.3;
       if (state !== 'swipe') return;
       const p = toPack(event);
       if (!p) return;
@@ -511,8 +518,8 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       const settleOpen = 1 - 0.6 * smooth(0.05, 0.5, fly);
       shapeStrip(stripFront, 1, ripped, lift, smooth(0.1, 0.45, fly), T * 10, settleOpen);
       shapeStrip(stripBack, -1, ripped, lift, smooth(0.1, 0.45, fly), T * 10, settleOpen);
-      strip.position.set(dir * (visW * 0.5 * e + 0.6 * fall), STRIP_CY + 0.35 * Math.sin(Math.PI * Math.min(1, fly * 1.5)) - 1.8 * fall * fall, 0.25 * e);
-      strip.rotation.set(0.3 * e, dir * 0.7 * e, -dir * (0.35 * e + 0.6 * fall));
+      strip.position.set(dir * (visW * 0.5 * e + 0.6 * fall), STRIP_CY + 0.45 * Math.sin(Math.PI * Math.min(1, fly * 1.5)) - 1.8 * fall * fall, 1.1 * Math.sin(Math.PI * Math.min(1, fly * 1.2)));
+      strip.rotation.set(1.1 * e, dir * 1.5 * e, -dir * (0.45 * e + 0.6 * fall));
       strip.visible = fly < 1;
       // la bouche s'ouvre, bordée de bleu
       const open = easeOut((T - 0.12) / 0.4);
@@ -572,7 +579,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         trail.scale.set(Math.max(0.001, span) + 0.1, 1, 1);
         trail.position.x = (gesture.min + gesture.max) / 2;
         (trail.material as THREE.MeshBasicMaterial).opacity = trailAlpha;
-        head.position.set(headX, CUT_Y, BULGE + 0.07);
+        head.position.set(headX, CUT_Y, LINE_Z + 0.02);
         (head.material as THREE.MeshBasicMaterial).opacity = swiping ? 1 : 0;
         (guide.material as THREE.MeshBasicMaterial).opacity = 0.75 * enter;
         // l'écran s'assombrit et le coin se décolle à mesure que le trait avance
@@ -587,7 +594,12 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         shapeStrip(stripFront, 1, ripFront, lift, 0, 0);
         shapeStrip(stripBack, -1, ripFront, lift, 0, 0);
       }
-      root.rotation.x = 0.14;
+      // le sachet penche vers le doigt (et se redresse pendant l'ouverture)
+      const still = state === 'torn' || state === 'done' ? 0 : 1;
+      sway.x += (sway.tx * still - sway.x) * Math.min(1, dt * 6);
+      sway.y += (sway.ty * still - sway.y) * Math.min(1, dt * 6);
+      root.rotation.x = 0.2 + sway.x;
+      root.rotation.y = sway.y + 0.05 * Math.sin(clock * 0.9) * still;
       renderer.render(scene, camera);
       raf = requestAnimationFrame(frame);
     };
