@@ -2074,9 +2074,30 @@
   box-shadow: inset 0 0 0 0.08em rgba(255, 255, 255, 0.45);
 }
 
-/* rien sous le nom : pas de collines sur les cartes de la série */
+/* les mêmes collines que la Série 1 sous le nom, teintées du cadre de chaque photographe ; elles restent sombres
+   pour que le nom, écrit en clair, se lise toujours bien */
+.card.serie-4:not(.is-icon, .is-reverse) {
+  --hill-far: color-mix(in srgb, var(--panel) 84%, #ffffff);
+  --hill-near: color-mix(in srgb, var(--panel) 92%, #ffffff);
+}
+
+/* elles s'arrêtent au-dessus du bandeau du milieu de vie, comme sur la Série 1 */
 .card.serie-4 .card__hills {
-  display: none;
+  height: 7.9%;
+}
+
+/* une ombre douce sous le nom pour qu'il se détache des collines */
+.card.serie-4:not(.is-reverse) .card__name {
+  filter: drop-shadow(0 0.04em 0.12em rgba(0, 0, 0, 0.55));
+}
+
+/* Reverse : le nom, foncé, passe sur des collines presque blanches */
+.card.serie-4.is-reverse .card__hills::before {
+  background: color-mix(in srgb, var(--hill-far) 45%, #ffffff);
+}
+
+.card.serie-4.is-reverse .card__hills::after {
+  background: color-mix(in srgb, var(--hill-near) 35%, #ffffff);
 }
 
 /* Série 4 : le nom du photographe, en italique blanc (la police des noms), en haut à droite à gauche du drapeau */
