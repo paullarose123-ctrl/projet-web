@@ -643,6 +643,7 @@ export const POPULATIONS: Record<string, number> = {
   'ph-roitelet-huppe': 100_000_000,
   'ph-mesange-charbonniere': 300_000_000,
   'ph-rougegorge': 150_000_000,
+  'ph-macaque-crabier': 3_000_000,
 };
 withPhotoCards(POPULATIONS);
 

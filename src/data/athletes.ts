@@ -927,6 +927,15 @@ const PHOTOGRAPHIES: Athlete[] = [
     x('ph-mesange-charbonniere', 'Mésange charbonnière', 'oiseaux', 'oiseau-malin', 'Forêts et jardins', 'FR', 46, 32, 'La plus grande mésange d’Europe : la cravate noire du mâle est plus large que celle de la femelle.', L('Parus major')),
     x('ph-rougegorge', 'Rougegorge familier', 'oiseaux', 'oiseau-malin', 'Jardins et sous-bois', 'FR', 50, 30, 'Il chante même en plein hiver, et parfois la nuit près des lampadaires des villes.', L('Erithacus rubecula')),
   ].map(ph('FOCARYN')),
+  ...[
+    reprise('ph-guepard', 'guepard'),
+    reprise('ph-leopard', 'leopard'),
+    reprise('ph-hyene', 'hyene'),
+    reprise('ph-zebre', 'zebre'),
+    x('ph-macaque-crabier', 'Macaque crabier', 'primates', 'primate-malin', 'Mangroves', 'TH', 52, 62, 'Malgré son nom, il mange surtout des fruits ; il nage et plonge très bien dans les mangroves.', L('Macaca fascicularis')),
+    reprise('ph-serpentaire', 'serpentaire'),
+    reprise('ph-baleine-a-bosse', 'baleine-a-bosse'),
+  ].map(ph('wildbypierre')),
 ];
 
 /** L'espèce d'une carte : elle-même, ou celle qu'une carte de la Série 4 reprend avec une autre photo. */

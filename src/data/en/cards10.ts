@@ -24,4 +24,5 @@ export const CARDS_EN_10: Record<string, CardEn> = {
   'ph-roitelet-huppe': { n: 'Goldcrest', f: 'Europe’s smallest bird: it weighs 5 to 6 grams, barely more than a sugar cube.' },
   'ph-mesange-charbonniere': { n: 'Great tit', f: 'Europe’s largest tit: the male’s black tie is wider than the female’s.' },
   'ph-rougegorge': { n: 'European robin', f: 'It sings even in midwinter, and sometimes at night under city street lights.' },
+  'ph-macaque-crabier': { n: 'Crab-eating macaque', f: 'Despite its name, it mostly eats fruit; it swims and dives very well in the mangroves.' },
 };

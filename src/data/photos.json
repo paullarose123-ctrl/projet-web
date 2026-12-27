@@ -7299,5 +7299,96 @@
    1350
   ],
   "v": "65184616"
+ },
+ "ph-baleine-a-bosse": {
+  "file": "ph-baleine-a-bosse.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   771
+  ],
+  "v": "7162ceb0"
+ },
+ "ph-macaque-crabier": {
+  "file": "ph-macaque-crabier.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   1439
+  ],
+  "v": "604d8983"
+ },
+ "ph-leopard": {
+  "file": "ph-leopard.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1620
+  ],
+  "v": "ab86a567"
+ },
+ "ph-serpentaire": {
+  "file": "ph-serpentaire.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1620
+  ],
+  "v": "6780dfc6"
+ },
+ "ph-hyene": {
+  "file": "ph-hyene.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1620
+  ],
+  "v": "0f2e5d99"
+ },
+ "ph-zebre": {
+  "file": "ph-zebre.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1079,
+   1619
+  ],
+  "v": "6f846604"
+ },
+ "ph-guepard": {
+  "file": "ph-guepard.webp",
+  "cutout": false,
+  "author": "wildbypierre",
+  "license": "Photo prêtée pour le jeu",
+  "licenseUrl": "",
+  "page": "",
+  "brut": [
+   1080,
+   1620
+  ],
+  "v": "9f589b38"
  }
 }

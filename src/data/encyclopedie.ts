@@ -884,6 +884,7 @@ export const ENCYCLOPEDIE: Record<string, Encyclo> = {
   'ph-roitelet-huppe': f('insectivore', 'Minuscules insectes et araignées cachés entre les aiguilles', 'jour', 'En couple ; en petites bandes avec les mésanges en hiver', 'Deux pontes de 8 à 11 œufs dans un nid de mousse suspendu', 'LC', 'Il doit manger presque sans arrêt : une nuit de gel peut lui faire perdre un cinquième de son poids.'),
   'ph-mesange-charbonniere': f('insectivore', 'Chenilles et insectes ; graines et noix en hiver', 'jour', 'En couple au printemps ; en petites bandes en hiver', 'Ponte de 6 à 12 œufs dans un trou d’arbre ou un nichoir', 'LC', 'Elle vient volontiers aux mangeoires, et apprend vite les astuces des autres mésanges.'),
   'ph-rougegorge': f('insectivore', 'Vers, insectes et araignées ; baies en hiver', 'jour', 'Solitaire : chacun défend son territoire, même en hiver', 'Ponte de 4 à 6 œufs, deux fois par an', 'LC', 'Il suit les jardiniers pour attraper les vers que la bêche fait remonter.'),
+  'ph-macaque-crabier': f('omnivore', 'Fruits surtout, mais aussi crabes, insectes et graines', 'jour', 'En groupes de 20 à 40, avec plusieurs mâles et femelles', 'Un seul petit à la fois, à peu près chaque année', 'EN', 'En Thaïlande, certains ouvrent les coquillages avec des pierres et se curent les dents avec des cheveux humains.', { ...M('Capturé en très grand nombre pour les laboratoires, chassé comme nuisible, forêts détruites') }),
 };
 withPhotoCards(ENCYCLOPEDIE);
 
