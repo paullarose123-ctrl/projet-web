@@ -170,15 +170,24 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     if (!host) return;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      // un écran très fin (Retina) n'a pas besoin de lissage des bords : c'est le réglage le plus coûteux
+      renderer = new THREE.WebGLRenderer({ antialias: (window.devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' });
     } catch {
       callbacks.current.onFail();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // finesse de l'image : au plus 2 pixels par point, et moins si le téléphone peine (voir la boucle)
+    let ratio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(ratio);
     host.appendChild(renderer.domElement);
     const canvas = renderer.domElement;
     canvas.className = 'booster3d__canvas';
+    // le téléphone reprend sa mémoire graphique (appli en arrière-plan, appareil à bout) : on garde l'ouverture d'avant
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      callbacks.current.onFail();
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
@@ -399,6 +408,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     let frontAtTear = 0;
     let lift = 0;
     let speed = 0;
+    let stripAtRest = true;
     let prevTarget = 0;
     let auto = 0;
     const sway = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -584,7 +594,24 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
     // ─── boucle ───
     let raf = 0;
     let last = performance.now();
+    // téléphone lent : on mesure les images du sachet posé ; si elles arrivent trop lentement, l'image devient
+    // moins fine (moins de pixels à dessiner), une fois puis une deuxième si besoin, avant le geste
+    const slowFrames: number[] = [];
+    const adapt = (frameMs: number) => {
+      if (state !== 'idle' || ratio <= 1) return;
+      slowFrames.push(frameMs);
+      if (slowFrames.length < 24) return;
+      const sorted = slowFrames.sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      slowFrames.length = 0;
+      if (median > 24) {
+        ratio = median > 40 ? 1 : Math.max(1, ratio * 0.7);
+        renderer.setPixelRatio(ratio);
+        layout();
+      }
+    };
     const frame = (now: number) => {
+      adapt(now - last);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock += dt;
@@ -626,8 +653,12 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         prevTarget = target;
         stepSpring(dt, 0.06 + 0.2 * torn + 0.5 * lift, 0.12 + 0.36 * torn, -0.22 * torn);
         const q = { phi: spring.phi, curl: spring.curl, twist: spring.twist, back: 0.14, wave: Math.min(1, 0.15 + speed * 0.12), phase: clock * 9 };
-        shapeStrip(stripFront, 1, ripFront, q);
-        shapeStrip(stripBack, -1, ripFront, q);
+        // bande intacte : rien à recalculer (le plus gros du travail par image sur un téléphone lent)
+        if (ripFront > 0 || !stripAtRest) {
+          shapeStrip(stripFront, 1, ripFront, q);
+          shapeStrip(stripBack, -1, ripFront, q);
+          stripAtRest = ripFront === 0;
+        }
       }
       // le sachet penche vers le doigt (et se redresse pendant l'ouverture)
       const still = state === 'torn' || state === 'done' ? 0 : 1;
@@ -655,6 +686,8 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
         stripBack.material = packMaterial(backTexture(packTex, '#aab4c2'), foil);
         cardMat.map = backTex;
         cardMat.needsUpdate = true;
+        // les effets de lumière sont préparés tout de suite : pas d'à-coup au moment où la bande part
+        renderer.compile(scene, camera);
         state = 'idle';
         enterAt = clock;
         callbacks.current.onReady?.();
@@ -668,6 +701,7 @@ export function Booster3D({ packUrl, backUrl, near, spot, onFail, onReady, onRip
       cancelled = true;
       cancelAnimationFrame(raf);
       resizer.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
