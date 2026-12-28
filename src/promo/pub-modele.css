@@ -1,0 +1,301 @@
+/* Pub « Et si ton animal préféré devenait une carte ? » (promo/pub-modele.html), 1080 × 1920. */
+
+.pm {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+  overflow: hidden;
+  background: #050806;
+}
+
+.pm-scene,
+.pm-stage,
+.pm-bg,
+.pm-fx,
+.pm-flash {
+  position: absolute;
+  inset: 0;
+}
+
+.pm-scene {
+  overflow: hidden;
+}
+
+.pm-stage {
+  transform-style: preserve-3d;
+}
+
+.pm-fx {
+  width: 1080px;
+  height: 1920px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.pm-flash {
+  z-index: 30;
+  pointer-events: none;
+}
+
+.pm-rays {
+  position: absolute;
+  left: 50%;
+  width: 3000px;
+  height: 3000px;
+  background: repeating-conic-gradient(from 0deg, var(--ray) 0deg 5deg, transparent 5deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 52%);
+  mask: radial-gradient(circle, #000 0%, transparent 52%);
+  mix-blend-mode: screen;
+}
+
+/* titres en deux lignes, gros et serrés */
+.pm-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 84px;
+  line-height: 1.04;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  -webkit-text-stroke: 1.5px currentColor;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 40px rgba(0, 0, 0, 0.8);
+}
+
+.pm-title > div {
+  transform-origin: 50% 60%;
+}
+
+.pm-card,
+.pm-pack,
+.pm-photo,
+.pm-strip,
+.pm-halo {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.pm-card .card {
+  margin: 0;
+}
+
+.pm-back > * {
+  width: var(--card-w);
+  display: block;
+}
+
+.pm-pack .pack-art {
+  filter: none;
+}
+
+.pm-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+}
+
+/* la photo carrée de l'accroche, comme une pochette */
+.pm-photo {
+  width: 560px;
+  height: 560px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.pm-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pm-strip {
+  border-radius: 14px;
+  background: linear-gradient(100deg, #4a2a80, #a8457e 40%, #f2705a 70%, #ffd66b);
+  box-shadow: 0 0 30px rgba(255, 177, 87, 0.6), inset 0 0 0 4px rgba(255, 236, 210, 0.75);
+}
+
+.pm-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.pm-ring .pm-pack {
+  backface-visibility: visible;
+}
+
+.pm-label {
+  position: absolute;
+  left: 50%;
+  z-index: 10;
+  font-family: var(--font-display);
+  font-size: 110px;
+  -webkit-text-stroke: 2px currentColor;
+  text-shadow: 0 0 40px rgba(255, 160, 80, 0.8), 0 8px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* le cercle lumineux et le lecteur des cartes Animées */
+.pm-halo {
+  border-radius: 50%;
+  border: 14px solid #b9e57f;
+  box-shadow: 0 0 60px #b9e57f, inset 0 0 60px #b9e57f;
+}
+
+.pm-player {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 1440px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  color: #fffdf4;
+}
+
+.pm-player__btn {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #b9e57f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.pm-player__btn i {
+  width: 12px;
+  height: 34px;
+  border-radius: 3px;
+  background: #0e1712;
+}
+
+.pm-player__bar {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.pm-player__bar div {
+  height: 100%;
+  border-radius: 6px;
+  background: #b9e57f;
+}
+
+.pm-player__bar b {
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.pm-wall {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.pm-swap {
+  position: absolute;
+  left: 540px;
+  top: 1060px;
+  z-index: 5;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #b9e57f;
+  color: #0e1712;
+  font-size: 90px;
+  line-height: 130px;
+  text-align: center;
+  font-weight: 900;
+  box-shadow: 0 0 40px rgba(185, 229, 127, 0.8);
+}
+
+.pm-mosaic {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.pm-tile {
+  position: absolute;
+  border: 5px solid;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #111;
+}
+
+.pm-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pm-biglogo {
+  position: absolute;
+  left: 50%;
+  z-index: 12;
+}
+
+.pm-logoblock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 0 30px rgba(185, 229, 127, 0.55));
+}
+
+.pm-logoblock__paw {
+  width: 330px;
+  height: 330px;
+}
+
+.pm-logoblock__name {
+  margin-top: -10px;
+  font-size: 150px;
+  color: #fffdf4;
+  white-space: nowrap;
+}
+
+.pm-cta {
+  position: absolute;
+  left: 50%;
+  top: 1560px;
+  z-index: 10;
+  padding: 26px 64px;
+  border-radius: 999px;
+  background: #b9e57f;
+  color: #0e1712;
+  font-family: var(--font-display);
+  font-size: 54px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 0 #1f6b43, 0 0 50px rgba(185, 229, 127, 0.5);
+}
+
+/* assombrit le haut du plan pour que le titre se lise sur le classeur */
+.pm-topshade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 520px;
+  z-index: 8;
+  background: linear-gradient(180deg, rgba(5, 8, 6, 0.95) 0%, rgba(5, 8, 6, 0.7) 55%, transparent 100%);
+}
