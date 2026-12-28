@@ -349,18 +349,18 @@ const SERIES: { pack: PackDef; n: number; when: string; name: string }[] = [
   { pack: FREE_PACK_MEXIQUE, n: 2, when: 'Novembre', name: 'Mexique' },
   { pack: FREE_PACK_HIVER, n: 3, when: 'Décembre', name: 'Hiver' },
 ];
-/** quelques photos de la Série 4, en éventail derrière son booster */
-const PHOTO_FAN: { id: string; dx: number; dy: number; r: number }[] = [
-  { id: 'ph-rougegorge', dx: -330, dy: 60, r: -18 },
-  { id: 'ph-colibri-a-gorge-rubis', dx: -200, dy: -10, r: -9 },
-  { id: 'ph-martre-des-pins', dx: 200, dy: -10, r: 9 },
-  { id: 'ph-chouette-hulotte', dx: 330, dy: 60, r: 18 },
+/** quelques plus belles photos de la Série 4, deux de chaque côté de son booster */
+const PHOTO_FAN: { id: string; x: number; y: number; r: number }[] = [
+  { id: 'ph-leopard', x: 185, y: 600, r: -5 },
+  { id: 'ph-renard-roux', x: 185, y: 935, r: 4 },
+  { id: 'ph-bouquetin', x: 895, y: 600, r: 5 },
+  { id: 'ph-flamant-des-caraibes', x: 895, y: 935, r: -4 },
 ];
 
 function Styles({ t }: { t: number }) {
   const t0 = S.styles[0];
   const t1 = S.styles[1];
-  // 3,3 → 4,1 : le booster de la Série 4 (Photographes) arrive de la tranche ; 4,2 : ses photos sortent en éventail ;
+  // 3,3 → 4,1 : le booster de la Série 4 (Photographes) arrive de la tranche ; 4,2 : quatre de ses photos en sortent et se rangent de chaque côté ;
   // 5,1 : les trois séries déjà sorties apparaissent dessous, sur la musique ; 6,5 : tout recule dans la ronde des boosters.
   const kIn = easeOut(span(t, t0, t0 + 0.5));
   const ringAt = 6.53;
@@ -373,7 +373,7 @@ function Styles({ t }: { t: number }) {
   const kCap = easeOut(span(t, 4.4, 4.75));
   const popAt = (i: number) => 5.135 + i * BEAT / 2;
   const away = easeIn(span(t, ringAt - 0.1, ringAt + 0.35));
-  const packY = 760;
+  const packY = 768;
   const z = `translateZ(${-away * 600}px)`;
   return (
     <>
@@ -385,10 +385,10 @@ function Styles({ t }: { t: number }) {
             {PHOTO_FAN.map((c, i) => {
               const k = kFan(i);
               if (k <= 0) return null;
-              return <C key={c.id} card={face(c.id)} x={540 + c.dx * k} y={packY + c.dy * k + Math.sin(t * 2 + i) * 6} w={250} tf={`${z} rotate(${c.r * k}deg) scale(${lerp(0.5, 1, k)})`} style={{ opacity: clamp(k * 3) * (1 - away) }} />;
+              return <C key={c.id} card={face(c.id)} x={lerp(540, c.x, k)} y={lerp(packY, c.y, k) + Math.sin(t * 2 + i) * 5} w={215} tf={`${z} rotate(${c.r * k}deg) scale(${lerp(0.5, 1, k)})`} style={{ opacity: clamp(k * 3) * (1 - away) }} />;
             })}
-            <Pack pack={FREE_PACK_PHOTOGRAPHES} x={540} y={packY} w={380} tf={`${z} rotateY(${lerp(90, 0, kIn) + Math.sin((t - t0) * 2) * 6}deg) scale(${1 + 0.03 * Math.sin(t * 3)})`} style={{ opacity: 1 - away, filter: 'drop-shadow(0 0 60px rgba(255,180,90,.55))' }} />
-            <div className="pm-s4" style={{ top: packY + 300, opacity: kCap * (1 - away), transform: `translateX(-50%) scale(${lerp(0.7, 1, kCap)})` }}>
+            <Pack pack={FREE_PACK_PHOTOGRAPHES} x={540} y={packY} w={330} tf={`${z} rotateY(${lerp(90, 0, kIn) + Math.sin((t - t0) * 2) * 6}deg) scale(${1 + 0.03 * Math.sin(t * 3)})`} style={{ opacity: 1 - away, filter: 'drop-shadow(0 0 60px rgba(255,180,90,.55))' }} />
+            <div className="pm-s4" style={{ top: 1115, opacity: kCap * (1 - away), transform: `translateX(-50%) scale(${lerp(0.7, 1, kCap)})` }}>
               <b>1er janvier · Série 4 Photographes</b>
               <span>Des photos de la communauté</span>
             </div>
@@ -396,7 +396,7 @@ function Styles({ t }: { t: number }) {
               const k = backOut(span(t, popAt(i), popAt(i) + 0.35));
               if (k <= 0) return null;
               const x = 220 + i * 320;
-              const y = 1450;
+              const y = 1480;
               const o = clamp(k * 3) * (1 - away);
               return (
                 <div key={sr.n}>
