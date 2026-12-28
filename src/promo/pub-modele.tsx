@@ -21,7 +21,7 @@ import type { SportId } from '../engine/types';
 // Pub TikTok « Et si ton animal préféré devenait une carte ? » (1080 × 1920, 30 images/s).
 // Même construction qu'une pub de jeu de cartes vue sur TikTok : une question d'accroche, puis une promesse par plan
 // (les boosters, l'ouverture, les cartes Animées, la collection, les échanges), le logo et « Et toi, tu veux quel
-// animal ? ». Chaque image est une fonction du temps t : window.__seek(t) l'affiche (voir scripts/promo/pub-modele.mjs).
+// animal ? ». Chaque image est une fonction du temps t : window.__seekAsync(t) l’affiche et attend la vidéo de la carte Animée.
 
 export const DURATION = 23;
 const W = 1080;
@@ -58,7 +58,7 @@ function Title({ t, at, l1, l2, top = 120, out }: { t: number; at: number; l1: s
   const k1 = span(t, at, at + 0.28);
   const k2 = span(t, at + 0.32, at + 0.6);
   const o = out === undefined ? 1 : 1 - span(t, out, out + 0.2);
-  const line = (k: number, text: string, color: string): CSSProperties => ({
+  const line = (k: number, color: string): CSSProperties => ({
     color,
     opacity: clamp(k * 4) * o,
     transform: `scale(${lerp(1.5, 1, backOut(k))})`,
@@ -66,8 +66,8 @@ function Title({ t, at, l1, l2, top = 120, out }: { t: number; at: number; l1: s
   });
   return (
     <div className="pm-title" style={{ top }}>
-      <div style={line(k1, l1, '#fffdf4')}>{l1}</div>
-      <div style={line(k2, l2, LIME)}>{l2}</div>
+      <div style={line(k1, '#fffdf4')}>{l1}</div>
+      <div style={line(k2, LIME)}>{l2}</div>
     </div>
   );
 }
@@ -354,7 +354,7 @@ function Open({ t }: { t: number }) {
           <div style={{ position: 'absolute', inset: 0, transform: `translateY(${kFall * 900}px)`, opacity: 1 - kFall }}>
             {/* les cartes sortent par le haut du booster ouvert */}
             <div className="pm-clip" style={{ top: 0, height: packY - (packW * 1.433) / 2 + (packW * 1.433 * topCut) / 100 + 40 }}>
-              {fan.map((c, i) => (
+              {fan.map((c) => (
                 <C key={c.id} card={face(c.id)} x={540 + c.dx * kRise} y={lerp(packY + 120, packY - 420, kRise) + Math.abs(c.dx) * 0.25} w={330} tf={`rotate(${c.r * kRise}deg)`} />
               ))}
             </div>
@@ -602,12 +602,12 @@ async function seek(t: number) {
 
 declare global {
   interface Window {
-    __seek: (t: number) => Promise<void>;
-    __duration: number;
+    __seekAsync: (t: number) => Promise<void>;
     __packCount: number;
   }
 }
-window.__seek = seek;
+window.__seekAsync = seek;
+window.__seek = (t) => void seek(t);
 window.__duration = DURATION;
 window.__packCount = PACK_COUNT;
 show(0);
