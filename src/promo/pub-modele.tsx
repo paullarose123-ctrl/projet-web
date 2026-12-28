@@ -170,7 +170,7 @@ function Scene({ on, children, style }: { on: boolean; children: ReactNode; styl
 
 // ───────────── les cartes et les boosters ─────────────
 
-const HERO = 'lion';
+const HERO = 'panthere-nebuleuse';
 const REVEAL = 'panthere-des-neiges';
 const FAMILIES = Object.keys(SPORTS) as SportId[];
 const RING: PackDef[] = [
@@ -255,54 +255,72 @@ function Ad({ t: now }: { t: number }) {
   );
 }
 
+/** Particules attirées vers le centre avant l'apparition de la carte. */
+function Converge({ t, a, b, x, y, n = 70, seed = 5 }: { t: number; a: number; b: number; x: number; y: number; n?: number; seed?: number }) {
+  if (t < a || t > b) return null;
+  const r = mulberry32(seed);
+  return (
+    <svg className="pm-fx" viewBox={`0 0 ${W} ${H}`}>
+      {Array.from({ length: n }, (_, i) => {
+        const ang = r() * Math.PI * 2;
+        const d0 = 500 + r() * 700;
+        const start = a + r() * (b - a) * 0.5;
+        const k = easeIn(span(t, start, b));
+        if (k <= 0) return null;
+        const d = d0 * (1 - k);
+        const tw = ang + k * 1.6;
+        const px = x + Math.cos(tw) * d;
+        const py = y + Math.sin(tw) * d;
+        const len = 10 + 40 * k;
+        return <line key={i} x1={px} y1={py} x2={px + Math.cos(tw) * len} y2={py + Math.sin(tw) * len} stroke={i % 3 ? '#ffe2a8' : '#ffffff'} strokeWidth={3} strokeLinecap="round" opacity={clamp(k * 3) * 0.9} />;
+      })}
+    </svg>
+  );
+}
+
 function Hook({ t }: { t: number }) {
-  // 0 → 0,95 : la photo et les morceaux du cadre arrivent en tournant ; 0,95 : la carte se forme
-  const k = easeOut(span(t, 0, 0.95));
-  const formed = t >= 0.95;
-  const wob = Math.sin((t - 0.95) * 2.2) * 14;
+  // 0 → 0,95 : le dos de la carte arrive du fond en tournant, avec une traînée, et la lumière se concentre ;
+  // 0,9 : elle se retourne d'un coup (flash, onde de choc, éclats) ; puis elle flotte, et repart de la tranche à 3,0 s.
+  const REV = 0.95;
+  const formed = t >= REV;
   const leave = easeIn(span(t, 3.0, 3.3));
-  const ry = formed ? wob * (1 - leave) + leave * 90 : lerp(-70, -10, k);
-  const rz = formed ? Math.sin(t * 1.6) * 2 : lerp(-24, -4, k);
-  const scale = formed ? 1 + 0.04 * Math.sin(t * 1.3) + span(t, 0.95, 3.3) * 0.08 : lerp(0.7, 1.02, k);
-  const pieces = [
-    { dx: -380, dy: -560, r: -38, w: 520, h: 70, at: 0 },
-    { dx: 420, dy: -200, r: 62, w: 600, h: 60, at: 0.05 },
-    { dx: -460, dy: 520, r: 24, w: 560, h: 120, at: 0.1 },
-    { dx: 380, dy: 640, r: -30, w: 520, h: 64, at: 0.15 },
-  ];
+  const fly = (tt: number) => {
+    const k = easeOut(span(tt, 0, REV));
+    return { z: lerp(-2600, 0, k), ry: lerp(-1080, -360, k), rz: lerp(-35, 0, k), y: lerp(1250, 1010, k) };
+  };
+  const glow = span(t, 0.2, REV);
+  const wob = Math.sin((t - REV) * 2.2) * 12;
+  const settle = backOut(span(t, REV, REV + 0.45));
+  const ry = wob * (1 - leave) + leave * 90 + (1 - settle) * 25;
+  const scale = lerp(1.18, 1, settle) + 0.03 * Math.sin(t * 1.3) + span(t, REV, 3.3) * 0.06;
+  const ring = span(t, REV, REV + 0.6);
   return (
     <>
-      <Backdrop t={t} color="rgba(255, 150, 70, 0.42)" rays={formed ? 0.5 * (1 - leave) : 0} y={52} />
+      <Backdrop t={t} color={`rgba(255, 170, 90, ${formed ? 0.45 : 0.12 + glow * 0.3})`} rays={formed ? 0.55 * (1 - leave) : 0} y={52} />
       <Dust t={t} n={36} color="#ffd9a0" />
+      <Converge t={t} a={0.05} b={REV} x={540} y={1010} />
+      {!formed && <div className="pm-glowspot" style={{ left: 540, top: 1010, opacity: glow, transform: `translate(-50%, -50%) scale(${0.5 + glow})` }} />}
       <div className="pm-stage" style={{ perspective: 1600 }}>
-        {!formed && (
-          <>
-            {pieces.map((p, i) => {
-              const kk = easeOut(span(t, p.at, 0.95));
-              return (
-                <div
-                  key={i}
-                  className="pm-strip"
-                  style={{
-                    left: 540 + p.dx * (1 - kk),
-                    top: 1000 + p.dy * (1 - kk) + (i < 2 ? -330 : 330) * kk,
-                    width: p.w * lerp(1, 0.75, kk),
-                    height: p.h,
-                    opacity: 1 - span(t, 0.8, 0.95),
-                    transform: `translate(-50%, -50%) rotate(${p.r * (1 - kk)}deg) rotateX(${(1 - kk) * 50}deg)`,
-                  }}
-                />
-              );
-            })}
-            <div className="pm-photo" style={{ left: 540, top: 960, transform: `translate(-50%, -50%) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${scale})` }}>
-              <img src={TILE_SRC(HERO)} alt="" />
-            </div>
-          </>
-        )}
-        {formed && <C card={face(HERO)} x={540} y={1010} w={600} tf={`rotateY(${ry}deg) rotateZ(${rz}deg) scale(${scale})`} style={{ filter: 'drop-shadow(0 0 60px rgba(255,177,87,.55))' }} />}
+        {!formed &&
+          [0.12, 0.08, 0.04, 0].map((lag, i) => {
+            const f = fly(t - lag);
+            return (
+              <C
+                key={i}
+                back
+                x={540}
+                y={f.y}
+                w={600}
+                tf={`translateZ(${f.z}px) rotateY(${f.ry}deg) rotateZ(${f.rz}deg)`}
+                style={{ opacity: i === 3 ? clamp(span(t, 0, 0.15)) : 0.18 * (i + 1) * clamp(span(t, lag, lag + 0.15)), filter: i === 3 ? `brightness(${1 + glow * 0.5})` : undefined }}
+              />
+            );
+          })}
+        {formed && <C card={face(HERO)} x={540} y={1010} w={600} tf={`rotateY(${ry}deg) rotateZ(${Math.sin(t * 1.6) * 2}deg) scale(${scale})`} style={{ filter: 'drop-shadow(0 0 70px rgba(255,177,87,.6))' }} />}
       </div>
-      <Shards t={t} at={0.95} x={540} y={1000} n={90} color={['#fff', '#ffe08a', '#ffb157', '#ff7a8a']} seed={11} />
-      <Flash k={flashAt(t, 0.95) * 0.85} />
+      {formed && ring < 1 && <div className="pm-shock" style={{ left: 540, top: 1010, width: lerp(200, 1900, easeOut(ring)), height: lerp(200, 1900, easeOut(ring)), opacity: 1 - ring, borderWidth: lerp(60, 4, ring) }} />}
+      <Shards t={t} at={REV} x={540} y={1010} n={110} color={['#fff', '#ffe08a', '#ffb157', '#ff7a8a']} seed={11} spread={1100} />
+      <Flash k={flashAt(t, REV, 0.4) * 0.95} />
       <Title t={t} at={0.08} l1="Et si ton animal préféré" l2="devenait une carte ?" out={3.05} />
     </>
   );
