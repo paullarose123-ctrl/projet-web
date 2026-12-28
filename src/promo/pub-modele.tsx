@@ -180,7 +180,8 @@ const RING: PackDef[] = [
   ...FAMILIES.slice(0, 6).map(sportPack),
 ];
 const OPEN_PACK = SHOP_PACKS.find((p) => p.id === 'pro')!;
-const FIRST_PACK = SHOP_PACKS.find((p) => p.id === 'elite')!;
+/** le booster de la dernière série sortie (l'Hiver) ouvre le plan des séries */
+const FIRST_PACK = FREE_PACK_HIVER;
 /** toutes les familles de packs : 6 du magasin, les séries et une par famille d'animaux */
 export const PACK_COUNT = SHOP_PACKS.length + [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER].length + FAMILIES.length;
 
@@ -220,7 +221,7 @@ function Ad({ t: now }: { t: number }) {
       <Scene on={inScene(t, S.hook)}>
         <Hook t={t} />
       </Scene>
-      {/* 2 · +25 boosters */}
+      {/* 2 · une nouvelle série chaque mois */}
       <Scene on={inScene(t, S.styles)}>
         <Styles t={t} />
       </Scene>
@@ -339,7 +340,7 @@ function Styles({ t }: { t: number }) {
           </div>
         )}
       </div>
-      <Title t={t} at={t0 + 0.05} l1={`+${Math.floor(PACK_COUNT / 5) * 5} boosters`} l2="différents" out={6.05} />
+      <Title t={t} at={t0 + 0.05} l1="Une nouvelle série" l2="chaque mois" out={6.05} />
     </>
   );
 }
