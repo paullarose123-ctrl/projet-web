@@ -15,6 +15,7 @@ import { Card, type CardSize } from './Card';
 import { CardBack } from './CardBack';
 import { CardBackMexique } from './CardBackMexique';
 import { CardBackHiver } from './CardBackHiver';
+import { CardBackPhotographes } from './CardBackPhotographes';
 import { Landscape } from './PackScene';
 import { packScene } from './PackArt';
 import { RevealFx } from './RevealFx';
@@ -81,6 +82,7 @@ function Cost({ offer }: { offer: PiocheOffer }) {
 
 /** Le dos des cartes de la série du booster. */
 function Back({ serie }: { serie: number }) {
+  if (serie === 4) return <CardBackPhotographes />;
   if (serie === 3) return <CardBackHiver />;
   if (serie === 2) return <CardBackMexique />;
   return <CardBack label={tr('Série 1', 'Series 1')} />;

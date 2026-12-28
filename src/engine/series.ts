@@ -57,7 +57,28 @@ export const SERIES_LIST: SerieDef[] = [
       );
     },
   },
+  {
+    number: 4,
+    get name() {
+      return tr('Photographes', 'Photographers');
+    },
+    release: new Date(2027, 0, 1),
+    get teaser() {
+      return tr(
+        'Des cartes illustrées par des photographes animaliers de la communauté : chaque carte porte le nom de celui ou celle qui a pris la photo.',
+        'Cards illustrated by wildlife photographers from the community: each card bears the name of the person who took the photo.',
+      );
+    },
+  },
 ];
+
+/**
+ * Séries à part : leurs cartes ne sortent que de leur propre booster, jamais des packs de la boutique (la Série 4 n'a
+ * pas de raretés : un sachet de 3 photos tirées au hasard).
+ */
+export function isSerieAPart(number: number): boolean {
+  return number === 4;
+}
 
 /** Version de développement, de test ou d'aperçu : les séries à venir sont déjà ouvertes. */
 let EARLY = import.meta.env.DEV || import.meta.env.MODE === 'single' || import.meta.env.MODE === 'apercu';

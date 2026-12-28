@@ -126,7 +126,8 @@ h3 {
    Série 3 (l'Hiver) */
 .btn--primary.btn--booster,
 .btn--primary.btn--booster-mx,
-.btn--primary.btn--booster-hv {
+.btn--primary.btn--booster-hv,
+.btn--primary.btn--booster-ph {
   background: var(--pastel);
   color: var(--ink);
   border-color: transparent;
@@ -152,22 +153,32 @@ h3 {
   --edge: #7fb2d9;
 }
 
+/* Série 4 (Photographes) : orange d'automne, celui des feuilles du booster */
+.btn--primary.btn--booster-ph {
+  --pastel: #f6c08a;
+  --ink: #2b1607;
+  --edge: #c98a4e;
+}
+
 .btn--primary.btn--booster:hover:not(:disabled),
 .btn--primary.btn--booster-mx:hover:not(:disabled),
-.btn--primary.btn--booster-hv:hover:not(:disabled) {
+.btn--primary.btn--booster-hv:hover:not(:disabled),
+.btn--primary.btn--booster-ph:hover:not(:disabled) {
   background: color-mix(in srgb, var(--pastel) 88%, #ffffff);
   box-shadow: 0 6px 0 var(--edge), 0 14px 26px rgba(4, 12, 10, 0.4);
 }
 
 .btn--primary.btn--booster:active:not(:disabled),
 .btn--primary.btn--booster-mx:active:not(:disabled),
-.btn--primary.btn--booster-hv:active:not(:disabled) {
+.btn--primary.btn--booster-hv:active:not(:disabled),
+.btn--primary.btn--booster-ph:active:not(:disabled) {
   box-shadow: 0 1px 0 var(--edge), 0 4px 10px rgba(4, 12, 10, 0.3);
 }
 
 .btn--booster::after,
 .btn--booster-mx::after,
-.btn--booster-hv::after {
+.btn--booster-hv::after,
+.btn--booster-ph::after {
   display: none;
 }
 

@@ -298,6 +298,37 @@ function givre(large: boolean): string {
   return d;
 }
 
+// Série 4 · Photographes : la carte vue dans un viseur. Quatre repères de mise au point verts dans les coins de la
+// bordure et, au milieu des bords, les petites graduations d'une bague d'objectif.
+const VISEUR = (() => {
+  // les coins se tiennent au milieu de la bordure, entre le bord de la carte et le cadre, et s'arrondissent comme elle
+  // bordure fine, la même que les cartes de la Série 1 (3,45 unités sur les côtés, 2,45 en haut, 2,9 en bas) : les coins
+  // se tiennent à mi-chemin entre le bord de la carte et le liseré du cadre
+  const [l, r] = [4.6, 1.6];
+  const [x0, y0, x1, y1] = [1.72, 1.22, 98.22, 138.55];
+  const corners =
+    `M${x0} ${y0 + l}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}H${x0 + l}` +
+    `M${x1 - l} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y0 + l}` +
+    `M${x1} ${y1 - l}V${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}H${x1 - l}` +
+    `M${x0 + l} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${y1 - l}`;
+  let ticks = '';
+  for (let i = -3; i <= 3; i++) {
+    const long = i % 3 === 0;
+    ticks += `M${50 + i * 2.4} ${y0 - 0.6}v${long ? 1.4 : 0.8}M${50 + i * 2.4} ${y1 + 0.6}v${long ? -1.4 : -0.8}`;
+    ticks += `M${x0 - 0.6} ${70 + i * 2.4}h${long ? 1.4 : 0.8}M${x1 + 0.6} ${70 + i * 2.4}h${long ? -1.4 : -0.8}`;
+  }
+  return { corners, ticks };
+})();
+
+function Viseur() {
+  return (
+    <svg className="card__viseur" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+      <path className="card__viseur-ticks" d={VISEUR.ticks} />
+      <path className="card__viseur-corners" d={VISEUR.corners} />
+    </svg>
+  );
+}
+
 const GIVRE = givre(false);
 
 function Givre() {
@@ -338,6 +369,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const cardSerie = serie ?? serieOf(athlete);
   const mexique = cardSerie === 2;
   const hiver = cardSerie === 3;
+  const photographes = cardSerie === 4;
   const photo = usePhoto(athlete);
   const showPhoto = !!photo.src && !photoFailed;
   const useMini = small && !!photo.mini && !miniFailed;
@@ -392,7 +424,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const classes = [
     'card',
     `card--${size}`,
-    `r-${rarity.id}`,
+    // la Série 4 n'a pas de raretés : toutes ses cartes ont le même habillage (la Reverse prend la couleur du photographe)
+    photographes ? 'r-epique' : `r-${rarity.id}`,
     `s-${athlete.sport}`,
     icon ? 'is-icon' : '',
     prime ? 'is-prime' : '',
@@ -403,6 +436,10 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     mexique ? 'serie-2' : '',
     // les cartes de l'hiver : bordure de givre et flocons, montagnes et sapins enneigés
     hiver ? 'serie-3' : '',
+    // les cartes des photographes : repères de mise au point verts dans les coins
+    photographes ? 'serie-4' : '',
+    // une couleur de carte par photographe (classe ph-<nom>, voir card.css) ; sans couleur dédiée, le vert sapin
+    photographes && athlete.photographe ? `ph-${slugPhotographe(athlete.photographe)}` : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
     full ? 'is-full' : '',
@@ -445,6 +482,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
         <div className="card__bg" />
         {mexique && <Greca />}
         {hiver && <Givre />}
+        {photographes && <Viseur />}
 
         {/* le cadre et tout ce qu'il porte (réduit sur les cartes du Mexique, pour élargir la bordure) */}
         <div className="card__inner">
@@ -495,6 +533,10 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
 
           {/* en duel, le drapeau donnerait la réponse aux questions de continent */}
           {!tiny && !hideFacts && <Flag code={athlete.country} className="card__flag" />}
+          {/* Série 4 : le nom du photographe de la communauté, en italique, à côté du drapeau */}
+          {photographes && athlete.photographe && !compact && (
+            <span className="card__photographe">{athlete.photographe}</span>
+          )}
 
           {/* le nom de la famille sur le rail de gauche, entre deux traits qui s'arrêtent avant ses lettres */}
           <div className={`card__sport${sport.name.length > 14 ? ' is-long' : ''}`} aria-hidden="true" style={{ fontSize: `${sport.name.length > 12 ? 0.62 : 0.8}em` }}>
@@ -602,4 +644,14 @@ function HabitatFacts({ especes }: { especes: number }) {
       </span>
     </div>
   );
+}
+
+/** « HD Wildpix » → « hd-wildpix » : le nom du photographe en classe CSS (Série 4). */
+function slugPhotographe(nom: string): string {
+  return nom
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
