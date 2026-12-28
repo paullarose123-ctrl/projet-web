@@ -31,8 +31,13 @@ import type { SportId } from '../engine/types';
 // animal ? ». Chaque image est une fonction du temps t : window.__seekAsync(t) l’affiche une fois peinte.
 
 /** la réserve, l'actu et le quiz prennent 4 temps de plus que le plan qu'ils remplacent (129 BPM) */
-const SHIFT = 4 * 0.465;
-export const DURATION = 23 + SHIFT;
+const BEAT = 0.465;
+const SHIFT = 4 * BEAT;
+/** le plan des séries dure 4 temps de plus qu'à l'origine */
+const SERIES_EXTRA = 4 * BEAT;
+/** le plan « plein d'infos sur chaque carte », après la Légendaire */
+const INFO_LEN = 5 * BEAT;
+export const DURATION = 23 + SHIFT + SERIES_EXTRA + INFO_LEN;
 const W = 1080;
 const H = 1920;
 const LIME = '#b9e57f';
@@ -50,7 +55,7 @@ const face = (athleteId: string, variant: CardFace['variant'] = 'base'): CardFac
 
 const S = {
   hook: [0, 3.3],
-  styles: [3.3, 6.3],
+  styles: [3.3, 6.3 + 4 * 0.465],
   open: [6.3, 10.0],
   reserve: [10.0, 11.75],
   actu: [11.75, 13.5],
@@ -180,8 +185,6 @@ const RING: PackDef[] = [
   ...FAMILIES.slice(0, 6).map(sportPack),
 ];
 const OPEN_PACK = SHOP_PACKS.find((p) => p.id === 'pro')!;
-/** le booster de la dernière série sortie (l'Hiver) ouvre le plan des séries */
-const FIRST_PACK = FREE_PACK_HIVER;
 /** toutes les familles de packs : 6 du magasin, les séries et une par famille d'animaux */
 export const PACK_COUNT = SHOP_PACKS.length + [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER].length + FAMILIES.length;
 
@@ -205,39 +208,50 @@ const RARITY_RING = ['#ffcf7a', '#7ff5c4', '#c86bff', '#ffb157', '#9fd3ff', '#f4
 // ───────────── la pub ─────────────
 
 function Ad({ t: now }: { t: number }) {
-  // après la réserve, l'actu et le quiz, les plans gardent leur horloge d'origine, décalée de SHIFT
-  const later = now >= S.quiz[1];
-  const t = later ? now - SHIFT : now;
+  // Chaque plan garde sa propre horloge : les plans ajoutés (séries plus longues, infos des cartes, réserve, actu,
+  // quiz) décalent ceux qui suivent d'un nombre entier de temps, pour rester calés sur la musique.
+  const seriesEnd = S.styles[1];
+  const infoStart = S.open[1] + SERIES_EXTRA;
+  const reserveStart = infoStart + INFO_LEN;
+  const laterStart = reserveStart + (S.quiz[1] - S.reserve[0]);
+  const later = now >= laterStart;
+  const tOpen = now - SERIES_EXTRA;
+  const tMid = now - SERIES_EXTRA - INFO_LEN;
+  const t = now - SERIES_EXTRA - INFO_LEN - SHIFT;
   // secousse de caméra aux impacts
-  const hits = [0.95, 8.35, 19.55];
+  const hits = [0.95, 8.35 + SERIES_EXTRA, laterStart + (19.55 - S.album[0])];
   let shake = 0;
-  for (const h of hits) if (t >= h && t < h + 0.4) shake = Math.max(shake, (1 - (t - h) / 0.4) * 18);
-  const sx = Math.sin(t * 97) * shake;
-  const sy = Math.cos(t * 83) * shake;
+  for (const h of hits) if (now >= h && now < h + 0.4) shake = Math.max(shake, (1 - (now - h) / 0.4) * 18);
+  const sx = Math.sin(now * 97) * shake;
+  const sy = Math.cos(now * 83) * shake;
 
   return (
     <div className="pm" style={{ transform: `translate(${sx}px, ${sy}px)` }}>
       {/* 1 · l'accroche */}
-      <Scene on={inScene(t, S.hook)}>
-        <Hook t={t} />
+      <Scene on={now < S.hook[1]}>
+        <Hook t={now} />
       </Scene>
       {/* 2 · une nouvelle série chaque mois */}
-      <Scene on={inScene(t, S.styles)}>
-        <Styles t={t} />
+      <Scene on={now >= S.styles[0] && now < seriesEnd}>
+        <Styles t={now} />
       </Scene>
       {/* 3 · ouvre des boosters */}
-      <Scene on={inScene(t, S.open)}>
-        <Open t={t} />
+      <Scene on={now >= seriesEnd && now < infoStart}>
+        <Open t={tOpen} />
+      </Scene>
+      {/* 3 bis · plein d'infos sur chaque carte */}
+      <Scene on={now >= infoStart && now < reserveStart}>
+        <Info t={now - infoStart} />
       </Scene>
       {/* 4 · la réserve, l'actu du jour et la question du jour */}
-      <Scene on={inScene(now, S.reserve)}>
-        <Reserve t={now} />
+      <Scene on={!later && inScene(tMid, S.reserve)}>
+        <Reserve t={tMid} />
       </Scene>
-      <Scene on={inScene(now, S.actu)}>
-        <Actu t={now} />
+      <Scene on={!later && inScene(tMid, S.actu)}>
+        <Actu t={tMid} />
       </Scene>
-      <Scene on={inScene(now, S.quiz)}>
-        <Quiz t={now} />
+      <Scene on={!later && inScene(tMid, S.quiz)}>
+        <Quiz t={tMid} />
       </Scene>
       {/* 5 · la collection */}
       <Scene on={later && (inScene(t, S.album) || inScene(t, S.trade))}>
@@ -326,29 +340,62 @@ function Hook({ t }: { t: number }) {
   );
 }
 
+/** Les séries, de la première à celle du mois prochain. */
+const SERIES: { pack?: PackDef; n: number; when: string; name: string }[] = [
+  { pack: FREE_PACK, n: 1, when: 'Le début', name: 'Animaux du monde' },
+  { pack: FREE_PACK_MEXIQUE, n: 2, when: 'Novembre', name: 'Mexique' },
+  { pack: FREE_PACK_HIVER, n: 3, when: 'Décembre', name: 'Hiver' },
+  { n: 4, when: 'Janvier', name: 'Bientôt…' },
+];
+
 function Styles({ t }: { t: number }) {
   const t0 = S.styles[0];
-  // 3,3 → 4,3 : un booster arrive de la tranche ; 4,3 → 6,0 : il recule dans la ronde de tous les boosters
+  const t1 = S.styles[1];
+  // 3,3 → 4,2 : la carte de l'ours à lunettes arrive de la tranche ; 4,2 → 4,7 : elle monte et les quatre séries
+  // sortent une par une, sur la musique ; 6,5 : tout recule dans la ronde de tous les boosters.
   const kIn = easeOut(span(t, t0, t0 + 0.45));
-  const kRing = easeInOut(span(t, 4.2, 4.9));
-  const kOut = easeIn(span(t, 6.0, 6.3));
+  const kUp = easeInOut(span(t, 4.2, 4.65));
+  const ringAt = 6.53;
+  const kRing = easeInOut(span(t, ringAt, ringAt + 0.7));
+  const kOut = easeIn(span(t, t1 - 0.3, t1));
   const n = RING.length;
   const radius = 620;
-  const spin = (t - 4.2) * 42;
+  const spin = (t - ringAt) * 42;
+  const popAt = (i: number) => 4.67 + i * BEAT / 2;
+  const away = easeIn(span(t, ringAt - 0.1, ringAt + 0.35));
   return (
     <>
-      <Backdrop t={t} color="rgba(140, 110, 255, 0.35)" y={52} />
+      <Backdrop t={t} color="rgba(140, 110, 255, 0.35)" rays={0.35 * (1 - kRing)} y={45} />
       <Dust t={t} n={30} seed={8} color="#d9d2ff" />
       <div className="pm-stage" style={{ perspective: 2000 }}>
-        {kRing < 1 && (
-          <Pack
-            pack={FIRST_PACK}
-            x={540}
-            y={1030}
-            w={lerp(560, 340, kRing)}
-            tf={`rotateY(${lerp(90, 0, kIn) + Math.sin((t - t0) * 2) * 6}deg) translateZ(${-kRing * 200}px)`}
-            style={{ opacity: 1 - span(kRing, 0.45, 0.85), filter: 'drop-shadow(0 0 50px rgba(200,107,255,.5))' }}
-          />
+        {away < 1 && (
+          <>
+            <C card={face('ours-a-lunettes')} x={540} y={lerp(1010, 720, kUp)} w={lerp(560, 380, kUp)} tf={`rotateY(${lerp(90, 0, kIn) + Math.sin((t - t0) * 2) * 7}deg) translateZ(${-away * 600}px)`} style={{ opacity: 1 - away, filter: 'drop-shadow(0 0 50px rgba(200,107,255,.45))' }} />
+            {SERIES.map((sr, i) => {
+              const k = backOut(span(t, popAt(i), popAt(i) + 0.35));
+              if (k <= 0) return null;
+              const x = 150 + i * 260;
+              const y = 1420;
+              const o = clamp(k * 3) * (1 - away);
+              const pulse = sr.pack ? 1 : 1 + Math.max(0, Math.sin((t - popAt(i)) * 7)) * 0.04;
+              return (
+                <div key={sr.n}>
+                  {sr.pack ? (
+                    <Pack pack={sr.pack} x={x} y={y} w={230} tf={`translateZ(${-away * 600}px) scale(${lerp(0.3, 1, k)}) rotate(${(1 - k) * 20}deg)`} style={{ opacity: o }} />
+                  ) : (
+                    <div className="pm-mystery" style={{ left: x, top: y, opacity: o, transform: `translate(-50%, -50%) translateZ(${-away * 600}px) scale(${lerp(0.3, 1, k) * pulse})` }}>
+                      <span>?</span>
+                    </div>
+                  )}
+                  <div className="pm-serie" style={{ left: x, top: y + 190, opacity: o, transform: `translateX(-50%) scale(${lerp(0.5, 1, k)})` }}>
+                    <b>Série {sr.n}</b>
+                    <i>{sr.when}</i>
+                    <span>{sr.name}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </>
         )}
         {kRing > 0 && (
           <div className="pm-ring" style={{ transform: `translate(540px, 1030px) translateZ(${lerp(-1600, -radius - 80, easeOut(kRing)) + kOut * 900}px) rotateX(-10deg) rotateY(${spin}deg)`, opacity: clamp(kRing * 2) * (1 - kOut) }}>
@@ -358,7 +405,7 @@ function Styles({ t }: { t: number }) {
           </div>
         )}
       </div>
-      <Title t={t} at={t0 + 0.05} l1="Une nouvelle série" l2="chaque mois" out={6.05} />
+      <Title t={t} at={t0 + 0.05} l1="Une nouvelle série" l2="chaque mois" out={t1 - 0.25} />
     </>
   );
 }
@@ -412,7 +459,53 @@ function Open({ t }: { t: number }) {
           LÉGENDAIRE
         </div>
       )}
-      <Title t={t} at={t0 + 0.05} l1="Ouvre" l2="des boosters" out={9.8} />
+      <Title t={t} at={t0 + 0.05} l1="Ouvre" l2="des boosters" out={9.85} />
+    </>
+  );
+}
+
+// ───────────── plein d'infos sur chaque carte ─────────────
+
+/** Les infos de la carte de la Panthère des neiges, comme dans le jeu (mesures, habitat, encyclopédie). */
+const INFOS: { text: string; x: number; y: number; r: number }[] = [
+  { text: '⚖️ 45 kg', x: 215, y: 640, r: -6 },
+  { text: '📏 2,1 m', x: 870, y: 720, r: 5 },
+  { text: '⏳ Vit 15 ans', x: 230, y: 930, r: 4 },
+  { text: '🏔️ Haute montagne', x: 785, y: 1030, r: -4 },
+  { text: '🍖 Mange des bouquetins', x: 330, y: 1240, r: -3 },
+  { text: '⚠️ Espèce vulnérable', x: 750, y: 1360, r: 4 },
+];
+
+function Info({ t }: { t: number }) {
+  // t part de 0 au début du plan
+  const kCard = easeInOut(span(t, 0, 0.45));
+  const at = (i: number) => 0.3 + i * (BEAT / 2);
+  const factAt = at(INFOS.length) + 0.1;
+  const kFact = backOut(span(t, factAt, factAt + 0.4));
+  const out = span(t, INFO_LEN - 0.2, INFO_LEN);
+  return (
+    <>
+      <Backdrop t={t + 9} color="rgba(255, 140, 110, 0.4)" rays={0.6} y={53} />
+      <Dust t={t} n={34} seed={5} color="#ffe4a8" />
+      <div className="pm-stage" style={{ perspective: 1800 }}>
+        <C card={face(REVEAL)} x={540} y={lerp(1010, 1000, kCard)} w={lerp(600, 470, kCard)} tf={`rotateY(${Math.sin(t * 1.8) * 8}deg) scale(${1 + span(t, 0, INFO_LEN) * 0.05})`} style={{ filter: 'drop-shadow(0 0 60px rgba(255,177,87,.5))', opacity: 1 - out }} />
+      </div>
+      {INFOS.map((c, i) => {
+        const k = backOut(span(t, at(i), at(i) + 0.3));
+        if (k <= 0) return null;
+        return (
+          <div key={c.text} className="pm-info" style={{ left: c.x, top: c.y + Math.sin(t * 2 + i) * 6, opacity: clamp(k * 3) * (1 - out), transform: `translate(-50%, -50%) rotate(${c.r}deg) scale(${lerp(0.2, 1, k)})` }}>
+            {c.text}
+          </div>
+        );
+      })}
+      {kFact > 0 && (
+        <div className="pm-fact" style={{ opacity: clamp(kFact * 3) * (1 - out), transform: `translateX(-50%) scale(${lerp(0.4, 1, kFact)})` }}>
+          💡 Elle ne sait pas rugir : elle miaule&nbsp;!
+        </div>
+      )}
+      <Shards t={t} at={at(0)} x={540} y={1000} n={40} color={['#fff', '#ffe08a']} seed={51} spread={700} life={1.2} />
+      <Title t={t} at={0.05} l1="Plein d'infos" l2="sur chaque carte" out={INFO_LEN - 0.2} />
     </>
   );
 }
