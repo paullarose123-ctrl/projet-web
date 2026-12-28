@@ -299,3 +299,45 @@
   z-index: 8;
   background: linear-gradient(180deg, rgba(5, 8, 6, 0.95) 0%, rgba(5, 8, 6, 0.7) 55%, transparent 100%);
 }
+
+/* panneaux du jeu : la réserve, l'actu et la question du jour */
+.pm-panel {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 40px;
+  border: 5px solid rgba(185, 229, 127, 0.75);
+  background: #1a3322;
+  box-shadow: 0 0 60px rgba(185, 229, 127, 0.35), 0 40px 80px rgba(0, 0, 0, 0.6);
+}
+
+.pm-panel--shot {
+  border-color: rgba(207, 228, 255, 0.6);
+  background: #10213a;
+}
+
+.pm-panel--shot img {
+  display: block;
+  width: 100%;
+}
+
+.pm-chip {
+  position: absolute;
+  left: 50%;
+  z-index: 10;
+  padding: 18px 40px;
+  border-radius: 999px;
+  background: rgba(5, 8, 6, 0.8);
+  border: 3px solid #ffd36b;
+  color: #ffd36b;
+  font-family: var(--font-display);
+  font-size: 50px;
+  white-space: nowrap;
+}
+
+.pm-finger {
+  position: absolute;
+  z-index: 9;
+  font-size: 150px;
+  line-height: 1;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.6));
+}

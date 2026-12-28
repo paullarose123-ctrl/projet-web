@@ -11,7 +11,14 @@ import { CardBack } from '../components/CardBack';
 import { Logo, PawShape } from '../components/Logo';
 import { PackArt } from '../components/PackArt';
 import { mulberry32 } from '../art/kit';
-import { ATHLETES } from '../data/athletes';
+import { SCENE_H, SCENE_W, drawScene, type SceneModel } from '../art/reserve-scene';
+import { spriteForAthlete } from '../art/reserve-sprites';
+import type { EnclosId } from '../engine/reserve';
+import { useLayoutEffect, useRef } from 'react';
+import actuImg from './pub-modele/actu.webp';
+import quizImg from './pub-modele/quiz.webp';
+import quizDoneImg from './pub-modele/quiz-done.webp';
+import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS } from '../data/sports';
 import { FREE_PACK, FREE_PACK_HIVER, FREE_PACK_MEXIQUE, SHOP_PACKS, sportPack, type PackDef } from '../engine/packs';
 import { photoCredit } from '../photos';
@@ -20,10 +27,12 @@ import type { SportId } from '../engine/types';
 
 // Pub TikTok « Et si ton animal préféré devenait une carte ? » (1080 × 1920, 30 images/s).
 // Même construction qu'une pub de jeu de cartes vue sur TikTok : une question d'accroche, puis une promesse par plan
-// (les boosters, l'ouverture, les cartes Animées, la collection, les échanges), le logo et « Et toi, tu veux quel
-// animal ? ». Chaque image est une fonction du temps t : window.__seekAsync(t) l’affiche et attend la vidéo de la carte Animée.
+// (les boosters, l'ouverture, la réserve, l'actu et la question du jour, la collection, les échanges), le logo et « Et toi, tu veux quel
+// animal ? ». Chaque image est une fonction du temps t : window.__seekAsync(t) l’affiche une fois peinte.
 
-export const DURATION = 23;
+/** la réserve, l'actu et le quiz prennent 4 temps de plus que le plan qu'ils remplacent (129 BPM) */
+const SHIFT = 4 * 0.465;
+export const DURATION = 23 + SHIFT;
 const W = 1080;
 const H = 1920;
 const LIME = '#b9e57f';
@@ -43,11 +52,13 @@ const S = {
   hook: [0, 3.3],
   styles: [3.3, 6.3],
   open: [6.3, 10.0],
-  anime: [10.0, 13.4],
+  reserve: [10.0, 11.75],
+  actu: [11.75, 13.5],
+  quiz: [13.5, 13.4 + SHIFT],
   album: [13.4, 16.0],
   trade: [16.0, 18.6],
   logo: [18.6, 20.0],
-  end: [20.0, DURATION],
+  end: [20.0, 23],
 } as const;
 const inScene = (t: number, [a, b]: readonly [number, number]) => t >= a && t < b;
 
@@ -161,7 +172,6 @@ function Scene({ on, children, style }: { on: boolean; children: ReactNode; styl
 
 const HERO = 'lion';
 const REVEAL = 'panthere-des-neiges';
-const ANIME = 'renard-roux';
 const FAMILIES = Object.keys(SPORTS) as SportId[];
 const RING: PackDef[] = [
   ...SHOP_PACKS,
@@ -193,7 +203,10 @@ const RARITY_RING = ['#ffcf7a', '#7ff5c4', '#c86bff', '#ffb157', '#9fd3ff', '#f4
 
 // ───────────── la pub ─────────────
 
-function Ad({ t }: { t: number }) {
+function Ad({ t: now }: { t: number }) {
+  // après la réserve, l'actu et le quiz, les plans gardent leur horloge d'origine, décalée de SHIFT
+  const later = now >= S.quiz[1];
+  const t = later ? now - SHIFT : now;
   // secousse de caméra aux impacts
   const hits = [0.95, 8.35, 19.55];
   let shake = 0;
@@ -215,20 +228,26 @@ function Ad({ t }: { t: number }) {
       <Scene on={inScene(t, S.open)}>
         <Open t={t} />
       </Scene>
-      {/* 4 · les cartes Animées */}
-      <Scene on={inScene(t, S.anime)}>
-        <Anime t={t} />
+      {/* 4 · la réserve, l'actu du jour et la question du jour */}
+      <Scene on={inScene(now, S.reserve)}>
+        <Reserve t={now} />
+      </Scene>
+      <Scene on={inScene(now, S.actu)}>
+        <Actu t={now} />
+      </Scene>
+      <Scene on={inScene(now, S.quiz)}>
+        <Quiz t={now} />
       </Scene>
       {/* 5 · la collection */}
-      <Scene on={inScene(t, S.album) || inScene(t, S.trade)}>
+      <Scene on={later && (inScene(t, S.album) || inScene(t, S.trade))}>
         <Album t={t} />
       </Scene>
       {/* 7 · dézoom et logo */}
-      <Scene on={inScene(t, S.logo)}>
+      <Scene on={later && inScene(t, S.logo)}>
         <LogoShot t={t} />
       </Scene>
       {/* 8 · la fin */}
-      <Scene on={t >= S.end[0]}>
+      <Scene on={later && t >= S.end[0]}>
         <End t={t} />
       </Scene>
     </div>
@@ -379,38 +398,105 @@ function Open({ t }: { t: number }) {
   );
 }
 
-/** temps de la vidéo de la carte Animée (lu par __seek) */
-export const animeVideoTime = (t: number) => Math.max(0, t - S.anime[0]);
+// ───────────── la réserve, l'actu, le quiz ─────────────
 
-function Anime({ t }: { t: number }) {
-  const t0 = S.anime[0];
-  const kIn = backOut(span(t, t0, t0 + 0.45));
-  const kRing = easeOut(span(t, t0 + 0.4, t0 + 0.9));
-  const play = span(t, t0 + 0.5, 13.0);
-  const kDis = span(t, 12.95, 13.4);
-  const secs = Math.floor(play * 6);
-  const pulse = 1 + Math.max(0, Math.sin((t - t0) * Math.PI * 4)) * 0.025;
+const PENS: Partial<Record<EnclosId, string[]>> = {
+  foret: ['panda', 'cerf', 'ours-brun', 'renard-roux'],
+  savane: ['lion', 'girafe', 'zebre', 'elephant', 'guepard'],
+  ferme: ['vache', 'cochon', 'cheval'],
+  marais: ['flamant-rose', 'hippopotame'],
+  banquise: ['ours-polaire', 'manchot-empereur'],
+  jungle: ['tigre', 'gorille'],
+  aquarium: ['orque', 'poisson-clown'],
+  montagne: ['panthere-des-neiges'],
+};
+const RESERVE: SceneModel = {
+  open: new Set(Object.keys(PENS) as EnclosId[]),
+  animals: Object.fromEntries(Object.entries(PENS).map(([k, ids]) => [k, ids!.filter((id) => ATHLETES_BY_ID[id]).map((id) => spriteForAthlete(ATHLETES_BY_ID[id]))])),
+  gains: { foret: 74, savane: 135, ferme: 26, marais: 32, banquise: 54, jungle: 50, aquarium: 62, montagne: 30 },
+  rate: 463,
+};
+
+function ReserveCanvas({ t, width }: { t: number; width: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    drawScene(ref.current!.getContext('2d')!, t, RESERVE);
+  });
+  return <canvas ref={ref} width={SCENE_W} height={SCENE_H} style={{ display: 'block', width, height: (width * SCENE_H) / SCENE_W, imageRendering: 'pixelated' }} />;
+}
+
+/** Un panneau du jeu (capture ou canvas) qui arrive en 3D et avance doucement vers nous. */
+function panelTf(t: number, a: number, b: number, from: 1 | -1) {
+  const k = easeOut(span(t, a, a + 0.45));
+  const out = easeIn(span(t, b - 0.22, b));
+  return `rotateY(${(1 - k) * from * 55 + Math.sin((t - a) * 1.8) * 4 - out * from * 50}deg) rotateX(${(1 - k) * 12}deg) scale(${lerp(0.6, 1, k) + span(t, a, b) * 0.06})`;
+}
+
+function Reserve({ t }: { t: number }) {
+  const [a, b] = S.reserve;
+  const w = 900;
+  const pan = easeInOut(span(t, a + 0.3, b)) * ((w * SCENE_H) / SCENE_W - 1080);
+  const coins = Math.round(lerp(1240, 2630, span(t, a + 0.4, b - 0.1)));
   return (
     <>
-      <Backdrop t={t} color="rgba(185, 229, 127, 0.28)" rays={0.4} y={50} />
+      <Backdrop t={t} color="rgba(185, 229, 127, 0.3)" rays={0.35} y={55} />
       <Dust t={t} n={30} seed={13} color={LIME} opacity={0.5} />
-      <div className="pm-stage" style={{ perspective: 1600 }}>
-        <div className="pm-halo" style={{ left: 540, top: 960, width: 760 * pulse, height: 760 * pulse, opacity: kRing * (1 - kDis), transform: `translate(-50%, -50%) scale(${lerp(0.6, 1, kRing)})` }} />
-        <C card={face(ANIME, 'anime')} x={540} y={960} w={500} tf={`scale(${lerp(0.5, 1, kIn) * (1 + kDis * 0.15)}) rotateY(${Math.sin((t - t0) * 1.5) * 10}deg)`} style={{ opacity: 1 - easeIn(kDis), filter: kDis > 0 ? `blur(${kDis * 14}px) brightness(${1 + kDis})` : undefined }} />
-      </div>
-      <div className="pm-player" style={{ opacity: clamp(span(t, t0 + 0.45, t0 + 0.7)) * (1 - kDis) }}>
-        <div className="pm-player__btn">
-          <i />
-          <i />
+      <div className="pm-stage" style={{ perspective: 1800 }}>
+        <div className="pm-panel" style={{ left: 540, top: 1070, width: w, height: 1080, transform: `translate(-50%, -50%) ${panelTf(t, a, b, -1)}` }}>
+          <div style={{ transform: `translateY(${-pan}px)` }}>
+            <ReserveCanvas t={t} width={w} />
+          </div>
         </div>
-        <div className="pm-player__bar">
-          <div style={{ width: `${play * 100}%` }} />
-          <b style={{ left: `${play * 100}%` }} />
-        </div>
-        <span>0:0{secs}</span>
       </div>
-      <Shards t={t} at={12.95} x={540} y={960} n={120} color={[LIME, '#fff', '#e6ffc4']} seed={31} spread={700} life={1.0} />
-      <Title t={t} at={t0 + 0.05} l1="Regarde tes cartes" l2="prendre vie" out={13.2} />
+      <div className="pm-chip" style={{ top: 1660, opacity: clamp(span(t, a + 0.5, a + 0.7)) * (1 - span(t, b - 0.2, b)), transform: `translateX(-50%) scale(${lerp(0.5, 1, backOut(span(t, a + 0.5, a + 0.8)))})` }}>
+        🪙 {coins.toLocaleString('fr-FR')} crédits gagnés
+      </div>
+      <Title t={t} at={a + 0.05} l1="Construis" l2="ta réserve" out={b - 0.2} />
+    </>
+  );
+}
+
+function Actu({ t }: { t: number }) {
+  const [a, b] = S.actu;
+  return (
+    <>
+      <Backdrop t={t} color="rgba(110, 170, 255, 0.32)" rays={0.35} y={55} />
+      <Dust t={t} n={30} seed={19} color="#cfe4ff" opacity={0.5} />
+      <div className="pm-stage" style={{ perspective: 1800 }}>
+        <div className="pm-panel pm-panel--shot" style={{ left: 540, top: 1060, width: 960, transform: `translate(-50%, -50%) ${panelTf(t, a, b, 1)}` }}>
+          <img src={actuImg} alt="" />
+        </div>
+      </div>
+      <Title t={t} at={a + 0.05} l1="Lis l'actu" l2="des animaux" out={b - 0.2} />
+    </>
+  );
+}
+
+const QUIZ_HIT = 14.4;
+function Quiz({ t }: { t: number }) {
+  const [a, b] = S.quiz;
+  const done = t >= QUIZ_HIT;
+  // le doigt arrive sur « Il glapit » (en haut à gauche des réponses)
+  const kFinger = easeOut(span(t, a + 0.35, QUIZ_HIT - 0.05));
+  const press = t > QUIZ_HIT - 0.08 && t < QUIZ_HIT + 0.12 ? 0.85 : 1;
+  const w = 960;
+  return (
+    <>
+      <Backdrop t={t} color={done ? 'rgba(185, 229, 127, 0.4)' : 'rgba(110, 170, 255, 0.3)'} rays={done ? 0.7 : 0.3} y={55} />
+      <Dust t={t} n={30} seed={29} color={LIME} opacity={0.5} />
+      <div className="pm-stage" style={{ perspective: 1800 }}>
+        <div className="pm-panel pm-panel--shot" style={{ left: 540, top: 1080, width: w, transform: `translate(-50%, -50%) ${panelTf(t, a, b, -1)}` }}>
+          <img src={done ? quizDoneImg : quizImg} alt="" />
+        </div>
+        {!done && (
+          <div className="pm-finger" style={{ left: lerp(860, 235, kFinger), top: lerp(1820, 1180, kFinger), opacity: clamp(kFinger * 3), transform: `translateZ(300px) scale(${press})` }}>
+            👆
+          </div>
+        )}
+      </div>
+      <Shards t={t} at={QUIZ_HIT} x={300} y={1190} n={90} color={[LIME, '#fff', '#ffe08a']} seed={33} spread={800} life={1.4} />
+      <Flash k={flashAt(t, QUIZ_HIT, 0.3) * 0.5} color={LIME} />
+      <Title t={t} at={a + 0.05} l1="Réponds à la" l2="question du jour" out={b - 0.2} />
     </>
   );
 }
@@ -578,24 +664,6 @@ const show = (t: number) => flushSync(() => root.render(<Ad t={t} />));
 async function seek(t: number) {
   show(t);
   for (const img of document.images) if (img.decoding !== 'sync') img.decoding = 'sync';
-  // la vidéo de la carte Animée suit l'horloge de la pub
-  const waits: Promise<void>[] = [];
-  for (const v of document.querySelectorAll('video')) {
-    v.pause();
-    v.muted = true;
-    const target = animeVideoTime(t) % Math.max(0.1, v.duration || 6);
-    if (Math.abs(v.currentTime - target) > 0.001) {
-      waits.push(
-        new Promise((resolve) => {
-          const done = () => resolve();
-          v.addEventListener('seeked', done, { once: true });
-          setTimeout(done, 1500);
-          v.currentTime = target;
-        }),
-      );
-    }
-  }
-  await Promise.all(waits);
   await document.fonts.ready;
   await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 }
