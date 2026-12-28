@@ -5,8 +5,10 @@ import '../styles/fonts.css';
 import '../styles/base.css';
 import '../styles/card.css';
 import '../styles/app.css';
+import '../styles/motion.css';
 import './pub-modele.css';
 import { Card } from '../components/Card';
+import { CardStats } from '../components/CardStats';
 import { CardBack } from '../components/CardBack';
 import { Logo, PawShape } from '../components/Logo';
 import { PackArt } from '../components/PackArt';
@@ -20,7 +22,7 @@ import quizImg from './pub-modele/quiz.webp';
 import quizDoneImg from './pub-modele/quiz-done.webp';
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS } from '../data/sports';
-import { FREE_PACK, FREE_PACK_HIVER, FREE_PACK_MEXIQUE, SHOP_PACKS, sportPack, type PackDef } from '../engine/packs';
+import { FREE_PACK, FREE_PACK_HIVER, FREE_PACK_MEXIQUE, FREE_PACK_PHOTOGRAPHES, SHOP_PACKS, sportPack, type PackDef } from '../engine/packs';
 import { photoCredit } from '../photos';
 import type { CardFace } from '../engine/types';
 import type { SportId } from '../engine/types';
@@ -36,7 +38,7 @@ const SHIFT = 4 * BEAT;
 /** le plan des séries dure 4 temps de plus qu'à l'origine */
 const SERIES_EXTRA = 4 * BEAT;
 /** le plan « plein d'infos sur chaque carte », après la Légendaire */
-const INFO_LEN = 5 * BEAT;
+const INFO_LEN = 8 * BEAT;
 export const DURATION = 23 + SHIFT + SERIES_EXTRA + INFO_LEN;
 const W = 1080;
 const H = 1920;
@@ -175,18 +177,19 @@ function Scene({ on, children, style }: { on: boolean; children: ReactNode; styl
 
 // ───────────── les cartes et les boosters ─────────────
 
-const HERO = 'panthere-nebuleuse';
+const HERO = 'ours-a-lunettes';
 const REVEAL = 'panthere-des-neiges';
 const FAMILIES = Object.keys(SPORTS) as SportId[];
 const RING: PackDef[] = [
   ...SHOP_PACKS,
   FREE_PACK_MEXIQUE,
   FREE_PACK_HIVER,
+  FREE_PACK_PHOTOGRAPHES,
   ...FAMILIES.slice(0, 6).map(sportPack),
 ];
 const OPEN_PACK = SHOP_PACKS.find((p) => p.id === 'pro')!;
 /** toutes les familles de packs : 6 du magasin, les séries et une par famille d'animaux */
-export const PACK_COUNT = SHOP_PACKS.length + [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER].length + FAMILIES.length;
+export const PACK_COUNT = SHOP_PACKS.length + [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER, FREE_PACK_PHOTOGRAPHES].length + FAMILIES.length;
 
 const withPhoto = ATHLETES.filter((a) => photoCredit(a.id));
 const pick = (ids: string[]) => ids.filter((id) => withPhoto.some((a) => a.id === id));
@@ -340,54 +343,65 @@ function Hook({ t }: { t: number }) {
   );
 }
 
-/** Les séries, de la première à celle du mois prochain. */
-const SERIES: { pack?: PackDef; n: number; when: string; name: string }[] = [
+/** Les séries déjà sorties, sous la Série 4 qui arrive. */
+const SERIES: { pack: PackDef; n: number; when: string; name: string }[] = [
   { pack: FREE_PACK, n: 1, when: 'Le début', name: 'Animaux du monde' },
   { pack: FREE_PACK_MEXIQUE, n: 2, when: 'Novembre', name: 'Mexique' },
   { pack: FREE_PACK_HIVER, n: 3, when: 'Décembre', name: 'Hiver' },
-  { n: 4, when: 'Janvier', name: 'Bientôt…' },
+];
+/** quelques photos de la Série 4, en éventail derrière son booster */
+const PHOTO_FAN: { id: string; dx: number; dy: number; r: number }[] = [
+  { id: 'ph-rougegorge', dx: -330, dy: 60, r: -18 },
+  { id: 'ph-colibri-a-gorge-rubis', dx: -200, dy: -10, r: -9 },
+  { id: 'ph-martre-des-pins', dx: 200, dy: -10, r: 9 },
+  { id: 'ph-chouette-hulotte', dx: 330, dy: 60, r: 18 },
 ];
 
 function Styles({ t }: { t: number }) {
   const t0 = S.styles[0];
   const t1 = S.styles[1];
-  // 3,3 → 4,2 : la carte de l'ours à lunettes arrive de la tranche ; 4,2 → 4,7 : elle monte et les quatre séries
-  // sortent une par une, sur la musique ; 6,5 : tout recule dans la ronde de tous les boosters.
-  const kIn = easeOut(span(t, t0, t0 + 0.45));
-  const kUp = easeInOut(span(t, 4.2, 4.65));
+  // 3,3 → 4,1 : le booster de la Série 4 (Photographes) arrive de la tranche ; 4,2 : ses photos sortent en éventail ;
+  // 5,1 : les trois séries déjà sorties apparaissent dessous, sur la musique ; 6,5 : tout recule dans la ronde des boosters.
+  const kIn = easeOut(span(t, t0, t0 + 0.5));
   const ringAt = 6.53;
   const kRing = easeInOut(span(t, ringAt, ringAt + 0.7));
   const kOut = easeIn(span(t, t1 - 0.3, t1));
   const n = RING.length;
   const radius = 620;
   const spin = (t - ringAt) * 42;
-  const popAt = (i: number) => 4.67 + i * BEAT / 2;
+  const kFan = (i: number) => backOut(span(t, 4.2 + i * 0.06, 4.6 + i * 0.06));
+  const kCap = easeOut(span(t, 4.4, 4.75));
+  const popAt = (i: number) => 5.135 + i * BEAT / 2;
   const away = easeIn(span(t, ringAt - 0.1, ringAt + 0.35));
+  const packY = 760;
+  const z = `translateZ(${-away * 600}px)`;
   return (
     <>
-      <Backdrop t={t} color="rgba(140, 110, 255, 0.35)" rays={0.35 * (1 - kRing)} y={45} />
-      <Dust t={t} n={30} seed={8} color="#d9d2ff" />
+      <Backdrop t={t} color="rgba(255, 170, 80, 0.32)" rays={0.4 * (1 - kRing)} y={38} />
+      <Dust t={t} n={30} seed={8} color="#ffe2b8" />
       <div className="pm-stage" style={{ perspective: 2000 }}>
         {away < 1 && (
           <>
-            <C card={face('ours-a-lunettes')} x={540} y={lerp(1010, 720, kUp)} w={lerp(560, 380, kUp)} tf={`rotateY(${lerp(90, 0, kIn) + Math.sin((t - t0) * 2) * 7}deg) translateZ(${-away * 600}px)`} style={{ opacity: 1 - away, filter: 'drop-shadow(0 0 50px rgba(200,107,255,.45))' }} />
+            {PHOTO_FAN.map((c, i) => {
+              const k = kFan(i);
+              if (k <= 0) return null;
+              return <C key={c.id} card={face(c.id)} x={540 + c.dx * k} y={packY + c.dy * k + Math.sin(t * 2 + i) * 6} w={250} tf={`${z} rotate(${c.r * k}deg) scale(${lerp(0.5, 1, k)})`} style={{ opacity: clamp(k * 3) * (1 - away) }} />;
+            })}
+            <Pack pack={FREE_PACK_PHOTOGRAPHES} x={540} y={packY} w={380} tf={`${z} rotateY(${lerp(90, 0, kIn) + Math.sin((t - t0) * 2) * 6}deg) scale(${1 + 0.03 * Math.sin(t * 3)})`} style={{ opacity: 1 - away, filter: 'drop-shadow(0 0 60px rgba(255,180,90,.55))' }} />
+            <div className="pm-s4" style={{ top: packY + 300, opacity: kCap * (1 - away), transform: `translateX(-50%) scale(${lerp(0.7, 1, kCap)})` }}>
+              <b>1er janvier · Série 4 Photographes</b>
+              <span>Des photos de la communauté</span>
+            </div>
             {SERIES.map((sr, i) => {
               const k = backOut(span(t, popAt(i), popAt(i) + 0.35));
               if (k <= 0) return null;
-              const x = 150 + i * 260;
-              const y = 1420;
+              const x = 220 + i * 320;
+              const y = 1450;
               const o = clamp(k * 3) * (1 - away);
-              const pulse = sr.pack ? 1 : 1 + Math.max(0, Math.sin((t - popAt(i)) * 7)) * 0.04;
               return (
                 <div key={sr.n}>
-                  {sr.pack ? (
-                    <Pack pack={sr.pack} x={x} y={y} w={230} tf={`translateZ(${-away * 600}px) scale(${lerp(0.3, 1, k)}) rotate(${(1 - k) * 20}deg)`} style={{ opacity: o }} />
-                  ) : (
-                    <div className="pm-mystery" style={{ left: x, top: y, opacity: o, transform: `translate(-50%, -50%) translateZ(${-away * 600}px) scale(${lerp(0.3, 1, k) * pulse})` }}>
-                      <span>?</span>
-                    </div>
-                  )}
-                  <div className="pm-serie" style={{ left: x, top: y + 190, opacity: o, transform: `translateX(-50%) scale(${lerp(0.5, 1, k)})` }}>
+                  <Pack pack={sr.pack} x={x} y={y} w={190} tf={`${z} scale(${lerp(0.3, 1, k)}) rotate(${(1 - k) * 20}deg)`} style={{ opacity: o }} />
+                  <div className="pm-serie" style={{ left: x, top: y + 150, opacity: o, transform: `translateX(-50%) scale(${lerp(0.5, 1, k)})` }}>
                     <b>Série {sr.n}</b>
                     <i>{sr.when}</i>
                     <span>{sr.name}</span>
@@ -477,7 +491,11 @@ const INFOS: { text: string; x: number; y: number; r: number }[] = [
 ];
 
 function Info({ t }: { t: number }) {
-  // t part de 0 au début du plan
+  // t part de 0 au début du plan. 0 → 1,9 : les infos sortent autour de la carte ; 1,9 : la carte monte et sa fiche
+  // (la même que dans le jeu) arrive dessous et défile.
+  const FICHE = 1.95;
+  const kFiche = easeInOut(span(t, FICHE, FICHE + 0.5));
+  const scroll = easeInOut(span(t, FICHE + 0.6, INFO_LEN - 0.15));
   const kCard = easeInOut(span(t, 0, 0.45));
   const at = (i: number) => 0.3 + i * (BEAT / 2);
   const factAt = at(INFOS.length) + 0.1;
@@ -488,19 +506,29 @@ function Info({ t }: { t: number }) {
       <Backdrop t={t + 9} color="rgba(255, 140, 110, 0.4)" rays={0.6} y={53} />
       <Dust t={t} n={34} seed={5} color="#ffe4a8" />
       <div className="pm-stage" style={{ perspective: 1800 }}>
-        <C card={face(REVEAL)} x={540} y={lerp(1010, 1000, kCard)} w={lerp(600, 470, kCard)} tf={`rotateY(${Math.sin(t * 1.8) * 8}deg) scale(${1 + span(t, 0, INFO_LEN) * 0.05})`} style={{ filter: 'drop-shadow(0 0 60px rgba(255,177,87,.5))', opacity: 1 - out }} />
+        <C card={face(REVEAL)} x={lerp(540, 210, kFiche)} y={lerp(lerp(1010, 1000, kCard), 560, kFiche)} w={lerp(lerp(600, 470, kCard), 300, kFiche)} tf={`rotateY(${Math.sin(t * 1.8) * 8}deg) rotateZ(${-6 * kFiche}deg)`} style={{ filter: 'drop-shadow(0 0 60px rgba(255,177,87,.5))', opacity: 1 - out }} />
       </div>
+      {kFiche > 0 && (
+        <div className="pm-fiche" style={{ top: lerp(1950, 780, kFiche), opacity: clamp(kFiche * 2) * (1 - out) }}>
+          <div style={{ transform: `translateY(${-scroll * 60}px)` }}>
+            <div>
+              <CardStats card={face(REVEAL)} />
+            </div>
+          </div>
+        </div>
+      )}
       {INFOS.map((c, i) => {
         const k = backOut(span(t, at(i), at(i) + 0.3));
-        if (k <= 0) return null;
+        if (k <= 0 || kFiche >= 1) return null;
+        const fly = easeIn(span(t, FICHE - 0.1 + i * 0.03, FICHE + 0.25 + i * 0.03));
         return (
-          <div key={c.text} className="pm-info" style={{ left: c.x, top: c.y + Math.sin(t * 2 + i) * 6, opacity: clamp(k * 3) * (1 - out), transform: `translate(-50%, -50%) rotate(${c.r}deg) scale(${lerp(0.2, 1, k)})` }}>
+          <div key={c.text} className="pm-info" style={{ left: c.x + (c.x < 540 ? -1 : 1) * fly * 700, top: c.y + Math.sin(t * 2 + i) * 6, opacity: clamp(k * 3) * (1 - out), transform: `translate(-50%, -50%) rotate(${c.r}deg) scale(${lerp(0.2, 1, k)})` }}>
             {c.text}
           </div>
         );
       })}
-      {kFact > 0 && (
-        <div className="pm-fact" style={{ opacity: clamp(kFact * 3) * (1 - out), transform: `translateX(-50%) scale(${lerp(0.4, 1, kFact)})` }}>
+      {kFact > 0 && kFiche < 1 && (
+        <div className="pm-fact" style={{ opacity: clamp(kFact * 3) * (1 - kFiche * 2), transform: `translateX(-50%) scale(${lerp(0.4, 1, kFact)})` }}>
           💡 Elle ne sait pas rugir : elle miaule&nbsp;!
         </div>
       )}
@@ -748,7 +776,7 @@ function End({ t }: { t: number }) {
   const fl = Math.sin((t - t0) * 2.4) * 10;
   return (
     <>
-      <Backdrop t={t} color="rgba(185, 229, 127, 0.35)" rays={0.7} y={56} />
+      <Backdrop t={t} color={`rgba(185, 229, 127, ${0.35 * span(t, t0, t0 + 0.4)})`} rays={0.7 * span(t, t0, t0 + 0.4)} y={56} />
       <Dust t={t} n={40} seed={17} color={LIME} opacity={0.6} />
       <div className="pm-biglogo" style={{ top: lerp(900, 200, kLogo), transform: `translate(-50%, -50%) scale(${lerp(1, 0.48, kLogo)})` }}>
         <LogoBlock />
@@ -775,6 +803,12 @@ const show = (t: number) => flushSync(() => root.render(<Ad t={t} />));
 
 async function seek(t: number) {
   show(t);
+  // les reflets des cartes (Prime, Reverse…) sont des animations CSS : on les cale sur l'horloge de la pub, sinon
+  // elles avancent au rythme de la capture et clignotent d'une image à l'autre
+  for (const a of document.getAnimations()) {
+    a.pause();
+    a.currentTime = t * 1000;
+  }
   for (const img of document.images) if (img.decoding !== 'sync') img.decoding = 'sync';
   await document.fonts.ready;
   await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
