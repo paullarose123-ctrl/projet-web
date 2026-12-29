@@ -1,11 +1,15 @@
 {
   "autruche": 15,
   "axolotl": 55,
-  "cerf": [6, 0.5],
+  "cerf": [
+    6,
+    0.5
+  ],
   "girafe": 0,
   "lamantin": 8,
   "lynx": 10,
   "manchot-empereur": 5,
   "monarque": 10,
-  "ornithorynque": 0
+  "ornithorynque": 0,
+  "requin-baleine": 62
 }
