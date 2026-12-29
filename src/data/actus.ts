@@ -85,4 +85,81 @@ export const ACTUS: Actu[] = [
     source: { nom: 'Euronews', url: 'https://fr.euronews.com/2026/12/04/baleine-sei-et-oryx-darabie-mieux-classes-sur-la-liste-rouge-grace-a-la-conservation', date: '2026-12-04' },
     image: { file: 'rorqual-boreal.webp', credit: 'Christin Khan / NOAA', alt: ['Un rorqual boréal et son petit vus du ciel', 'A sei whale and her calf seen from above'] },
   },
+  {
+    date: '2027-01-01',
+    titre: ['Les singes patas sont toujours là', 'Patas monkeys are still there'],
+    chapo: ['On les croyait presque disparus de l’ouest du Serengeti.', 'They were feared almost gone from the western Serengeti.'],
+    suite: [
+      'Aucun n’avait été vu depuis 2023. Depuis mai 2025, les chercheurs les ont repérés 19 fois, en groupes allant jusqu’à 40, dont six femelles avec un petit.',
+      'None had been seen since 2023. Since May 2025, researchers have spotted them 19 times, in groups of up to 40, including six females carrying babies.',
+    ],
+    source: { nom: 'Mongabay', url: 'https://news.mongabay.com/short-article/2026/12/feared-nearly-extinct-rare-patas-monkeys-spotted-again-in-western-serengeti/', date: '2026-12-11' },
+    image: { file: 'patas-serengeti.webp', credit: 'Kristof Zyskowski / iNaturalist, CC BY 4.0', alt: ['Un singe patas d’Afrique de l’Est perché dans un arbre', 'An East African patas monkey perched in a tree'], cadrage: 15 },
+  },
+  {
+    date: '2027-01-02',
+    titre: ['Une caméra sur le dos du requin-baleine', 'A camera on a whale shark’s back'],
+    chapo: ['Le plus grand poisson ne mange pas qu’en surface.', 'The biggest fish does not only feed at the surface.'],
+    suite: [
+      'Au large de l’Australie, des caméras fixées sur de jeunes requins-baleines les ont filmés en train de se nourrir jusqu’à 70 m de fond. Les chercheurs ont décrit 36 comportements différents.',
+      'Off Australia, cameras attached to young whale sharks filmed them feeding as deep as 70 m. Researchers described 36 different behaviours.',
+    ],
+    source: { nom: 'ScienceDaily', url: 'https://www.sciencedaily.com/releases/2026/12/261210215202.htm', date: '2026-12-12' },
+    animal: 'requin-baleine',
+  },
+  {
+    date: '2027-01-03',
+    titre: ['Une nouvelle musaraigne aux États-Unis', 'A new shrew in the United States'],
+    chapo: ['Le premier mammifère terrestre décrit dans le pays depuis 1938.', 'The first new land mammal described in the country since 1938.'],
+    suite: [
+      'Trouvée dans les montagnes du Colorado, la musaraigne Miipʉvʉchi (« minuscule » en langue ute) pèse moins qu’une pièce de 5 cents. Seuls 9 individus ont été capturés.',
+      'Found in Colorado’s mountains, the Miipʉvʉchi shrew (“tiny” in the Ute language) weighs less than a nickel. Only 9 individuals have been caught.',
+    ],
+    source: { nom: 'Mongabay', url: 'https://news.mongabay.com/2026/12/tiny-colorado-shrew-is-the-first-new-us-land-mammal-named-in-88-years/', date: '2026-12-21' },
+    image: { file: 'musaraigne.webp', credit: 'Jacob W. Frank / NPS', alt: ['Une musaraigne cendrée, proche cousine de la nouvelle espèce', 'A masked shrew, a close cousin of the new species'] },
+  },
+  {
+    date: '2027-01-04',
+    titre: ['Une grenouille volante inconnue à Sulawesi', 'An unknown flying frog on Sulawesi'],
+    chapo: ['Elle vivait près d’un lac, à presque 1 900 m d’altitude.', 'It lived by a lake, almost 1,900 m up.'],
+    suite: [
+      'Rhacophorus kurniatiae plane d’arbre en arbre grâce à ses grandes pattes palmées. Elle pond ses œufs dans une gelée accrochée aux plantes, au-dessus de l’eau.',
+      'Rhacophorus kurniatiae glides from tree to tree on its large webbed feet. It lays its eggs in a jelly stuck to plants above the water.',
+    ],
+    source: { nom: 'Mongabay', url: 'https://news.mongabay.com/2026/12/new-flying-frog-species-discovered-at-a-lake-high-in-sulawesis-rainforest-mountains/', date: '2026-12-22' },
+    animal: 'rhacophore',
+  },
+  {
+    date: '2027-01-05',
+    titre: ['Une espèce sur deux ne vit que dans un pays', 'Half of species live in just one country'],
+    chapo: ['Et ces espèces sont quatre fois plus souvent menacées.', 'And those species are four times more often threatened.'],
+    suite: [
+      'Sur 114 848 espèces étudiées, 53,7 % n’existent que dans un seul pays, et près de la moitié d’entre elles sont menacées. À Madagascar, 101 espèces de lémuriens sur 106 sont en danger.',
+      'Of 114,848 species studied, 53.7% exist in only one country, and nearly half of them are threatened. In Madagascar, 101 of 106 lemur species are at risk.',
+    ],
+    source: { nom: 'UICN', url: 'https://iucn.org/press-release/202612/over-half-assessed-species-are-national-endemics-new-research', date: '2026-12-24' },
+    animal: 'lemur-catta',
+  },
+  {
+    date: '2027-01-06',
+    titre: ['Des babouins qui aiment les défis', 'Baboons that like a challenge'],
+    chapo: ['Deux babouins préfèrent les exercices difficiles à la nourriture facile.', 'Two baboons prefer hard puzzles to easy food.'],
+    suite: [
+      'Au CNRS, près d’Aix-en-Provence, 22 babouins de Guinée ont choisi 1 500 fois entre des jeux sur écran faciles ou difficiles. Mako et Lome prenaient souvent les plus durs, comme si apprendre leur faisait plaisir.',
+      'At a CNRS station near Aix-en-Provence, 22 Guinea baboons chose 1,500 times between easy and hard touchscreen games. Mako and Lome often picked the hardest, as if learning itself was rewarding.',
+    ],
+    source: { nom: 'ScienceDaily', url: 'https://www.sciencedaily.com/releases/2026/12/261222065115.htm', date: '2026-12-24' },
+    image: { file: 'babouin-guinee.webp', credit: 'Lucy Keith-Diagne / iNaturalist, CC BY 4.0', alt: ['Un babouin de Guinée assis dans un arbre', 'A Guinea baboon sitting in a tree'] },
+  },
+  {
+    date: '2027-01-07',
+    titre: ['Le daman de Zanzibar en danger', 'Zanzibar’s tree hyrax in danger'],
+    chapo: ['Ce petit cousin de l’éléphant serait une espèce à part.', 'This little cousin of the elephant may be a species of its own.'],
+    suite: [
+      'Il en resterait moins de 200, sur moins de 100 hectares de la forêt de Jozani. Privé des grands arbres creux abattus, il se cache dans de petites grottes de corail fossile.',
+      'Fewer than 200 are thought to remain, in under 100 hectares of Jozani forest. With the big hollow trees cut down, it hides in small caves of fossil coral.',
+    ],
+    source: { nom: 'Mongabay', url: 'https://news.mongabay.com/2026/12/strange-laughter-zanzibars-small-furry-elephant-cousin-could-fall-silent/', date: '2026-12-25' },
+    image: { file: 'daman-zanzibar.webp', credit: 'Valentin Moser / iNaturalist, CC BY 4.0', alt: ['Un daman arboricole de Tanzanie, proche parent de celui de Zanzibar', 'A tree hyrax from mainland Tanzania, a close relative of Zanzibar’s'] },
+  },
 ];
