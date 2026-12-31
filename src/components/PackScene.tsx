@@ -344,7 +344,8 @@ function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true):
         <circle cx={f(cx)} cy={cy} r={rad * 3.4} fill={`url(#${id}-glow)`} />
         {rings && <circle cx={f(cx)} cy={cy} r={rad * 1.6} fill="none" stroke={p.sun} strokeOpacity={0.22} strokeWidth={0.5} />}
         {rings && <circle cx={f(cx)} cy={cy} r={rad * 2.25} fill="none" stroke={p.sun} strokeOpacity={0.12} strokeWidth={0.5} />}
-        <circle cx={f(cx)} cy={cy} r={rad} fill={p.sun} />
+        {/* data-astre : repère du soleil (ou de la lune) pour la lumière posée par-dessus (components/Lumiere.tsx) */}
+        <circle cx={f(cx)} cy={cy} r={rad} fill={p.sun} data-astre="" />
       </>,
     );
   };

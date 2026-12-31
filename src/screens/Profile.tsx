@@ -22,6 +22,7 @@ import { SPORTS, SPORT_ORDER } from '../data/sports';
 import { SaisonHead } from '../components/Saison';
 import { setFluidite, useFluidite, type Fluidite } from '../fluidite';
 import { locale, num, tr } from '../i18n';
+import { Lumiere } from '../components/Lumiere';
 
 // Écran Profil : le compte du joueur (création, connexion, sauvegarde), sa vitrine de cartes préférées,
 // ses badges de collection, et ses amis (demandes d'ami à accepter) : leur photo, leur vitrine et un duel contre elle.
@@ -752,6 +753,7 @@ export function ProfileScreen() {
     <div className="screen">
       <header className="screen__head screen__head--art profile-head">
         <Landscape className="screen__art" scene={banner.scene} seed={`profil ${banner.id}`} />
+        <Lumiere className="lumiere--banniere" />
         <SaisonHead seed="profil" />
         <button type="button" className="profile-head__banner" onClick={() => setPickingBanner(true)} aria-label={tr('Changer ma bannière', 'Change my banner')}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">

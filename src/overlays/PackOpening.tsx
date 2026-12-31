@@ -12,6 +12,7 @@ import { CardBackHiver } from '../components/CardBackHiver';
 import { HABITATS_HIVER } from '../data/habitats';
 import { serieDef, serieOf } from '../engine/series';
 import { Landscape, type SceneDef } from '../components/PackScene';
+import { Lumiere } from '../components/Lumiere';
 import { MEXICO_SCENES, MexicoBackdrop, type MexicoScene } from '../components/MexicoBackdrop';
 import { HERO_SCENE, SCREEN_SCENES } from '../art/scenes';
 import { NOUVEAUX } from '../art/arenes';
@@ -585,6 +586,7 @@ export function PackOpening() {
       <div className="opening__backdrop" aria-hidden="true">
         {backdrop?.mexique && <MexicoBackdrop className="opening__scene" scene={backdrop.mexique} seed={backdrop.seed} />}
         {backdrop && !backdrop.mexique && <Landscape className="opening__scene" scene={backdrop.scene} seed={backdrop.seed} />}
+        {backdrop && <Lumiere cible=".opening__scene" />}
       </div>
       <div className="opening__rays" aria-hidden="true" />
       <div className="opening__dust" aria-hidden="true">
