@@ -322,14 +322,14 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
 
 /* barre du haut : verre teinté, filet doré lumineux en bas */
 .fond-nouveau .topbar {
-  background: linear-gradient(180deg, rgba(22, 44, 46, 0.94), rgba(9, 22, 24, 0.9));
+  background: linear-gradient(180deg, #162c2e, #091618);
   border-bottom-color: rgba(242, 194, 122, 0.45);
   box-shadow: 0 1px 0 rgba(255, 214, 150, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 18px rgba(242, 180, 90, 0.18);
 }
 
 /* barre du bas : le même verre, et l'onglet actif s'allume comme une lanterne */
 .fond-nouveau .bottomnav {
-  background: linear-gradient(0deg, rgba(8, 19, 21, 0.97), rgba(18, 38, 40, 0.94));
+  background: linear-gradient(0deg, #081315, #122628);
   border-top-color: rgba(242, 194, 122, 0.45);
   box-shadow: 0 -1px 18px rgba(242, 180, 90, 0.16), 0 -10px 30px rgba(0, 0, 0, 0.35);
 }
@@ -358,11 +358,11 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
   border-top-color: rgba(255, 222, 170, 0.5);
 }
 
-/* chaque booster est posé dans une vitrine de verre, avec un reflet en biais sur la vitre */
+/* chaque booster est posé dans une vitrine au fond plein (pas transparent), avec un reflet en biais */
 .fond-nouveau .serie-tile {
   background:
     linear-gradient(115deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 28%, transparent 29%, transparent 100%),
-    linear-gradient(180deg, rgba(255, 248, 236, 0.07), rgba(0, 0, 0, 0.18));
+    linear-gradient(180deg, #1d3738, #102324);
   border-color: rgba(255, 240, 210, 0.12);
   border-top-color: rgba(255, 236, 200, 0.3);
   box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.12), 0 14px 30px rgba(0, 0, 0, 0.32);
@@ -408,4 +408,9 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
 
 .has-tilt[data-active='true'] .card__shine {
   opacity: 1;
+}
+
+/* le compteur de boosters, posé sur le paysage : fond plein */
+.hero.hero--paysage .series-hero__status {
+  background: linear-gradient(180deg, #1d3738, #102324);
 }
