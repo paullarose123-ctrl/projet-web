@@ -1,3 +1,4 @@
+import { earlyAccess } from './engine/series';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useGame, MAX_FREE_PACKS, reserveRateOf } from './store/game';
 import { useUi, type Tab } from './store/ui';
@@ -32,7 +33,7 @@ import { OnlinePlayers } from './components/OnlinePlayers';
 import { NowPlaying } from './components/NowPlaying';
 import { accountsEnabled } from './account/supabase';
 import { Landscape } from './components/PackScene';
-import { FOND_SCENES, SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
+import { fondScene, SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
 import { Snowfall } from './components/Snowfall';
 import { LangButton } from './components/LangButton';
 import { tr, useLang } from './i18n';
@@ -345,7 +346,7 @@ export function App() {
       <Landscape
         className="backdrop"
         scene={
-          season === 'halloween' ? SITE_SCENE_HALLOWEEN : season === 'noel' ? SITE_SCENE_NOEL : fond ? FOND_SCENES[fond] : SITE_SCENE_MUERTOS
+          season === 'halloween' ? SITE_SCENE_HALLOWEEN : season === 'noel' ? SITE_SCENE_NOEL : fond ? fondScene(fond, earlyAccess()) : SITE_SCENE_MUERTOS
         }
         seed="sous-bois"
         maxWidth={600}

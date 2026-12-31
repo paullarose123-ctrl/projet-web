@@ -50,6 +50,37 @@ export const FOND_SCENES = {
   },
 } satisfies Record<string, SceneDef>;
 
+/**
+ * Les paysages possibles sous les couleurs de l'heure dorée (même palette, autre décor). Le paysage retenu est
+ * PAYSAGE_HEURE_DOREE ; en développement et sur la page d'aperçu, `?paysage=marais` (etc.) en montre un autre.
+ */
+const DORE = FOND_SCENES['heure-doree'].palette;
+export const PAYSAGES_HEURE_DOREE = {
+  // lisière de forêt (le premier fond de l'heure dorée)
+  foret: FOND_SCENES['heure-doree'],
+  // un marais au couchant, des flamants qui marchent dans l'eau dorée
+  marais: { kind: 'marais', creature: 'flamants', palette: DORE },
+  // la savane sous un grand soleil bas, des girafes et des acacias
+  savane: { kind: 'savane', creature: 'girafes', palette: DORE },
+  // une cascade dans la forêt, avec son arc-en-ciel
+  cascade: { kind: 'cascade', palette: DORE },
+  // des prés en collines semés de fleurs, un lièvre dans l'herbe
+  collines: { kind: 'collines', creature: 'lapin', palette: DORE },
+} satisfies Record<string, SceneDef>;
+
+export type PaysageHeureDoree = keyof typeof PAYSAGES_HEURE_DOREE;
+
+/** Le paysage retenu pour le fond Heure dorée. */
+export const PAYSAGE_HEURE_DOREE: PaysageHeureDoree = 'foret';
+
+/** Le fond du site pour un fond donné (avec, pour l'heure dorée, l'aperçu d'un autre paysage dans l'adresse). */
+export function fondScene(fond: keyof typeof FOND_SCENES, early: boolean): SceneDef {
+  if (fond !== 'heure-doree') return FOND_SCENES[fond];
+  const asked = early && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('paysage') : null;
+  const key = asked && asked in PAYSAGES_HEURE_DOREE ? (asked as PaysageHeureDoree) : PAYSAGE_HEURE_DOREE;
+  return PAYSAGES_HEURE_DOREE[key];
+}
+
 /** Accueil (boosters gratuits) : sommets à l'aube et un aigle. */
 export const HERO_SCENE: SceneDef = {
   kind: 'montagne',
