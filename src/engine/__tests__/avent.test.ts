@@ -13,12 +13,13 @@ const at = (month: number, day: number, hour = 10) => new Date(2026, month, day,
 describe('Noël et calendrier de l’Avent', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('Noël dure du 1er décembre au 6 janvier', () => {
+  it('Noël dure du 1er décembre au 1er janvier à 8 h (heure de Paris)', () => {
     expect(seasonAt(at(10, 30, 23))).toBe(null);
     expect(seasonAt(at(11, 1, 0))).toBe('noel');
     expect(seasonAt(at(11, 31, 23))).toBe('noel');
-    expect(seasonAt(new Date(2027, 0, 6, 23).getTime())).toBe('noel');
-    expect(seasonAt(new Date(2027, 0, 7, 0).getTime())).toBe(null);
+    expect(seasonAt(Date.UTC(2027, 0, 1, 6, 59))).toBe('noel');
+    expect(seasonAt(Date.UTC(2027, 0, 1, 7, 0))).toBe(null);
+    expect(seasonAt(new Date(2027, 0, 6, 23).getTime())).toBe(null);
   });
 
   it('a 24 cases, chacune son cadeau, et le calendrier les mélange toutes', () => {
