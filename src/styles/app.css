@@ -7901,3 +7901,196 @@ html.lite .snowfall--front {
 .booster3d__flash {
   background: radial-gradient(120% 80% at 50% 40%, #ffffff, #d6e6ff 55%, #b9cff5);
 }
+
+/* ───────────── Nouveaux fonds du jeu après l'hiver (1er janvier 2027, 8 h, avec la Série 4) ─────────────
+   Trois propositions (voir FOND_SCENES dans art/scenes.ts) : chacune repeint le fond, les barres, les accents et les
+   boutons principaux. Les lucioles reviennent à la place de la neige. */
+
+/* Heure dorée : la lumière basse des photographes animaliers, bleu canard profond et miel */
+:root.fond-heure-doree {
+  --accent-text: #f2c27a;
+  --honey: #e8b04f;
+  --bg: #0d1a1b;
+  --bg-2: #122224;
+  --bg-3: #192d2f;
+  --bg-4: #233b3c;
+  --line: rgba(255, 228, 184, 0.1);
+  --line-2: rgba(255, 228, 184, 0.18);
+}
+
+:root.fond-heure-doree .logo,
+:root.fond-heure-doree .logo-mark {
+  --logo-relief: #8a5a1c;
+}
+
+.fond-heure-doree .panel {
+  border-color: rgba(242, 194, 122, 0.22);
+}
+
+.fond-heure-doree .topbar {
+  background: rgba(10, 24, 26, 0.9);
+  border-bottom-color: rgba(242, 194, 122, 0.4);
+}
+
+.fond-heure-doree .bottomnav {
+  background: rgba(9, 21, 23, 0.95);
+  border-top-color: rgba(242, 194, 122, 0.4);
+}
+
+.fond-heure-doree .eyebrow::before {
+  background: linear-gradient(90deg, #e8b04f, #ffe2a8);
+  box-shadow: 0 0 10px rgba(232, 176, 79, 0.6);
+}
+
+.fond-heure-doree .bottomnav__item.is-active::before {
+  background: #f2c27a;
+  box-shadow: 0 0 14px rgba(242, 180, 90, 0.85);
+}
+
+.fond-heure-doree .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster) {
+  --pastel: #f7d08e;
+  --ink: #4a2e08;
+  --edge: #c98d3a;
+}
+
+.fond-heure-doree .btn--primary.btn--booster:not(.btn--booster-mx):not(.btn--booster-hv) {
+  --pastel: #9fd8d0;
+  --ink: #0f3532;
+  --edge: #5ea79d;
+}
+
+.fond-heure-doree .firefly {
+  background: #ffe0a0;
+  box-shadow: 0 0 6px 2px rgba(255, 205, 120, 0.8), 0 0 18px 6px rgba(230, 150, 60, 0.3);
+}
+
+/* Sous-bois : le retour au tout premier décor, vert forêt, lichen et miel (les couleurs de base.css) */
+:root.fond-sous-bois {
+  --accent-text: #a9cf7e;
+}
+
+:root.fond-sous-bois .logo,
+:root.fond-sous-bois .logo-mark {
+  --logo-relief: #2c5a33;
+}
+
+.fond-sous-bois .panel {
+  border-color: rgba(169, 207, 126, 0.2);
+}
+
+.fond-sous-bois .topbar {
+  background: rgba(10, 20, 14, 0.9);
+  border-bottom-color: rgba(169, 207, 126, 0.35);
+}
+
+.fond-sous-bois .bottomnav {
+  background: rgba(9, 18, 12, 0.95);
+  border-top-color: rgba(169, 207, 126, 0.35);
+}
+
+.fond-sous-bois .eyebrow::before {
+  background: linear-gradient(90deg, #6fae5a, #cfe7a8);
+  box-shadow: 0 0 10px rgba(130, 190, 100, 0.55);
+}
+
+.fond-sous-bois .bottomnav__item.is-active::before {
+  background: #a9cf7e;
+  box-shadow: 0 0 14px rgba(160, 210, 110, 0.8);
+}
+
+.fond-sous-bois .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster) {
+  --pastel: #c4e39a;
+  --ink: #1d3a10;
+  --edge: #7fae55;
+}
+
+.fond-sous-bois .btn--primary.btn--booster:not(.btn--booster-mx):not(.btn--booster-hv) {
+  --pastel: #f1d08a;
+  --ink: #45300a;
+  --edge: #c79a45;
+}
+
+.fond-sous-bois .firefly {
+  background: #e9f5a8;
+  box-shadow: 0 0 6px 2px rgba(220, 240, 140, 0.8), 0 0 18px 6px rgba(150, 200, 80, 0.3);
+}
+
+/* Aube : une aube de printemps sur des prés en fleurs, bleu ardoise et rose poudré */
+:root.fond-aube {
+  --accent-text: #f4b8c4;
+  --honey: #f0c27d;
+  --bg: #10142a;
+  --bg-2: #161b34;
+  --bg-3: #1e2440;
+  --bg-4: #29304f;
+  --line: rgba(240, 220, 230, 0.1);
+  --line-2: rgba(240, 220, 230, 0.18);
+}
+
+:root.fond-aube .logo,
+:root.fond-aube .logo-mark {
+  --logo-relief: #8a4a62;
+}
+
+.fond-aube .panel {
+  border-color: rgba(244, 184, 196, 0.22);
+}
+
+.fond-aube .topbar {
+  background: rgba(14, 17, 38, 0.9);
+  border-bottom-color: rgba(244, 184, 196, 0.4);
+}
+
+.fond-aube .bottomnav {
+  background: rgba(12, 15, 33, 0.95);
+  border-top-color: rgba(244, 184, 196, 0.4);
+}
+
+.fond-aube .eyebrow::before {
+  background: linear-gradient(90deg, #e98aa0, #ffd9e0);
+  box-shadow: 0 0 10px rgba(233, 138, 160, 0.6);
+}
+
+.fond-aube .bottomnav__item.is-active::before {
+  background: #f4b8c4;
+  box-shadow: 0 0 14px rgba(240, 160, 180, 0.85);
+}
+
+.fond-aube .btn--primary:not(.btn--booster-mx):not(.btn--booster-hv):not(.btn--booster) {
+  --pastel: #f6c2cc;
+  --ink: #4a1424;
+  --edge: #cf7f92;
+}
+
+.fond-aube .btn--primary.btn--booster:not(.btn--booster-mx):not(.btn--booster-hv) {
+  --pastel: #b9c8f2;
+  --ink: #18234a;
+  --edge: #7f90c9;
+}
+
+.fond-aube .firefly {
+  background: #fff0e0;
+  box-shadow: 0 0 6px 2px rgba(255, 220, 210, 0.75), 0 0 18px 6px rgba(230, 150, 180, 0.3);
+}
+
+/* l'encadré des boosters de l'accueil prend la couleur du fond */
+.fond-heure-doree .hero.hero--bleu {
+  border-color: rgba(242, 194, 122, 0.3);
+  background:
+    radial-gradient(60% 120% at 85% 50%, rgba(255, 200, 120, 0.1), transparent 70%),
+    radial-gradient(ellipse at 30% 20%, #1d3a3a, #0b1a1b 70%);
+}
+
+.fond-sous-bois .hero.hero--bleu {
+  border-color: rgba(169, 207, 126, 0.28);
+  background:
+    radial-gradient(60% 120% at 85% 50%, rgba(220, 240, 170, 0.08), transparent 70%),
+    radial-gradient(ellipse at 30% 20%, #1f3a26, #0c1710 70%);
+}
+
+.fond-aube .hero.hero--bleu {
+  border-color: rgba(244, 184, 196, 0.3);
+  background:
+    radial-gradient(60% 120% at 85% 50%, rgba(255, 200, 215, 0.1), transparent 70%),
+    radial-gradient(ellipse at 30% 20%, #2a2b52, #10132a 70%);
+}

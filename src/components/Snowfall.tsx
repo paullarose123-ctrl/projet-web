@@ -1,7 +1,7 @@
 import { memo, useMemo, type CSSProperties } from 'react';
 import { flakePath } from './Noel';
 
-// Neige de Noël (du 1er décembre au 6 janvier), à la place des lucioles : des flocons qui tombent en se balançant.
+// Neige de Noël (du 1er décembre au 1er janvier à 8 h, heure de Paris), à la place des lucioles : des flocons qui tombent en se balançant.
 // Deux calques : derrière le contenu, une neige fine et nombreuse ; devant, quelques gros flocons, plus rares, qui
 // passent sur les écrans sans gêner la lecture ni les clics. Tout est en CSS (déplacements seulement) : rien n'est
 // recalculé à chaque image. En mode léger, la neige s'arrête là où elle est, et le calcul de devant disparaît.

@@ -30,6 +30,26 @@ export const SITE_SCENE_NOEL: SceneDef = {
   palette: { sky: ['#061430', '#24507e'], sun: '#f4fbff', far: '#5d7fa8', near: '#06101f', accent: '#e9f3ff' },
 };
 
+/**
+ * Les nouveaux fonds du jeu après l'hiver (à partir du 1er janvier 2027, 8 h, avec la Série 4 · Photographes).
+ * - heure-doree : l'heure dorée des photographes animaliers, une lisière de forêt sous un soleil bas couleur miel,
+ *   ciel bleu canard qui vire à l'ambre ;
+ * - sous-bois : le retour au sous-bois vert du carnet de naturaliste, le tout premier décor du jeu ;
+ * - aube : une aube de printemps sur des prés en fleurs : bleu ardoise, rose poudré et brume.
+ */
+export const FOND_SCENES = {
+  'heure-doree': {
+    kind: 'foret',
+    palette: { sky: ['#10262b', '#c97a3a'], sun: '#ffd58a', far: '#3d4a35', near: '#0b130f', accent: '#ffe6b0' },
+  },
+  'sous-bois': SITE_SCENE,
+  aube: {
+    kind: 'printemps',
+    stars: true,
+    palette: { sky: ['#141a33', '#c98a9a'], sun: '#fff1dc', far: '#4c5878', near: '#0b0f1e', accent: '#f3d6dc' },
+  },
+} satisfies Record<string, SceneDef>;
+
 /** Accueil (boosters gratuits) : sommets à l'aube et un aigle. */
 export const HERO_SCENE: SceneDef = {
   kind: 'montagne',
