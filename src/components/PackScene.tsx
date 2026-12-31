@@ -363,8 +363,9 @@ function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true, 
     if (!v) {
       v = {
         gid: `${id}-v${volumes.size}`,
-        top: mix(color, p.sun, 0.05 + 0.16 * (1 - d)),
-        bottom: mix(mix(color, p.sky[1], 0.3 * (1 - d)), '#000000', 0.25 * d),
+        // les petits paysages (boosters, cartes) gardent des lointains nets ; les grands s'enfoncent dans la brume
+        top: mix(color, p.sun, 0.04 + (matiere === 'complet' ? 0.16 : 0.1) * (1 - d)),
+        bottom: mix(mix(color, p.sky[1], (matiere === 'complet' ? 0.3 : 0.08) * (1 - d)), '#000000', 0.25 * d),
       };
       volumes.set(color, v);
     }

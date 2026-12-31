@@ -7,7 +7,9 @@ import { RARITIES, RARITY_TIERS, rarityOf } from '../engine/cards';
 import { freePackChoices } from '../engine/packs';
 import { PackArt, boosterButton } from '../components/PackArt';
 import { Landscape } from '../components/PackScene';
-import { HERO_SCENE_HALLOWEEN } from '../art/scenes';
+import { HERO_SCENE_HALLOWEEN, fondScene } from '../art/scenes';
+import { Lumiere } from '../components/Lumiere';
+import { earlyAccess } from '../engine/series';
 import { AdventCalendar } from '../components/Avent';
 import { Card } from '../components/Card';
 import { cardsOfSerie, currentSerie, isReleased, releasedAthletes, serieDef, type SerieDef } from '../engine/series';
@@ -17,7 +19,7 @@ import { sfx } from '../audio/sfx';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { OnlinePlayers } from '../components/OnlinePlayers';
-import { SaisonBanner, SaisonHead, useSeason } from '../components/Saison';
+import { SaisonBanner, SaisonHead, useFond, useSeason } from '../components/Saison';
 import { DAILY_BONUS, dailyFor, dailyObjectives, dailyProgress, nextMidnight } from '../engine/daily';
 import { tr } from '../i18n';
 
@@ -98,6 +100,8 @@ function FreePackHero() {
   const full = freePacks >= MAX_FREE_PACKS;
   const progress = full ? 1 : 1 - Math.max(0, nextFreePackAt - now) / FREE_PACK_INTERVAL;
   const choices = freePackChoices(now);
+  const fond = useFond();
+  const paysage = season ? null : fond;
   const open = (serie: number) => {
     sfx.whoosh();
     openFreePack(serie);
@@ -109,9 +113,12 @@ function FreePackHero() {
       : tr('Stock vide : un booster revient toutes les heures', 'Stock empty: a booster comes back every hour');
 
   return (
-    <section className={`hero hero--series${season === 'halloween' ? '' : ' hero--bleu'}`} aria-labelledby="hero-title">
-      {/* le paysage peint ne reste qu'à Halloween ; le reste de l'année, le fond bleu des autres annonces de l'accueil */}
+    <section className={`hero hero--series${season === 'halloween' ? '' : ' hero--bleu'}${paysage ? ' hero--paysage' : ''}`} aria-labelledby="hero-title">
+      {/* le paysage peint à Halloween ; avec le nouveau fond, le coucher de soleil du fond et sa lumière en haut de
+          l'encadré ; le reste de l'année, le fond bleu des autres annonces de l'accueil */}
       {season === 'halloween' && <Landscape className="hero__art" scene={HERO_SCENE_HALLOWEEN} seed="accueil" />}
+      {paysage && <Landscape className="hero__art" scene={fondScene(paysage, earlyAccess())} seed="accueil" />}
+      {paysage && <Lumiere className="hero__lumiere" />}
       <SaisonHead seed="accueil" pendants={false} />
       <div className="series-hero__head">
         <div className="series-hero__title">

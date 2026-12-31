@@ -97,7 +97,7 @@
     radial-gradient(22% 30% at 38% 74%, var(--sc-doux), transparent 70%),
     radial-gradient(16% 26% at 62% 58%, var(--sc-doux), transparent 70%),
     radial-gradient(24% 32% at 88% 70%, var(--sc-doux), transparent 70%),
-    linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--sc) 9%, transparent) 62%, transparent 100%);
+    linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--sc) 5%, transparent) 62%, transparent 100%);
   mix-blend-mode: screen;
   animation: lumiere-brume 80s linear infinite;
 }
@@ -176,7 +176,6 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
 }
 
 /* les grands titres s'éclairent doucement, comme sous une lumière chaude */
-.series-hero__title h1,
 .screen__head h1 {
   text-shadow: 0 0 28px color-mix(in srgb, var(--accent-text, #f2c27a) 30%, transparent), 0 2px 14px rgba(0, 0, 0, 0.35);
 }
@@ -277,18 +276,27 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
   border-radius: inherit;
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.34) 47%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.34) 53%, transparent 62%) no-repeat;
   background-size: 260% 100%;
-  background-position: 160% 0;
+  /* au repos (et en mode léger, où l'animation est arrêtée), le reflet reste posé en biais sur le vernis */
+  background-position: 35% 0;
   mix-blend-mode: soft-light;
   animation: lumiere-vernis 6.5s ease-in-out infinite;
 }
 
 @keyframes lumiere-vernis {
-  0%,
-  62% {
+  0% {
+    background-position: 35% 0;
+  }
+  30% {
+    background-position: -60% 0;
+  }
+  30.01% {
+    background-position: 160% 0;
+  }
+  70% {
     background-position: 160% 0;
   }
   100% {
-    background-position: -60% 0;
+    background-position: 35% 0;
   }
 }
 
@@ -301,4 +309,103 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
 /* la fiche d'une carte : sous la carte, sur son paysage */
 .detail__stage > .lumiere {
   z-index: -1;
+}
+
+/* ───────────── Interface du nouveau fond : verre éclairé et miel ─────────────
+   Les panneaux deviennent des plaques de verre fumé éclairées d'en haut, les barres du haut et du bas brillent d'un
+   filet doré, l'onglet actif s'allume, les boosters de l'accueil sont posés sur des vitrines. */
+
+/* panneaux : le bord du haut éclairé */
+.fond-nouveau .panel {
+  border-top-color: rgba(255, 222, 170, 0.34);
+}
+
+/* barre du haut : verre teinté, filet doré lumineux en bas */
+.fond-nouveau .topbar {
+  background: linear-gradient(180deg, rgba(22, 44, 46, 0.94), rgba(9, 22, 24, 0.9));
+  border-bottom-color: rgba(242, 194, 122, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 214, 150, 0.12), 0 10px 30px rgba(0, 0, 0, 0.35), 0 1px 18px rgba(242, 180, 90, 0.18);
+}
+
+/* barre du bas : le même verre, et l'onglet actif s'allume comme une lanterne */
+.fond-nouveau .bottomnav {
+  background: linear-gradient(0deg, rgba(8, 19, 21, 0.97), rgba(18, 38, 40, 0.94));
+  border-top-color: rgba(242, 194, 122, 0.45);
+  box-shadow: 0 -1px 18px rgba(242, 180, 90, 0.16), 0 -10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.fond-nouveau .bottomnav__item.is-active {
+  background: radial-gradient(60% 70% at 50% 0%, rgba(255, 200, 120, 0.22), transparent 75%);
+}
+
+.fond-nouveau .bottomnav__item.is-active svg {
+  filter: drop-shadow(0 0 6px rgba(255, 196, 110, 0.75));
+}
+
+.fond-nouveau .bottomnav__item.is-active::before {
+  left: 22%;
+  right: 22%;
+  background: linear-gradient(90deg, transparent, #ffe2a8, transparent);
+  box-shadow: 0 0 16px 2px rgba(242, 180, 90, 0.8);
+}
+
+/* l'encadré des boosters de l'accueil : une scène éclairée, plus profonde sur les bords */
+.fond-heure-doree .hero.hero--bleu {
+  background:
+    radial-gradient(90% 55% at 50% -8%, rgba(255, 205, 135, 0.2), transparent 65%),
+    radial-gradient(60% 120% at 85% 50%, rgba(255, 200, 120, 0.08), transparent 70%),
+    radial-gradient(ellipse at 30% 20%, #1f4040, #0a1819 72%);
+  border-top-color: rgba(255, 222, 170, 0.5);
+}
+
+/* chaque booster est posé dans une vitrine de verre, avec un reflet en biais sur la vitre */
+.fond-nouveau .serie-tile {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 28%, transparent 29%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 248, 236, 0.07), rgba(0, 0, 0, 0.18));
+  border-color: rgba(255, 240, 210, 0.12);
+  border-top-color: rgba(255, 236, 200, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.12), 0 14px 30px rgba(0, 0, 0, 0.32);
+}
+
+/* les pastilles de la barre du haut (boosters, crédits, son…) : petites pièces de verre bombé */
+.fond-nouveau .topbar :is(button, .chip, .pill) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+}
+
+/* l'encadré des boosters avec le nouveau fond : le coucher de soleil peint en haut, avec sa lumière, qui se fond dans
+   la nuit de l'encadré sous les titres */
+.hero.hero--paysage > .hero__art,
+.hero.hero--paysage > .hero__lumiere {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: min(400px, 70%);
+  -webkit-mask: linear-gradient(180deg, #000 72%, transparent);
+  mask: linear-gradient(180deg, #000 72%, transparent);
+}
+
+.hero.hero--paysage::after {
+  content: '';
+  /* voile à gauche, sous les titres, pour qu'ils se lisent même devant le soleil */
+  background:
+    linear-gradient(90deg, rgba(6, 18, 20, 0.6) 0, rgba(6, 18, 20, 0.3) 50%, transparent 85%) 0 0 / 100% 300px no-repeat,
+    linear-gradient(180deg, transparent 0, rgba(6, 18, 20, 0.15) 160px, rgba(6, 18, 20, 0.55) 320px, transparent 440px);
+}
+
+.hero.hero--paysage .hero__sub,
+.hero.hero--paysage .eyebrow {
+  text-shadow: 0 0 2px rgba(4, 12, 14, 0.9), 0 1px 4px rgba(4, 12, 14, 0.9), 0 2px 14px rgba(4, 12, 14, 0.7);
+}
+
+/* toutes les cartes : un vernis brillant, la lumière tombe en haut à gauche (plus fort au survol, voir card.css) */
+.card:not(.is-tiny, .is-compact, .is-locked) .card__shine {
+  opacity: 0.55;
+  background:
+    radial-gradient(70% 45% at 22% 8%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%);
+}
+
+.has-tilt[data-active='true'] .card__shine {
+  opacity: 1;
 }
