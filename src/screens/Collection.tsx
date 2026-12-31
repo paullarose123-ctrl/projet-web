@@ -16,7 +16,6 @@ import { WorldMap } from '../components/WorldMap';
 import { SCREEN_SCENES } from '../art/scenes';
 import { SaisonHead } from '../components/Saison';
 import { num, tr } from '../i18n';
-import { Lumiere } from '../components/Lumiere';
 
 type Sort = 'number' | 'rarity' | 'recent' | 'name';
 
@@ -562,7 +561,6 @@ export function CollectionScreen() {
     <div className="screen">
       <header className="screen__head screen__head--art">
         <Landscape className="screen__art" scene={SCREEN_SCENES.collection} seed="collection" />
-        <Lumiere className="lumiere--banniere" />
         <SaisonHead seed="collection" />
         <div>
           <p className="eyebrow">Collection</p>

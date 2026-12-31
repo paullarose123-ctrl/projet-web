@@ -297,24 +297,12 @@ const BAT = 'M0 -1.6L0.7 -2.6L1 -1.4C2 -2 3.4 -2.2 4.6 -2C5.8 -1.8 6.8 -1.2 7.6 
 
 // ───────────── peinture d'un paysage ─────────────
 
-function hexRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
 /**
  * Peint un paysage de largeur `W` (120 = un booster). Au-delà, les éléments uniques (astre, animal, volcan…)
  * se placent en proportion ou au centre, et les motifs (montagnes, coraux, buttes…) se répètent par tranches de 120.
  * `shade` assombrit le pied de la scène pour y poser un texte.
  */
-/**
- * Matière d'un paysage (voir paint) : « plat » garde les aplats d'origine ; « matiere » donne du volume à chaque relief
- * (sommets éclairés par le soleil, pieds dans la brume au loin et dans l'ombre au premier plan) ; « complet » ajoute
- * le flou des lointains (profondeur de champ) et un grain de pellicule, pour les grands paysages.
- */
-export type Matiere = 'plat' | 'matiere' | 'complet';
-
-function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true, matiere: Matiere = 'plat'): ReactNode {
+function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true): ReactNode {
   const r = mulberry32(hashString(seed));
   const p = def.palette;
   const c = def.creature;
@@ -342,50 +330,8 @@ function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true, 
 
   const nodes: ReactNode[] = [];
   let k = 0;
-  // volume des reliefs : un dégradé vertical par couleur de terrain (sommets éclairés, pieds dans la brume ou l'ombre)
-  const volumes = new Map<string, { gid: string; top: string; bottom: string }>();
-  const farRgb = hexRgb(p.far);
-  const nearRgb = hexRgb(p.near);
-  /** profondeur d'une couleur de terrain : 0 au loin (p.far), 1 au premier plan (p.near) ; null si ce n'est pas du terrain */
-  const depthOf = (color: string): number | null => {
-    if (!/^#[0-9a-f]{6}$/i.test(color)) return null;
-    const c = hexRgb(color);
-    const axis = farRgb.map((v, i) => nearRgb[i] - v);
-    const len2 = axis.reduce((a, v) => a + v * v, 0) || 1;
-    const t = Math.min(1, Math.max(0, c.reduce((a, v, i) => a + (v - farRgb[i]) * axis[i], 0) / len2));
-    const off = Math.hypot(...c.map((v, i) => v - (farRgb[i] + axis[i] * t)));
-    return off > 28 ? null : t;
-  };
-  const volume = (color: string): string | null => {
-    const d = depthOf(color);
-    if (d === null) return null;
-    let v = volumes.get(color);
-    if (!v) {
-      v = {
-        gid: `${id}-v${volumes.size}`,
-        // les petits paysages (boosters, cartes) gardent des lointains nets ; les grands s'enfoncent dans la brume
-        top: mix(color, p.sun, 0.04 + (matiere === 'complet' ? 0.16 : 0.1) * (1 - d)),
-        bottom: mix(mix(color, p.sky[1], (matiere === 'complet' ? 0.3 : 0.08) * (1 - d)), '#000000', 0.25 * d),
-      };
-      volumes.set(color, v);
-    }
-    return v.gid;
-  };
   const path = (d: string, fill: string, extra: Record<string, unknown> = {}) => {
-    if (!d) return;
-    // les faces à l'ombre des montagnes (p.near très transparent) se creusent davantage
-    if (matiere !== 'plat' && fill === p.near && typeof extra.opacity === 'number' && extra.opacity <= 0.25) {
-      extra = { ...extra, opacity: extra.opacity * 2.2 };
-    }
-    if (matiere !== 'plat' && extra.opacity === undefined && !extra.filter) {
-      const gid = volume(fill);
-      if (gid) {
-        const far = (depthOf(fill) ?? 1) < 0.22;
-        nodes.push(<path key={k++} d={d} fill={`url(#${gid})`} filter={matiere === 'complet' && far ? `url(#${id}-dof)` : undefined} {...extra} />);
-        return;
-      }
-    }
-    nodes.push(<path key={k++} d={d} fill={fill} {...extra} />);
+    if (d) nodes.push(<path key={k++} d={d} fill={fill} {...extra} />);
   };
   const add = (node: ReactNode) => nodes.push(<g key={k++}>{node}</g>);
   const place = (x: number, y: number, s: number, node: ReactNode, flip = false, rot = 0) =>
@@ -398,8 +344,7 @@ function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true, 
         <circle cx={f(cx)} cy={cy} r={rad * 3.4} fill={`url(#${id}-glow)`} />
         {rings && <circle cx={f(cx)} cy={cy} r={rad * 1.6} fill="none" stroke={p.sun} strokeOpacity={0.22} strokeWidth={0.5} />}
         {rings && <circle cx={f(cx)} cy={cy} r={rad * 2.25} fill="none" stroke={p.sun} strokeOpacity={0.12} strokeWidth={0.5} />}
-        {/* data-astre : repère du soleil (ou de la lune) pour la lumière posée par-dessus (components/Lumiere.tsx) */}
-        <circle cx={f(cx)} cy={cy} r={rad} fill={p.sun} data-astre="" />
+        <circle cx={f(cx)} cy={cy} r={rad} fill={p.sun} />
       </>,
     );
   };
@@ -1669,30 +1614,9 @@ function paint(def: SceneDef, seed: string, id: string, W = SPAN, shade = true, 
         <filter id={`${id}-soft`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="0.9" />
         </filter>
-        {[...volumes.values()].map((v) => (
-          // calé sur la scène, pas sur chaque forme : deux formes de la même couleur se raccordent sans couture
-          <linearGradient key={v.gid} id={v.gid} gradientUnits="userSpaceOnUse" x1="0" y1="44" x2="0" y2={H}>
-            <stop offset="0" stopColor={v.top} />
-            <stop offset="1" stopColor={v.bottom} />
-          </linearGradient>
-        ))}
-        {matiere === 'complet' && (
-          <>
-            {/* profondeur de champ : les lointains un peu flous */}
-            <filter id={`${id}-dof`} x="-5%" y="-20%" width="110%" height="140%">
-              <feGaussianBlur stdDeviation="0.45" />
-            </filter>
-            {/* grain de pellicule */}
-            <filter id={`${id}-grain`} x="0" y="0" width="100%" height="100%">
-              <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" />
-              <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.35" />
-            </filter>
-          </>
-        )}
       </defs>
       <rect x={-2} y={-2} width={f(W + 4)} height={H + 4} fill={`url(#${id}-sky)`} />
       {nodes}
-      {matiere === 'complet' && <rect x={-2} y={-2} width={f(W + 4)} height={H + 4} filter={`url(#${id}-grain)`} opacity={0.12} style={{ mixBlendMode: 'overlay' }} />}
     </>
   );
 }
@@ -1703,21 +1627,9 @@ function useSceneId(): string {
 }
 
 /** Une scène au format booster (120 × 172), recadrée pour remplir son conteneur. */
-export function PackScene({
-  scene,
-  seed,
-  className = 'pack-art__scene',
-  shade = true,
-  matiere = 'matiere',
-}: {
-  scene: SceneDef;
-  seed: string;
-  className?: string;
-  shade?: boolean;
-  matiere?: Matiere;
-}) {
+export function PackScene({ scene, seed, className = 'pack-art__scene', shade = true }: { scene: SceneDef; seed: string; className?: string; shade?: boolean }) {
   const id = useSceneId();
-  const art = useMemo(() => paint(scene, seed, id, SPAN, shade, matiere), [scene, seed, id, shade, matiere]);
+  const art = useMemo(() => paint(scene, seed, id, SPAN, shade), [scene, seed, id, shade]);
   return (
     <svg className={className} viewBox={`0 0 ${SPAN} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {art}
@@ -1758,19 +1670,17 @@ export function Landscape({
   className = '',
   shade = false,
   maxWidth = 900,
-  matiere = 'complet',
 }: {
   scene: SceneDef;
   seed: string;
   className?: string;
   shade?: boolean;
   maxWidth?: number;
-  matiere?: Matiere;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const width = useSceneWidth(ref, maxWidth);
   const id = useSceneId();
-  const art = useMemo(() => paint(scene, seed, id, width, shade, matiere), [scene, seed, id, width, shade, matiere]);
+  const art = useMemo(() => paint(scene, seed, id, width, shade), [scene, seed, id, width, shade]);
   return (
     <svg ref={ref} className={className} viewBox={`0 0 ${width} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       {art}
