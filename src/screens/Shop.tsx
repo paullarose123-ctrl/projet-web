@@ -14,7 +14,6 @@ import { isReleased, releasedSeries } from '../engine/series';
 import { useNow } from '../hooks/useNow';
 import { SaisonHead } from '../components/Saison';
 import { num, tr } from '../i18n';
-import { Lumiere } from '../components/Lumiere';
 
 function percent(value: number): string {
   if (value > 0 && value < 0.0001) return tr('< 0,01 %', '< 0.01%');
@@ -217,7 +216,6 @@ export function ShopScreen() {
     <div className="screen">
       <header className="screen__head screen__head--art">
         <Landscape className="screen__art" scene={SCREEN_SCENES.boutique} seed="boutique" />
-        <Lumiere className="lumiere--banniere" />
         <SaisonHead seed="boutique" />
         <div>
           <p className="eyebrow">{tr('Boutique', 'Shop')}</p>

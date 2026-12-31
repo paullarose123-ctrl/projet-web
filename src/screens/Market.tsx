@@ -21,7 +21,6 @@ import { SaisonHead } from '../components/Saison';
 import { PiocheMiracle } from '../components/PiocheMiracle';
 import { releasedSeries, serieOf } from '../engine/series';
 import { tr } from '../i18n';
-import { Lumiere } from '../components/Lumiere';
 
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -585,7 +584,6 @@ export function MarketScreen() {
     <div className="screen">
       <header className="screen__head screen__head--art">
         <Landscape className="screen__art" scene={SCREEN_SCENES.mercato} seed="marché" />
-        <Lumiere className="lumiere--banniere" />
         <SaisonHead seed="marché" />
         <div>
           <p className="eyebrow">{tr('Échanges entre joueurs', 'Trading between players')}</p>

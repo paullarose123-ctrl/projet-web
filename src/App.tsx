@@ -33,7 +33,6 @@ import { OnlinePlayers } from './components/OnlinePlayers';
 import { NowPlaying } from './components/NowPlaying';
 import { accountsEnabled } from './account/supabase';
 import { Landscape } from './components/PackScene';
-import { Lumiere } from './components/Lumiere';
 import { fondScene, SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
 import { Snowfall } from './components/Snowfall';
 import { LangButton } from './components/LangButton';
@@ -352,8 +351,6 @@ export function App() {
         seed="sous-bois"
         maxWidth={600}
       />
-      {/* la lumière du fond : halo du soleil, rayons, brume et étalonnage (voir components/Lumiere.tsx) */}
-      <Lumiere className="lumiere--site" fixe />
       {/* à Noël, la neige tombe à la place des lucioles */}
       {season === 'noel' ? <Snowfall /> : <Fireflies />}
       <SaisonNight />
