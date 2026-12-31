@@ -62,7 +62,8 @@ export const SERIES_LIST: SerieDef[] = [
     get name() {
       return tr('Photographes', 'Photographers');
     },
-    release: new Date(2027, 0, 1),
+    // le 1er janvier 2027 à 8 h, heure de Paris (7 h UTC), pour tous les joueurs
+    release: new Date(Date.UTC(2027, 0, 1, 7)),
     get teaser() {
       return tr(
         'Des cartes illustrées par des photographes animaliers de la communauté : chaque carte porte le nom de celui ou celle qui a pris la photo.',
