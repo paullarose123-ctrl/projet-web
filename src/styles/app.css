@@ -1749,6 +1749,26 @@
   gap: 14px 8px;
 }
 
+/* Mes cartes et l'Album : des cartes complètes (mesures, nom et lieu de vie), aussi larges que leur case,
+   deux par ligne sur un téléphone */
+.card-grid--full {
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - 5px)), 1fr));
+  justify-items: stretch;
+}
+
+.card-grid--full > .card-cell {
+  container-type: inline-size;
+  contain-intrinsic-size: auto 260px;
+}
+
+.card-grid--full .card {
+  --w: min(100cqw, 210px);
+}
+
+.card-grid--full .album-name {
+  max-width: none;
+}
+
 .card-cell {
   position: relative;
   display: grid;
@@ -6433,13 +6453,6 @@
   background: color-mix(in srgb, #e9c77b 12%, var(--bg-3));
 }
 
-/* la Série 2 aux couleurs du Mexique : vert, blanc, rouge */
-.serie-switch__tab--2.is-active {
-  border-color: #2fa36b;
-  box-shadow: 0 0 0 1px #2fa36b inset;
-  background: linear-gradient(100deg, color-mix(in srgb, #2fa36b 20%, var(--bg-3)), var(--bg-3) 55%, color-mix(in srgb, #c4213a 18%, var(--bg-3)));
-}
-
 .serie-goal {
   margin: -4px 0 10px;
 }
@@ -7874,4 +7887,47 @@ html.lite .snowfall--front {
   height: 100%;
   object-fit: fill;
   pointer-events: none;
+}
+/* ───── ouverture en 3D (Booster3D) ───── */
+/* le sachet en 3D remplace l'ancien : celui-ci ne garde que sa place (le sachet 3D se pose dessus, à sa taille) */
+.opening--3d .opening__pack3d {
+  visibility: hidden;
+  animation: none;
+}
+.opening--3d .opening__halo,
+.opening--3d .opening__ring,
+.opening--3d .opening__shadow3d,
+.opening--3d .opening__flash {
+  display: none;
+}
+.opening--3d .opening__stage {
+  z-index: 1;
+  pointer-events: none;
+}
+.booster3d {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+}
+.booster3d__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+/* l'écran s'assombrit pendant le geste, puis s'éclaire d'un coup quand la bande part */
+.booster3d__dim,
+.booster3d__flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.booster3d__dim {
+  background: #05070c;
+}
+.booster3d__flash {
+  background: radial-gradient(120% 80% at 50% 40%, #ffffff, #d6e6ff 55%, #b9cff5);
 }

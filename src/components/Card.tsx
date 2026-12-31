@@ -5,6 +5,7 @@ import { SPORTS } from '../data/sports';
 import { mesuresOf, type MesuresAffichees } from '../data/mesures';
 import { populationOf, type PopulationAffichee } from '../data/populations';
 import { milieuCourt } from '../data/milieux';
+import { LIEUX_COURTS } from '../data/lieuxCourts';
 import { noMiniPhotos, usePhoto } from '../photos';
 import { Flag } from './Flag';
 import { Bust } from './Bust';
@@ -34,6 +35,8 @@ interface CardProps {
   locked?: boolean;
   /** cache le bandeau des mesures et le drapeau (duel de culture générale) */
   hideFacts?: boolean;
+  /** toutes les infos (mesures, nom complet, nom latin) même sur une petite carte, et largeur de la case de la grille */
+  full?: boolean;
   onClick?: () => void;
   className?: string;
   style?: CSSProperties;
@@ -43,10 +46,11 @@ interface CardProps {
   video?: { mp4: string; webm?: string };
 }
 
-/** Taille maximale du nom, en em de la carte (la hauteur de la bannière). */
-const NAME_MAX = 1.9;
-/** Largeur utile de la bannière du nom, en em de la carte (68,7 % de 24 em, moins les marges), avec une petite réserve. */
-const NAME_ROOM = 14.6;
+/** Taille maximale du nom, en em de la carte : un peu sous la hauteur de la bannière, pour qu'il respire. */
+const NAME_MAX = 1.7;
+/** Largeur que le nom peut occuper, en em de la carte : environ 85 % de la bannière (68,7 % de 24 em, moins les
+    marges), pour garder de l'air de chaque côté. */
+const NAME_ROOM = 12.8;
 
 // Largeur réelle de chaque nom, mesurée dans la police des cartes (Fraunces, graisse 600), en em de sa taille.
 const nameWidths = new Map<string, number>();
@@ -73,19 +77,40 @@ function useFontsVersion(): number {
   );
 }
 
-function measureName(name: string): number | null {
-  const known = nameWidths.get(name);
+/** Largeur d'un texte dans la police des cartes, en em de sa taille ; null tant que la police n'est pas chargée. */
+function measureText(text: string, style: string, spacing: number): number | null {
+  const key = `${style}|${text}`;
+  const known = nameWidths.get(key);
   if (known !== undefined) return known;
   if (typeof document === 'undefined') return null;
-  const font = "600 100px 'Fraunces'";
-  if (document.fonts && !document.fonts.check(font, name)) return null;
+  const font = `${style} 100px 'Fraunces'`;
+  if (document.fonts && !document.fonts.check(font, text)) return null;
   if (measureCtx === undefined) measureCtx = document.createElement('canvas').getContext('2d');
   if (!measureCtx) return null;
   measureCtx.font = font;
-  // l'espacement des lettres du nom (-0,01 em) le resserre un peu
-  const width = measureCtx.measureText(name).width / 100 - 0.01 * name.length;
-  nameWidths.set(name, width);
+  const width = measureCtx.measureText(text).width / 100 + spacing * text.length;
+  nameWidths.set(key, width);
   return width;
+}
+
+// l'espacement des lettres du nom (-0,01 em) le resserre un peu
+const measureName = (name: string) => measureText(name, '600', -0.01);
+
+// Lieu de vie, sous le nom : en italique, à 0,86 em (1 em sur les petites cartes), entre deux filets. S'il est trop long, les filets s'effacent et
+// il rapetisse un peu, toujours sur une seule ligne ; les lieux les plus longs ont une version courte (data/lieuxCourts.ts).
+// Il ne se coupe jamais.
+const SUBTITLE_SIZE = 0.86;
+/** largeur de la plaque du lieu de vie, en em de la carte (67,5 % de 24 em) */
+const SUBTITLE_ROOM = 16.2;
+
+function subtitleFit(text: string, base = SUBTITLE_SIZE): { size: number; mode: '' | 'is-long' } {
+  // italique, graisse 600, espacement 0,01 em, et une petite réserve
+  const measured = measureText(text, 'italic 600', 0.01);
+  const width = (measured ?? text.length * 0.5) * 1.03;
+  // avec les filets, le texte a 82 % de la plaque
+  if (width * base <= SUBTITLE_ROOM * 0.82) return { size: base, mode: '' };
+  // un lieu sans version courte qui ne tiendrait pas à la taille minimale rapetisse encore, plutôt que d'être coupé
+  return { size: Math.min(base, SUBTITLE_ROOM / width), mode: 'is-long' };
 }
 
 /** Taille du nom : aussi grand que la bannière le permet, sans en dépasser. */
@@ -322,7 +347,7 @@ function Greca() {
   );
 }
 
-export const Card = memo(function Card({ card, size = 'md', tilt = false, locked = false, hideFacts = false, onClick, className = '', style, serie, video }: CardProps) {
+export const Card = memo(function Card({ card, size = 'md', tilt = false, locked = false, hideFacts = false, full = false, onClick, className = '', style, serie, video }: CardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -338,15 +363,16 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const clip = video ?? (anime && !locked ? animeeVideo(athlete.id) : undefined);
   const sport = SPORTS[athlete.sport];
   const width = WIDTHS[size];
-  const tiny = size === 'xs';
-  const compact = size === 'xs' || size === 'sm';
+  const small = size === 'xs' || size === 'sm';
+  const tiny = size === 'xs' && !full;
+  const compact = small && !full;
   const cardSerie = serie ?? serieOf(athlete);
   const mexique = cardSerie === 2;
   const hiver = cardSerie === 3;
   const photographes = cardSerie === 4;
   const photo = usePhoto(athlete);
   const showPhoto = !!photo.src && !photoFailed;
-  const useMini = compact && !!photo.mini && !miniFailed;
+  const useMini = small && !!photo.mini && !miniFailed;
   const fullName = compact ? athlete.last : displayName(athlete);
   // la taille du nom se recalcule quand la police des cartes a fini de charger
   useFontsVersion();
@@ -357,7 +383,9 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
   const tier = habitat ? 'Habitat' : prime ? 'Prime' : reverse ? 'Reverse' : anime ? tr('Animée', 'Animated') : icon ? tr('Icône', 'Icon') : milieuCourt(athlete);
   // le losange porte le numéro de la carte dans l'album
   const number = collectionNumber(athlete);
-  const subtitle = [athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
+  // un lieu trop long pour la plaque prend sa version courte (le texte complet reste dans la fiche)
+  const subtitle = [LIEUX_COURTS[athlete.role] ?? athlete.role, extinctionLabel(athlete)].filter(Boolean).join(' · ');
+  const subtitleLayout = subtitleFit(subtitle, compact ? 1 : SUBTITLE_SIZE);
 
   const handleMove = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
@@ -414,6 +442,7 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
     photographes && athlete.photographe ? `ph-${slugPhotographe(athlete.photographe)}` : '',
     compact ? 'is-compact' : '',
     tiny ? 'is-tiny' : '',
+    full ? 'is-full' : '',
     locked ? 'is-locked' : '',
     tilt ? 'has-tilt' : '',
     onClick ? 'is-clickable' : '',
@@ -530,8 +559,8 @@ export const Card = memo(function Card({ card, size = 'md', tilt = false, locked
           </div>
 
           {!tiny && (
-            <div className="card__subtitle">
-              <span>{subtitle}</span>
+            <div className={`card__subtitle ${subtitleLayout.mode}`}>
+              <span style={{ fontSize: `${subtitleLayout.size}em` }}>{subtitle}</span>
             </div>
           )}
 

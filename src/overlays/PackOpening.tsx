@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useGame, formatBalles } from '../store/game';
 import { useUi } from '../store/ui';
 import { ATHLETES_BY_ID } from '../data/athletes';
@@ -28,6 +28,10 @@ import { watchScene } from '../fluidite';
 import { setCovered } from '../components/CardVideo';
 import { Snowfall } from '../components/Snowfall';
 import { tr } from '../i18n';
+import { backKey, boosterKey, boosterTexture } from '../components/boosterTextures';
+
+// l'ouverture en 3D (et sa bibliothèque, three.js) ne se télécharge qu'au premier booster ouvert
+const Booster3D = lazy(() => import('../components/Booster3D').then((m) => ({ default: m.Booster3D })));
 
 // pack : le sachet attend ; charging : il se charge et tremble ; tearing : il se déchire et les cartes sortent
 type Stage = 'pack' | 'charging' | 'tearing' | 'cards' | 'summary';
@@ -342,6 +346,9 @@ export function PackOpening() {
   // le clic qui suit un geste de déchirure ne doit pas relancer l'ouverture automatique
   const justSwiped = useRef(false);
   const packRef = useRef<HTMLButtonElement>(null);
+  // ouverture en 3D : les images du booster et du dos des cartes, si ce booster a les siennes ; sinon (null)
+  // l'ouverture d'avant. undefined : on les cherche encore.
+  const [art3d, setArt3d] = useState<{ pack: string; back: string } | null | undefined>(undefined);
 
   // la première ouverture sert aussi à juger la fluidité du téléphone (mode léger à la fermeture si elle saccade)
   const isOpen = !!opening;
@@ -361,6 +368,20 @@ export function PackOpening() {
       setCovered('opening', false);
     };
   }, [isOpen]);
+
+  // les images du sachet en 3D
+  useEffect(() => {
+    if (!opening) return;
+    let live = true;
+    setArt3d(undefined);
+    const noWebgl = !document.createElement('canvas').getContext('webgl2');
+    Promise.all([boosterTexture(boosterKey(opening.tone, opening.sport, opening.packName)), boosterTexture(backKey(opening.serie ?? 1, opening.mixed))])
+      .then(([pack, back]) => live && setArt3d(pack && back && !noWebgl ? { pack, back } : null))
+      .catch(() => live && setArt3d(null));
+    return () => {
+      live = false;
+    };
+  }, [opening]);
 
   // nouvelle ouverture : on repart du sachet fermé
   useEffect(() => {
@@ -459,6 +480,19 @@ export function PackOpening() {
     }, 1750);
   };
 
+  // ouverture en 3D : la bande part (Booster3D a sa propre chronologie), puis les cartes quand le sachet a quitté l'écran
+  const tear3d = () => {
+    sfx.tear();
+    buzzOnce([18, 40, 30]);
+    setStage('tearing');
+    window.setTimeout(() => sfx.burst(), 300);
+    window.setTimeout(() => sfx.deal(), 900);
+  };
+  const done3d = () => {
+    setStage('cards');
+    sfx.deal();
+  };
+
   const tear = () => {
     if (stage !== 'pack') return;
     // 1. le sachet se charge : il tremble de plus en plus, la couture s'illumine (même lumière pour tous les boosters)
@@ -538,18 +572,21 @@ export function PackOpening() {
   const focusCard = cards[focusIndex];
   const focusOwned = focusCard ? collection.find((c) => c.uid === focusCard.uid) : undefined;
   const packStage = stage === 'pack' || stage === 'charging' || stage === 'tearing';
+  const with3d = !!art3d && packStage;
+  // le temps de savoir si la 3D est là, l'ancien sachet reste caché (il ne doit pas apparaître puis disparaître)
+  const hide2d = art3d !== null;
 
   return (
     // le sachet s'ouvre toujours dans la même lumière dorée ; seule la force de la déchirure suit la meilleure carte
     <div
-      className={`opening opening--${stage} opening--t${intensity}`}
+      className={`opening opening--${stage} opening--t${intensity}${hide2d ? ' opening--3d' : ''}`}
       style={{ ['--teaser' as string]: MYSTERY_LIGHT }}
       // le sachet se manipule de tout l'écran : il penche sous le pointeur, et se déchire d'un geste sur sa soudure
-      onPointerDown={packStage ? onPackDown : undefined}
-      onPointerMove={packStage ? onPackMove : undefined}
-      onPointerUp={packStage ? onPackUp : undefined}
-      onPointerCancel={packStage ? onPackUp : undefined}
-      onPointerLeave={packStage ? untilt3d : undefined}
+      onPointerDown={packStage && !hide2d ? onPackDown : undefined}
+      onPointerMove={packStage && !hide2d ? onPackMove : undefined}
+      onPointerUp={packStage && !hide2d ? onPackUp : undefined}
+      onPointerCancel={packStage && !hide2d ? onPackUp : undefined}
+      onPointerLeave={packStage && !hide2d ? untilt3d : undefined}
     >
       {/* un décor tiré au hasard, en grand, derrière toute l'ouverture */}
       <div className="opening__backdrop" aria-hidden="true">
@@ -562,6 +599,20 @@ export function PackOpening() {
           <i key={i} style={{ left: `${d.x}%`, animationDelay: `${d.delay}s`, animationDuration: `${d.dur}s`, width: d.size, height: d.size }} />
         ))}
       </div>
+      {with3d && (
+        <Suspense fallback={null}>
+          <Booster3D
+            packUrl={art3d.pack}
+            backUrl={art3d.back}
+            near={palette.near}
+            spot={packRef}
+            onFail={() => setArt3d(null)}
+            onRip={() => sfx.rip()}
+            onTear={tear3d}
+            onDone={done3d}
+          />
+        </Suspense>
+      )}
       {packStage && (
         <div className="opening__stage">
           {/* halo derrière le sachet, onde au sol quand il atterrit, ombre portée qui suit son balancement */}
@@ -627,7 +678,7 @@ export function PackOpening() {
             </span>
           </button>
           <div className="opening__flash" aria-hidden="true" />
-          <p className="opening__hint">{stage === 'pack' ? tr('Glisse sur le haut du pack pour le déchirer, ou touche-le', 'Swipe across the top of the pack to tear it, or tap it') : ''}</p>
+          <p className="opening__hint">{stage === 'pack' ? hide2d ? tr('Glisse le doigt sur le trait pour ouvrir le booster', 'Swipe along the line to open the pack') : tr('Glisse sur le haut du pack pour le déchirer, ou touche-le', 'Swipe across the top of the pack to tear it, or tap it') : ''}</p>
         </div>
       )}
 
