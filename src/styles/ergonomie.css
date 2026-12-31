@@ -113,9 +113,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .series-grid--3,
-  .series-grid--4 {
+  .series-grid--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* quatre boosters : deux par ligne (pas trois en haut et un tout seul en bas) */
+  .series-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
