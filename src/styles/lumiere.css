@@ -349,68 +349,7 @@ html.saison-fete .btn--primary.btn--primary.btn--primary:hover:not(:disabled) {
   box-shadow: 0 0 16px 2px rgba(242, 180, 90, 0.8);
 }
 
-/* l'encadré des boosters de l'accueil : une scène éclairée, plus profonde sur les bords */
-.fond-heure-doree .hero.hero--bleu {
-  background:
-    radial-gradient(90% 55% at 50% -8%, rgba(255, 205, 135, 0.2), transparent 65%),
-    radial-gradient(60% 120% at 85% 50%, rgba(255, 200, 120, 0.08), transparent 70%),
-    radial-gradient(ellipse at 30% 20%, #1f4040, #0a1819 72%);
-  border-top-color: rgba(255, 222, 170, 0.5);
-}
-
-/* chaque booster est posé dans une vitrine au fond plein (pas transparent), avec un reflet en biais */
-.fond-nouveau .serie-tile {
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 28%, transparent 29%, transparent 100%),
-    linear-gradient(180deg, #1d3738, #102324);
-  border-color: rgba(255, 240, 210, 0.12);
-  border-top-color: rgba(255, 236, 200, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.12), 0 14px 30px rgba(0, 0, 0, 0.32);
-}
-
 /* les pastilles de la barre du haut (boosters, crédits, son…) : petites pièces de verre bombé */
 .fond-nouveau .topbar :is(button, .chip, .pill) {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
-}
-
-/* l'encadré des boosters avec le nouveau fond : le coucher de soleil peint en haut, avec sa lumière, qui se fond dans
-   la nuit de l'encadré sous les titres */
-.hero.hero--paysage > .hero__art,
-.hero.hero--paysage > .hero__lumiere {
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: -1;
-  height: min(400px, 70%);
-  -webkit-mask: linear-gradient(180deg, #000 72%, transparent);
-  mask: linear-gradient(180deg, #000 72%, transparent);
-}
-
-.hero.hero--paysage::after {
-  content: '';
-  /* voile à gauche, sous les titres, pour qu'ils se lisent même devant le soleil */
-  background:
-    linear-gradient(90deg, rgba(6, 18, 20, 0.6) 0, rgba(6, 18, 20, 0.3) 50%, transparent 85%) 0 0 / 100% 300px no-repeat,
-    linear-gradient(180deg, transparent 0, rgba(6, 18, 20, 0.15) 160px, rgba(6, 18, 20, 0.55) 320px, transparent 440px);
-}
-
-.hero.hero--paysage .hero__sub,
-.hero.hero--paysage .eyebrow {
-  text-shadow: 0 0 2px rgba(4, 12, 14, 0.9), 0 1px 4px rgba(4, 12, 14, 0.9), 0 2px 14px rgba(4, 12, 14, 0.7);
-}
-
-/* toutes les cartes : un vernis brillant, la lumière tombe en haut à gauche (plus fort au survol, voir card.css) */
-.card:not(.is-tiny, .is-compact, .is-locked) .card__shine {
-  opacity: 0.55;
-  background:
-    radial-gradient(70% 45% at 22% 8%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%);
-}
-
-.has-tilt[data-active='true'] .card__shine {
-  opacity: 1;
-}
-
-/* le compteur de boosters, posé sur le paysage : fond plein */
-.hero.hero--paysage .series-hero__status {
-  background: linear-gradient(180deg, #1d3738, #102324);
 }
