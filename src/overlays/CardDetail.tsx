@@ -25,6 +25,7 @@ import { useOnline, ONLINE_HOURS } from '../store/online';
 import { useAccount } from '../store/account';
 import { accountsEnabled } from '../account/supabase';
 import { num, tr } from '../i18n';
+import { Lumiere } from '../components/Lumiere';
 
 /** Site d'où vient la photo, d'après l'adresse de sa page. */
 const PHOTO_SITES: Array<[string, string]> = [
@@ -378,6 +379,7 @@ export function CardDetail() {
           {/* la carte posée sur le paysage de sa famille */}
           <div className="detail__stage">
             <Landscape className="detail__scene" scene={habitat ? habitat.scene : packScene('sport', athlete.sport)} seed={habitat ? athlete.id : `Pack ${sport.name}`} />
+            <Lumiere className="lumiere--fiche" />
             {/* carte jamais obtenue (album) : elle reste dans l'ombre */}
             <Spin3D card={detail.card} size="lg" locked={!!detail.unknown} />
           </div>

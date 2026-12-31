@@ -45,6 +45,7 @@ import {
 } from '../engine/league';
 import { SaisonHead } from '../components/Saison';
 import { isEn, tr } from '../i18n';
+import { Lumiere } from '../components/Lumiere';
 
 // Duel de records : 5 animaux, 5 records tirés au sort. Ce sont les vraies mesures des espèces
 // (poids, taille, longévité, population restante) qui décident de chaque manche.
@@ -647,6 +648,7 @@ export function MatchScreen() {
       {!match && (
       <header className="screen__head screen__head--art">
         <Landscape className="screen__art" scene={SCREEN_SCENES.matchs} seed="arène" />
+        <Lumiere className="lumiere--banniere" />
         <SaisonHead seed="arène" />
         <div>
           <p className="eyebrow">{tr(`Arène · ${ROUNDS} manches`, `Arena · ${ROUNDS} rounds`)}</p>
