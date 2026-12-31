@@ -72,7 +72,7 @@ export const TEINTES_HEURE_DOREE = {
 export type TeinteHeureDoree = keyof typeof TEINTES_HEURE_DOREE;
 
 /** La teinte retenue pour le fond Heure dorée. */
-export const TEINTE_HEURE_DOREE: TeinteHeureDoree = 'ambre';
+export const TEINTE_HEURE_DOREE: TeinteHeureDoree = 'lagon';
 
 /** Le fond du site pour un fond donné (avec, pour l'heure dorée, l'aperçu d'une autre teinte dans l'adresse). */
 export function fondScene(fond: keyof typeof FOND_SCENES, early: boolean): SceneDef {
