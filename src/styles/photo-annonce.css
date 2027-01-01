@@ -162,8 +162,7 @@
   margin-top: 4px;
 }
 
-/* sur téléphone, le bandeau reste court pour laisser voir les boosters juste dessous : texte plus serré,
-   pastilles plus petites, et le trio de cartes (déjà visible dans les boosters) laissé de côté */
+/* sur téléphone, le bandeau reste assez court : texte plus serré, pastilles plus petites, et les photos en tête */
 @media (max-width: 759px) {
   .photo-annonce--arrivee {
     gap: 12px;
@@ -186,7 +185,12 @@
     padding: 2px 8px;
     font-size: 0.74rem;
   }
+  .photo-annonce--arrivee {
+    --photo-card-w: 92px;
+  }
+  /* le trio (deux photos et le booster) passe en haut, avant le texte */
   .photo-annonce--arrivee .photo-annonce__trio {
-    display: none;
+    order: -1;
+    padding-top: 4px;
   }
 }
