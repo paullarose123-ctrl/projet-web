@@ -579,7 +579,7 @@ export function PackOpening() {
   return (
     // le sachet s'ouvre toujours dans la même lumière dorée ; seule la force de la déchirure suit la meilleure carte
     <div
-      className={`opening opening--${stage} opening--t${intensity}${hide2d ? ' opening--3d' : ''}`}
+      className={`opening opening--${stage} opening--t${intensity}${hide2d ? ' opening--3d' : ''}${serie === 4 ? ' opening--photo' : ''}`}
       style={{ ['--teaser' as string]: MYSTERY_LIGHT }}
       // le sachet se manipule de tout l'écran : il penche sous le pointeur, et se déchire d'un geste sur sa soudure
       onPointerDown={packStage && !hide2d ? onPackDown : undefined}
