@@ -1,5 +1,5 @@
 import { tr } from '../i18n';
-import { PHOTOGRAPHES } from '../data/photographes';
+import { PHOTOGRAPHES, RESEAUX_PHOTOGRAPHES } from '../data/photographes';
 import { cardsOfSerie } from '../engine/series';
 import { useGame } from '../store/game';
 import { sfx } from '../audio/sfx';
@@ -41,7 +41,15 @@ function PhotoArrivee() {
         </p>
         <ul className="photo-annonce__names" aria-label={tr('Les photographes', 'The photographers')}>
           {PHOTOGRAPHES.map((name) => (
-            <li key={name}>{name}</li>
+            <li key={name}>
+              {RESEAUX_PHOTOGRAPHES[name] ? (
+                <a href={RESEAUX_PHOTOGRAPHES[name].url} target="_blank" rel="noreferrer" title={`${RESEAUX_PHOTOGRAPHES[name].site} @${RESEAUX_PHOTOGRAPHES[name].handle}`}>
+                  {name}
+                </a>
+              ) : (
+                name
+              )}
+            </li>
           ))}
         </ul>
         {freePacks > 0 && (

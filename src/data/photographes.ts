@@ -2,6 +2,18 @@
 // à la suite (P1, P2… pour le premier, puis le deuxième…). Sa couleur de carte est dans card.css (classe ph-<nom>).
 export const PHOTOGRAPHES: readonly string[] = ['Maxim Seddini', 'HD Wildpix', 'tom_wildphotography', 'Paul Photographe', 'Jacob Krueger', 'maxpi.cture', 'FOCARYN', 'wildbypierre'];
 
+/** Le compte de chaque photographe sur les réseaux (donné par Paul, janvier 2027), pour aller voir son travail. */
+export const RESEAUX_PHOTOGRAPHES: Readonly<Record<string, { site: 'Instagram' | 'TikTok'; handle: string; url: string }>> = {
+  'Maxim Seddini': { site: 'Instagram', handle: 'maximseddini', url: 'https://www.instagram.com/maximseddini/' },
+  'HD Wildpix': { site: 'Instagram', handle: 'hd_wildpix', url: 'https://www.instagram.com/hd_wildpix/' },
+  tom_wildphotography: { site: 'Instagram', handle: 'tom_wildphotography', url: 'https://www.instagram.com/tom_wildphotography/' },
+  'Paul Photographe': { site: 'TikTok', handle: 'paulphotographe', url: 'https://www.tiktok.com/@paulphotographe' },
+  'Jacob Krueger': { site: 'Instagram', handle: 'jacobkrueger', url: 'https://www.instagram.com/jacobkrueger/' },
+  'maxpi.cture': { site: 'Instagram', handle: 'maxpi.cture', url: 'https://www.instagram.com/maxpi.cture/' },
+  FOCARYN: { site: 'Instagram', handle: 'focaryn', url: 'https://www.instagram.com/focaryn/' },
+  wildbypierre: { site: 'Instagram', handle: 'wildbypierre', url: 'https://www.instagram.com/wildbypierre/' },
+};
+
 /**
  * Cartes de la Série 4 dont l'espèce est déjà dans le jeu : identifiant de la carte → identifiant de l'espèce. Elles
  * reprennent sa fiche « En savoir plus », ses mesures, sa population et ses continents (une même espèce peut avoir

@@ -1,3 +1,4 @@
+import { PhotographeLien } from '../components/PhotographeLien';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { busyUids, reservedUids } from '../engine/reserve';
 import { useGame, formatBalles } from '../store/game';
@@ -414,7 +415,10 @@ export function CardDetail() {
           <div className="detail__chips">
             {/* la Série 4 n'a pas de raretés */}
             {serieOf(athlete) === 4 ? (
-              <span className="chip-rarity chip-rarity--photo">{tr('Photo', 'Photo')} · {athlete.photographe}</span>
+              <>
+                <span className="chip-rarity chip-rarity--photo">{tr('Photo', 'Photo')} · {athlete.photographe}</span>
+                <PhotographeLien name={athlete.photographe} />
+              </>
             ) : (
               <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
             )}
