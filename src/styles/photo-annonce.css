@@ -137,3 +137,56 @@
     --photo-card-w: 84px;
   }
 }
+
+/* la série est arrivée : les noms des huit photographes en pastilles, puis le bouton pour ouvrir un booster */
+.photo-annonce__names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-annonce__names li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 230, 166, 0.3);
+  background: rgba(184, 230, 166, 0.08);
+  color: #e3f7cf;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.photo-annonce__cta {
+  margin-top: 4px;
+}
+
+/* sur téléphone, le bandeau reste court pour laisser voir les boosters juste dessous : texte plus serré,
+   pastilles plus petites, et le trio de cartes (déjà visible dans les boosters) laissé de côté */
+@media (max-width: 759px) {
+  .photo-annonce--arrivee {
+    gap: 12px;
+    padding: 18px 18px 20px;
+  }
+  .photo-annonce--arrivee .photo-annonce__text {
+    gap: 8px;
+  }
+  .photo-annonce--arrivee h2 {
+    font-size: 1.4rem;
+  }
+  .photo-annonce--arrivee .photo-annonce__sub {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .photo-annonce--arrivee .photo-annonce__names {
+    gap: 4px;
+  }
+  .photo-annonce--arrivee .photo-annonce__names li {
+    padding: 2px 8px;
+    font-size: 0.74rem;
+  }
+  .photo-annonce--arrivee .photo-annonce__trio {
+    display: none;
+  }
+}
