@@ -1,3 +1,4 @@
+import { PhotographeLien } from './PhotographeLien';
 import type { ReactNode } from 'react';
 import type { CardFace } from '../engine/types';
 import { collectionNumber, displayName, getAthlete, rarityOf } from '../engine/cards';
@@ -51,7 +52,10 @@ export function CardStats({ card, children, className = '' }: CardStatsProps) {
           <div className="card-stats__chips">
             {/* la Série 4 n'a pas de raretés : le nom du photographe à la place */}
             {athlete.serie === 4 ? (
-              <span className="chip-rarity chip-rarity--photo">{tr('Photo', 'Photo')} · {athlete.photographe}</span>
+              <>
+                <span className="chip-rarity chip-rarity--photo">{tr('Photo', 'Photo')} · {athlete.photographe}</span>
+                <PhotographeLien name={athlete.photographe} />
+              </>
             ) : (
               <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>
             )}

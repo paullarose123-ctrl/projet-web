@@ -194,3 +194,14 @@
     padding-top: 4px;
   }
 }
+
+/* chaque nom mène au compte du photographe */
+.photo-annonce__names a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.photo-annonce__names li:has(a):hover {
+  border-color: rgba(184, 230, 166, 0.6);
+  background: rgba(184, 230, 166, 0.16);
+}
