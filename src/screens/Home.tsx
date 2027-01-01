@@ -411,9 +411,9 @@ function RecentPulls() {
 export function HomeScreen() {
   return (
     <div className="screen screen--home">
-      {/* la Série 4 vient de sortir : son bandeau tout en haut, pour que chacun la voie en arrivant */}
-      {isReleased(4) && <PhotoAnnonce look={PHOTO_LOOK} arrived />}
       <FreePackHero />
+      {/* la Série 4 vient de sortir : son bandeau juste sous les boosters, pour que chacun la voie en arrivant */}
+      {isReleased(4) && <PhotoAnnonce look={PHOTO_LOOK} arrived />}
       {/* sans compte : l'invitation à créer un compte (masquable pour la journée), juste sous les boosters */}
       <AccountInvite />
       {/* puis les objectifs et le résumé de la collection */}
