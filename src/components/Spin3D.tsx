@@ -4,6 +4,7 @@ import { Card, type CardSize } from './Card';
 import { CardBack } from './CardBack';
 import { CardBackMexique } from './CardBackMexique';
 import { CardBackHiver } from './CardBackHiver';
+import { CardBackPhotographes } from './CardBackPhotographes';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { serieOf } from '../engine/series';
 import { sfx } from '../audio/sfx';
@@ -161,7 +162,7 @@ export function Spin3D({ card, size = 'lg', locked = false }: Spin3DProps) {
           <div key={i} className="spin3d__layer" style={{ transform: `translateZ(${(i - (THICKNESS - 1) / 2) * 0.7}px)` }} />
         ))}
         {/* le dos de la série de la carte (le Mexique pour la Série 2, l'Hiver pour la Série 3) */}
-        <div className="spin3d__face spin3d__back">{serie === 3 ? <CardBackHiver /> : serie === 2 ? <CardBackMexique /> : <CardBack />}</div>
+        <div className="spin3d__face spin3d__back">{serie === 4 ? <CardBackPhotographes /> : serie === 3 ? <CardBackHiver /> : serie === 2 ? <CardBackMexique /> : <CardBack />}</div>
       </div>
       <div className="spin3d__shadow" aria-hidden="true" />
     </div>

@@ -8,17 +8,19 @@ import { PackArt } from '../components/PackArt';
 import { CardBack } from '../components/CardBack';
 import { CardBackMexique } from '../components/CardBackMexique';
 import { CardBackHiver } from '../components/CardBackHiver';
-import { FREE_PACK, FREE_PACK_HIVER, FREE_PACK_MEXIQUE, SHOP_PACKS, sportPack } from '../engine/packs';
+import { CardBackPhotographes } from '../components/CardBackPhotographes';
+import { FREE_PACK, FREE_PACK_HIVER, FREE_PACK_MEXIQUE, FREE_PACK_PHOTOGRAPHES, SHOP_PACKS, sportPack } from '../engine/packs';
 import { SPORT_ORDER } from '../data/sports';
 import { serieDef } from '../engine/series';
 import { backKey, boosterKey } from '../components/boosterTextures';
 
-const packs = [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER, ...SHOP_PACKS, ...SPORT_ORDER.map(sportPack)];
+const packs = [FREE_PACK, FREE_PACK_MEXIQUE, FREE_PACK_HIVER, FREE_PACK_PHOTOGRAPHES, ...SHOP_PACKS, ...SPORT_ORDER.map(sportPack)];
 const backs = [
   { key: backKey(1), node: <CardBack /> },
   { key: backKey(1, true), node: <CardBack label={null} /> },
   { key: backKey(2), node: <CardBackMexique /> },
   { key: backKey(3), node: <CardBackHiver /> },
+  { key: backKey(4), node: <CardBackPhotographes /> },
 ];
 
 createRoot(document.getElementById('root')!).render(

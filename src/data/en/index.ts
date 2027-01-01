@@ -10,6 +10,8 @@ import { CARDS_EN_6 } from './cards6';
 import { CARDS_EN_7 } from './cards7';
 import { CARDS_EN_8 } from './cards8';
 import { CARDS_EN_9 } from './cards9';
+import { CARDS_EN_10 } from './cards10';
+import { ESPECE_PHOTO } from '../photographes.ts';
 import { ROLES_EN_1 } from './roles1';
 import { ROLES_EN_2 } from './roles2';
 
@@ -27,7 +29,10 @@ export const CARDS_EN: Record<string, CardEn> = {
   ...CARDS_EN_7,
   ...CARDS_EN_8,
   ...CARDS_EN_9,
+  ...CARDS_EN_10,
 };
+// les cartes de la Série 4 qui reprennent une espèce du jeu : son nom et, si elles la gardent, son anecdote
+for (const [id, espece] of Object.entries(ESPECE_PHOTO)) CARDS_EN[id] = { ...CARDS_EN[espece], ...CARDS_EN[id] };
 
 export const ROLES_EN: Record<string, string> = { ...ROLES_EN_1, ...ROLES_EN_2 };
 
