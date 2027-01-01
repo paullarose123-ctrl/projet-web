@@ -1318,3 +1318,91 @@ body {
   gap: 14px;
   justify-content: center;
 }
+
+/* ───── Affiche de la Série 4 · Photographes (promo/photographes.html?affiche) ───── */
+.affiche-ph .affiche-ph__logo {
+  padding-top: 26px;
+  font-size: 74px;
+}
+
+.affiche-ph .affiche-ph__kicker {
+  font-size: 26px;
+}
+
+.affiche-ph__tag {
+  position: relative;
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9fe3b0, #d6c8ff);
+  color: #14241a;
+  font-family: var(--font-data);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.affiche-ph__title {
+  position: relative;
+  margin: 8px 40px 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 46px;
+  line-height: 1.05;
+  color: #fff8ec;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.affiche-ph__title em {
+  font-style: normal;
+  color: #8fe0a4;
+}
+
+.affiche-ph__sub {
+  position: relative;
+  margin: 10px 70px 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #d9e6dc;
+}
+
+.affiche-ph__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 150px);
+  justify-content: center;
+  gap: 14px 22px;
+  margin-top: 20px;
+}
+
+.affiche-ph__cell {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.affiche-ph__card {
+  width: 150px;
+  font-size: 13px;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+}
+
+.affiche-ph__card .card {
+  --card-w: 150px !important;
+  width: 150px;
+}
+
+.affiche-ph__cell figcaption {
+  font-family: var(--font-data);
+  font-weight: 800;
+  font-size: 13px;
+  color: #f6c08a;
+  white-space: nowrap;
+}
+
+.affiche-ph .affiche-ph__qr {
+  margin-top: 18px;
+}
