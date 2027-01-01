@@ -2114,33 +2114,40 @@
   background: var(--r-rare);
 }
 /* Série 4 : pas de rareté, le photographe (l'orange d'automne de son booster) */
-/* Série 4 : le lien vers le compte Instagram ou TikTok du photographe, à côté de son nom */
+/* Série 4 : le lien vers le compte du photographe, dans la même forme que la pastille « Photo · … » à côté :
+   contour abricot de la série, icône du réseau et flèche de sortie ; il se remplit au survol */
 .photographe-lien {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 700;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1.5px solid #f6c08a;
+  color: #f6c08a;
+  background: rgba(246, 192, 138, 0.08);
+  font-family: var(--font-data);
+  font-weight: 800;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
   text-decoration: none;
-  background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.photographe-lien--tiktok {
-  background: linear-gradient(90deg, #111, #222);
-  box-shadow: -1px 0 0 #25f4ee inset, 1px 0 0 #fe2c55 inset, 0 2px 6px rgba(0, 0, 0, 0.3);
+.photographe-lien svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
 }
 
-.photographe-lien:hover {
-  filter: brightness(1.1);
+.photographe-lien__go {
+  opacity: 0.7;
 }
 
-.photographe-lien__site {
-  opacity: 0.85;
-  font-weight: 600;
+.photographe-lien:hover,
+.photographe-lien:focus-visible {
+  background: #f6c08a;
+  color: #2b1607;
 }
 
 .chip-rarity--photo {
