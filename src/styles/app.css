@@ -3705,6 +3705,13 @@
   --card-w: var(--stage-w) !important;
 }
 
+/* Série 4 (Photographes) : la photo est la star, la carte s'ouvre en très grand
+   (presque toute la largeur du téléphone, et presque toute la hauteur de l'écran sur ordi) */
+.opening--photo .opening__spot,
+.opening--photo .stage-card {
+  --stage-w: min(420px, 92vw, calc((100svh - 190px) / 1.4));
+}
+
 /* la première carte sort du paquet tiré du sachet : elle descend du haut de la scène vers nous */
 .stage-card.is-first {
   animation: stage-from-pack 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -4999,6 +5006,10 @@
     top: 64px;
     left: calc(50% + 175px);
     width: min(420px, calc(50% - 195px));
+  }
+  .opening--photo .opening__cards--single > .opening__stats {
+    left: calc(50% + min(420px, calc((100svh - 190px) / 1.4)) / 2 + 25px);
+    width: min(420px, calc(50% - min(420px, calc((100svh - 190px) / 1.4)) / 2 - 45px));
     justify-items: stretch;
   }
 }
