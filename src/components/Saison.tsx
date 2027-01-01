@@ -1,6 +1,6 @@
 import { memo, useId, useMemo, type ReactNode } from 'react';
 import { circle, ellipse, f, mulberry32, poly, type Pt, type Rng } from '../art/kit';
-import { seasonAt, type Season } from '../engine/season';
+import { fondAt, seasonAt, type Fond, type Season } from '../engine/season';
 import { useNow } from '../hooks/useNow';
 import { Calavera, Glow, Marigolds, candle, monarch, timing } from './MexicoBackdrop';
 import { tr } from '../i18n';
@@ -19,6 +19,11 @@ import { tr } from '../i18n';
 /** La fête en cours (relue chaque minute), ou null hors saison. */
 export function useSeason(): Season | null {
   return seasonAt(useNow(60_000));
+}
+
+/** Le fond du jeu hors des fêtes (relu chaque minute), ou null tant que l'hiver n'est pas fini. */
+export function useFond(): Fond | null {
+  return fondAt(useNow(60_000));
 }
 
 /** Citrouille sculptée posée en (x, y), le visage éclairé de l'intérieur. */

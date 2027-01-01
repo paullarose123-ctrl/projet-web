@@ -1,3 +1,4 @@
+import { earlyAccess } from './engine/series';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useGame, MAX_FREE_PACKS, reserveRateOf } from './store/game';
 import { useUi, type Tab } from './store/ui';
@@ -20,7 +21,7 @@ import { PackOpening } from './overlays/PackOpening';
 import { CardDetail } from './overlays/CardDetail';
 import { Toasts } from './components/Toasts';
 import { Fireflies } from './components/Fireflies';
-import { CalaveraMark, PumpkinMark, SaisonFlyover, SaisonGarland, SaisonNight, useSeason } from './components/Saison';
+import { CalaveraMark, PumpkinMark, SaisonFlyover, SaisonGarland, SaisonNight, useFond, useSeason } from './components/Saison';
 import { MiniPack } from './components/MiniPack';
 import { Juice } from './components/Juice';
 import { useOnline } from './store/online';
@@ -32,7 +33,7 @@ import { OnlinePlayers } from './components/OnlinePlayers';
 import { NowPlaying } from './components/NowPlaying';
 import { accountsEnabled } from './account/supabase';
 import { Landscape } from './components/PackScene';
-import { SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
+import { fondScene, SITE_SCENE_HALLOWEEN, SITE_SCENE_MUERTOS, SITE_SCENE_NOEL } from './art/scenes';
 import { Snowfall } from './components/Snowfall';
 import { LangButton } from './components/LangButton';
 import { tr, useLang } from './i18n';
@@ -249,6 +250,9 @@ export function App() {
   // couleurs du jeu : celles du Jour des morts (rose, turquoise, nuit indigo), sauf à Halloween (orange) et à Noël
   // (nuit bleue, rouge et or) qui ont les leurs, avec leurs décors de fête (voir components/Saison.tsx)
   const season = useSeason();
+  // après l'hiver, hors des fêtes : le nouveau fond du jeu
+  const fondValue = useFond();
+  const fond = season ? null : fondValue;
   const lang = useLang((s) => s.lang);
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -258,8 +262,13 @@ export function App() {
     root.toggle('saison-fete', true);
     root.toggle('saison-halloween', season === 'halloween');
     root.toggle('saison-noel', season === 'noel');
-    root.toggle('saison-muertos', season !== 'halloween' && season !== 'noel');
-  }, [season]);
+    // (l'ancien décor rose et turquoise reste jusqu'à la fin de l'hiver, puis le nouveau fond prend sa place)
+    root.toggle('saison-muertos', !season && !fond);
+    root.toggle('fond-nouveau', !!fond);
+    root.toggle('fond-heure-doree', fond === 'heure-doree');
+    root.toggle('fond-sous-bois', fond === 'sous-bois');
+    root.toggle('fond-aube', fond === 'aube');
+  }, [season, fond]);
 
   useEffect(() => {
     setMuted(muted);
@@ -336,7 +345,9 @@ export function App() {
           derrière le contenu */}
       <Landscape
         className="backdrop"
-        scene={season === 'halloween' ? SITE_SCENE_HALLOWEEN : season === 'noel' ? SITE_SCENE_NOEL : SITE_SCENE_MUERTOS}
+        scene={
+          season === 'halloween' ? SITE_SCENE_HALLOWEEN : season === 'noel' ? SITE_SCENE_NOEL : fond ? fondScene(fond, earlyAccess()) : SITE_SCENE_MUERTOS
+        }
         seed="sous-bois"
         maxWidth={600}
       />

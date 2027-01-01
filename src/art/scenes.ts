@@ -30,6 +30,58 @@ export const SITE_SCENE_NOEL: SceneDef = {
   palette: { sky: ['#061430', '#24507e'], sun: '#f4fbff', far: '#5d7fa8', near: '#06101f', accent: '#e9f3ff' },
 };
 
+/**
+ * Les nouveaux fonds du jeu après l'hiver (à partir du 1er janvier 2027, 8 h, avec la Série 4 · Photographes).
+ * - heure-doree : l'heure dorée des photographes animaliers, une lisière de forêt sous un soleil bas couleur miel,
+ *   ciel bleu canard qui vire à l'ambre ;
+ * - sous-bois : le retour au sous-bois vert du carnet de naturaliste, le tout premier décor du jeu ;
+ * - aube : une aube de printemps sur des prés en fleurs : bleu ardoise, rose poudré et brume.
+ */
+export const FOND_SCENES = {
+  'heure-doree': {
+    kind: 'foret',
+    palette: { sky: ['#10262b', '#c97a3a'], sun: '#ffd58a', far: '#3d4a35', near: '#0b130f', accent: '#ffe6b0' },
+  },
+  'sous-bois': SITE_SCENE,
+  aube: {
+    kind: 'printemps',
+    stars: true,
+    palette: { sky: ['#141a33', '#c98a9a'], sun: '#fff1dc', far: '#4c5878', near: '#0b0f1e', accent: '#f3d6dc' },
+  },
+} satisfies Record<string, SceneDef>;
+
+/**
+ * Les teintes possibles du fond Heure dorée : la même lisière de forêt, sous d'autres couleurs de ciel et de collines
+ * (l'interface garde ses couleurs). La teinte retenue est TEINTE_HEURE_DOREE ; en développement et sur la page
+ * d'aperçu, `?teinte=soir` (etc.) en montre une autre.
+ */
+const foret = (palette: SceneDef['palette']): SceneDef => ({ kind: 'foret', palette });
+export const TEINTES_HEURE_DOREE = {
+  // bleu canard et ambre (la première proposition)
+  ambre: FOND_SCENES['heure-doree'],
+  // un soir rose et violet
+  soir: foret({ sky: ['#1a1636', '#d4788c'], sun: '#ffe0c8', far: '#4a3b5c', near: '#0d0b18', accent: '#ffd9df' }),
+  // un sous-bois vert tendre, au soleil
+  emeraude: foret({ sky: ['#0d2620', '#9cc06a'], sun: '#fff2b0', far: '#2e5a3c', near: '#08140e', accent: '#f4ffd0' }),
+  // pourpre et cuivre, un couchant d'automne
+  cuivre: foret({ sky: ['#1e0f1c', '#c0532c'], sun: '#ffc27a', far: '#4d2a2c', near: '#120809', accent: '#ffd8b0' }),
+  // turquoise et pêche, un couchant tropical
+  lagon: foret({ sky: ['#0b2a33', '#f2a27c'], sun: '#fff0d4', far: '#2a5a5c', near: '#071518', accent: '#ffe4d0' }),
+} satisfies Record<string, SceneDef>;
+
+export type TeinteHeureDoree = keyof typeof TEINTES_HEURE_DOREE;
+
+/** La teinte retenue pour le fond Heure dorée. */
+export const TEINTE_HEURE_DOREE: TeinteHeureDoree = 'lagon';
+
+/** Le fond du site pour un fond donné (avec, pour l'heure dorée, l'aperçu d'une autre teinte dans l'adresse). */
+export function fondScene(fond: keyof typeof FOND_SCENES, early: boolean): SceneDef {
+  if (fond !== 'heure-doree') return FOND_SCENES[fond];
+  const asked = early && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('teinte') : null;
+  const key = asked && asked in TEINTES_HEURE_DOREE ? (asked as TeinteHeureDoree) : TEINTE_HEURE_DOREE;
+  return TEINTES_HEURE_DOREE[key];
+}
+
 /** Accueil (boosters gratuits) : sommets à l'aube et un aigle. */
 export const HERO_SCENE: SceneDef = {
   kind: 'montagne',

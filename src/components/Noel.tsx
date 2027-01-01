@@ -1,6 +1,6 @@
 import { f, poly, type Pt } from '../art/kit';
 
-// Formes de Noël encore dessinées (du 1er décembre au 6 janvier, voir engine/season.ts) : le flocon de la neige qui
+// Formes de Noël encore dessinées (du 1er décembre au 1er janvier à 8 h, voir engine/season.ts) : le flocon de la neige qui
 // tombe (components/Snowfall.tsx) et l'étoile du sapin de l'Avent (components/Avent.tsx). Les décors de fête (sapins,
 // cadeaux, guirlande, glaçons, neige sur les boutons) ont été retirés : à Noël, seuls la neige et le fond restent.
 
