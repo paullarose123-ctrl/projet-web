@@ -1368,41 +1368,70 @@ body {
   color: #d9e6dc;
 }
 
-.affiche-ph__grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 150px);
-  justify-content: center;
-  gap: 14px 22px;
-  margin-top: 20px;
+.affiche-ph__pile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* un halo chaud derrière le tas, comme une lampe au-dessus de la table */
+.affiche-ph__pile::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 640px;
+  width: 760px;
+  height: 560px;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(246, 192, 138, 0.16), transparent);
 }
 
 .affiche-ph__cell {
+  position: absolute;
   margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
+  width: 168px;
+  transform-origin: 50% 60%;
 }
 
 .affiche-ph__card {
-  width: 150px;
-  font-size: 13px;
-  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
+  width: 168px;
+  font-size: 14px;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.6)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
 }
 
 .affiche-ph__card .card {
-  --card-w: 150px !important;
-  width: 150px;
+  --card-w: 168px !important;
+  width: 168px;
 }
 
+/* le nom du photographe sur un morceau de scotch crème, collé en bas de la carte */
 .affiche-ph__cell figcaption {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  translate: -50% 0;
+  padding: 4px 12px 5px;
+  background: rgba(255, 244, 220, 0.93);
+  color: #2b1607;
   font-family: var(--font-data);
   font-weight: 800;
-  font-size: 13px;
-  color: #f6c08a;
+  font-size: 12.5px;
   white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  clip-path: polygon(2% 0, 98% 6%, 100% 50%, 97% 100%, 3% 94%, 0 50%);
 }
 
 .affiche-ph .affiche-ph__qr {
-  margin-top: 18px;
+  bottom: 30px;
+  padding: 12px 22px;
+  gap: 22px;
+}
+
+.affiche-ph .affiche-ph__qr .flyer__qr-code {
+  width: 120px;
+  height: 120px;
+}
+
+.affiche-ph .affiche-ph__qr .flyer__scan {
+  font-size: 30px;
 }

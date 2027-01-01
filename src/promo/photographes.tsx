@@ -44,6 +44,19 @@ const AFFICHE: [string, string][] = [
   ['wildbypierre', 'ph-guepard'],
 ];
 
+// position de chaque carte dans le tas : gauche, haut (px), inclinaison (°), échelle ; et qui passe devant
+const PILE: [number, number, number, number][] = [
+  [36, 392, -11, 0.96],
+  [204, 372, -3, 1.02],
+  [378, 382, 6, 0.96],
+  [560, 404, 12, 0.94],
+  [76, 644, 7, 0.98],
+  [250, 660, -6, 0.94],
+  [420, 640, 3, 1.02],
+  [592, 664, -9, 0.96],
+];
+const Z = [2, 4, 3, 2, 5, 6, 7, 5];
+
 function Affiche() {
   const count = ATHLETES.filter((a) => a.serie === 4).length;
   return (
@@ -63,19 +76,24 @@ function Affiche() {
       </h1>
       <p className="affiche-ph__sub">
         {tr(
-          `${count} vraies photos de ${PHOTOGRAPHES.length} photographes animaliers, en cartes à collectionner. Chaque carte porte le nom de son photographe et un lien vers son compte.`,
-          `${count} real photos by ${PHOTOGRAPHES.length} wildlife photographers, as collectible cards. Every card bears its photographer's name and a link to their account.`,
+          `${count} vraies photos, ${PHOTOGRAPHES.length} photographes animaliers, à collectionner en cartes.`,
+          `${count} real photos by ${PHOTOGRAPHES.length} wildlife photographers, to collect as cards.`,
         )}
       </p>
-      <div className="affiche-ph__grid">
-        {AFFICHE.map(([name, id]) => (
-          <figure key={id} className="affiche-ph__cell">
-            <div className="affiche-ph__card">
-              <Card card={{ uid: id, athleteId: id, variant: 'base' }} size="md" />
-            </div>
-            <figcaption>{name}</figcaption>
-          </figure>
-        ))}
+      {/* les cartes en vrac, comme des tirages posés sur la table : inclinées, qui se chevauchent un peu, chacune avec
+          le nom de son photographe sur un bout de scotch */}
+      <div className="affiche-ph__pile">
+        {AFFICHE.map(([name, id], i) => {
+          const [x, y, r, s] = PILE[i];
+          return (
+            <figure key={id} className="affiche-ph__cell" style={{ left: x, top: y, rotate: `${r}deg`, scale: String(s), zIndex: Z[i] }}>
+              <div className="affiche-ph__card">
+                <Card card={{ uid: id, athleteId: id, variant: 'base' }} size="md" />
+              </div>
+              <figcaption style={{ rotate: `${-r * 0.6 + (i % 2 ? 3 : -3)}deg` }}>{name}</figcaption>
+            </figure>
+          );
+        })}
       </div>
       <div className="flyer__qr affiche-ph__qr">
         <div className="flyer__qr-code">
