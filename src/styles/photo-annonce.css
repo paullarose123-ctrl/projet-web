@@ -205,3 +205,15 @@
   border-color: rgba(184, 230, 166, 0.6);
   background: rgba(184, 230, 166, 0.16);
 }
+
+/* les vraies cartes du jeu (bandeau « est arrivée ») : à la largeur des anciennes images */
+.photo-annonce__card--live .photo-annonce__img {
+  width: var(--photo-card-w);
+  font-size: calc(var(--photo-card-w) * 0.09);
+  pointer-events: none;
+}
+
+.photo-annonce__card--live .card {
+  --card-w: var(--photo-card-w) !important;
+  width: var(--photo-card-w);
+}

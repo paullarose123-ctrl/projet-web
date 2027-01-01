@@ -3,6 +3,7 @@ import { PHOTOGRAPHES, RESEAUX_PHOTOGRAPHES } from '../data/photographes';
 import { cardsOfSerie } from '../engine/series';
 import { useGame } from '../store/game';
 import { sfx } from '../audio/sfx';
+import { Card } from './Card';
 
 // Annonce de l'accueil : la Série 4 · Photographes arrive bientôt. Au milieu son booster « Objectif nature » ; de
 // chaque côté une carte de la série, avec le nom de son photographe : la carte verte de Maxim Seddini (l'aigle des
@@ -65,19 +66,38 @@ function PhotoArrivee() {
           </button>
         )}
       </div>
-      <Trio />
+      <Trio live />
     </>
   );
 }
 
-function Trio() {
+/** Une vraie carte de la série, dessinée par le jeu (toujours avec le contour actuel), à la place d'une image figée. */
+function LiveCard({ id, tone }: { id: string; tone: 'vert' | 'bleu' }) {
+  return (
+    <figure className={`photo-annonce__card photo-annonce__card--${tone} photo-annonce__card--live`}>
+      <div className="photo-annonce__img">
+        <Card card={{ uid: id, athleteId: id, variant: 'base' }} size="sm" />
+      </div>
+    </figure>
+  );
+}
+
+function Trio({ live = false }: { live?: boolean }) {
   return (
     <div className="photo-annonce__trio">
-      <PhotoCard src="aigle-steppes-maxim-seddini.webp" alt={tr('Aigle des steppes, photo de Maxim Seddini', 'Steppe eagle, photo by Maxim Seddini')} tone="vert" />
+      {live ? (
+        <LiveCard id="ph-renard-roux" tone="vert" />
+      ) : (
+        <PhotoCard src="aigle-steppes-maxim-seddini.webp" alt={tr('Aigle des steppes, photo de Maxim Seddini', 'Steppe eagle, photo by Maxim Seddini')} tone="vert" />
+      )}
       <div className="photo-annonce__pack">
         <img className="photo-annonce__img" src={`${BASE}photos/annonce/booster-objectif-nature.webp`} alt={tr('Booster Objectif nature', 'Objectif nature booster')} loading="lazy" decoding="async" />
       </div>
-      <PhotoCard src="paon-hd-wildpix.webp" alt={tr('Paon bleu, photo de HD Wildpix', 'Indian peafowl, photo by HD Wildpix')} tone="bleu" />
+      {live ? (
+        <LiveCard id="ph-guepard" tone="bleu" />
+      ) : (
+        <PhotoCard src="paon-hd-wildpix.webp" alt={tr('Paon bleu, photo de HD Wildpix', 'Indian peafowl, photo by HD Wildpix')} tone="bleu" />
+      )}
     </div>
   );
 }
