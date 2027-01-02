@@ -109,6 +109,8 @@ function newsFactor(news: MarketNews[], athleteId: string, t: number): number {
 export function marketPrice(card: Pick<CardFace, 'athleteId' | 'variant'>, t: number, news: MarketNews[] = []): number {
   const athlete = ATHLETES_BY_ID[card.athleteId];
   const base = baseValueOf(athlete, card.variant);
+  // Série 4 : pas de rareté, toutes les photos ont le même prix, qui ne bouge pas (ni vagues du marché, ni actus)
+  if (isPhotoCard(athlete)) return base;
   return roundPrice(base * wave(`${card.athleteId}:${card.variant}`, t) * newsFactor(news, card.athleteId, t));
 }
 
