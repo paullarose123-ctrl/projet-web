@@ -4,7 +4,7 @@ import type { CardFace, OwnedCard } from '../engine/types';
 import { ATHLETES, ATHLETES_BY_ID } from '../data/athletes';
 import { ICONES_REMPLACEES, ICONES_RETIREES, PREHISTOIRE_REMPLACEE, SERIE1_RETIREES, SERIE1_RETIREES_DEC, SERIE2_REMPLACEES, SERIE2_RETIREES } from '../data/remplacements';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
-import { canBePrime, canBeReverse, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
+import { canBePrime, canBeReverse, isPhotoCard, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
 import { FREE_PACK, MAX_FREE_PACKS, NO_DUPE_WINDOW, SHOP_PACKS, addFreePacks, freePackById, freePackOf, openPack, sportPack, type PackDef } from '../engine/packs';
 import { isReleased, releasedAthletes, serieOf } from '../engine/series';
 import { EMPTY_QUIZ, QUIZ_CONSOLATION, answerQuiz as answerQuizOf, quizPackOf, type QuizState } from '../engine/quiz';
@@ -508,7 +508,8 @@ function uniqueCount(state: Pick<GameState, 'discovered'>): number {
 }
 
 function hasRarity(state: Pick<GameState, 'discovered'>, order: number): boolean {
-  return Object.keys(state.discovered).some((id) => rarityOf(ATHLETES_BY_ID[id]).order >= order);
+  // (les cartes Photographe n'ont pas de rareté : elles ne comptent pas)
+  return Object.keys(state.discovered).some((id) => !isPhotoCard(ATHLETES_BY_ID[id]) && rarityOf(ATHLETES_BY_ID[id]).order >= order);
 }
 
 function bestSportCompletion(state: Pick<GameState, 'discovered'>): [number, number] {
@@ -725,7 +726,7 @@ export const useGame = create<GameState>()(
         bumpDaily({
           packs: 1,
           newSpecies: new Set(faces.map((f) => f.athleteId).filter((id) => !state.discovered[id])).size,
-          rare: faces.filter((f) => f.variant === 'prime' || f.variant === 'anime' || rarityOf(ATHLETES_BY_ID[f.athleteId]).order >= 2).length,
+          rare: faces.filter((f) => f.variant === 'prime' || f.variant === 'anime' || (!isPhotoCard(ATHLETES_BY_ID[f.athleteId]) && rarityOf(ATHLETES_BY_ID[f.athleteId]).order >= 2)).length,
           mexique: faces.filter((f) => serieOf(ATHLETES_BY_ID[f.athleteId]) === 2).length,
           hiver: faces.filter((f) => serieOf(ATHLETES_BY_ID[f.athleteId]) === 3).length,
         });
@@ -908,7 +909,7 @@ export const useGame = create<GameState>()(
           const athlete = ATHLETES_BY_ID[face.athleteId];
           bumpDaily({
             newSpecies: state.discovered[face.athleteId] ? 0 : 1,
-            rare: face.variant === 'prime' || rarityOf(athlete).order >= 2 ? 1 : 0,
+            rare: face.variant === 'prime' || (!isPhotoCard(athlete) && rarityOf(athlete).order >= 2) ? 1 : 0,
             mexique: serieOf(athlete) === 2 ? 1 : 0,
             hiver: serieOf(athlete) === 3 ? 1 : 0,
           });

@@ -5,7 +5,7 @@ import { useUi } from '../store/ui';
 import { copyToGive, sameRarity, useTrades } from '../store/trades';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { releasedAthletes } from '../engine/series';
-import { displayName, rarityOf } from '../engine/cards';
+import { displayName, rarityOf, tierName, tierOf } from '../engine/cards';
 import type { CardFace, OwnedCard } from '../engine/types';
 import type { PublicProfile } from '../account/supabase';
 import type { Trade } from '../account/trades';
@@ -69,7 +69,7 @@ export function TradeModal({ friend, onClose }: { friend: PublicProfile; onClose
   };
 
   const showcase = new Set(friend.favorites.map((f) => f?.athleteId));
-  const rarity = offer ? rarityOf(ATHLETES_BY_ID[offer.athleteId]) : null;
+  const rarity = offer ? { name: tierName(tierOf(ATHLETES_BY_ID[offer.athleteId])) } : null;
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="trade-title" onClick={onClose}>

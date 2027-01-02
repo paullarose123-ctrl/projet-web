@@ -4,9 +4,9 @@ import { useUi, DEFAULT_FILTERS } from '../store/ui';
 import { useNow, formatDuration, timeAgo } from '../hooks/useNow';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
-import { RARITIES, RARITY_TIERS, collectionNumber, displayName, rarityOf } from '../engine/cards';
+import { RARITY_TIERS, collectionNumber, displayName, isPhotoCard, rarityOf, tierName, tierOf, type Tier } from '../engine/cards';
 import { MARKET_TAX, MAX_MY_LISTINGS, marketPrice, netAfterTax, nextMinBid, type Listing, type MyListing } from '../engine/market';
-import type { RarityId, SportId } from '../engine/types';
+import type { SportId } from '../engine/types';
 import { Card } from '../components/Card';
 import { Balles } from '../components/Balles';
 import { Landscape } from '../components/PackScene';
@@ -33,7 +33,7 @@ function matchesFilters(card: CardFace, price: number, filters: MarketFilters, q
   if (filters.missing && discovered[card.athleteId]) return false;
   if (filters.serie && serieOf(athlete) !== filters.serie) return false;
   if (filters.sport && athlete.sport !== filters.sport) return false;
-  if (filters.rarity && rarityOf(athlete).id !== filters.rarity) return false;
+  if (filters.rarity && tierOf(athlete) !== filters.rarity) return false;
   if (filters.prime && card.variant !== 'prime') return false;
   if (filters.icons && !athlete.retired) return false;
   if (filters.maxPrice && price > filters.maxPrice) return false;
@@ -81,7 +81,7 @@ function OnlineRow({ listing, now, mine = false }: { listing: OnlineListing; now
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
-          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> {tr('N°', 'No.')} {collectionNumber(athlete)} · {tr('Série', 'Series')} {serieOf(athlete)}
+          {isPhotoCard(athlete) ? <span className="chip-rarity chip-rarity--photo">{tierName('photo')}</span> : <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>} {tr('N°', 'No.')} {collectionNumber(athlete)} · {tr('Série', 'Series')} {serieOf(athlete)}
         </p>
         <p className="listing__tags">
           <OwnTag discovered={discovered} />
@@ -198,7 +198,7 @@ function ListingRow({ listing, now }: { listing: Listing; now: number }) {
           {listing.card.variant === 'reverse' && <span className="chip-rarity chip-rarity--reverse">Reverse</span>}
         </p>
         <p className="listing__meta">
-          <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span> {tr('N°', 'No.')} {collectionNumber(athlete)} · {tr('Série', 'Series')} {serieOf(athlete)} ·{' '}
+          {isPhotoCard(athlete) ? <span className="chip-rarity chip-rarity--photo">{tierName('photo')}</span> : <span className={`chip-rarity chip-rarity--${rarity.id}`}>{rarity.name}</span>} {tr('N°', 'No.')} {collectionNumber(athlete)} · {tr('Série', 'Series')} {serieOf(athlete)} ·{' '}
           {SPORTS[athlete.sport].name}
         </p>
         <p className="listing__tags">
@@ -340,11 +340,11 @@ function BuyTab() {
           <div className="filters__more">
             <label className="field">
               <span className="visually-hidden">{tr('Rareté', 'Rarity')}</span>
-              <select id="market-rarity" value={filters.rarity} onChange={(e) => setFilters({ rarity: e.target.value as RarityId | '' })}>
+              <select id="market-rarity" value={filters.rarity} onChange={(e) => setFilters({ rarity: e.target.value as Tier | '' })}>
                 <option value="">{tr('Toutes raretés', 'All rarities')}</option>
-                {RARITY_TIERS.map((id) => (
+                {([...RARITY_TIERS, 'photo'] as Tier[]).map((id) => (
                   <option key={id} value={id}>
-                    {RARITIES[id].name}
+                    {tierName(id)}
                   </option>
                 ))}
               </select>
