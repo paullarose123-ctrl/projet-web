@@ -109,12 +109,12 @@ function Fact({ lt, text }: { lt: number; text: string }) {
   );
 }
 
-function Arrow({ k, ink, bob }: { k: number; ink: string; bob: number }) {
+function Arrow({ k, bob }: { k: number; bob: number }) {
   // la flèche se dessine de haut en bas, puis rebondit
   return (
     <svg className="pk2__arrow" viewBox="0 0 100 120" style={{ opacity: clamp(k * 2.5), transform: `translate(-50%, -50%) translateY(${bob}px) scale(${0.4 + 0.6 * backOut(k)})` }}>
-      <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke={ink} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform="translate(0 6)" />
-      <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke="#fff" strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke="#1f6b43" strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform="translate(0 6)" />
+      <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke="#efe8d6" strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -144,7 +144,7 @@ function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
           style={{ transform: `translate(-50%, -50%) translateY(${(1 - pk) * -420 + float(0)}px) perspective(900px) rotateY(${Math.sin(lt * 1.7) * 12}deg) rotate(${-5 + (1 - pk) * -14 + Math.sin(lt * 1.3) * 2}deg) scale(${(0.85 + 0.15 * pk) * (1 - 0.04 * easeInOut(span(lt, CARD_IN, CARD_IN + 0.5)))})` }}
         />
       )}
-      {ar > 0 && <Arrow k={ar} ink={duo.ink} bob={Math.sin(lt * 3.2) * 5} />}
+      {ar > 0 && <Arrow k={ar} bob={Math.sin(lt * 3.2) * 5} />}
       <Sparks lt={lt - CARD_IN} color={duo.bg} />
       {cd > 0 && (
         <div className="pk2__card" style={{ opacity: clamp(cdLin * 4), transform: `translate(-50%, -50%) translateY(${float(1.5)}px) perspective(900px) rotateY(${Math.sin(lt * 1.5 + 2) * 14 * cd}deg) rotate(${4 + (1 - cd) * 12 + Math.sin(lt * 1.2) * 2}deg) translateY(${(1 - cd) * 160}px) scale(${1.25 - 0.25 * cd})` }}>
@@ -155,12 +155,12 @@ function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
         </div>
       )}
       {label > 0 && (
-        <div className="pk2__label" style={{ opacity: clamp(label * 3), transform: `translate(-50%, 0) rotate(-3deg) scale(${0.5 + 0.5 * label})`, ['--ink' as string]: duo.ink } as CSSProperties}>
+        <div className="pk2__label" style={{ opacity: clamp(label * 3), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * label})` }}>
           {duo.animal}
         </div>
       )}
       <Fact lt={lt} text={duo.fact} />
-      <div className="pk2__count" style={{ color: '#111' }}>
+      <div className="pk2__count">
         {i + 1}/{DUOS.length}
       </div>
       <div className="pk__flash" style={{ opacity: flash }} />
@@ -170,21 +170,25 @@ function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
 
 function End({ t }: { t: number }) {
   const e = (d: number) => softBack(span(t, END_AT + d, END_AT + d + 0.45));
+  const show = (d: number, extra = '') => ({ opacity: clamp(e(d) * 3), transform: `translate(-50%, 0) scale(${0.6 + 0.4 * e(d)})${extra}` });
   return (
     <div className="pk__scene">
-      <Sober t={t} glow="#ffc928" />
-      <div className="pk2__end-q" style={{ opacity: clamp(e(0.05) * 3), transform: `translate(-50%, 0) scale(${0.4 + 0.6 * e(0.05)}) rotate(-3deg)` }}>
+      <Sober t={t} glow="#2e8656" />
+      <div className="pk2__end-logo" style={show(0.05)}>
+        <Logo withPaw />
+      </div>
+      <div className="pk2__end-kicker" style={show(0.3)}>
+        Les Pokémon <span>en vrai</span> · partie 1
+      </div>
+      <div className="pk2__end-q" style={show(0.65)}>
         Lequel tu veux
         <br />
         dans la partie 2&nbsp;?
       </div>
-      <div className="pk2__end-sub" style={{ opacity: clamp(e(0.4) * 3), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * e(0.4)}) rotate(2deg)` }}>
+      <div className="pk2__end-sub" style={show(0.95)}>
         Dis-le en commentaire
       </div>
-      <div className="pk2__end-logo" style={{ opacity: clamp(e(0.8) * 3), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * e(0.8)})` }}>
-        <Logo />
-      </div>
-      <div className="pk__end-url" style={{ top: 640, opacity: clamp(e(1.05) * 3), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * e(1.05)}) rotate(-2deg)` }}>
+      <div className="pk2__end-url" style={show(1.25)}>
         animalcards.fr
       </div>
     </div>
@@ -202,8 +206,11 @@ function PubPokemon({ t }: { t: number }) {
       }).reverse()}
       {t >= END_AT - 0.55 && <End t={t} />}
       {t < END_AT + 0.3 && (
-        <div className="pk2__head" style={{ opacity: clamp(heroK * 3) * (1 - easeInOut(span(t, END_AT - 0.4, END_AT + 0.2))), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * heroK}) rotate(-2deg)` }}>
-          Les Pokémon <span>en vrai</span> sur animalcards
+        <div className="pk2__head" style={{ opacity: clamp(heroK * 3) * (1 - easeInOut(span(t, END_AT - 0.4, END_AT + 0.2))), transform: `translate(-50%, 0) scale(${0.6 + 0.4 * heroK})` }}>
+          <div className="pk2__head-sub">
+            Les Pokémon <span>en vrai</span> sur
+          </div>
+          <Logo withPaw />
         </div>
       )}
     </div>
