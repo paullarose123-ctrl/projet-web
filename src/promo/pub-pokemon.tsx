@@ -26,9 +26,9 @@ interface Duo {
 }
 
 const DUOS: Duo[] = [
+  { pokemon: 'hypocean', id: 'hippocampe', animal: 'Hippocampe', bg: '#0fa3d6', ink: '#05465c', fact: 'C’est le mâle qui porte les œufs et qui donne naissance aux petits.' },
   { pokemon: 'tiplouf', id: 'manchot-empereur', animal: 'Manchot empereur', bg: '#2f7bff', ink: '#0b2a6b', fact: 'Le papa couve l’œuf sur ses pattes pendant 2 mois… sans rien manger.' },
   { pokemon: 'salameche', id: 'salamandre', animal: 'Salamandre', bg: '#ff6a2b', ink: '#6e1d00', fact: 'Au Moyen Âge, on croyait qu’elle pouvait vivre dans le feu.' },
-  { pokemon: 'hypocean', id: 'hippocampe', animal: 'Hippocampe', bg: '#0fa3d6', ink: '#05465c', fact: 'C’est le mâle qui porte les œufs et qui donne naissance aux petits.' },
   { pokemon: 'axoloto', id: 'axolotl', animal: 'Axolotl', bg: '#ff7eb6', ink: '#6b1240', fact: 'Il fait repousser ses pattes, son cœur et même un bout de son cerveau.' },
   { pokemon: 'pikachu', id: 'pika', animal: 'Pika', bg: '#ffc928', ink: '#6b4a00', fact: 'Tout l’été, il fait sécher de l’herbe au soleil pour ses réserves d’hiver.' },
 ];
