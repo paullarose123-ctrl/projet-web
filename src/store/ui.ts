@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import type { CardFace, OwnedCard, RarityId, SportId } from '../engine/types';
+import type { CardFace, OwnedCard, SportId } from '../engine/types';
+import type { Tier } from '../engine/cards';
 import { reserveEnabled } from '../engine/reserve';
 
 export type Tab = 'boosters' | 'collection' | 'reserve' | 'mercato' | 'matchs' | 'boutique' | 'profil';
@@ -15,7 +16,7 @@ export interface DetailTarget {
 export interface MarketFilters {
   query: string;
   sport: SportId | '';
-  rarity: RarityId | '';
+  rarity: Tier | '';
   prime: boolean;
   icons: boolean;
   maxPrice: number | null;
@@ -32,14 +33,14 @@ interface UiState {
   marketFilters: MarketFilters;
   marketTab: 'buy' | 'mine' | 'watch';
   /** rareté demandée depuis l'accueil : la Collection s'ouvre sur « Mes cartes » filtrée sur elle, puis l'oublie */
-  collectionRarity: RarityId | '';
+  collectionRarity: Tier | '';
   setTab: (tab: Tab) => void;
   openDetail: (target: DetailTarget) => void;
   closeDetail: () => void;
   setMarketFilters: (patch: Partial<MarketFilters>) => void;
   setMarketTab: (tab: UiState['marketTab']) => void;
   searchMarketFor: (athleteName: string) => void;
-  showCollectionRarity: (rarity: RarityId) => void;
+  showCollectionRarity: (rarity: Tier) => void;
   clearCollectionRarity: () => void;
 }
 

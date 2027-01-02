@@ -4764,6 +4764,11 @@
   color: #140e02;
 }
 
+/* Série 4 : pas de rareté, la couleur abricot de la pastille « Photo » */
+.rarity-row--photo {
+  --dot: #f6c08a;
+}
+
 .rarity-row--habitat {
   --dot: linear-gradient(180deg, #fff1bf, #e0b85a);
 }

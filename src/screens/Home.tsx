@@ -3,7 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import { useGame, OBJECTIVES, MAX_FREE_PACKS, FREE_PACK_INTERVAL } from '../store/game';
 import { useUi } from '../store/ui';
 import { useNow, formatDuration } from '../hooks/useNow';
-import { RARITIES, RARITY_TIERS, rarityOf } from '../engine/cards';
+import { RARITIES, RARITY_TIERS, isPhotoCard, rarityOf, tierName } from '../engine/cards';
 import { freePackChoices } from '../engine/packs';
 import { PackArt, boosterButton } from '../components/PackArt';
 import { Landscape } from '../components/PackScene';
@@ -200,8 +200,10 @@ function CollectionSummary() {
     let speciesOwned = 0;
     let habitats = 0;
     let habitatsOwned = 0;
+    // la Série 4 n'a pas de raretés : ses cartes sont comptées à part, « Photographe »
+    const photo = { owned: 0, total: 0 };
     for (const athlete of releasedAthletes()) {
-      const entry = totals[rarityOf(athlete).id];
+      const entry = isPhotoCard(athlete) ? photo : totals[rarityOf(athlete).id];
       const have = !!discovered[athlete.id];
       entry.total += 1;
       if (have) entry.owned += 1;
@@ -213,7 +215,7 @@ function CollectionSummary() {
         if (have) speciesOwned += 1;
       }
     }
-    return { totals, species, speciesOwned, habitats, habitatsOwned };
+    return { totals, photo, species, speciesOwned, habitats, habitatsOwned };
   }, [discovered]);
 
   const owned = stats.speciesOwned + stats.habitatsOwned;
@@ -269,6 +271,17 @@ function CollectionSummary() {
               </button>
             </li>
           ))}
+        {stats.photo.total > 0 && (
+          <li className="rarity-row--photo">
+            <button type="button" className="summary__rarity" onClick={() => showRarity('photo')} aria-label={tr('Voir mes cartes Photographe', 'See my Photographer cards')}>
+              <span className="rarity-dot" />
+              <span className="summary__rarity-name">{tierName('photo')}</span>
+              <span className="summary__rarity-count">
+                {stats.photo.owned}/{stats.photo.total}
+              </span>
+            </button>
+          </li>
+        )}
       </ul>
     </section>
   );

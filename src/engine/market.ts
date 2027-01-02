@@ -2,7 +2,7 @@ import type { Athlete, CardFace, OwnedCard, SportId, Variant } from './types';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { releasedAthletes } from './series';
 import { SPORTS } from '../data/sports';
-import { REVERSE_CHANCE, baseValueOf, canBePrime, canBeReverse, displayName, dropWeight, isHabitat, rarityOf, roundPrice } from './cards';
+import { REVERSE_CHANCE, baseValueOf, canBePrime, canBeReverse, displayName, dropWeight, isHabitat, isPhotoCard, rarityOf, roundPrice } from './cards';
 import { hashUnit, makeUid, pick, randInt, weightedPick, type Rng } from './random';
 import { tr } from '../i18n';
 
@@ -140,7 +140,8 @@ export function nextMinBid(listing: Pick<Listing, 'currentBid' | 'startPrice'>):
 function listingWeight(athleteId: string): number {
   const athlete = ATHLETES_BY_ID[athleteId];
   // les cartes courantes circulent davantage, mais on garde du rêve dans les annonces
-  const tierWeight = [1, 0.8, 0.55, 0.4, 0.28, 0.28][rarityOf(athlete).order];
+  // (Série 4 : pas de rareté, toutes ses photos passent aussi souvent que des Rares)
+  const tierWeight = isPhotoCard(athlete) ? 0.55 : [1, 0.8, 0.55, 0.4, 0.28, 0.28][rarityOf(athlete).order];
   // les Icônes (espèces disparues) sont des trésors : elles passent très rarement sur le marché
   return tierWeight * (0.35 + dropWeight(athlete)) * (athlete.retired ? 0.05 : 1);
 }
@@ -200,7 +201,7 @@ export function createMarket(t: number, rng: Rng): MarketState {
   const listings: Listing[] = [];
   // quelques têtes d'affiche dès l'ouverture, pour faire rêver
   // (des Épiques et des Légendaires : les Icônes restent des trésors, rares sur le marché)
-  const headliners = releasedAthletes(t).filter((a) => rarityOf(a).order >= 3 && !a.retired);
+  const headliners = releasedAthletes(t).filter((a) => !isPhotoCard(a) && rarityOf(a).order >= 3 && !a.retired);
   for (let i = 0; i < 6; i++) listings.push(createAiListing(rng, t, [], pick(rng, headliners).id));
   while (listings.length < TARGET_LISTINGS) listings.push(createAiListing(rng, t, []));
   return { listings, myListings: [], news: [], lastTick: t, nextNewsAt: t + 2 * MINUTE };

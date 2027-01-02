@@ -31,6 +31,17 @@ export const RARITY_ORDER: BaseRarityId[] = ['commune', 'peu-commune', 'rare', '
 export const RARITY_TIERS: RarityId[] = [...RARITY_ORDER, 'icone'];
 
 /**
+ * Série 4 · Photographes : ses cartes n'ont pas de rareté. Partout où le jeu range ou compte les cartes par rareté
+ * (accueil, collection, marché, échanges), elles forment un groupe à part, « Photographe ».
+ */
+export const isPhotoCard = (athlete: Athlete): boolean => athlete.serie === 4;
+
+/** Le groupe d'une carte dans les comptes et les filtres : sa rareté, ou « photo » pour la Série 4. */
+export type Tier = RarityId | 'photo';
+export const tierOf = (athlete: Athlete): Tier => (isPhotoCard(athlete) ? 'photo' : rarityOf(athlete).id);
+export const tierName = (tier: Tier): string => (tier === 'photo' ? tr('Photographe', 'Photographer') : RARITIES[tier].name);
+
+/**
  * Rareté dans la nature (0-100), sur une échelle logarithmique : 1 000 individus → 100, 10 000 → 85,
  * 100 000 → 70, un million → 55, un milliard → 10.
  */
@@ -186,7 +197,9 @@ export function habitatWeight(athlete: Athlete): number {
 
 /** Valeur de référence d'une carte en graines (sans les fluctuations du marché). */
 export function baseValueOf(athlete: Athlete, variant: Variant = 'base'): number {
-  const rarity = rarityOf(athlete);
+  // Série 4 : pas de rareté, toutes les photos valent pareil (le milieu des Rares)
+  const photo = isPhotoCard(athlete);
+  const rarity = photo ? RARITIES.rare : rarityOf(athlete);
   // une Animée est la carte la plus chère du jeu, quelle que soit son espèce : plus elle est rare, plus elle vaut
   if (variant === 'anime') return roundPrice(ANIME_MIN_VALUE + (clamp(rarity.order, 0, 4) / 4) * (ANIME_MAX_VALUE - ANIME_MIN_VALUE));
   const multiplier = variant === 'prime' ? PRIME_VALUE_MULTIPLIER : variant === 'reverse' ? REVERSE_VALUE_MULTIPLIER : 1;
@@ -196,7 +209,7 @@ export function baseValueOf(athlete: Athlete, variant: Variant = 'base'): number
     value = ICON_MIN_VALUE + clamp((rarityScore(athlete) - 40) / 44, 0, 1) * (ICON_MAX_VALUE - ICON_MIN_VALUE);
   } else {
     const [lo, hi] = scoreSpan(rarity);
-    const withinTier = clamp((rarityScore(athlete) - lo) / (hi - lo), 0, 1); // 0 → 1
+    const withinTier = photo ? 0.5 : clamp((rarityScore(athlete) - lo) / (hi - lo), 0, 1); // 0 → 1
     value = rarity.baseValue * (1 + withinTier * 1.5);
   }
   value *= multiplier;
@@ -225,7 +238,7 @@ export function quickSellValue(athlete: Athlete, variant: Variant = 'base'): num
   if (isIcon(athlete)) return ICON_QUICK_SELL;
   if (variant === 'prime') return PRIME_QUICK_SELL;
   const value = baseValueOf(athlete, variant);
-  if (rarityOf(athlete).id === 'legendaire') return roundPrice(value * 0.45);
+  if (tierOf(athlete) === 'legendaire') return roundPrice(value * 0.45);
   return roundPrice(value * 0.3);
 }
 
@@ -254,7 +267,8 @@ export function extinctionLabel(athlete: Athlete): string {
 
 export function athletesByRarity(): Record<RarityId, Athlete[]> {
   const out = { commune: [], 'peu-commune': [], rare: [], epique: [], legendaire: [], icone: [] } as Record<RarityId, Athlete[]>;
-  for (const athlete of ATHLETES) out[rarityOf(athlete).id].push(athlete);
+  // (sans les cartes Photographe, qui n'ont pas de rareté)
+  for (const athlete of ATHLETES) if (!isPhotoCard(athlete)) out[rarityOf(athlete).id].push(athlete);
   return out;
 }
 

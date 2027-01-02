@@ -2,7 +2,7 @@ import type { Athlete, CardFace, OwnedCard, RarityId } from './types';
 import { ATHLETES_BY_ID } from '../data/athletes';
 import { SPORTS } from '../data/sports';
 import { milieuCourtFr as milieuCourt } from '../data/milieux';
-import { rarityOf } from './cards';
+import { isPhotoCard, rarityOf } from './cards';
 import { hashString, mulberry32 } from './random';
 import { tr } from '../i18n';
 
@@ -197,7 +197,8 @@ export function canLiveIn(athlete: Athlete, enclos: EnclosId): boolean {
 export function cardVisitors(card: CardFace): number {
   const athlete = ATHLETES_BY_ID[card.athleteId];
   if (!athlete) return 0;
-  const rarity = rarityOf(athlete).id;
+  // Série 4 : pas de rareté, toutes les photos attirent autant de visiteurs (comme des Rares)
+  const rarity = isPhotoCard(athlete) ? 'rare' : rarityOf(athlete).id;
   if (rarity === 'icone') return 0;
   return VISITORS[rarity] * (card.variant === 'base' ? 1 : 1 + VARIANT_BONUS);
 }
@@ -350,7 +351,7 @@ export function requestProgress(r: ReserveRequest, state: ReserveState, cardOf: 
       return { have: here.filter((x) => x.enclos === r.enclos).length, need: r.need };
     case 'rarete': {
       const min = r.rarity === 'legendaire' ? 4 : 3;
-      return { have: here.some((x) => rarityOf(x.athlete).order >= min && rarityOf(x.athlete).id !== 'icone') ? 1 : 0, need: 1 };
+      return { have: here.some((x) => !isPhotoCard(x.athlete) && rarityOf(x.athlete).order >= min && rarityOf(x.athlete).id !== 'icone') ? 1 : 0, need: 1 };
     }
     case 'reverse':
       return { have: here.some((x) => x.card.variant === 'reverse') ? 1 : 0, need: 1 };
@@ -397,7 +398,7 @@ export function dailyRequests(day: string, state: ReserveState, cards: OwnedCard
     const need = Math.min(n, state.enclos[enclos]!.places, 4);
     options.push({ kind: 'enclos', enclos, need, reward: reward(need * 200) });
   }
-  const best = Math.max(0, ...list.map((s) => (rarityOf(s.athlete).id === 'icone' ? 0 : rarityOf(s.athlete).order)));
+  const best = Math.max(0, ...list.map((s) => (rarityOf(s.athlete).id === 'icone' || isPhotoCard(s.athlete) ? 0 : rarityOf(s.athlete).order)));
   if (best >= 4) options.push({ kind: 'rarete', rarity: 'legendaire', reward: reward(900) });
   else if (best >= 3) options.push({ kind: 'rarete', rarity: 'epique', reward: reward(600) });
   if (list.some((s) => s.reverse)) options.push({ kind: 'reverse', reward: reward(700) });

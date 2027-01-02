@@ -7,8 +7,8 @@ import { cardsOfSerie, currentSerie, releasedAthletes, releasedSeries, serieDef,
 import { serieProgress } from '../engine/badges';
 import { useNow } from '../hooks/useNow';
 import { SPORTS, SPORT_ORDER } from '../data/sports';
-import { RARITIES, RARITY_TIERS, canBeAnimated, canBePrime, canBeReverse, collectionNumber, displayName, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
-import type { OwnedCard, RarityId, SportId } from '../engine/types';
+import { RARITY_TIERS, tierName, tierOf, type Tier, canBeAnimated, canBePrime, canBeReverse, collectionNumber, displayName, quickSellValue, rarityOf, rarityScore } from '../engine/cards';
+import type { OwnedCard, SportId } from '../engine/types';
 import { Card } from '../components/Card';
 import { SportIcon } from '../components/SportIcon';
 import { Landscape } from '../components/PackScene';
@@ -77,7 +77,7 @@ function Club() {
   const openDetail = useUi((s) => s.openDetail);
   const [query, setQuery] = useState('');
   const [sport, setSport] = useState<SportId | ''>('');
-  const [rarity, setRarity] = useState<RarityId | ''>('');
+  const [rarity, setRarity] = useState<Tier | ''>('');
   // finition : se combine avec la rareté (ex. Légendaire + Reverse)
   const [finish, setFinish] = useState<'' | 'reverse' | 'prime'>('');
   // 0 : toutes les séries
@@ -117,7 +117,7 @@ function Club() {
       const athlete = ATHLETES_BY_ID[group.cards[0].athleteId];
       if (sport && athlete.sport !== sport) return false;
       if (serie && serieOf(athlete) !== serie) return false;
-      if (rarity && rarityOf(athlete).id !== rarity) return false;
+      if (rarity && tierOf(athlete) !== rarity) return false;
       if (finish && group.cards[0].variant !== finish) return false;
       if (dupesOnly && group.cards.length < 2) return false;
       if (q && !normalize(`${displayName(athlete)} ${athlete.nick ?? ''} ${athlete.latin ?? ''}`).includes(q)) return false;
@@ -140,10 +140,10 @@ function Club() {
   // pastilles de filtres : pour chaque série et chaque rareté, les espèces découvertes sur le total
   const discovered = useGame((s) => s.discovered);
   const rarityCounts = useMemo(() => {
-    const counts = Object.fromEntries(RARITY_TIERS.map((id) => [id, [0, 0]])) as Record<RarityId, [number, number]>;
+    const counts = Object.fromEntries([...RARITY_TIERS, 'photo'].map((id) => [id, [0, 0]])) as Record<Tier, [number, number]>;
     for (const athlete of releasedAthletes()) {
       if (serie && serieOf(athlete) !== serie) continue;
-      const entry = counts[rarityOf(athlete).id];
+      const entry = counts[tierOf(athlete)];
       entry[1] += 1;
       if (discovered[athlete.id]) entry[0] += 1;
     }
@@ -255,8 +255,9 @@ function Club() {
         >
           {tr('Toutes', 'All')}
         </button>
-        {RARITY_TIERS.slice()
-          .reverse()
+        {([...RARITY_TIERS.slice().reverse(), 'photo'] as Tier[])
+          // une série sans cette catégorie (les Photographes n'ont que « Photographe », les autres n'en ont pas)
+          .filter((id) => rarityCounts[id][1] > 0)
           .map((id) => (
             <button
               key={id}
@@ -266,7 +267,7 @@ function Club() {
               onClick={() => setRarity(rarity === id ? '' : id)}
             >
               <span className="rarity-dot" />
-              {RARITIES[id].name}{' '}
+              {tierName(id)}{' '}
               <small>
                 {rarityCounts[id][0]}/{rarityCounts[id][1]}
               </small>

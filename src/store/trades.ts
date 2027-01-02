@@ -3,7 +3,7 @@ import { AccountError } from '../account/supabase';
 import { acceptTrade, cancelTrade, declineTrade, fetchTrades, proposeTrade, tradeDone, type Trade } from '../account/trades';
 import { busyUids } from '../engine/reserve';
 import { ATHLETES_BY_ID } from '../data/athletes';
-import { rarityOf } from '../engine/cards';
+import { tierOf } from '../engine/cards';
 import type { CardFace, OwnedCard } from '../engine/types';
 import { freshSession, useAccount } from './account';
 import { useGame } from './game';
@@ -14,11 +14,11 @@ import { tr } from '../i18n';
 
 export const MAX_PENDING_TRADES = 10;
 
-/** Deux cartes peuvent s'échanger si leurs espèces ont la même rareté. */
+/** Deux cartes peuvent s'échanger si leurs espèces ont la même rareté (les cartes Photographe entre elles). */
 export function sameRarity(a: string, b: string): boolean {
   const x = ATHLETES_BY_ID[a];
   const y = ATHLETES_BY_ID[b];
-  return !!x && !!y && rarityOf(x).id === rarityOf(y).id;
+  return !!x && !!y && tierOf(x) === tierOf(y);
 }
 
 /** L'exemplaire que je donnerais pour une espèce demandée : non verrouillé, de préférence le plus simple. */
