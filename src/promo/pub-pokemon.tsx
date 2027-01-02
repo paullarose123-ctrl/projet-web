@@ -4,7 +4,11 @@ import { Logo } from '../components/Logo';
 import { photoCredit } from '../photos';
 import { air, bell, boom, tick, type Bus } from '../audio/engine';
 import { mountPromo } from './mount';
-import { backOut, clamp, easeInOut, easeOut, span } from './anim';
+import { clamp, easeInOut, easeOut, span } from './anim';
+
+/** arrivée douce avec un très léger dépassement (plus souple que backOut) */
+const softBack = (x: number) => 1 + 1.6 * (x - 1) ** 3 + 0.6 * (x - 1) ** 2;
+const backOut = softBack;
 import './pub-pokemon.css';
 
 // Pub TikTok « Les Pokémon en vrai », épisode 1 (seulement en développement : promo/pub-pokemon.html).
@@ -39,7 +43,7 @@ const POKE_IN = 0;
 const ARROW_IN = 0.6;
 const CARD_IN = 0.95;
 const FACT_IN = 1.45;
-const OUT = STEP - 0.24;
+const OUT = STEP - 0.5;
 
 const pokeSrc = (name: string) => `${import.meta.env.BASE_URL}promo-pokemon/${name}.png`;
 const photoSrc = (id: string) => {
@@ -87,13 +91,13 @@ function Sparks({ lt, color }: { lt: number; color: string }) {
 /** L'anecdote : les mots arrivent un par un */
 function Fact({ lt, text }: { lt: number; text: string }) {
   const words = text.split(' ');
-  const box = backOut(span(lt, FACT_IN - 0.1, FACT_IN + 0.15));
+  const box = softBack(span(lt, FACT_IN - 0.1, FACT_IN + 0.3));
   return (
     <div className="pk2__fact" style={{ opacity: clamp(box * 3), transform: `translate(-50%, 0) scale(${0.85 + 0.15 * box})` }}>
       <div className="pk2__fact-tag">Le savais-tu ?</div>
       <div>
         {words.map((w, i) => {
-          const k = backOut(span(lt, FACT_IN + 0.1 + i * 0.06, FACT_IN + 0.28 + i * 0.06));
+          const k = backOut(span(lt, FACT_IN + 0.1 + i * 0.06, FACT_IN + 0.42 + i * 0.06));
           return (
             <span key={i} style={{ display: 'inline-block', opacity: clamp(k * 3), transform: `translateY(${(1 - k) * 12}px) scale(${0.6 + 0.4 * k})` }}>
               {w}&nbsp;
@@ -108,7 +112,7 @@ function Fact({ lt, text }: { lt: number; text: string }) {
 function Arrow({ k, ink, bob }: { k: number; ink: string; bob: number }) {
   // la flèche se dessine de haut en bas, puis rebondit
   return (
-    <svg className="pk2__arrow" viewBox="0 0 100 120" style={{ opacity: clamp(k * 4), transform: `translate(-50%, -50%) translateY(${bob}px) scale(${0.4 + 0.6 * backOut(k)})` }}>
+    <svg className="pk2__arrow" viewBox="0 0 100 120" style={{ opacity: clamp(k * 2.5), transform: `translate(-50%, -50%) translateY(${bob}px) scale(${0.4 + 0.6 * backOut(k)})` }}>
       <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke={ink} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform="translate(0 6)" />
       <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke="#fff" strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -118,30 +122,32 @@ function Arrow({ k, ink, bob }: { k: number; ink: string; bob: number }) {
 function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
   const a = START + i * STEP;
   const lt = t - a;
-  const out = easeInOut(span(lt, OUT, STEP + 0.02));
-  const pk = span(lt, POKE_IN, POKE_IN + 0.24);
-  const ar = span(lt, ARROW_IN, ARROW_IN + 0.22);
-  const cd = span(lt, CARD_IN, CARD_IN + 0.26);
-  const label = backOut(span(lt, CARD_IN + 0.2, CARD_IN + 0.42));
+  const out = easeInOut(span(lt, OUT, STEP + 0.05));
+  const pkLin = span(lt, POKE_IN - 0.1, POKE_IN + 0.5);
+  const pk = softBack(pkLin);
+  const ar = span(lt, ARROW_IN, ARROW_IN + 0.35);
+  const cdLin = span(lt, CARD_IN - 0.05, CARD_IN + 0.5);
+  const cd = softBack(cdLin);
+  const label = softBack(span(lt, CARD_IN + 0.3, CARD_IN + 0.65));
   const shakeK = lt >= CARD_IN && lt < CARD_IN + 0.3 ? 1 - (lt - CARD_IN) / 0.3 : 0;
-  const shake = shakeK * 7;
-  const flash = lt >= CARD_IN ? Math.exp(-(lt - CARD_IN) * 10) * 0.7 : 0;
+  const shake = shakeK * 0;
+  const flash = lt >= CARD_IN ? Math.exp(-(lt - CARD_IN) * 6) * 0.18 : 0;
   const float = (ph: number) => Math.sin(lt * 2.4 + ph) * 4;
   return (
-    <div className="pk__scene" style={{ transform: `translate(${-out * 560 + Math.sin(lt * 71) * shake}px, ${Math.cos(lt * 57) * shake}px) rotate(${-out * 6}deg)` }}>
+    <div className="pk__scene" style={{ transform: `translate(${-out * 600 + Math.sin(lt * 71) * shake}px, ${Math.cos(lt * 57) * shake}px) rotate(${-out * 4}deg) scale(${1 - out * 0.08})` }}>
       <Sober t={t} glow={duo.bg} />
       {pk > 0 && (
         <img
           className="pk2__poke"
           src={pokeSrc(duo.pokemon)}
           alt=""
-          style={{ transform: `translate(-50%, -50%) translateY(${(1 - easeOut(pk)) * -520 + float(0)}px) perspective(900px) rotateY(${Math.sin(lt * 1.7) * 12}deg) rotate(${-5 + (1 - pk) * -18 + Math.sin(lt * 1.3) * 2}deg) scale(${lt < CARD_IN ? 1 : 1 - 0.04 * easeOut(span(lt, CARD_IN, CARD_IN + 0.2))})` }}
+          style={{ transform: `translate(-50%, -50%) translateY(${(1 - pk) * -420 + float(0)}px) perspective(900px) rotateY(${Math.sin(lt * 1.7) * 12}deg) rotate(${-5 + (1 - pk) * -14 + Math.sin(lt * 1.3) * 2}deg) scale(${(0.85 + 0.15 * pk) * (1 - 0.04 * easeInOut(span(lt, CARD_IN, CARD_IN + 0.5)))})` }}
         />
       )}
-      {ar > 0 && <Arrow k={ar} ink={duo.ink} bob={Math.sin(lt * 6) * 5} />}
+      {ar > 0 && <Arrow k={ar} ink={duo.ink} bob={Math.sin(lt * 3.2) * 5} />}
       <Sparks lt={lt - CARD_IN} color={duo.bg} />
       {cd > 0 && (
-        <div className="pk2__card" style={{ opacity: clamp(cd * 5), transform: `translate(-50%, -50%) translateY(${float(1.5)}px) perspective(900px) rotateY(${Math.sin(lt * 1.5 + 2) * 14 * cd}deg) rotate(${4 + (1 - cd) * 16 + Math.sin(lt * 1.2) * 2}deg) scale(${2.2 - 1.2 * backOut(cd)})` }}>
+        <div className="pk2__card" style={{ opacity: clamp(cdLin * 4), transform: `translate(-50%, -50%) translateY(${float(1.5)}px) perspective(900px) rotateY(${Math.sin(lt * 1.5 + 2) * 14 * cd}deg) rotate(${4 + (1 - cd) * 12 + Math.sin(lt * 1.2) * 2}deg) translateY(${(1 - cd) * 160}px) scale(${1.25 - 0.25 * cd})` }}>
           <Card card={{ uid: duo.id, athleteId: duo.id, variant: 'base' }} size="lg" style={{ ['--card-w' as string]: '262px' } as CSSProperties} />
           <div className="pk__shine-clip">
             <div className="pk__shine" style={{ transform: `translateX(${-140 + span(lt, CARD_IN + 0.3, CARD_IN + 0.9) * 400}%) skewX(-18deg)` }} />
@@ -163,7 +169,7 @@ function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
 }
 
 function End({ t }: { t: number }) {
-  const e = (d: number) => backOut(span(t, END_AT + d, END_AT + d + 0.28));
+  const e = (d: number) => softBack(span(t, END_AT + d, END_AT + d + 0.45));
   return (
     <div className="pk__scene">
       <Sober t={t} glow="#ffc928" />
@@ -186,18 +192,18 @@ function End({ t }: { t: number }) {
 }
 
 function PubPokemon({ t }: { t: number }) {
-  const heroK = backOut(span(t, 0, 0.3));
+  const heroK = softBack(span(t, 0, 0.4));
   return (
     <div className="promo ad pk" style={{ '--ad-t': `${-t}s` } as CSSProperties}>
       {/* la paire suivante est déjà en place sous celle qui sort */}
       {DUOS.map((duo, i) => {
         const a = START + i * STEP;
-        return t >= a - 0.25 && t < a + STEP + 0.05 ? <DuoScene key={duo.id} t={t} duo={duo} i={i} /> : null;
+        return t >= a - 0.55 && t < a + STEP + 0.08 ? <DuoScene key={duo.id} t={t} duo={duo} i={i} /> : null;
       }).reverse()}
-      {t >= END_AT - 0.25 && <End t={t} />}
-      {t < END_AT && (
-        <div className="pk2__head" style={{ opacity: clamp(heroK * 3), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * heroK}) rotate(-2deg)` }}>
-          Les Pokémon <span>en vrai</span>
+      {t >= END_AT - 0.55 && <End t={t} />}
+      {t < END_AT + 0.3 && (
+        <div className="pk2__head" style={{ opacity: clamp(heroK * 3) * (1 - easeInOut(span(t, END_AT - 0.4, END_AT + 0.2))), transform: `translate(-50%, 0) scale(${0.5 + 0.5 * heroK}) rotate(-2deg)` }}>
+          Les Pokémon <span>en vrai</span> sur animalcards
         </div>
       )}
     </div>
@@ -224,12 +230,12 @@ function sounds(ac: AudioContext, bus: Bus, t0: number) {
   DUOS.forEach((_, i) => {
     const a = t0 + START + i * STEP;
     whoosh(ac, bus, a - 0.15, false, 0.16);
-    impact(ac, bus, a + POKE_IN + 0.2);
+    impact(ac, bus, a + POKE_IN + 0.3);
     pop(ac, bus, a + ARROW_IN);
     whoosh(ac, bus, a + CARD_IN - 0.2, true, 0.2);
-    impact(ac, bus, a + CARD_IN + 0.08, true);
-    bell(ac, bus, 1760, a + CARD_IN + 0.32, 0.08, 0.3, 1.2);
-    bell(ac, bus, 2637, a + CARD_IN + 0.4, 0.05, -0.3, 1.0);
+    impact(ac, bus, a + CARD_IN + 0.28, true);
+    bell(ac, bus, 1760, a + CARD_IN + 0.45, 0.08, 0.3, 1.2);
+    bell(ac, bus, 2637, a + CARD_IN + 0.53, 0.05, -0.3, 1.0);
     pop(ac, bus, a + FACT_IN);
     whoosh(ac, bus, a + OUT - 0.06, true, 0.14);
   });
