@@ -18,26 +18,28 @@ interface Duo {
   animal: string;
   bg: string;
   ink: string;
+  fact: string;
 }
 
 const DUOS: Duo[] = [
-  { pokemon: 'tiplouf', id: 'manchot-empereur', animal: 'Manchot empereur', bg: '#2f7bff', ink: '#0b2a6b' },
-  { pokemon: 'salameche', id: 'salamandre', animal: 'Salamandre', bg: '#ff6a2b', ink: '#6e1d00' },
-  { pokemon: 'hypocean', id: 'hippocampe', animal: 'Hippocampe', bg: '#0fa3d6', ink: '#05465c' },
-  { pokemon: 'axoloto', id: 'axolotl', animal: 'Axolotl', bg: '#ff7eb6', ink: '#6b1240' },
-  { pokemon: 'pikachu', id: 'pika', animal: 'Pika', bg: '#ffc928', ink: '#6b4a00' },
+  { pokemon: 'tiplouf', id: 'manchot-empereur', animal: 'Manchot empereur', bg: '#2f7bff', ink: '#0b2a6b', fact: 'Le papa couve l’œuf sur ses pattes pendant 2 mois… sans rien manger.' },
+  { pokemon: 'salameche', id: 'salamandre', animal: 'Salamandre', bg: '#ff6a2b', ink: '#6e1d00', fact: 'Au Moyen Âge, on croyait qu’elle pouvait vivre dans le feu.' },
+  { pokemon: 'hypocean', id: 'hippocampe', animal: 'Hippocampe', bg: '#0fa3d6', ink: '#05465c', fact: 'C’est le mâle qui porte les œufs et qui donne naissance aux petits.' },
+  { pokemon: 'axoloto', id: 'axolotl', animal: 'Axolotl', bg: '#ff7eb6', ink: '#6b1240', fact: 'Il fait repousser ses pattes, son cœur et même un bout de son cerveau.' },
+  { pokemon: 'pikachu', id: 'pika', animal: 'Pika', bg: '#ffc928', ink: '#6b4a00', fact: 'Tout l’été, il fait sécher de l’herbe au soleil pour ses réserves d’hiver.' },
 ];
 
 const START = 0.15;
-const STEP = 2.5;
+const STEP = 3.8;
 const END_AT = START + DUOS.length * STEP;
 export const DURATION = END_AT + 2.4;
 
 // temps d'une paire, depuis son début
 const POKE_IN = 0;
-const ARROW_IN = 0.55;
-const CARD_IN = 0.85;
-const OUT = STEP - 0.22;
+const ARROW_IN = 0.6;
+const CARD_IN = 0.95;
+const FACT_IN = 1.45;
+const OUT = STEP - 0.24;
 
 const pokeSrc = (name: string) => `${import.meta.env.BASE_URL}promo-pokemon/${name}.png`;
 const photoSrc = (id: string) => {
@@ -46,27 +48,67 @@ const photoSrc = (id: string) => {
 };
 const IMAGES = [...DUOS.map((d) => pokeSrc(d.pokemon)), ...DUOS.map((d) => photoSrc(d.id))].filter(Boolean);
 
-/** Fond façon Canva : couleur vive, pois en demi-teinte et formes qui flottent */
-function Backdrop({ t, bg, dark = false }: { t: number; bg: string; dark?: boolean }) {
+/** Fond sobre : gris nuit, une lueur discrète de la couleur du Pokémon, des poussières qui flottent */
+function Sober({ t, glow }: { t: number; glow: string }) {
   return (
-    <div className="pk__bg" style={{ background: bg }}>
-      <div className="pk__dots" style={{ transform: `translate(${(t * 18) % 28}px, ${(t * 12) % 28}px)`, opacity: dark ? 0.12 : 0.22 }} />
-      <div className="pk__blob pk__blob--a" style={{ transform: `translate(${Math.sin(t * 0.9) * 20}px, ${Math.cos(t * 0.7) * 16}px) rotate(${t * 20}deg)` }} />
-      <div className="pk__blob pk__blob--b" style={{ transform: `translate(${Math.cos(t * 0.8) * 18}px, ${Math.sin(t * 1.1) * 20}px) rotate(${-t * 26}deg)` }} />
-      <svg className="pk__star" viewBox="0 0 24 24" style={{ left: 60, top: 300, transform: `rotate(${t * 60}deg) scale(${1 + Math.sin(t * 3) * 0.12})` }}>
-        <path d="M12 1l2.6 8.4H23l-6.8 5 2.6 8.6L12 17.8 5.2 23l2.6-8.6L1 9.4h8.4Z" />
+    <div className="pk__bg pk2__bg">
+      <div className="pk2__glow" style={{ background: `radial-gradient(circle at 50% 50%, ${glow}55, transparent 62%)`, transform: `translate(-50%, -50%) scale(${1 + Math.sin(t * 1.3) * 0.06})` }} />
+      <svg className="pk2__dust" viewBox="0 0 540 960">
+        {Array.from({ length: 34 }, (_, i) => {
+          const x = (i * 157.3) % 540 + Math.sin(t * 0.6 + i) * 14;
+          const y = (((i * 263.7) % 960) - t * (10 + (i % 5) * 5) + 960 * 4) % 960;
+          const o = 0.15 + 0.35 * Math.max(0, Math.sin(t * 1.5 + i * 1.9));
+          return <circle key={i} cx={x} cy={y} r={1.2 + (i % 3) * 0.8} fill="#fff" opacity={o} />;
+        })}
       </svg>
-      <svg className="pk__star" viewBox="0 0 24 24" style={{ left: 440, top: 700, width: 30, transform: `rotate(${-t * 80}deg) scale(${1 + Math.cos(t * 3.4) * 0.15})` }}>
-        <path d="M12 1l2.6 8.4H23l-6.8 5 2.6 8.6L12 17.8 5.2 23l2.6-8.6L1 9.4h8.4Z" />
-      </svg>
+      <div className="pk2__vignette" />
     </div>
   );
 }
 
-function Arrow({ k, ink }: { k: number; ink: string }) {
+/** Étincelles qui jaillissent quand la carte tombe */
+function Sparks({ lt, color }: { lt: number; color: string }) {
+  if (lt < 0 || lt > 0.8) return null;
+  const k = easeOut(lt / 0.8);
+  return (
+    <svg className="pk2__sparks" viewBox="-200 -200 400 400">
+      {Array.from({ length: 18 }, (_, i) => {
+        const ang = (i / 18) * Math.PI * 2 + (i % 2) * 0.17;
+        const r0 = 60 + k * 40;
+        const r1 = 90 + k * (120 + (i % 3) * 30);
+        return (
+          <line key={i} x1={Math.cos(ang) * r0} y1={Math.sin(ang) * r0} x2={Math.cos(ang) * r1} y2={Math.sin(ang) * r1} stroke={i % 3 ? '#fff' : color} strokeWidth={5 * (1 - k) + 1} strokeLinecap="round" opacity={1 - k} />
+        );
+      })}
+    </svg>
+  );
+}
+
+/** L'anecdote : les mots arrivent un par un */
+function Fact({ lt, text }: { lt: number; text: string }) {
+  const words = text.split(' ');
+  const box = backOut(span(lt, FACT_IN - 0.1, FACT_IN + 0.15));
+  return (
+    <div className="pk2__fact" style={{ opacity: clamp(box * 3), transform: `translate(-50%, 0) scale(${0.85 + 0.15 * box})` }}>
+      <div className="pk2__fact-tag">Le savais-tu ?</div>
+      <div>
+        {words.map((w, i) => {
+          const k = backOut(span(lt, FACT_IN + 0.1 + i * 0.06, FACT_IN + 0.28 + i * 0.06));
+          return (
+            <span key={i} style={{ display: 'inline-block', opacity: clamp(k * 3), transform: `translateY(${(1 - k) * 12}px) scale(${0.6 + 0.4 * k})` }}>
+              {w}&nbsp;
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Arrow({ k, ink, bob }: { k: number; ink: string; bob: number }) {
   // la flèche se dessine de haut en bas, puis rebondit
   return (
-    <svg className="pk2__arrow" viewBox="0 0 100 120" style={{ opacity: clamp(k * 4), transform: `translate(-50%, -50%) scale(${0.4 + 0.6 * backOut(k)})` }}>
+    <svg className="pk2__arrow" viewBox="0 0 100 120" style={{ opacity: clamp(k * 4), transform: `translate(-50%, -50%) translateY(${bob}px) scale(${0.4 + 0.6 * backOut(k)})` }}>
       <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke={ink} strokeWidth={30} strokeLinecap="round" strokeLinejoin="round" transform="translate(0 6)" />
       <path d="M50 6 V78 M18 58 L50 100 L82 58" fill="none" stroke="#fff" strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -87,18 +129,19 @@ function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
   const float = (ph: number) => Math.sin(lt * 2.4 + ph) * 4;
   return (
     <div className="pk__scene" style={{ transform: `translate(${-out * 560 + Math.sin(lt * 71) * shake}px, ${Math.cos(lt * 57) * shake}px) rotate(${-out * 6}deg)` }}>
-      <Backdrop t={t} bg={duo.bg} />
+      <Sober t={t} glow={duo.bg} />
       {pk > 0 && (
         <img
           className="pk2__poke"
           src={pokeSrc(duo.pokemon)}
           alt=""
-          style={{ transform: `translate(-50%, -50%) translateY(${(1 - easeOut(pk)) * -520 + float(0)}px) rotate(${-5 + (1 - pk) * -18}deg) scale(${lt < CARD_IN ? 1 : 1 - 0.04 * easeOut(span(lt, CARD_IN, CARD_IN + 0.2))})` }}
+          style={{ transform: `translate(-50%, -50%) translateY(${(1 - easeOut(pk)) * -520 + float(0)}px) perspective(900px) rotateY(${Math.sin(lt * 1.7) * 12}deg) rotate(${-5 + (1 - pk) * -18 + Math.sin(lt * 1.3) * 2}deg) scale(${lt < CARD_IN ? 1 : 1 - 0.04 * easeOut(span(lt, CARD_IN, CARD_IN + 0.2))})` }}
         />
       )}
-      {ar > 0 && <Arrow k={ar} ink={duo.ink} />}
+      {ar > 0 && <Arrow k={ar} ink={duo.ink} bob={Math.sin(lt * 6) * 5} />}
+      <Sparks lt={lt - CARD_IN} color={duo.bg} />
       {cd > 0 && (
-        <div className="pk2__card" style={{ opacity: clamp(cd * 5), transform: `translate(-50%, -50%) translateY(${float(1.5)}px) rotate(${4 + (1 - cd) * 16}deg) scale(${2.2 - 1.2 * backOut(cd)})` }}>
+        <div className="pk2__card" style={{ opacity: clamp(cd * 5), transform: `translate(-50%, -50%) translateY(${float(1.5)}px) perspective(900px) rotateY(${Math.sin(lt * 1.5 + 2) * 14 * cd}deg) rotate(${4 + (1 - cd) * 16 + Math.sin(lt * 1.2) * 2}deg) scale(${2.2 - 1.2 * backOut(cd)})` }}>
           <Card card={{ uid: duo.id, athleteId: duo.id, variant: 'base' }} size="lg" style={{ ['--card-w' as string]: '262px' } as CSSProperties} />
           <div className="pk__shine-clip">
             <div className="pk__shine" style={{ transform: `translateX(${-140 + span(lt, CARD_IN + 0.3, CARD_IN + 0.9) * 400}%) skewX(-18deg)` }} />
@@ -110,7 +153,8 @@ function DuoScene({ t, duo, i }: { t: number; duo: Duo; i: number }) {
           {duo.animal}
         </div>
       )}
-      <div className="pk2__count" style={{ color: duo.ink }}>
+      <Fact lt={lt} text={duo.fact} />
+      <div className="pk2__count" style={{ color: '#111' }}>
         {i + 1}/{DUOS.length}
       </div>
       <div className="pk__flash" style={{ opacity: flash }} />
@@ -122,7 +166,7 @@ function End({ t }: { t: number }) {
   const e = (d: number) => backOut(span(t, END_AT + d, END_AT + d + 0.28));
   return (
     <div className="pk__scene">
-      <Backdrop t={t} bg="linear-gradient(160deg, #6a3dff, #ff4fa3)" />
+      <Sober t={t} glow="#ffc928" />
       <div className="pk2__end-q" style={{ opacity: clamp(e(0.05) * 3), transform: `translate(-50%, 0) scale(${0.4 + 0.6 * e(0.05)}) rotate(-3deg)` }}>
         Lequel tu veux
         <br />
@@ -186,6 +230,7 @@ function sounds(ac: AudioContext, bus: Bus, t0: number) {
     impact(ac, bus, a + CARD_IN + 0.08, true);
     bell(ac, bus, 1760, a + CARD_IN + 0.32, 0.08, 0.3, 1.2);
     bell(ac, bus, 2637, a + CARD_IN + 0.4, 0.05, -0.3, 1.0);
+    pop(ac, bus, a + FACT_IN);
     whoosh(ac, bus, a + OUT - 0.06, true, 0.14);
   });
   // la fin
